@@ -194,6 +194,7 @@ export class LivePresentationService {
     const elapsedSeconds = this.elapsed(record);
     const state = {
       ...record.state,
+      version: record.session.version,
       elapsedSeconds,
       pacingDeviationSeconds: Math.round(
         elapsedSeconds -

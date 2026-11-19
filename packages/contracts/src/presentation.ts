@@ -69,6 +69,7 @@ export type PresentationDeck = z.infer<typeof PresentationDeckSchema>;
 
 export const PresentationSessionStateSchema = z.object({
   code: z.string().trim().toUpperCase().pipe(SessionSchema.shape.publicCode),
+  version: z.number().int().min(1).default(1),
   deckId: z.string().uuid().optional(),
   title: z.string(),
   author: z.string(),
