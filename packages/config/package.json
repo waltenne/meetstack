@@ -1,0 +1,9 @@
+{
+  "name": "@meetstack/config",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared configurations for MeetStack monorepo",
+  "files": [
+    "tsconfig.base.json"
+  ]
+}

@@ -1,0 +1,137 @@
+# MeetStack — Event Operating System (Event OS)
+
+[![CI](https://github.com/codeinloop/meetstack/actions/workflows/ci.yml/badge.svg)](https://github.com/codeinloop/meetstack/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![pnpm](https://img.shields.io/badge/pnpm-10.34.9-orange.svg)](https://pnpm.io/)
+[![Turborepo](https://img.shields.io/badge/turborepo-2.x-red.svg)](https://turbo.build/repo)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue.svg)](https://www.typescriptlang.org/)
+
+O **MeetStack** é uma plataforma web concebida como uma caixa de ferramentas para organizadores de eventos, meetups, workshops, comunidades e conferências de tecnologia.
+
+---
+
+## 1. Visão de Longo Prazo e Escopo Atual
+
+A visão de longo prazo do MeetStack é se consolidar como um **Event Operating System (Event OS)** estruturado em 4 grandes domínios:
+
+| Domínio | Descrição | Status Atual |
+|---|---|---|
+| **Live Engagement** | Apresentações interativas, sorteios, quizzes e engajamento da plateia | **Fase 0 (Ativo)** |
+| **ERP de Eventos** | Orçamento, compras, fornecedores, contratos, equipe e tarefas | *Futuro (Não implementado)* |
+| **CRM de Eventos** | Gestão de relacionamento com patrocinadores, palestrantes e participantes | *Futuro (Não implementado)* |
+| **Event Management** | Programação, inscrições, portaria, credenciamento e salas | *Futuro (Não implementado)* |
+
+> [!IMPORTANT]
+> **Fase 0 — Fundação Arquitetural**: Esta etapa foca exclusivamente na arquitetura modular, monorepo, contratos tipados de sessão/realtime, catálogo de ferramentas e nas cascas funcionais (*shells*) de duas ferramentas inaugurais:
+> 1. **Live Presentations** (apresentações interativas com telão resiliente offline e controle remoto).
+> 2. **Live Raffle** (sorteios ao vivo com código curto de 6 caracteres e aleatoriedade criptograficamente segura).
+
+---
+
+## 2. Arquitetura Modular
+
+O MeetStack adota uma **arquitetura modular estrita**:
+
+- Cada ferramenta reside em `modules/<tool-id>` com isolamento total de domínio.
+- Um módulo **nunca** importa serviços internos ou arquivos de outro módulo.
+- A comunicação e compartilhamento ocorrem estritamente via `@meetstack/contracts` e `@meetstack/core`.
+- O registro de ferramentas é feito de forma explícita e tipada em build-time via manifestos (`ToolManifest`).
+
+```text
+meetstack/
+├── apps/
+│   ├── web/          # Aplicação Frontend (React + Vite + Tailwind CSS)
+│   └── api/          # Servidor Backend (Fastify + TypeScript + Zod)
+├── packages/
+│   ├── contracts/    # Schemas Zod, tipos de manifestos, sessões e eventos
+│   ├── core/         # ModuleRegistry, SessionService, geração de códigos
+│   ├── realtime/     # Padronização de canais, salas e envelopes versionados
+│   ├── ui/           # Componentes acessíveis e design system unificado
+│   └── config/       # Configurações compartilhadas
+├── modules/
+│   ├── live-presentations/ # Motor de slides, telão offline, remote do speaker
+│   └── live-raffle/        # Sorteio com CSRNG, revelação diferida, tela mobile
+├── docs/
+│   ├── architecture/ # Visão arquitetural, contratos e realtime
+│   ├── planning/     # Roadmap incremental e marcos futuros
+│   └── decisions/    # Architecture Decision Records (ADRs)
+└── e2e/              # Suíte de testes ponta a ponta (Playwright)
+```
+
+---
+
+## 3. Stack Tecnológica
+
+- **Monorepo:** `pnpm` Workspaces (v10) + Turborepo + TypeScript strict mode.
+- **Frontend:** React 19, Vite, Tailwind CSS, Lucide Icons, Dark Theme por padrão, acessibilidade por teclado e suporte a `prefers-reduced-motion`.
+- **Backend:** Node.js LTS (v22/v24), Fastify v5, Zod, arquitetura desacoplada de dados.
+- **Persistência e Infra:** Interfaces de persistência desacopladas com fallbacks *in-memory* para desenvolvimento e testes sem necessidade de Docker/Postgres/Redis locais. Suporte configurável a PostgreSQL remoto e Upstash Redis via variáveis de ambiente.
+- **Qualidade & Testes:** Vitest (unitários e integração), Playwright (testes E2E navegáveis no navegador), ESLint (v10), Prettier.
+
+---
+
+## 4. Pré-requisitos e Instalação
+
+### Pré-requisitos
+- Node.js `>= 22.0.0`
+- pnpm `>= 10.0.0`
+
+### Instalação
+
+```bash
+# Clone o repositório e acesse a pasta do projeto
+cd meetstack
+
+# Instale todas as dependências do monorepo
+pnpm install
+```
+
+---
+
+## 5. Comandos de Execução
+
+| Comando | Descrição |
+|---|---|
+| `pnpm dev` | Executa o frontend e o backend em paralelo via Turborepo |
+| `pnpm build` | Gera o build de produção de todos os pacotes e aplicações |
+| `pnpm test` | Executa todos os testes unitários e de integração com Vitest |
+| `pnpm test:e2e` | Executa a suíte de testes E2E com Playwright (Chromium) |
+| `pnpm typecheck` | Executa verificação de tipos TypeScript em modo estrito |
+| `pnpm lint` | Analisa conformidade de código com ESLint |
+| `pnpm format:check` | Verifica conformidade de formatação com Prettier |
+| `pnpm format` | Aplica formatação automática com Prettier |
+| `pnpm check:all` | Pipeline completo de validação: typecheck + lint + test + build |
+
+---
+
+## 6. Endpoints Principais da API
+
+Com a API iniciada (`pnpm --filter @meetstack/api dev` ou `pnpm dev`):
+
+- **Healthcheck:** `GET http://localhost:3001/health`
+  - Retorna `200 OK` com uptime, versão e timestamp.
+- **Catálogo de Ferramentas:** `GET http://localhost:3001/api/tools`
+  - Lista todas as ferramentas ativas registradas no `ModuleRegistry`.
+- **Detalhes da Ferramenta:** `GET http://localhost:3001/api/tools/:id`
+  - Retorna manifesto e rotas de uma ferramenta específica (`live-presentations`, `live-raffle`).
+- **Criação de Sessão:** `POST http://localhost:3001/api/sessions`
+  - Cria sessão vinculada a uma ferramenta e gera código alfanumérico único de 6 caracteres.
+- **Consulta de Sessão Pública:** `GET http://localhost:3001/api/sessions/:code`
+  - Permite aos participantes consultarem o status público da sessão.
+
+---
+
+## 7. Como Adicionar uma Nova Ferramenta
+
+Consulte o guia completo em [docs/architecture/module-contract.md](docs/architecture/module-contract.md). O processo requer apenas:
+1. Criar `modules/<tool-id>/` com a estrutura limpa (`domain`, `application`, `infrastructure`, `presentation`).
+2. Declarar `manifest.ts` estendendo `ToolManifest` de `@meetstack/contracts`.
+3. Implementar a casca visual e componentes usando `@meetstack/ui`.
+4. Registrar o manifesto no catálogo do Core.
+5. Adicionar testes unitários e de integração correspondentes.
+
+---
+
+## 8. Licenças e Condições de Uso
+
+Este projeto adota desenvolvimento limpo (*clean room design*), com arquitetura, código e identidade visual próprios. Referências conceituais como Talk in Loop (AGPLv3) e PorteraTech (proprietário) foram analisadas exclusivamente como especificação de requisitos e lições aprendidas, sem cópia de código-fonte.

@@ -1,0 +1,135 @@
+import fastify, { FastifyInstance } from "fastify";
+import cors from "@fastify/cors";
+import helmet from "@fastify/helmet";
+import { CreateSessionInputSchema } from "@meetstack/contracts";
+import {
+  defaultModuleRegistry,
+  ModuleNotFoundError,
+  ModuleRegistry,
+  SessionService,
+} from "@meetstack/core";
+import { livePresentationsManifest } from "@meetstack/module-live-presentations/manifest";
+import { liveRaffleManifest } from "@meetstack/module-live-raffle/manifest";
+
+export interface ServerOptions {
+  registry?: ModuleRegistry;
+  sessionService?: SessionService;
+  corsOrigin?: string | boolean;
+}
+
+export function buildServer(options: ServerOptions = {}): FastifyInstance {
+  const app = fastify({
+    logger: false,
+  });
+
+  const registry = options.registry || defaultModuleRegistry;
+  const sessionService = options.sessionService || new SessionService();
+
+  // Register standard modules if not already present
+  if (!registry.has(livePresentationsManifest.id)) {
+    registry.register(livePresentationsManifest);
+  }
+  if (!registry.has(liveRaffleManifest.id)) {
+    registry.register(liveRaffleManifest);
+  }
+
+  // Security & Middleware
+  app.register(helmet, {
+    contentSecurityPolicy: false,
+  });
+
+  app.register(cors, {
+    origin: options.corsOrigin ?? true,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  });
+
+  // Healthcheck Route
+  app.get("/health", async () => {
+    return {
+      status: "ok",
+      service: "meetstack-api",
+      version: "0.1.0",
+      uptime: process.uptime(),
+      timestamp: new Date().toISOString(),
+    };
+  });
+
+  // Tools Catalog Endpoints
+  app.get("/api/tools", async () => {
+    const tools = registry.list();
+    return {
+      total: tools.length,
+      tools,
+    };
+  });
+
+  app.get<{ Params: { id: string } }>(
+    "/api/tools/:id",
+    async (request, reply) => {
+      const { id } = request.params;
+      try {
+        const tool = registry.getOrThrow(id);
+        return tool;
+      } catch (err) {
+        if (err instanceof ModuleNotFoundError) {
+          return reply.status(404).send({
+            error: "Not Found",
+            message: err.message,
+            code: err.code,
+          });
+        }
+        throw err;
+      }
+    },
+  );
+
+  // Session Management Endpoints
+  app.post("/api/sessions", async (request, reply) => {
+    const parseResult = CreateSessionInputSchema.safeParse(request.body);
+    if (!parseResult.success) {
+      return reply.status(400).send({
+        error: "Bad Request",
+        message: "Invalid session input",
+        details: parseResult.error.format(),
+      });
+    }
+
+    const { toolId } = parseResult.data;
+    if (!registry.has(toolId)) {
+      return reply.status(400).send({
+        error: "Bad Request",
+        message: `Cannot create session: tool "${toolId}" is not registered in the catalog.`,
+        code: "UNREGISTERED_TOOL",
+      });
+    }
+
+    const session = await sessionService.createSession(parseResult.data);
+    return reply.status(201).send(session);
+  });
+
+  app.get<{ Params: { code: string } }>(
+    "/api/sessions/:code",
+    async (request, reply) => {
+      const { code } = request.params;
+      const session = await sessionService.getSessionByPublicCode(code);
+
+      if (!session) {
+        return reply.status(404).send({
+          error: "Not Found",
+          message: `Session with code "${code}" was not found or has expired.`,
+          code: "SESSION_NOT_FOUND",
+        });
+      }
+
+      return {
+        id: session.id,
+        publicCode: session.publicCode,
+        toolId: session.toolId,
+        status: session.status,
+        createdAt: session.createdAt,
+      };
+    },
+  );
+
+  return app;
+}

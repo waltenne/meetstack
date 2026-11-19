@@ -1,0 +1,32 @@
+{
+  "name": "@meetstack/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Backend API server for MeetStack Event OS",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@fastify/cors": "^10.0.2",
+    "@fastify/helmet": "^13.0.1",
+    "@meetstack/contracts": "workspace:*",
+    "@meetstack/core": "workspace:*",
+    "@meetstack/module-live-presentations": "workspace:*",
+    "@meetstack/module-live-raffle": "workspace:*",
+    "@meetstack/realtime": "workspace:*",
+    "fastify": "^5.2.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}
