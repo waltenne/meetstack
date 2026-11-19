@@ -27,6 +27,9 @@
     "db:migrate": "tsx src/db/migrate.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1172.0",
+    "@aws-sdk/lib-storage": "^3.1172.0",
+    "@aws-sdk/s3-request-presigner": "^3.1172.0",
     "@meetstack/contracts": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "ioredis": "^6.0.0",

@@ -3,12 +3,14 @@ services:
     image: postgres:16-alpine
     container_name: meetstack-postgres
     restart: unless-stopped
+    profiles:
+      - local-db
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-meetstack}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-meetstack_secret}
       POSTGRES_DB: ${POSTGRES_DB:-meetstack}
     ports:
-      - "${POSTGRES_PORT:-5434}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5434}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -22,13 +24,42 @@ services:
     image: redis:7-alpine
     container_name: meetstack-redis
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
+    profiles:
+      - local-redis
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     volumes:
       - redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 3s
+
+  rustfs:
+    image: rustfs/rustfs:1.0.6
+    container_name: meetstack-rustfs
+    restart: unless-stopped
+    profiles:
+      - local-storage
+    command: ["/usr/bin/rustfs", "server", "/data"]
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY_ID:-meetstack_storage}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_ACCESS_KEY:-meetstack_storage_secret}
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: :9000
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CONSOLE_ADDRESS: :9001
+      RUSTFS_OBS_LOGGER_LEVEL: warn
+    ports:
+      - "127.0.0.1:${S3_PORT:-9000}:9000"
+      - "127.0.0.1:${RUSTFS_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - rustfs_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/health/ready || exit 1"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -44,8 +75,18 @@ services:
       NODE_ENV: ${NODE_ENV:-production}
       PORT: 3001
       HOST: "0.0.0.0"
+      DATABASE_MODE: ${DATABASE_MODE:-local}
+      REDIS_MODE: ${REDIS_MODE:-local}
+      STORAGE_MODE: ${STORAGE_MODE:-local}
       DATABASE_URL: ${DATABASE_URL:-postgres://meetstack:meetstack_secret@postgres:5432/meetstack}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      S3_ENDPOINT: ${S3_ENDPOINT:-http://rustfs:9000}
+      S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-http://localhost:9000}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_BUCKET: ${S3_BUCKET:-meetstack}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-meetstack_storage}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-meetstack_storage_secret}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
       PUBLIC_URL: ${PUBLIC_URL:-}
       TUNNEL_MODE: ${TUNNEL_MODE:-off}
       TUNNEL_URL: ${TUNNEL_URL:-}
@@ -55,8 +96,13 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+        required: false
       redis:
         condition: service_healthy
+        required: false
+      rustfs:
+        condition: service_healthy
+        required: false
 
   web:
     build:
@@ -87,3 +133,5 @@ volumes:
     name: meetstack_postgres_data
   redis_data:
     name: meetstack_redis_data
+  rustfs_data:
+    name: meetstack_rustfs_data

@@ -1,7 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { CriticalRateLimiter } from "../src/critical-rate-limiter.js";
+import { RedisUnavailableError } from "@meetstack/core/server";
 
 describe("CriticalRateLimiter", () => {
+  it("fails closed even if a strict cache surfaces an unexpected provider error", async () => {
+    const limiter = new CriticalRateLimiter({
+      strictMode: true,
+      rateLimit: async () => {
+        throw new Error("Provider detail");
+      },
+    });
+    await expect(limiter.consume("critical", 10, 60)).rejects.toThrow(
+      "Redis unavailable",
+    );
+  });
+  it("never converts strict distributed failures into an allowed local request", async () => {
+    const limiter = new CriticalRateLimiter({
+      rateLimit: async () => {
+        throw new RedisUnavailableError();
+      },
+    });
+    await expect(limiter.consume("critical", 10, 60)).rejects.toBeInstanceOf(
+      RedisUnavailableError,
+    );
+  });
   it("keeps a sliding window during Redis failure and reconnection", async () => {
     let now = 0;
     let online = false;

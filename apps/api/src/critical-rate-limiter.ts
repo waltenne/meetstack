@@ -1,4 +1,5 @@
 import type { RedisCache } from "@meetstack/core/server";
+import { RedisUnavailableError } from "@meetstack/core/server";
 
 export class CriticalRateLimiter {
   private readonly requests = new Map<
@@ -6,7 +7,8 @@ export class CriticalRateLimiter {
     { timestamps: number[]; expiresAt: number }
   >();
   constructor(
-    private readonly cache: Pick<RedisCache, "rateLimit">,
+    private readonly cache: Pick<RedisCache, "rateLimit"> &
+      Partial<Pick<RedisCache, "strictMode">>,
     private readonly now: () => number = Date.now,
     private readonly capacity = 10000,
   ) {}
@@ -53,7 +55,9 @@ export class CriticalRateLimiter {
         allowed: remote.allowed,
         retryAfterSeconds: remote.retryAfterSeconds,
       };
-    } catch {
+    } catch (error) {
+      if (this.cache.strictMode || error instanceof RedisUnavailableError)
+        throw new RedisUnavailableError();
       return { allowed: true, retryAfterSeconds: windowSeconds };
     }
   }

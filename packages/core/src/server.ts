@@ -1,4 +1,6 @@
 export * from "./db/client.js";
+export * from "./db/config.js";
+export * from "./storage/s3-storage-adapter.js";
 export * from "./db/schema.js";
 export * from "./repositories/postgres-session-repository.js";
 export * from "./repositories/postgres-raffle-repository.js";

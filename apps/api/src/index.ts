@@ -1,6 +1,8 @@
 import { InMemorySessionStore, type SessionStore } from "@meetstack/core";
 import {
   createDatabase,
+  databaseOptionsFromEnv,
+  S3StorageAdapter,
   PostgresSessionRepository,
   PostgresRaffleRepository,
   RedisCache,
@@ -19,10 +21,39 @@ import { validateEnv } from "./env.js";
 async function start() {
   const env = validateEnv();
 
-  const database = env.DATABASE_URL
-    ? createDatabase({ connectionString: env.DATABASE_URL })
+  const databaseOptions = databaseOptionsFromEnv(env);
+  const database = databaseOptions
+    ? createDatabase(databaseOptions)
     : undefined;
-  const cache = new RedisCache({ url: env.REDIS_URL });
+  const cache = new RedisCache({
+    url: env.REDIS_URL,
+    strictMode: env.REDIS_MODE === "external" || env.REDIS_STRICT_MODE === true,
+    connectTimeout: env.REDIS_CONNECT_TIMEOUT_MS,
+    commandTimeout: env.REDIS_COMMAND_TIMEOUT_MS,
+    ...(env.REDIS_TLS_CA
+      ? { tls: { ca: env.REDIS_TLS_CA.replaceAll("\\n", "\n") } }
+      : {}),
+  });
+  const storage =
+    env.STORAGE_MODE === "off"
+      ? undefined
+      : new S3StorageAdapter({
+          bucket: env.S3_BUCKET!,
+          region: env.S3_REGION,
+          endpoint: env.S3_ENDPOINT,
+          forcePathStyle:
+            env.S3_FORCE_PATH_STYLE ?? env.STORAGE_MODE === "local",
+          publicUrl: env.S3_PUBLIC_URL,
+          publicEndpoint: env.S3_PUBLIC_ENDPOINT,
+          credentials:
+            env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY
+              ? {
+                  accessKeyId: env.S3_ACCESS_KEY_ID,
+                  secretAccessKey: env.S3_SECRET_ACCESS_KEY,
+                  sessionToken: env.S3_SESSION_TOKEN,
+                }
+              : undefined,
+        });
   const sessionStore: SessionStore = database
     ? new PostgresSessionRepository(database.db)
     : new InMemorySessionStore();
@@ -39,6 +70,8 @@ async function start() {
         : new InMemoryPresentationRepository(sessionStore),
     ),
     cache,
+    storage,
+    redisHealthCheck: env.REDIS_URL ? () => cache.checkHealth() : undefined,
     dbHealthCheck: database?.checkDbHealth,
     corsOrigin: env.CORS_ORIGIN,
   });
@@ -49,6 +82,14 @@ async function start() {
   try {
     if (database && !(await database.checkDbHealth()))
       throw new Error("Database unavailable");
+    if (
+      cache.strictMode &&
+      !(await cache.checkHealth(env.REDIS_CONNECT_TIMEOUT_MS))
+    )
+      throw new Error("Redis unavailable");
+    await storage?.ensureBucket({
+      createIfMissing: env.STORAGE_MODE === "local",
+    });
     const address = await server.listen({ port: env.PORT, host: env.HOST });
     console.log(
       `[MeetStack API] Server running at ${address} in ${env.NODE_ENV} mode`,

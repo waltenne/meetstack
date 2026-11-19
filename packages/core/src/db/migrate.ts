@@ -1,11 +1,11 @@
 import { fileURLToPath } from "node:url";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { createDatabase } from "./client.js";
+import { databaseOptionsFromEnv } from "./config.js";
 
-const connectionString = process.env.DATABASE_URL;
-if (!connectionString)
-  throw new Error("DATABASE_URL is required for migrations");
-const database = createDatabase({ connectionString, max: 1 });
+const options = databaseOptionsFromEnv(process.env);
+if (!options) throw new Error("DATABASE_URL is required for migrations");
+const database = createDatabase({ ...options, max: 1 });
 try {
   await migrate(database.db, {
     migrationsFolder: fileURLToPath(new URL("../../drizzle", import.meta.url)),

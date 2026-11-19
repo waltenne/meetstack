@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { Redis } from "ioredis";
-import { RedisCache, cacheKeys } from "../src/cache/redis.js";
+import {
+  RedisCache,
+  cacheKeys,
+  RedisUnavailableError,
+} from "../src/cache/redis.js";
 
 describe("RedisCache memory fallback", () => {
   const caches: RedisCache[] = [];
@@ -71,11 +75,65 @@ describe("RedisCache memory fallback", () => {
     expect(await cache.get(cacheKeys.session("one"))).toBeNull();
     expect(await cache.get(cacheKeys.session("two"))).toBe(2);
   });
+
+  it("fails closed for every distributed operation in strict mode", async () => {
+    const cache = create({ strictMode: true, url: "redis://127.0.0.1:1" });
+    for (const operation of [
+      () => cache.get(cacheKeys.session("one")),
+      () => cache.set(cacheKeys.session("one"), true),
+      () => cache.del(cacheKeys.session("one")),
+      () => cache.invalidatePattern("meetstack:session:*"),
+      () => cache.heartbeat("session", "participant"),
+      () => cache.activeCount("session"),
+      () => cache.rateLimit("ip", 1, 60),
+    ])
+      await expect(operation()).rejects.toBeInstanceOf(RedisUnavailableError);
+    expect(await cache.checkHealth(1)).toBe(false);
+  });
+
+  it("rejects unsafe TLS options and non-Redis URLs", () => {
+    expect(() => create({ strictMode: true })).toThrow();
+    expect(() => create({ url: "https://example.com" })).toThrow();
+    expect(() => create({ url: "rediss://example.com?tls=false" })).toThrow();
+    expect(() =>
+      create({
+        url: "rediss://example.com",
+        tls: { rejectUnauthorized: false },
+      }),
+    ).toThrow();
+  });
 });
 
 describe.skipIf(!process.env.MEETSTACK_TEST_REDIS_URL)(
   "Redis server integration",
   () => {
+    it("shares strict quotas between instances and refuses disconnected fallback", async () => {
+      const clients = [
+        new Redis(process.env.MEETSTACK_TEST_REDIS_URL!, { lazyConnect: true }),
+        new Redis(process.env.MEETSTACK_TEST_REDIS_URL!, { lazyConnect: true }),
+      ];
+      await Promise.all(clients.map((client) => client.connect()));
+      const caches = clients.map(
+        (client) => new RedisCache({ client, strictMode: true }),
+      );
+      const key = `strict-${Date.now()}`;
+      try {
+        expect(await caches[0]!.checkHealth()).toBe(true);
+        const results = await Promise.all(
+          Array.from({ length: 20 }, (_, index) =>
+            caches[index % 2]!.rateLimit(key, 5, 30),
+          ),
+        );
+        expect(results.filter((result) => result.allowed)).toHaveLength(5);
+        clients[0]!.disconnect();
+        await expect(caches[0]!.rateLimit(key, 5, 30)).rejects.toBeInstanceOf(
+          RedisUnavailableError,
+        );
+      } finally {
+        await clients[1]!.del(cacheKeys.rate(key));
+        caches.forEach((cache) => cache.close());
+      }
+    });
     it("shares cache/presence and atomically limits concurrent requests", async () => {
       const client = new Redis(process.env.MEETSTACK_TEST_REDIS_URL!, {
         lazyConnect: true,

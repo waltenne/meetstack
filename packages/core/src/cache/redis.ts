@@ -1,4 +1,33 @@
 import { Redis } from "ioredis";
+import type { ConnectionOptions } from "node:tls";
+import { isIP } from "node:net";
+
+export class RedisUnavailableError extends Error {
+  constructor() {
+    super("Redis unavailable; distributed operation refused");
+  }
+}
+
+export function validateRedisConnectionUrl(
+  value: string,
+  requireTls = false,
+): void {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error("Invalid Redis connection configuration");
+  }
+  if (
+    !["redis:", "rediss:"].includes(url.protocol) ||
+    !value.startsWith(url.protocol) ||
+    url.search ||
+    url.hash
+  )
+    throw new Error("Invalid Redis connection configuration");
+  if (requireTls && url.protocol !== "rediss:")
+    throw new Error("External Redis requires TLS");
+}
 
 const segment = (value: string) =>
   encodeURIComponent(value).replace(/\*/g, "%2A");
@@ -17,6 +46,10 @@ export interface CacheOptions {
   client?: Redis;
   maxMemoryEntries?: number;
   now?: () => number;
+  strictMode?: boolean;
+  tls?: ConnectionOptions;
+  connectTimeout?: number;
+  commandTimeout?: number;
 }
 
 export class RedisCache {
@@ -29,8 +62,18 @@ export class RedisCache {
   private readonly now: () => number;
   private readonly maxMemoryEntries: number;
   private recovery?: Promise<boolean>;
+  readonly strictMode: boolean;
 
   constructor(options: CacheOptions = {}) {
+    this.strictMode = options.strictMode ?? false;
+    if (this.strictMode && !options.url && !options.client)
+      throw new Error("Strict Redis requires a connection");
+    if (options.tls?.rejectUnauthorized === false)
+      throw new Error("Redis requires verified TLS");
+    if (options.url) validateRedisConnectionUrl(options.url);
+    const hostname = options.url
+      ? new URL(options.url).hostname.replace(/^\[|\]$/g, "")
+      : undefined;
     this.now = options.now ?? Date.now;
     this.maxMemoryEntries = options.maxMemoryEntries ?? 10000;
     if (!Number.isInteger(this.maxMemoryEntries) || this.maxMemoryEntries < 1)
@@ -42,8 +85,19 @@ export class RedisCache {
             lazyConnect: true,
             enableOfflineQueue: false,
             maxRetriesPerRequest: 1,
-            connectTimeout: 1000,
-            commandTimeout: 1000,
+            connectTimeout: options.connectTimeout ?? 1000,
+            commandTimeout: options.commandTimeout ?? 1000,
+            ...(options.url.startsWith("rediss:") || options.tls
+              ? {
+                  tls: {
+                    ...(hostname && !isIP(hostname)
+                      ? { servername: hostname }
+                      : {}),
+                    ...options.tls,
+                    rejectUnauthorized: true,
+                  },
+                }
+              : {}),
             retryStrategy: (attempt) => Math.min(attempt * 100, 3000),
           })
         : undefined);
@@ -121,10 +175,14 @@ export class RedisCache {
   }
 
   private async remote<T>(operation: () => Promise<T>): Promise<T | undefined> {
-    if (!(await this.ready())) return undefined;
+    if (!(await this.ready())) {
+      if (this.strictMode) throw new RedisUnavailableError();
+      return undefined;
+    }
     try {
       return await operation();
     } catch {
+      if (this.strictMode) throw new RedisUnavailableError();
       return undefined;
     }
   }
@@ -144,7 +202,7 @@ export class RedisCache {
     const encoded = JSON.stringify(value);
     if (encoded === undefined)
       throw new Error("Cache value must be JSON serializable");
-    this.localSet(key, encoded, ttlSeconds);
+    if (!this.strictMode) this.localSet(key, encoded, ttlSeconds);
     if (
       (await this.remote(() =>
         this.client!.set(key, encoded, "EX", ttlSeconds),
@@ -218,7 +276,7 @@ export class RedisCache {
     );
     if (remoteRate) {
       const [count, ttl] = remoteRate;
-      this.localSet(key, String(count), Math.max(1, ttl));
+      if (!this.strictMode) this.localSet(key, String(count), Math.max(1, ttl));
       return {
         allowed: count <= limit,
         remaining: Math.max(0, limit - count),
@@ -237,6 +295,21 @@ export class RedisCache {
       remaining: Math.max(0, limit - count),
       retryAfterSeconds: ttl,
     };
+  }
+
+  async checkHealth(timeoutMs = 3000): Promise<boolean> {
+    if (!this.client) return false;
+    const deadline = Date.now() + timeoutMs;
+    while (this.client.status !== "ready" && Date.now() < deadline) {
+      if (this.client.status === "end") return false;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    if (this.client.status !== "ready") return false;
+    try {
+      return (await this.client.ping()) === "PONG";
+    } catch {
+      return false;
+    }
   }
 
   close(): void {

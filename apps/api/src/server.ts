@@ -13,6 +13,7 @@ import {
 import {
   RedisCache,
   InMemoryPresentationRepository,
+  type S3StorageAdapter,
 } from "@meetstack/core/server";
 import { LivePresentationService } from "@meetstack/module-live-presentations/server";
 import {
@@ -35,12 +36,21 @@ export interface ServerOptions {
   raffleService?: LiveRaffleService;
   presentationService?: LivePresentationService;
   cache?: RedisCache;
+  storage?: S3StorageAdapter;
+  redisHealthCheck?: () => Promise<boolean>;
+}
+
+declare module "fastify" {
+  interface FastifyInstance {
+    storage: S3StorageAdapter | undefined;
+  }
 }
 
 export function buildServer(options: ServerOptions = {}): FastifyInstance {
   const app = fastify({
     logger: false,
   });
+  app.decorate("storage", options.storage);
 
   const registry = options.registry || defaultModuleRegistry;
   const sessionStore = options.sessionStore ?? new InMemorySessionStore();
@@ -74,6 +84,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
   );
   app.addHook("onClose", async () => {
     cache.close();
+    options.storage?.close();
   });
 
   // Register standard modules if not already present
@@ -102,11 +113,29 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
       databaseStatus = isHealthy ? "healthy" : "unavailable";
     }
 
+    const redisStatus = options.redisHealthCheck
+      ? await options
+          .redisHealthCheck()
+          .then((healthy) => (healthy ? "healthy" : "unavailable"))
+          .catch(() => "unavailable")
+      : "in-memory";
+    const storageStatus = options.storage
+      ? await options.storage
+          .ensureBucket()
+          .then(() => "healthy")
+          .catch(() => "unavailable")
+      : "off";
     return {
-      status: databaseStatus === "unavailable" ? "degraded" : "ok",
+      status: [databaseStatus, redisStatus, storageStatus].includes(
+        "unavailable",
+      )
+        ? "degraded"
+        : "ok",
       service: "meetstack-api",
       version: "0.1.0",
       database: databaseStatus,
+      redis: redisStatus,
+      storage: storageStatus,
       uptime: process.uptime(),
       timestamp: new Date().toISOString(),
     };

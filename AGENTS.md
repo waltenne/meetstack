@@ -172,6 +172,18 @@ Conforme auditoria do catálogo OpenCode e diretriz de modelos 100% gratuitos ($
 ## 7. Comandos do Makefile
 
 ```bash
+# Infraestrutura Híbrida Local-First
+make docker-up               # Sobe todos os serviços locais (PostgreSQL, Redis, RustFS, API, Web)
+make docker-up DATABASE_MODE=external # PostgreSQL gerenciado externo, demais locais
+make docker-up REDIS_MODE=external    # Redis externo (Upstash/Cloud), demais locais
+make docker-up STORAGE_MODE=external  # S3 externo (AWS/R2/B2), demais locais
+make docker-up DATABASE_MODE=external REDIS_MODE=external STORAGE_MODE=external # Todos externos
+make docker-down             # Encerra contêineres preservando volumes persistentes
+make docker-clean-volumes    # Destrutivo: remove volumes com confirmação obrigatória
+make infra-status            # Diagnóstico visual de modos, contêineres e volumes
+make infra-check             # Verificação de conectividade TCP/HTTP ao vivo
+make storage-smoke           # Teste de fumaça real de upload, download e SHA256 no S3/RustFS
+
 # Status da orquestração dos 4 agentes
 make orchestration-status
 

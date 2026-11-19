@@ -7,6 +7,7 @@
 SHELL := /bin/bash
 .PHONY: help install dev lint format format-check typecheck test test-integration test-e2e build check \
         db-generate db-migrate docker-build docker-up docker-down docker-logs docker-smoke \
+        docker-clean-volumes infra-status infra-check storage-smoke \
         tunnel-up tunnel-down tunnel-restart tunnel-logs tunnel-status tunnel-url \
         agents-status agents-list agents-check agents-recover orchestration-test
 
@@ -84,28 +85,62 @@ db-migrate: ## Apply pending database migrations to PostgreSQL
 	pnpm --filter @meetstack/core db:migrate
 
 # ------------------------------------------------------------------------------
-# Docker Containerization
+# Docker Containerization & Local-First Hybrid Infrastructure
 # ------------------------------------------------------------------------------
 
+DATABASE_MODE ?= local
+REDIS_MODE ?= local
+STORAGE_MODE ?= local
 TUNNEL_MODE ?= off
 API_PORT ?= 3002
 WEB_PORT ?= 3000
+S3_PORT ?= 9000
+
+# Compose profiles based on connection modes
+COMPOSE_PROFILES :=
+ifeq ($(DATABASE_MODE),local)
+COMPOSE_PROFILES += --profile local-db
+endif
+ifeq ($(REDIS_MODE),local)
+COMPOSE_PROFILES += --profile local-redis
+endif
+ifeq ($(STORAGE_MODE),local)
+COMPOSE_PROFILES += --profile local-storage
+endif
+ifneq ($(filter quick named,$(TUNNEL_MODE)),)
+COMPOSE_PROFILES += --profile tunnel
+endif
+
+ALL_LOCAL_PROFILES := --profile local-db --profile local-redis --profile local-storage --profile tunnel
 
 docker-build: ## Build multi-stage Docker images for Web and API
 	@echo -e "$(COLOR_INFO)[MeetStack] Building Docker images...$(COLOR_RESET)"
 	docker compose build
 
-docker-up: ## Start containers in background (PostgreSQL, Redis, API, Web; optional tunnel if TUNNEL_MODE=quick|named)
-	@echo -e "$(COLOR_INFO)[MeetStack] Starting Docker compose services with TUNNEL_MODE=$(TUNNEL_MODE)...$(COLOR_RESET)"
-	@if [ "$(TUNNEL_MODE)" = "quick" ] || [ "$(TUNNEL_MODE)" = "named" ]; then \
-		API_PORT=$(API_PORT) WEB_PORT=$(WEB_PORT) TUNNEL_MODE=$(TUNNEL_MODE) docker compose --profile tunnel up -d postgres redis api web tunnel; \
-	else \
-		API_PORT=$(API_PORT) WEB_PORT=$(WEB_PORT) TUNNEL_MODE=off docker compose up -d postgres redis api web; \
-	fi
+docker-up: ## Start containers with independent modes (DATABASE_MODE, REDIS_MODE, STORAGE_MODE, TUNNEL_MODE)
+	@echo -e "$(COLOR_INFO)[MeetStack] Starting Docker services: DATABASE_MODE=$(DATABASE_MODE), REDIS_MODE=$(REDIS_MODE), STORAGE_MODE=$(STORAGE_MODE), TUNNEL_MODE=$(TUNNEL_MODE)...$(COLOR_RESET)"
+	DATABASE_MODE=$(DATABASE_MODE) \
+	REDIS_MODE=$(REDIS_MODE) \
+	STORAGE_MODE=$(STORAGE_MODE) \
+	TUNNEL_MODE=$(TUNNEL_MODE) \
+	API_PORT=$(API_PORT) \
+	WEB_PORT=$(WEB_PORT) \
+	S3_PORT=$(S3_PORT) \
+	docker compose $(COMPOSE_PROFILES) up -d
 
-docker-down: ## Stop and remove all containers and networks
-	@echo -e "$(COLOR_INFO)[MeetStack] Stopping Docker compose services...$(COLOR_RESET)"
-	docker compose --profile tunnel down
+docker-down: ## Stop running containers without deleting persistent volumes
+	@echo -e "$(COLOR_INFO)[MeetStack] Stopping Docker compose services (preserving volumes)...$(COLOR_RESET)"
+	docker compose $(ALL_LOCAL_PROFILES) down
+
+docker-clean-volumes: ## Remove persistent Docker volumes (destructive operation, requires explicit confirmation)
+	@echo -e "$(COLOR_DANGER)[MeetStack] ATENÇÃO: Esta ação removerá os volumes persistentes postgres_data, redis_data e rustfs_data!$(COLOR_RESET)"
+	@read -p "Deseja realmente continuar? (digite 'sim' para confirmar): " CONFIRM; \
+	if [ "$$CONFIRM" = "sim" ]; then \
+		docker compose $(ALL_LOCAL_PROFILES) down -v; \
+		echo -e "$(COLOR_SUCCESS)Volumes persistentes removidos com sucesso.$(COLOR_RESET)"; \
+	else \
+		echo -e "$(COLOR_INFO)Operação cancelada.$(COLOR_RESET)"; \
+	fi
 
 docker-logs: ## Follow logs of all running containers
 	docker compose logs -f
@@ -115,6 +150,15 @@ docker-smoke: ## Perform smoke tests against running API and Web containers
 	@(curl -sf http://localhost:$(API_PORT)/health > /dev/null || curl -sf http://localhost:3000/health > /dev/null) && echo -e "$(COLOR_SUCCESS)✓ API /health is healthy$(COLOR_RESET)" || (echo -e "$(COLOR_DANGER)✗ API /health failed$(COLOR_RESET)" && exit 1)
 	@curl -sf http://localhost:3000/ > /dev/null && echo -e "$(COLOR_SUCCESS)✓ Web root is responding$(COLOR_RESET)" || (echo -e "$(COLOR_DANGER)✗ Web root failed$(COLOR_RESET)" && exit 1)
 	@echo -e "$(COLOR_SUCCESS)[MeetStack] Docker smoke verification complete!$(COLOR_RESET)"
+
+infra-status: ## Display hybrid infrastructure status (connection modes, running containers, volumes)
+	@npx tsx scripts/infra-status.ts
+
+infra-check: ## Verify live TCP and HTTP connectivity to database, redis, storage, and web
+	@npx tsx scripts/infra-check.ts
+
+storage-smoke: ## Run end-to-end S3 Object Storage smoke test (RustFS or external S3)
+	@npx tsx scripts/storage-smoke.ts
 
 # ------------------------------------------------------------------------------
 # Cloudflare Tunnel Management

@@ -108,9 +108,13 @@ O MeetStack disponibiliza tanto comandos `pnpm` via Turborepo quanto automação
 | `make db-generate`          | Gera migrações Drizzle a partir do schema                                       |
 | `make db-migrate`           | Aplica migrações versionadas no PostgreSQL                                      |
 | `make docker-build`         | Constrói as imagens Docker multi-stage (API e Web)                              |
-| `make docker-up`            | Sobe os contêineres em segundo plano (Postgres, Redis, API, Web)                |
+| `make docker-up`            | Sobe contêineres conforme modos (DATABASE_MODE, REDIS_MODE, STORAGE_MODE)       |
+| `make docker-down`          | Encerra todos os contêineres preservando volumes persistentes                   |
+| `make docker-clean-volumes` | Remove volumes persistentes (operação destrutiva com confirmação obrigatória)   |
 | `make docker-smoke`         | Executa testes de fumaça (curl nos endpoints `/health` e `/`)                   |
-| `make docker-down`          | Encerra todos os contêineres e limpa redes locais                               |
+| `make infra-status`         | Exibe a matriz de modos, contêineres Docker e volumes persistentes              |
+| `make infra-check`          | Verifica conectividade TCP/HTTP ao vivo de banco, cache, storage e web          |
+| `make storage-smoke`        | Executa teste de fumaça S3 real com RustFS/S3 (upload, download, SHA256)        |
 | `make tunnel-up`            | Inicia o serviço Cloudflare Tunnel sob profile `tunnel`                         |
 | `make tunnel-url`           | Exibe a URL pública ativa do túnel ou fallback local                            |
 | `make agents-status`        | Exibe a matriz de disponibilidade e tarefas dos 4 agentes cadastrados           |
@@ -142,14 +146,21 @@ O MeetStack disponibiliza tanto comandos `pnpm` via Turborepo quanto automação
 
 ---
 
-## 6. Persistência e Cache
+## 6. Infraestrutura Híbrida Local-First (Persistência, Cache e Storage)
 
+O MeetStack adota uma estratégia **Local-First**, na qual todos os serviços executam localmente via Docker sem necessidade de recursos externos, mas suportando conexão independente e configurável com provedores em nuvem:
+
+- **Modos Independentes:** `DATABASE_MODE` (`local` | `external`), `REDIS_MODE` (`local` | `external`), `STORAGE_MODE` (`local` | `external`) e `TUNNEL_MODE` (`off` | `auto` | `quick` | `named`).
 - **PostgreSQL 16 + Drizzle ORM:** Fonte da verdade para dados duráveis (`sessions`, `presentations`, `raffle_sessions`, `participants`, `draw_history`, `audit_logs`).
   - Sorteios com consistência transacional atômica (`db.transaction`) e locks pessimistas (`FOR UPDATE`).
-  - Prevenção rigorosa de corridas, duplicidade de ganhadores e revelações antecipadas.
-- **Redis 7 + Fallback In-Memory:** Cache transitório de alta velocidade, contagem de presença em tempo real (`meetstack:presence:*`) e rate limiting atômico via Lua (`meetstack:rate:*`).
-  - Fallback gracioso automático em memória caso o Redis esteja indisponível ou não configurado.
-- **Isolamento para Testes:** As implementações in-memory originais permanecem ativas como test doubles para desenvolvimento offline.
+  - Suporte externo com TLS verificado obrigatório para Neon, Supabase e AWS RDS.
+- **Redis 7 + Strict Mode:** Cache transitório de alta velocidade, presença em tempo real (`meetstack:presence:*`) e rate limiting atômico via Lua (`meetstack:rate:*`).
+  - `REDIS_STRICT_MODE`: Bloqueia fallbacks em memória para operações críticas que exijam garantias distribuídas.
+  - Suporte a conexões seguras com Upstash e Redis Cloud via TLS TCP (`rediss://`).
+- **Object Storage S3-Compatible (RustFS 1.0.6 Local / AWS S3 / R2 / B2):**
+  - Instância local single-node via `rustfs/rustfs:1.0.6` com volume persistente `meetstack_rustfs_data`.
+  - Diferenciação entre endpoint interno (`S3_ENDPOINT`) e endpoint público do cliente (`S3_PUBLIC_ENDPOINT`) para emissão de URLs assinadas seguras.
+  - Console administrativo do RustFS protegido e nunca exposto ao Cloudflare Tunnel público.
 
 ---
 

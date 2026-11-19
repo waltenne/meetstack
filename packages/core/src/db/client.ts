@@ -1,17 +1,12 @@
 import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool, type PoolConfig } from "pg";
+import { Pool } from "pg";
+import { resolveDatabaseConfig, type DatabaseOptions } from "./config.js";
 import * as schema from "./schema.js";
 
 export { schema };
 
-export function createDatabase(config: PoolConfig) {
-  const pool = new Pool({
-    max: 10,
-    connectionTimeoutMillis: 3000,
-    idleTimeoutMillis: 30000,
-    statement_timeout: 10000,
-    ...config,
-  });
+export function createDatabase(config: DatabaseOptions) {
+  const pool = new Pool(resolveDatabaseConfig(config));
   pool.on("error", () => undefined);
   const db = drizzle(pool, { schema });
   return {
