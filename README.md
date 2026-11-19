@@ -96,23 +96,28 @@ O MeetStack disponibiliza tanto comandos `pnpm` via Turborepo quanto automação
 
 ### Makefile (Recomendado)
 
-| Alvo                    | Descrição                                                                      |
-| ----------------------- | ------------------------------------------------------------------------------ |
-| `make help`             | Exibe a lista completa de comandos disponíveis com descrições                  |
-| `make install`          | Instala todas as dependências do monorepo com `pnpm`                           |
-| `make dev`              | Inicia os servidores de desenvolvimento (Web na porta 3000, API na porta 3001) |
-| `make check`            | Executa todos os portões de qualidade (format, lint, typecheck e unit tests)   |
-| `make test-integration` | Executa os testes de integração do Core com PostgreSQL e Redis                 |
-| `make test-e2e`         | Executa a suíte de testes E2E com Playwright                                   |
-| `make build`            | Gera o build otimizado de produção                                             |
-| `make db-generate`      | Gera migrações Drizzle a partir do schema                                      |
-| `make db-migrate`       | Aplica migrações versionadas no PostgreSQL                                     |
-| `make docker-build`     | Constrói as imagens Docker multi-stage (API e Web)                             |
-| `make docker-up`        | Sobe os contêineres em segundo plano (Postgres, Redis, API, Web)               |
-| `make docker-smoke`     | Executa testes de fumaça (curl nos endpoints `/health` e `/`)                  |
-| `make docker-down`      | Encerra todos os contêineres e limpa redes locais                              |
-| `make tunnel-up`        | Inicia o serviço Cloudflare Tunnel sob profile `tunnel`                        |
-| `make tunnel-url`       | Exibe a URL pública ativa do túnel ou fallback local                           |
+| Alvo                      | Descrição                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------ |
+| `make help`               | Exibe a lista completa de comandos disponíveis com descrições                        |
+| `make install`            | Instala todas as dependências do monorepo com `pnpm`                                 |
+| `make dev`                | Inicia os servidores de desenvolvimento (Web na porta 3000, API na porta 3001)       |
+| `make check`              | Executa todos os portões de qualidade (format, lint, typecheck e unit tests)         |
+| `make test-integration`   | Executa os testes de integração do Core com PostgreSQL e Redis                       |
+| `make test-e2e`           | Executa a suíte de testes E2E com Playwright                                         |
+| `make build`              | Gera o build otimizado de produção                                                   |
+| `make db-generate`        | Gera migrações Drizzle a partir do schema                                            |
+| `make db-migrate`         | Aplica migrações versionadas no PostgreSQL                                           |
+| `make docker-build`       | Constrói as imagens Docker multi-stage (API e Web)                                   |
+| `make docker-up`          | Sobe os contêineres em segundo plano (Postgres, Redis, API, Web)                     |
+| `make docker-smoke`       | Executa testes de fumaça (curl nos endpoints `/health` e `/`)                        |
+| `make docker-down`        | Encerra todos os contêineres e limpa redes locais                                    |
+| `make tunnel-up`          | Inicia o serviço Cloudflare Tunnel sob profile `tunnel`                              |
+| `make tunnel-url`         | Exibe a URL pública ativa do túnel ou fallback local                                 |
+| `make agents-status`      | Exibe a matriz de disponibilidade e tarefas dos agentes (Antigravity, Codex, Claude) |
+| `make agents-list`        | Lista agentes registrados, papéis, prioridades e modelos                             |
+| `make agents-check`       | Verifica conectividade em tempo real dos agentes e do gateway FreeLLMAPI             |
+| `make agents-recover`     | Reavalia janelas de cooldown e reativa agentes recuperados                           |
+| `make orchestration-test` | Executa os 16 cenários de teste de resiliência e fallback multiagente                |
 
 ### Comandos pnpm
 

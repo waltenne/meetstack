@@ -7,7 +7,8 @@
 SHELL := /bin/bash
 .PHONY: help install dev lint format format-check typecheck test test-integration test-e2e build check \
         db-generate db-migrate docker-build docker-up docker-down docker-logs docker-smoke \
-        tunnel-up tunnel-down tunnel-restart tunnel-logs tunnel-status tunnel-url
+        tunnel-up tunnel-down tunnel-restart tunnel-logs tunnel-status tunnel-url \
+        agents-status agents-list agents-check agents-recover orchestration-test
 
 # Colors for terminal output
 COLOR_RESET   := \033[0m
@@ -153,3 +154,23 @@ tunnel-url: ## Display active Public URL / Tunnel URL
 	else \
 		echo -e "$(COLOR_WARNING)Local mode (TUNNEL_MODE=off): No public URL configured$(COLOR_RESET)"; \
 	fi
+
+# ------------------------------------------------------------------------------
+# Multi-Agent Orchestration & Availability (Antigravity + Codex + Claude)
+# ------------------------------------------------------------------------------
+
+agents-status: ## Display availability status of all registered agents (Antigravity, Codex, Claude)
+	@npx tsx scripts/agents-orchestrator.ts status
+
+agents-list: ## List registered agents and their configured roles/models
+	@npx tsx scripts/agents-orchestrator.ts list
+
+agents-check: ## Verify live connectivity and health across all agents
+	@npx tsx scripts/agents-orchestrator.ts check
+
+agents-recover: ## Re-evaluate agent cooldowns and recovery policies
+	@npx tsx scripts/agents-orchestrator.ts recover
+
+orchestration-test: ## Run 16 test scenarios for availability, fallback, and resilience
+	@echo -e "$(COLOR_INFO)[MeetStack] Running multi-agent orchestration test scenarios...$(COLOR_RESET)"
+	pnpm --filter @meetstack/core test test/orchestration.test.ts

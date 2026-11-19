@@ -85,28 +85,59 @@ Para adicionar uma nova ferramenta (ex: `live-quiz`):
 
 ---
 
-## 5. Diretriz Obrigatória — Coordenação Multiagente via Facade
+## 5. Diretriz Obrigatória — Coordenação Tripartite via Facade (Antigravity + Codex + Claude)
 
-O desenvolvimento do MeetStack utiliza a coordenação multiagente entre **Antigravity** e **Codex** através do **Facade**:
+O desenvolvimento do MeetStack utiliza a coordenação multiagente entre **Antigravity (#a5)**, **Codex (#a4)** e **Claude Code (#a8)** através do **Facade**:
 
-### 5.1. Papéis e Responsabilidades
+### 5.1. Papéis e Especializações
 
-- **Antigravity (Orquestrador & Integrador):**
-  - Inspeciona estado do projeto e planeja incrementos técnicos.
+- **Antigravity (#a5 - Orquestrador & Integrador):**
+  - Inspeciona o estado do projeto e planeja incrementos técnicos.
   - Coordena execução entre agentes pelo Facade (`send_message`, handoffs estruturados).
-  - Implementa Makefile, Docker, docker-compose, validação de runtime e infraestrutura.
-  - Integra código entre componentes, executa suites de validação e consolida documentação/ADRs.
-- **Codex (Engenharia & Implementação):**
-  - Implementa camada de persistência PostgreSQL e Drizzle ORM.
-  - Implementa adaptadores de Redis (cache, presença e rate limiting).
+  - Implementa frontend React, UX, Docker, docker-compose, Makefile e testes E2E do Playwright.
+  - Integra código entre componentes, executa suítes de validação e consolida documentação/ADRs.
+- **Codex (#a4 - Engenharia de Backend & Persistência):**
+  - Implementa camada de persistência PostgreSQL e Drizzle ORM com transações `SELECT ... FOR UPDATE`.
+  - Implementa adaptadores de Redis (cache, presença e rate limiting defensivo).
   - Desenvolve migrations versionadas e repositories transacionais.
   - Escreve testes de integração e concorrência para persistência e cache.
+- **Claude Code (#a8 - Arquitetura, Revisão e Qualidade):**
+  - Análise de conformidade arquitetural e revisão independente de código.
+  - Identificação de riscos de segurança e concorrência.
+  - Implementação de funcionalidades e documentação técnica detalhada.
+  - Testes diagnósticos, identificação de edge cases e auditoria de cobertura.
+  - Roteamento configurado: `freellm-fallback` (via gateway FreeLLMAPI) com esforço `medium`.
 
-### 5.2. Protocolo de Comunicação
+### 5.2. Protocolo de Comunicação e Handoff
 
-1. Inspecionar agentes ativos antes de iniciar tarefas.
+1. Inspecionar agentes ativos antes de iniciar tarefas (`make agents-status`).
 2. Definir escopos independentes com critérios de aceite claros antes de despachar.
 3. Não realizar edições simultâneas conflitantes nos mesmos arquivos.
-4. Diferenciar explicitamente os estados: _Solicitada_, _Recebida_, _Em Execução_, _Entregue_, _Revisada_, _Validada_ e _Bloqueada_.
-5. Handoff obrigatório a cada entrega contendo: agente, escopo, arquivos, decisões, testes, resultados e pendências.
-6. Nunca presuma conclusão sem verificação nos portões de qualidade.
+4. Diferenciar explicitamente os estados: _PENDING_, _ASSIGNED_, _RUNNING_, _REVIEW_, _VALIDATED_, _COMPLETED_, _BLOCKED_, _REASSIGNING_ e _WAITING_FOR_CAPACITY_.
+5. Handoff obrigatório a cada transferência: agente, escopo, arquivos, decisões, testes, resultados parciais e pendências.
+6. Nunca presumir conclusão sem verificação nos portões de qualidade.
+
+---
+
+## 6. Gerenciamento de Disponibilidade e Política de Fallback
+
+**Princípio Fundamental:** Nenhum agente é obrigatório quando estiver sem limite de utilização disponível.
+
+### 6.1. Máquina de Estados de Disponibilidade
+
+- `AVAILABLE`: Agente apto para novas tarefas.
+- `BUSY`: Executando tarefa.
+- `RATE_LIMITED`: Limite temporário atingido (erro 429 / overloaded). Excluído temporariamente durante o cooldown configurado (padrão: 300s ou `Retry-After`).
+- `QUOTA_EXHAUSTED`: Cota esgotada (saldo zero / monthly limit). Suspenso até recarga manual.
+- `AUTH_ERROR`: Erro 401 / credencial inválida. Suspenso preventivamente.
+- `OFFLINE`: Processo ou conexão indisponível.
+- `DEGRADED`: Falhas transitórias (gerenciado por circuit breaker de 3 falhas).
+- `DISABLED`: Desativado manualmente na configuração.
+
+### 6.2. Regras de Escalonamento e Segurança
+
+- **3 agentes disponíveis:** Distribuição tripartite orientada a especialização.
+- **2 agentes disponíveis:** Redistribuição automática das tarefas entre os dois ativos.
+- **1 agente disponível:** Execução sequencial com gates automatizados. **Auto-revisão é proibida:** tarefas com `requiresIndependentReview: true` são bloqueadas em `WAITING_FOR_CAPACITY` até revisão independente.
+- **0 agentes disponíveis:** Suspensão imediata, persistência de checkpoints em disco e notificação.
+- **Custos:** É terminantemente proibido ativar fallbacks pagos automáticos, compras de créditos ou recargas sem autorização explícita (`allow_unapproved_paid_fallback: false`).

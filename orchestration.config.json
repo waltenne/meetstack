@@ -1,0 +1,54 @@
+{
+  "$schema": "./packages/core/src/orchestration/schema.json",
+  "provider": "facade",
+  "dynamic_assignment": true,
+  "agents": {
+    "antigravity": {
+      "enabled": true,
+      "priority": 1,
+      "role": "orchestrator",
+      "agentId": "#a5",
+      "name": "Strut",
+      "cli": "agy"
+    },
+    "codex": {
+      "enabled": true,
+      "priority": 2,
+      "role": "backend_database_security",
+      "agentId": "#a4",
+      "name": "Nickel",
+      "cli": "codex"
+    },
+    "claude": {
+      "enabled": true,
+      "priority": 3,
+      "role": "architecture_review_docs",
+      "agentId": "#a8",
+      "name": "Rover",
+      "cli": "claude",
+      "model": "freellm-fallback",
+      "effort": "medium"
+    }
+  },
+  "availability": {
+    "skip_exhausted_agents": true,
+    "retry_after_cooldown": true,
+    "respect_provider_retry_after": true,
+    "cooldown_seconds": 300,
+    "max_retries": 3,
+    "circuit_breaker": {
+      "failure_threshold": 3,
+      "reset_timeout_seconds": 300
+    }
+  },
+  "fallback": {
+    "enabled": true,
+    "preserve_checkpoints": true,
+    "allow_single_agent_execution": true,
+    "require_independent_review_for_critical_changes": true
+  },
+  "costs": {
+    "allow_unapproved_paid_fallback": false,
+    "allow_automatic_topup": false
+  }
+}
