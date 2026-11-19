@@ -30,7 +30,7 @@ Este documento estabelece as regras e restrições obrigatórias para agentes de
 4. **Persistência Sem Dependência Obrigatória Local:**
    - O projeto deve rodar, compilar e passar em todos os testes sem exigir contêineres Docker, instâncias locais de PostgreSQL ou Redis rodando na máquina.
    - Sempre forneça implementações em memória (_in-memory_) como fallbacks padrão para testes e desenvolvimento offline.
-   - Conexões com banco ou Redis devem ser opcionais e parametrizadas via variáveis de ambiente (`DATABASE_URL`, `UPSTASH_REDIS_REST_URL`).
+   - Conexões com banco ou Redis devem ser opcionais e parametrizadas via variáveis de ambiente (`DATABASE_URL`, `REDIS_URL`).
 
 ---
 

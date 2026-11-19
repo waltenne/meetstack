@@ -150,7 +150,8 @@ O MeetStack disponibiliza tanto comandos `pnpm` via Turborepo quanto automação
 
 O MeetStack adota uma estratégia **Local-First**, na qual todos os serviços executam localmente via Docker sem necessidade de recursos externos, mas suportando conexão independente e configurável com provedores em nuvem:
 
-- **Modos Independentes:** `DATABASE_MODE` (`local` | `external`), `REDIS_MODE` (`local` | `external`), `STORAGE_MODE` (`local` | `external`) e `TUNNEL_MODE` (`off` | `auto` | `quick` | `named`).
+- **Modos Independentes:** `DATABASE_MODE` (`local` | `external`), `REDIS_MODE` (`local` | `external`), `STORAGE_MODE` (`off` | `local` | `external`) e `TUNNEL_MODE` (`off` | `auto` | `quick` | `named`).
+  - Padrões sem configuração: `DATABASE_MODE=local`, `REDIS_MODE=local`, `STORAGE_MODE=off` e `TUNNEL_MODE=off`. Com `STORAGE_MODE=off` nenhum bucket ou credencial S3 é exigido e o endpoint `/health` reporta `storage: "off"`; `local` e `external` passam a validar bucket, endpoint e o par de credenciais.
 - **PostgreSQL 16 + Drizzle ORM:** Fonte da verdade para dados duráveis (`sessions`, `presentations`, `raffle_sessions`, `participants`, `draw_history`, `audit_logs`).
   - Sorteios com consistência transacional atômica (`db.transaction`) e locks pessimistas (`FOR UPDATE`).
   - Suporte externo com TLS verificado obrigatório para Neon, Supabase e AWS RDS.
@@ -193,7 +194,8 @@ O desenvolvimento do MeetStack segue um fluxo coordenado entre quatro agentes de
 Com a API iniciada (`pnpm --filter @meetstack/api dev` ou `pnpm dev`):
 
 - **Healthcheck:** `GET http://localhost:3001/health`
-  - Retorna `200 OK` com uptime, versão e timestamp.
+  - Retorna sempre `200 OK`, com `service`, `version`, `uptime`, `timestamp` e o estado de cada dependência em `database`, `redis` e `storage`.
+  - Cada dependência reporta `healthy`, `unavailable`, `in-memory` (fallback local) ou `off` (storage desabilitado). Se qualquer uma estiver `unavailable`, o campo `status` vira `degraded`; caso contrário, permanece `ok`. Detalhes de provedor, hosts e credenciais não são expostos.
 - **Catálogo de Ferramentas:** `GET http://localhost:3001/api/tools`
   - Lista todas as ferramentas ativas registradas no `ModuleRegistry`.
 - **Detalhes da Ferramenta:** `GET http://localhost:3001/api/tools/:id`
