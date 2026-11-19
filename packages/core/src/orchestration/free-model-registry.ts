@@ -1,7 +1,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { FreeModelMetadata, ModelPricing } from "./types.js";
+import { FreeModelMetadata } from "./types.js";
 
 export interface ModelEvaluationResult {
   modelId: string;
@@ -56,9 +56,10 @@ export class FreeModelRegistry {
 
   public loadFromCatalog(): void {
     this.lastChecked = new Date().toISOString();
+    this.seedDefaultFallbackModels();
+
     try {
       if (!fs.existsSync(this.catalogPath)) {
-        this.seedDefaultFallbackModels();
         return;
       }
 
@@ -73,8 +74,10 @@ export class FreeModelRegistry {
           providerData.models,
         )) {
           const fullId = `${providerId}/${rawModelId}`;
-          const pricing: ModelPricing | undefined = rawModel.cost
-            ? {
+          const existing = this.models.get(fullId);
+          if (existing) {
+            if (rawModel.cost) {
+              existing.cost = {
                 input: Number(rawModel.cost.input),
                 output: Number(rawModel.cost.output),
                 cache_read: rawModel.cost.cache_read
@@ -83,35 +86,47 @@ export class FreeModelRegistry {
                 cache_write: rawModel.cost.cache_write
                   ? Number(rawModel.cost.cache_write)
                   : undefined,
-              }
-            : undefined;
-
-          this.models.set(fullId, {
-            id: fullId,
-            name: rawModel.name || rawModelId,
-            provider: providerId,
-            status:
-              rawModel.status === "deprecated"
-                ? "deprecated"
-                : rawModel.status === "locked"
-                  ? "locked"
-                  : "active",
-            cost: pricing,
-            tool_call: Boolean(rawModel.tool_call),
-            contextLimit: rawModel.limit?.context,
-            outputLimit: rawModel.limit?.output,
-            lastChecked: this.lastChecked,
-            failureCount: 0,
-          });
+              };
+            }
+            if (rawModel.status) {
+              existing.status =
+                rawModel.status === "deprecated"
+                  ? "deprecated"
+                  : rawModel.status === "locked"
+                    ? "locked"
+                    : "active";
+            }
+            if (rawModel.limit) {
+              existing.contextLimit =
+                rawModel.limit.context ?? existing.contextLimit;
+              existing.outputLimit =
+                rawModel.limit.output ?? existing.outputLimit;
+            }
+            if (typeof rawModel.tool_call === "boolean") {
+              existing.tool_call = rawModel.tool_call;
+            }
+          }
         }
       }
     } catch {
-      this.seedDefaultFallbackModels();
+      // Falha ao ler catálogo preserva modelos padrão pré-carregados
     }
   }
 
   private seedDefaultFallbackModels(): void {
     const knownModels: FreeModelMetadata[] = [
+      {
+        id: "opencode/beam-free",
+        name: "Beam Free",
+        provider: "opencode",
+        status: "active",
+        cost: { input: 0, output: 0, cache_read: 0 },
+        tool_call: true,
+        contextLimit: 200000,
+        outputLimit: 128000,
+        lastChecked: this.lastChecked,
+        failureCount: 0,
+      },
       {
         id: "opencode/big-pickle",
         name: "Big Pickle",
@@ -125,32 +140,32 @@ export class FreeModelRegistry {
         failureCount: 0,
       },
       {
-        id: "opencode/nemotron-3-super-free",
-        name: "Nemotron 3 Super Free",
+        id: "opencode/deepseek-v4.1-flash-free",
+        name: "DeepSeek V4.1 Flash Free",
         provider: "opencode",
         status: "active",
         cost: { input: 0, output: 0, cache_read: 0 },
         tool_call: true,
-        contextLimit: 204800,
-        outputLimit: 128000,
+        contextLimit: 160000,
+        outputLimit: 64000,
         lastChecked: this.lastChecked,
         failureCount: 0,
       },
       {
-        id: "opencode/minimax-m2.5-free",
-        name: "MiniMax M2.5 Free",
+        id: "opencode/flint-40b-free",
+        name: "Flint 40B Free",
         provider: "opencode",
         status: "active",
         cost: { input: 0, output: 0, cache_read: 0 },
         tool_call: true,
-        contextLimit: 204800,
-        outputLimit: 131072,
+        contextLimit: 131072,
+        outputLimit: 32000,
         lastChecked: this.lastChecked,
         failureCount: 0,
       },
       {
-        id: "opencode/hy3-preview-free",
-        name: "Hy3 preview Free",
+        id: "opencode/hy4-flash-free",
+        name: "Hy4 flash Free",
         provider: "opencode",
         status: "active",
         cost: { input: 0, output: 0, cache_read: 0 },
@@ -161,14 +176,98 @@ export class FreeModelRegistry {
         failureCount: 0,
       },
       {
-        id: "opencode/gpt-5-nano",
-        name: "GPT-5 Nano",
+        id: "opencode/iceman-free",
+        name: "Iceman Free",
         provider: "opencode",
         status: "active",
         cost: { input: 0, output: 0, cache_read: 0 },
         tool_call: true,
-        contextLimit: 400000,
+        contextLimit: 128000,
+        outputLimit: 32000,
+        lastChecked: this.lastChecked,
+        failureCount: 0,
+      },
+      {
+        id: "opencode/inkling-2-small-free",
+        name: "Inkling 2 Small Free",
+        provider: "opencode",
+        status: "active",
+        cost: { input: 0, output: 0, cache_read: 0, cache_write: 0 },
+        tool_call: true,
+        contextLimit: 131072,
+        outputLimit: 32000,
+        lastChecked: this.lastChecked,
+        failureCount: 0,
+      },
+      {
+        id: "opencode/longcat-2.5-free",
+        name: "LongCat 2.5 Free",
+        provider: "opencode",
+        status: "active",
+        cost: { input: 0, output: 0, cache_read: 0 },
+        tool_call: true,
+        contextLimit: 256000,
+        outputLimit: 64000,
+        lastChecked: this.lastChecked,
+        failureCount: 0,
+      },
+      {
+        id: "opencode/mimo-v2.6-flash-free",
+        name: "MiMo-V2.6-Flash Free",
+        provider: "opencode",
+        status: "active",
+        cost: { input: 0, output: 0, cache_read: 0 },
+        tool_call: true,
+        contextLimit: 204800,
+        outputLimit: 64000,
+        lastChecked: this.lastChecked,
+        failureCount: 0,
+      },
+      {
+        id: "opencode/nemotron-3.5-lightning-free",
+        name: "Nemotron 3.5 Lightning Free",
+        provider: "opencode",
+        status: "active",
+        cost: { input: 0, output: 0, cache_read: 0 },
+        tool_call: true,
+        contextLimit: 204800,
         outputLimit: 128000,
+        lastChecked: this.lastChecked,
+        failureCount: 0,
+      },
+      {
+        id: "opencode/nemotron-3.5-super-vl-free",
+        name: "Nemotron 3.5 Super VL Free",
+        provider: "opencode",
+        status: "active",
+        cost: { input: 0, output: 0, cache_read: 0 },
+        tool_call: true,
+        contextLimit: 204800,
+        outputLimit: 128000,
+        lastChecked: this.lastChecked,
+        failureCount: 0,
+      },
+      {
+        id: "opencode/tidepool-alpha-free",
+        name: "Tidepool Alpha Free",
+        provider: "opencode",
+        status: "active",
+        cost: { input: 0, output: 0, cache_read: 0 },
+        tool_call: true,
+        contextLimit: 131072,
+        outputLimit: 32000,
+        lastChecked: this.lastChecked,
+        failureCount: 0,
+      },
+      {
+        id: "opencode/grok-build-0.1",
+        name: "Grok Build 0.1",
+        provider: "opencode",
+        status: "active",
+        cost: { input: 1.0, output: 2.0, cache_read: 0.2 },
+        tool_call: true,
+        contextLimit: 128000,
+        outputLimit: 32000,
         lastChecked: this.lastChecked,
         failureCount: 0,
       },
@@ -277,10 +376,19 @@ export class FreeModelRegistry {
     ModelEvaluationResult
   > {
     const candidates = [
+      "opencode/beam-free",
+      "opencode/big-pickle",
       "opencode/deepseek-v4.1-flash-free",
+      "opencode/flint-40b-free",
+      "opencode/grok-build-0.1",
+      "opencode/hy4-flash-free",
+      "opencode/iceman-free",
+      "opencode/inkling-2-small-free",
+      "opencode/longcat-2.5-free",
       "opencode/mimo-v2.6-flash-free",
       "opencode/nemotron-3.5-lightning-free",
-      "opencode/big-pickle",
+      "opencode/nemotron-3.5-super-vl-free",
+      "opencode/tidepool-alpha-free",
     ];
 
     const results: Record<string, ModelEvaluationResult> = {};

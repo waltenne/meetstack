@@ -137,16 +137,28 @@ Um modelo somente pode ser selecionado pelo OpenCode se atender simultaneamente 
 4. Suporte a tool calling (`tool_call: true`).
 5. Status ativo (`status !== "deprecated" && status !== "locked"`).
 
-### 6.2. Modelos Aprovados e Rejeitados
+### 6.2. Modelos Aprovados e Rejeitados (Catálogo Oficial FREE_ONLY)
 
-- `opencode/big-pickle`: **APROVADO** (Zero cost, tool calls habilitadas, contexto 200k).
-- `opencode/gpt-5-nano`: **APROVADO** (Zero cost, contexto 400k).
-- `opencode/hy3-preview-free`: **APROVADO** (Zero cost, contexto 256k).
-- `opencode/minimax-m2.5-free`: **APROVADO** (Zero cost, contexto 204.8k).
-- `opencode/nemotron-3-super-free`: **APROVADO** (Zero cost, contexto 204.8k).
-- `opencode/deepseek-v4.1-flash-free`: **REJEITADO** (Inexistente no catálogo oficial ativo).
-- `opencode/mimo-v2.6-flash-free`: **REJEITADO** (Inexistente / descontinuado no catálogo oficial).
-- `opencode/nemotron-3.5-lightning-free`: **REJEITADO** (Inexistente na versão lightning).
+Conforme auditoria do catálogo OpenCode e diretriz de modelos 100% gratuitos ($0.00 de custo e tool calling habilitado):
+
+**Modelos Aprovados (12 modelos 100% gratuitos elegíveis):**
+
+1. `opencode/beam-free`: **APROVADO** (Beam Free | $0.00 in / $0.00 out | Contexto: 200k).
+2. `opencode/big-pickle`: **APROVADO** (Big Pickle | $0.00 in / $0.00 out | Contexto: 200k).
+3. `opencode/deepseek-v4.1-flash-free`: **APROVADO** (DeepSeek V4.1 Flash Free | $0.00 in / $0.00 out | Contexto: 160k).
+4. `opencode/flint-40b-free`: **APROVADO** (Flint 40B Free | $0.00 in / $0.00 out | Contexto: 131k).
+5. `opencode/hy4-flash-free`: **APROVADO** (Hy4 flash Free | $0.00 in / $0.00 out | Contexto: 256k).
+6. `opencode/iceman-free`: **APROVADO** (Iceman Free | $0.00 in / $0.00 out | Contexto: 128k).
+7. `opencode/inkling-2-small-free`: **APROVADO** (Inkling 2 Small Free | $0.00 in / $0.00 out | Contexto: 131k).
+8. `opencode/longcat-2.5-free`: **APROVADO** (LongCat 2.5 Free | $0.00 in / $0.00 out | Contexto: 256k).
+9. `opencode/mimo-v2.6-flash-free`: **APROVADO** (MiMo-V2.6-Flash Free | $0.00 in / $0.00 out | Contexto: 204.8k).
+10. `opencode/nemotron-3.5-lightning-free`: **APROVADO** (Nemotron 3.5 Lightning Free | $0.00 in / $0.00 out | Contexto: 204.8k).
+11. `opencode/nemotron-3.5-super-vl-free`: **APROVADO** (Nemotron 3.5 Super VL Free | $0.00 in / $0.00 out | Contexto: 204.8k).
+12. `opencode/tidepool-alpha-free`: **APROVADO** (Tidepool Alpha Free | $0.00 in / $0.00 out | Contexto: 131k).
+
+**Modelos Rejeitados por Custo:**
+
+- `opencode/grok-build-0.1`: **REJEITADO** (Custo $1.00 in / $2.00 out / $0.20 cache — proibido pela política FREE_ONLY).
 
 ### 6.3. Rotação e Suspensão
 

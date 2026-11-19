@@ -25,16 +25,21 @@ We have extended `@meetstack/core` with a dedicated free-model governance engine
      - Rejects deprecated or locked models (`status !== "deprecated" && status !== "locked"`).
      - Requires tool-calling capabilities (`tool_call: true`).
      - Restricts models to authorized free providers (`allowed_providers: ["opencode"]`).
-   - Evaluates initial candidates:
-     - `opencode/big-pickle`: **APPROVED** ($0.00 in/out, active, tools enabled).
-     - `opencode/deepseek-v4.1-flash-free`: **REJECTED** (absent from current active catalog).
-     - `opencode/mimo-v2.6-flash-free`: **REJECTED** (absent / deprecated in current catalog).
-     - `opencode/nemotron-3.5-lightning-free`: **REJECTED** (lightning version absent; super version available).
-   - Additional free models approved dynamically:
-     - `opencode/gpt-5-nano` (Context: 400,000 tokens)
-     - `opencode/hy3-preview-free` (Context: 256,000 tokens)
-     - `opencode/minimax-m2.5-free` (Context: 204,800 tokens)
-     - `opencode/nemotron-3-super-free` (Context: 204,800 tokens)
+   - Approved Free Models (12 verified $0.00 zero-cost models):
+     - `opencode/beam-free` (Beam Free)
+     - `opencode/big-pickle` (Big Pickle)
+     - `opencode/deepseek-v4.1-flash-free` (DeepSeek V4.1 Flash Free)
+     - `opencode/flint-40b-free` (Flint 40B Free)
+     - `opencode/hy4-flash-free` (Hy4 flash Free)
+     - `opencode/iceman-free` (Iceman Free)
+     - `opencode/inkling-2-small-free` (Inkling 2 Small Free)
+     - `opencode/longcat-2.5-free` (LongCat 2.5 Free)
+     - `opencode/mimo-v2.6-flash-free` (MiMo-V2.6-Flash Free)
+     - `opencode/nemotron-3.5-lightning-free` (Nemotron 3.5 Lightning Free)
+     - `opencode/nemotron-3.5-super-vl-free` (Nemotron 3.5 Super VL Free)
+     - `opencode/tidepool-alpha-free` (Tidepool Alpha Free)
+   - Explicitly Rejected Paid Models:
+     - `opencode/grok-build-0.1`: **REJECTED** ($1.00 input, $2.00 output, $0.20 cache read).
 
 2. **`FreeModelScheduler`**:
    - Implements ordered rotation (`ordered_fallback`) among eligible free models.

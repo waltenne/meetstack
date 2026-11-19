@@ -106,6 +106,9 @@ async function main() {
   } else {
     console.log("Usage: node facade-helper.cjs [send|read-screen|list] [args...]");
   }
+  setTimeout(() => {
+    process.exit(0);
+  }, 500);
 }
 
 main().catch(err => {

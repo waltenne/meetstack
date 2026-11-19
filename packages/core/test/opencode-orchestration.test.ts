@@ -509,4 +509,50 @@ describe("OpenCode Free Multi-Model Orchestration & Fallback (Prompt 05)", () =>
     expect(result.assigned).toBe(true);
     expect(result.agent).not.toBe("opencode");
   });
+
+  // 21. Catálogo oficial de 12 modelos 100% gratuitos (Prompt 05 Free Beam update)
+  it("Cenário 21: Catálogo oficial de 12 modelos gratuitos autorizados com custo $0.00", () => {
+    const defaultRegistry = new FreeModelRegistry();
+    const freeModels = defaultRegistry.discoverFreeModels();
+
+    expect(freeModels.length).toBe(12);
+
+    const expectedModelIds = [
+      "opencode/beam-free",
+      "opencode/big-pickle",
+      "opencode/deepseek-v4.1-flash-free",
+      "opencode/flint-40b-free",
+      "opencode/hy4-flash-free",
+      "opencode/iceman-free",
+      "opencode/inkling-2-small-free",
+      "opencode/longcat-2.5-free",
+      "opencode/mimo-v2.6-flash-free",
+      "opencode/nemotron-3.5-lightning-free",
+      "opencode/nemotron-3.5-super-vl-free",
+      "opencode/tidepool-alpha-free",
+    ];
+
+    for (const id of expectedModelIds) {
+      const evalRes = defaultRegistry.evaluateModel(id);
+      expect(evalRes.eligible).toBe(true);
+      expect(evalRes.model?.cost?.input).toBe(0);
+      expect(evalRes.model?.cost?.output).toBe(0);
+      expect(evalRes.model?.tool_call).toBe(true);
+    }
+  });
+
+  // 22. Rejeição explícita do modelo pago grok-build-0.1
+  it("Cenário 22: Rejeição estrita de grok-build-0.1 devido a custo diferente de zero", () => {
+    const defaultRegistry = new FreeModelRegistry();
+    const evalRes = defaultRegistry.evaluateModel("opencode/grok-build-0.1");
+
+    expect(evalRes.eligible).toBe(false);
+    expect(evalRes.reason).toContain("Modelo pago");
+    expect(evalRes.reason).toContain("maior que zero");
+
+    const freeModels = defaultRegistry.discoverFreeModels();
+    expect(freeModels.some((m) => m.id === "opencode/grok-build-0.1")).toBe(
+      false,
+    );
+  });
 });
