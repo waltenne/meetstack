@@ -25,19 +25,20 @@ export function RemoteControlView({
   const [token, setToken] = useState<string>(() => {
     if (initialToken) return initialToken;
     if (typeof window !== "undefined") {
-      const urlParams = new URLSearchParams(window.location.search);
-      const urlToken = urlParams.get("token");
-      if (urlToken) return urlToken;
-
       const saved = localStorage.getItem("meetstack_active_session");
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          if (parsed.code === sessionCode) return parsed.hostToken;
+          if (parsed.code === sessionCode && parsed.hostToken)
+            return parsed.hostToken;
         } catch {
           // ignore
         }
       }
+      // Fallback for direct runner navigation
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlToken = urlParams.get("token");
+      if (urlToken) return urlToken;
     }
     return "";
   });

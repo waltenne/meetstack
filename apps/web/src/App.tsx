@@ -92,20 +92,10 @@ export function App() {
           } else if (session.toolId === "live-raffle") {
             setStageMode("raffle");
           }
-        } else {
-          // Fallback check
+        } else if (res.status === 404) {
           fetch(`/api/presentations/${sessionCode}/public`)
             .then((r) => {
               if (r.ok) setStageMode("presentation");
-              else {
-                fetch(`/api/presentations/sessions/${sessionCode}/public`)
-                  .then((r2) => {
-                    if (r2.ok) setStageMode("presentation");
-                    else if (!sessionCode.startsWith("PRES"))
-                      setStageMode("raffle");
-                  })
-                  .catch(() => {});
-              }
             })
             .catch(() => {});
         }
@@ -179,32 +169,6 @@ export function App() {
   if (isStandaloneStage && sessionCode) {
     return (
       <StageLayout>
-        {/* Discrete mode switcher pill for test/drill environments */}
-        <div className="absolute top-3 right-3 z-50 opacity-30 hover:opacity-100 transition-opacity flex gap-1 bg-black/70 backdrop-blur-md p-1 rounded-xl text-[10px] border border-slate-800">
-          <button
-            type="button"
-            onClick={() => setStageMode("presentation")}
-            className={`px-2 py-0.5 rounded-lg transition-colors ${
-              stageMode === "presentation"
-                ? "bg-cyan-600 text-white font-semibold"
-                : "text-slate-400 hover:text-white"
-            }`}
-          >
-            Apresentação
-          </button>
-          <button
-            type="button"
-            onClick={() => setStageMode("raffle")}
-            className={`px-2 py-0.5 rounded-lg transition-colors ${
-              stageMode === "raffle"
-                ? "bg-purple-600 text-white font-semibold"
-                : "text-slate-400 hover:text-white"
-            }`}
-          >
-            Sorteio
-          </button>
-        </div>
-
         {stageMode === "presentation" ? (
           <StageView sessionCode={sessionCode} />
         ) : (
@@ -216,6 +180,31 @@ export function App() {
 
   // 2. Dedicated Remote Control Layout (/remote/:code)
   if (isRemoteRoute && sessionCode) {
+    if (stageMode === "raffle") {
+      return (
+        <RemoteLayout>
+          <div className="min-h-screen flex items-center justify-center p-4">
+            <div className="max-w-md w-full p-6 rounded-2xl bg-card border border-border text-center space-y-3">
+              <h2 className="text-base font-bold text-foreground">
+                Acesso Não Permitido
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                O controle remoto está disponível exclusivamente para
+                apresentações de slides (Live Presentations). A sessão{" "}
+                {sessionCode} é do tipo Live Raffle.
+              </p>
+              <a
+                href={`/session/${sessionCode}`}
+                className="inline-block mt-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
+              >
+                Ir para a Tela de Participação
+              </a>
+            </div>
+          </div>
+        </RemoteLayout>
+      );
+    }
+
     return (
       <RemoteLayout>
         <RemoteControlView sessionCode={sessionCode} />

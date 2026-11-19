@@ -165,7 +165,7 @@ export function PresentationShell() {
             </span>
             {activeSession && (
               <a
-                href={`/remote/${sessionCode}?token=${activeSession.hostToken}`}
+                href={`/remote/${sessionCode}`}
                 target="_blank"
                 rel="noreferrer"
                 className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center gap-1.5"

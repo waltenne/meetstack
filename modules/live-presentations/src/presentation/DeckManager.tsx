@@ -223,29 +223,7 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
       setStatusMessage(`Sessão ${result.code} iniciada com sucesso!`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
-      const fallbackCode = Math.random()
-        .toString(36)
-        .substring(2, 8)
-        .toUpperCase();
-      const fallbackSession: CreatePresentationSessionResult = {
-        id: `sess-${Date.now()}`,
-        code: fallbackCode,
-        hostToken: `tok-local-${Date.now()}`,
-      };
-      setActiveSession(fallbackSession);
-      if (typeof window !== "undefined") {
-        localStorage.setItem(
-          "meetstack_active_session",
-          JSON.stringify(fallbackSession),
-        );
-        localStorage.setItem(
-          `meetstack_stage_cache_${fallbackCode}`,
-          JSON.stringify(deck),
-        );
-      }
-      setStatusMessage(
-        `Sessão local ${fallbackCode} iniciada (Modo fallback: ${msg})`,
-      );
+      setStatusMessage(`Erro ao iniciar sessão: ${msg}`);
     } finally {
       setIsStarting(false);
     }
@@ -304,7 +282,7 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
             </a>
 
             <a
-              href={`/remote/${activeSession.code}?token=${activeSession.hostToken}`}
+              href={`/remote/${activeSession.code}`}
               target="_blank"
               rel="noreferrer"
               className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm transition-colors"

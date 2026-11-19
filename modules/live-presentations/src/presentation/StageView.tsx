@@ -177,6 +177,15 @@ export function StageView({ sessionCode }: StageViewProps) {
             });
           }
         }
+
+        try {
+          const publicDeck = await presentationApi.getPublicDeck(sessionCode);
+          if (isMounted && publicDeck && publicDeck.slides?.length > 0) {
+            setDeck(publicDeck);
+          }
+        } catch {
+          // preserve snapshot if getPublicDeck is unavailable
+        }
       } catch (err) {
         console.warn(
           "Telão offline ou servidor inacessível. Usando cache local.",
