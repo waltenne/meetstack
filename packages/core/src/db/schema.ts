@@ -67,6 +67,47 @@ export const presentationDecks = pgTable("presentation_decks", {
     .defaultNow(),
 });
 
+export const storageFiles = pgTable(
+  "storage_files",
+  {
+    id: uuid("id").primaryKey(),
+    tool: text("tool").notNull(),
+    sessionCode: char("session_code", { length: 6 })
+      .notNull()
+      .references(() => sessions.code, { onDelete: "restrict" }),
+    ownerTokenHash: text("owner_token_hash").notNull(),
+    key: text("key").notNull().unique(),
+    filename: text("filename").notNull(),
+    contentType: text("content_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    sha256: char("sha256", { length: 64 }).notNull(),
+    status: text("status", { enum: ["uploaded", "deleted"] })
+      .notNull()
+      .default("uploaded"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("storage_files_session_idx").on(table.sessionCode, table.id),
+    check(
+      "storage_files_status_valid",
+      sql`${table.status} IN ('uploaded', 'deleted')`,
+    ),
+    check(
+      "storage_files_size_valid",
+      sql`${table.sizeBytes} > 0 AND ${table.sizeBytes} <= 15728640`,
+    ),
+    check(
+      "storage_files_hash_valid",
+      sql`${table.sha256} ~ '^[a-f0-9]{64}$' AND ${table.ownerTokenHash} ~ '^[a-f0-9]{64}$'`,
+    ),
+  ],
+);
+
 export const presentations = pgTable(
   "presentations",
   {
@@ -111,6 +152,7 @@ export const raffleSessions = pgTable(
       .unique()
       .references(() => sessions.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
+    prizeImageUrl: text("prize_image_url"),
     state: raffleState("state").notNull().default("idle"),
     hostTokenHash: text("host_token_hash"),
     registrationsOpen: boolean("registrations_open").notNull().default(true),

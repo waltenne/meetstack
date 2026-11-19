@@ -26,6 +26,7 @@ export const SlideContentSchema = z.object({
   visualType: SlideVisualTypeSchema.default("markdown"),
   codeLanguage: z.string().optional(),
   imageUrl: z.string().optional(),
+  imageFileId: z.string().uuid().optional(),
   durationSeconds: z.number().int().positive().optional(),
   steps: z.array(SlideStepSchema).default([]),
 });

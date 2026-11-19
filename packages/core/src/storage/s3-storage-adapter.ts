@@ -2,6 +2,7 @@ import { Readable } from "node:stream";
 import {
   S3Client,
   HeadBucketCommand,
+  HeadObjectCommand,
   CreateBucketCommand,
   GetObjectCommand,
   DeleteObjectCommand,
@@ -164,6 +165,42 @@ export class S3StorageAdapter {
     try {
       await this.client.send(
         new DeleteObjectCommand({ Bucket: this.options.bucket, Key: key }),
+      );
+    } catch {
+      throw new StorageUnavailableError();
+    }
+  }
+
+  async exists(key: string): Promise<boolean> {
+    this.key(key);
+    try {
+      await this.client.send(
+        new HeadObjectCommand({ Bucket: this.options.bucket, Key: key }),
+      );
+      return true;
+    } catch (error) {
+      if (
+        (error as { $metadata?: { httpStatusCode?: number } }).$metadata
+          ?.httpStatusCode === 404
+      )
+        return false;
+      throw new StorageUnavailableError();
+    }
+  }
+
+  async getSignedDownloadUrl(
+    key: string,
+    expiresIn = 3600,
+  ): Promise<string | undefined> {
+    this.key(key);
+    if (!Number.isInteger(expiresIn) || expiresIn < 1 || expiresIn > 604800)
+      throw new Error("Invalid signed URL lifetime");
+    if (this.options.endpoint && !this.options.publicEndpoint) return undefined;
+    try {
+      return await getSignedUrl(
+        this.signingClient,
+        new GetObjectCommand({ Bucket: this.options.bucket, Key: key }),
+        { expiresIn },
       );
     } catch {
       throw new StorageUnavailableError();

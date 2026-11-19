@@ -22,6 +22,20 @@
       "when": 1795102574466,
       "tag": "0002_omniscient_crystal",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795107101785,
+      "tag": "0003_useful_rumiko_fujikawa",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795107181097,
+      "tag": "0004_conscious_black_cat",
+      "breakpoints": true
     }
   ]
 }

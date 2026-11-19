@@ -19,6 +19,7 @@ import type {
   RaffleHistoryRound,
 } from "@meetstack/contracts";
 import { z } from "zod";
+import { StorageAssetUrlSchema } from "@meetstack/contracts";
 import type { Database } from "../db/client.js";
 import {
   RaffleConflictError,
@@ -37,6 +38,7 @@ import {
 const registerSchema = z.object({
   sessionId: z.string().uuid(),
   title: z.string().trim().min(2).max(100),
+  prizeImageUrl: StorageAssetUrlSchema.optional(),
   maxWinnersPerDraw: z.number().int().positive().max(1000).default(1),
   allowRepeatWinners: z.boolean().default(false),
   hostTokenHash: z
@@ -164,6 +166,7 @@ export class PostgresRaffleRepository implements RafflePersistence {
           id: row.raffle.sessionId,
           code: row.code,
           title: row.raffle.title,
+          prizeImageUrl: row.raffle.prizeImageUrl ?? undefined,
           state: row.raffle.state,
           totalParticipants: row.raffle.totalParticipants,
           currentRound: last?.roundNumber ?? 0,

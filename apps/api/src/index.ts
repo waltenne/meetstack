@@ -3,6 +3,8 @@ import {
   createDatabase,
   databaseOptionsFromEnv,
   S3StorageAdapter,
+  PostgresStorageFileRepository,
+  InMemoryStorageFileRepository,
   PostgresSessionRepository,
   PostgresRaffleRepository,
   RedisCache,
@@ -71,6 +73,9 @@ async function start() {
     ),
     cache,
     storage,
+    storageRepository: database
+      ? new PostgresStorageFileRepository(database.db)
+      : new InMemoryStorageFileRepository(),
     redisHealthCheck: env.REDIS_URL ? () => cache.checkHealth() : undefined,
     dbHealthCheck: database?.checkDbHealth,
     corsOrigin: env.CORS_ORIGIN,

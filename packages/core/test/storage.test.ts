@@ -43,6 +43,38 @@ function setup(
 }
 
 describe("S3 storage adapter", () => {
+  it("distinguishes missing objects from unavailable storage and refuses internal signing endpoints", async () => {
+    const { client, adapter } = setup({ endpoint: "http://rustfs:9000" });
+    const send = vi.spyOn(client, "send").mockResolvedValueOnce({} as never);
+    expect(await adapter.exists("image.png")).toBe(true);
+    send.mockRejectedValueOnce({ $metadata: { httpStatusCode: 404 } });
+    expect(await adapter.exists("image.png")).toBe(false);
+    send.mockRejectedValueOnce({ $metadata: { httpStatusCode: 403 } });
+    await expect(adapter.exists("image.png")).rejects.toBeInstanceOf(
+      StorageUnavailableError,
+    );
+    expect(await adapter.getSignedDownloadUrl("image.png")).toBeUndefined();
+    const external = new S3StorageAdapter({
+      bucket: "meetstack-test",
+      region: "us-east-1",
+      endpoint: "http://rustfs:9000",
+      publicEndpoint: "https://files.example.com",
+      forcePathStyle: true,
+      credentials: {
+        accessKeyId: randomBytes(16).toString("hex"),
+        secretAccessKey: randomBytes(32).toString("hex"),
+      },
+    });
+    try {
+      const signed = new URL(
+        (await external.getSignedDownloadUrl("image.png"))!,
+      );
+      expect(signed.hostname).toBe("files.example.com");
+      expect(signed.searchParams.get("X-Amz-Expires")).toBe("3600");
+    } finally {
+      external.close();
+    }
+  });
   it("streams download bodies, forwards ranges and deletes keys", async () => {
     const { client, adapter } = setup();
     const body = Readable.from(["abc"]);

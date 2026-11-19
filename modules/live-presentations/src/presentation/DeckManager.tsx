@@ -14,6 +14,8 @@ import {
   CheckCircle2,
   ExternalLink,
   Square,
+  Image as ImageIcon,
+  Upload,
 } from "lucide-react";
 import type {
   PresentationDeck,
@@ -87,6 +89,60 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
       slides: updatedSlides,
       updatedAt: new Date().toISOString(),
     });
+  };
+
+  const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 15 * 1024 * 1024) {
+      alert("O arquivo excede o limite máximo de 15 MiB.");
+      return;
+    }
+
+    if (activeSession) {
+      try {
+        const uploadUrl = `/api/storage/upload?tool=live-presentations&sessionCode=${encodeURIComponent(
+          activeSession.code,
+        )}&filename=${encodeURIComponent(file.name)}`;
+        const res = await fetch(uploadUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": file.type || "image/png",
+            Authorization: `Bearer ${activeSession.hostToken}`,
+          },
+          body: file,
+        });
+
+        if (!res.ok) {
+          throw new Error(`Upload HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        handleUpdateCurrentSlide("imageUrl", data.url);
+        handleUpdateCurrentSlide("imageFileId", data.id);
+        setStatusMessage(
+          `Imagem enviada ao RustFS com sucesso (${file.name})!`,
+        );
+      } catch (err) {
+        console.warn(
+          "Falha no upload para RustFS; usando fallback local:",
+          err,
+        );
+        const reader = new FileReader();
+        reader.onload = () => {
+          handleUpdateCurrentSlide("imageUrl", reader.result as string);
+          setStatusMessage(`Imagem salva em cache local (${file.name})!`);
+        };
+        reader.readAsDataURL(file);
+      }
+    } else {
+      const reader = new FileReader();
+      reader.onload = () => {
+        handleUpdateCurrentSlide("imageUrl", reader.result as string);
+        setStatusMessage(`Imagem salva em rascunho local (${file.name})!`);
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   const handleAddSlide = () => {
@@ -412,6 +468,11 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
                       <Layers className="w-3 h-3" /> {slide.steps.length} passos
                     </span>
                   )}
+                  {slide.imageUrl && (
+                    <span className="flex items-center gap-1 text-blue-400 font-medium">
+                      <ImageIcon className="w-3 h-3" /> Imagem
+                    </span>
+                  )}
                 </div>
               </div>
             ))}
@@ -487,6 +548,71 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
                   className="w-full px-3 py-1.5 rounded-lg bg-background border border-border text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
+            </div>
+
+            {/* Slide Media & Image Upload (RustFS / S3) */}
+            <div className="p-3.5 rounded-lg bg-blue-500/5 border border-blue-500/20 space-y-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <ImageIcon className="w-3.5 h-3.5 text-blue-400" />
+                  <label className="text-xs font-semibold text-blue-300">
+                    Imagem do Slide (Armazenada no RustFS / S3)
+                  </label>
+                </div>
+                {currentSlide.imageUrl && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleUpdateCurrentSlide("imageUrl", undefined);
+                      handleUpdateCurrentSlide("imageFileId", undefined);
+                    }}
+                    className="text-[11px] text-red-400 hover:text-red-300 hover:underline"
+                  >
+                    Remover imagem
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center gap-2">
+                <input
+                  type="text"
+                  value={currentSlide.imageUrl || ""}
+                  onChange={(e) =>
+                    handleUpdateCurrentSlide("imageUrl", e.target.value)
+                  }
+                  placeholder="URL da imagem (ex: /api/storage/files/:id ou https://...)"
+                  className="w-full text-xs px-3 py-1.5 rounded-lg bg-background border border-border text-foreground focus:outline-none focus:ring-1 focus:ring-blue-500"
+                />
+
+                <label className="shrink-0 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer shadow-sm transition-colors">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Enviar Arquivo</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    className="hidden"
+                    onChange={handleUploadImage}
+                  />
+                </label>
+              </div>
+
+              {currentSlide.imageUrl && (
+                <div className="mt-2 flex items-center gap-3 p-2 rounded-lg bg-slate-950/60 border border-slate-800">
+                  <img
+                    src={currentSlide.imageUrl}
+                    alt={currentSlide.title}
+                    className="w-16 h-12 object-contain rounded bg-slate-900 border border-slate-800"
+                  />
+                  <div className="text-[11px] text-slate-300 truncate">
+                    <span className="font-semibold block text-slate-200">
+                      Pré-visualização
+                    </span>
+                    <span className="text-muted-foreground truncate block">
+                      {currentSlide.imageUrl}
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Markdown Content */}

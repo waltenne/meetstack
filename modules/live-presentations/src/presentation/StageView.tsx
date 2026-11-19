@@ -28,7 +28,7 @@ interface ReactionBurst {
 }
 
 export function StageView({ sessionCode }: StageViewProps) {
-  const [deck] = useState<PresentationDeck>(() => {
+  const [deck, setDeck] = useState<PresentationDeck>(() => {
     if (typeof window !== "undefined") {
       const cached = localStorage.getItem(
         `meetstack_stage_cache_${sessionCode}`,
@@ -63,6 +63,86 @@ export function StageView({ sessionCode }: StageViewProps) {
   // Pacing and timer
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
+  // Preloaded media & offline cache map
+  const [resolvedImages, setResolvedImages] = useState<Record<string, string>>(
+    () => {
+      const initial: Record<string, string> = {};
+      if (typeof window !== "undefined") {
+        for (const s of deck.slides) {
+          if (!s.imageUrl) continue;
+          const cached = localStorage.getItem(
+            `meetstack:media:${sessionCode}:${s.imageUrl}`,
+          );
+          if (cached) initial[s.imageUrl] = cached;
+        }
+      }
+      return initial;
+    },
+  );
+
+  // Eagerly preload slide media into offline cache
+  useEffect(() => {
+    if (typeof window === "undefined" || !deck) return;
+
+    let isMounted = true;
+    async function preloadMedia() {
+      for (const s of deck.slides) {
+        if (!s.imageUrl) continue;
+        const cacheKey = `meetstack:media:${sessionCode}:${s.imageUrl}`;
+
+        // If already cached locally, skip network fetch
+        try {
+          const cached = localStorage.getItem(cacheKey);
+          if (cached) {
+            if (isMounted) {
+              setResolvedImages((prev) => ({
+                ...prev,
+                [s.imageUrl!]: cached,
+              }));
+            }
+            continue;
+          }
+        } catch {
+          // ignore localStorage error
+        }
+
+        // Fetch from S3/RustFS/Proxy and convert to base64 for persistent offline survival
+        try {
+          const res = await fetch(s.imageUrl);
+          if (res.ok) {
+            const blob = await res.blob();
+            const reader = new FileReader();
+            reader.onload = () => {
+              const dataUrl = reader.result as string;
+              try {
+                localStorage.setItem(cacheKey, dataUrl);
+              } catch {
+                // Quota limit
+              }
+              if (isMounted) {
+                setResolvedImages((prev) => ({
+                  ...prev,
+                  [s.imageUrl!]: dataUrl,
+                }));
+              }
+            };
+            reader.readAsDataURL(blob);
+          }
+        } catch {
+          console.warn(
+            "Telão offline: mídia não pôde ser pré-carregada:",
+            s.imageUrl,
+          );
+        }
+      }
+    }
+
+    preloadMedia();
+    return () => {
+      isMounted = false;
+    };
+  }, [deck, sessionCode]);
+
   // Save to offline cache
   useEffect(() => {
     if (typeof window !== "undefined" && deck) {
@@ -86,6 +166,16 @@ export function StageView({ sessionCode }: StageViewProps) {
           setStepIndex(publicState.currentStepIndex);
           setIsBlackout(publicState.isBlackout);
           setIsConnected(true);
+          if (publicState.currentSlide) {
+            setDeck((prev) => {
+              const updated = [...prev.slides];
+              updated[publicState.currentSlideIndex] = {
+                ...updated[publicState.currentSlideIndex],
+                ...publicState.currentSlide,
+              };
+              return { ...prev, slides: updated };
+            });
+          }
         }
       } catch (err) {
         console.warn(
@@ -344,6 +434,20 @@ export function StageView({ sessionCode }: StageViewProps) {
 
         {/* Slide Main Content Area */}
         <div className="my-auto py-6">
+          {/* Slide Media (RustFS / S3 Image with Offline Cache Support) */}
+          {currentSlide.imageUrl && (
+            <div className="flex justify-center items-center my-3 max-h-[46vh] overflow-hidden rounded-xl border border-slate-800 bg-slate-950/60 shadow-lg">
+              <img
+                src={
+                  resolvedImages[currentSlide.imageUrl] || currentSlide.imageUrl
+                }
+                alt={currentSlide.title}
+                className="max-h-[44vh] max-w-full object-contain rounded-lg"
+                loading="eager"
+              />
+            </div>
+          )}
+
           {currentSlide.visualType === "quote" ? (
             <div className="border-l-4 border-blue-500 pl-6 py-2 italic text-xl md:text-2xl text-slate-200 leading-relaxed font-serif">
               {currentSlide.content}

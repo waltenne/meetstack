@@ -39,7 +39,7 @@ Sem strict mode, o fallback local existente continua disponível. Com strict mod
 
 ## Object storage
 
-`S3StorageAdapter`, exportado somente por `@meetstack/core/server`, usa AWS SDK v3 e aceita endpoints S3-compatible. Não há novas rotas públicas de upload nesta entrega. A API disponibiliza o adapter aos componentes de servidor em `app.storage`.
+`S3StorageAdapter`, exportado somente por `@meetstack/core/server`, usa AWS SDK v3 e aceita endpoints S3-compatible. A API disponibiliza o adapter aos componentes de servidor em `app.storage` e oferece [rotas de arquivos de sessão](storage-api.md) com autorização de host para upload e exclusão.
 
 | Variável                                   | Padrão                               | Uso                                                                                        |
 | ------------------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------ |
@@ -60,6 +60,8 @@ Métodos:
 - `upload(key, body, {contentType?, contentLength?})`: aceita string, bytes ou stream Node; usa multipart com partes de 5 MiB, duas partes em paralelo e cleanup de upload incompleto em falha. Não carrega arquivos inteiros na memória.
 - `download(key, {range?})`: retorna stream e metadados, incluindo `contentRange`; o chamador deve consumir ou destruir o stream.
 - `delete(key)`: remove o objeto.
+- `exists(key)`: verifica o objeto via HEAD; somente `404` significa ausente, erros de permissão continuam sendo falhas.
+- `getSignedDownloadUrl(key, expiresIn = 3600)`: assinatura pelo endpoint público configurado ou AWS padrão; retorna `undefined` para endpoint customizado sem endpoint público, permitindo uso do proxy da API.
 - `getPublicOrSignedUrl(key, expiresIn = 900)`: URL pública configurada ou assinatura com validade entre 1 e 604800 segundos. Credenciais temporárias podem expirar antes desse prazo.
 - `ensureBucket({createIfMissing?})`: verifica acesso; cria somente quando explicitamente solicitado e o HEAD retorna `404`. Não tenta criar após `403`.
 - `close()`: encerra os clientes de transporte e assinatura.

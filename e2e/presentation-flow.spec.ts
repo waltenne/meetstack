@@ -57,6 +57,9 @@ test.describe("Live Presentations Interactive Flow & Offline Resilience", () => 
               content:
                 "A Caixa de Ferramentas Definitiva para Eventos & Tech Meetups",
               visualType: "markdown",
+              imageUrl:
+                "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='blue'/></svg>",
+              imageFileId: "11111111-1111-1111-1111-111111111111",
               steps: [
                 {
                   id: "s1-1",
@@ -102,6 +105,9 @@ test.describe("Live Presentations Interactive Flow & Offline Resilience", () => 
               content:
                 "A Caixa de Ferramentas Definitiva para Eventos & Tech Meetups",
               visualType: "markdown",
+              imageUrl:
+                "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='blue'/></svg>",
+              imageFileId: "11111111-1111-1111-1111-111111111111",
               steps: [],
             },
           }),
@@ -235,5 +241,30 @@ test.describe("Live Presentations Interactive Flow & Offline Resilience", () => 
     // Verify released links section
     await expect(page.getByText("Links Compartilhados")).toBeVisible();
     await expect(page.getByText("Repositório MeetStack")).toBeVisible();
+  });
+
+  test("5. Stage View (/stage/PRES01) preloads media and displays slide image with offline resilience", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/stage/PRES01");
+
+    // Verify slide title
+    await expect(
+      page.getByRole("heading", { name: "MeetStack — The Modern Event OS" }),
+    ).toBeVisible();
+
+    // Verify slide image is rendered on stage
+    const slideImg = page.locator("img[alt='MeetStack — The Modern Event OS']");
+    await expect(slideImg).toBeVisible();
+
+    // Verify offline resilience: simulate network failure
+    await context.setOffline(true);
+
+    // Stage view should remain responsive and continue displaying slide & image from local cache
+    await expect(
+      page.getByRole("heading", { name: "MeetStack — The Modern Event OS" }),
+    ).toBeVisible();
+    await expect(slideImg).toBeVisible();
   });
 });

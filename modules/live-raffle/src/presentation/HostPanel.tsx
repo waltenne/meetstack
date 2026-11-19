@@ -52,6 +52,7 @@ export function HostPanel({
   });
 
   const [title, setTitle] = useState("Sorteio da Comunidade");
+  const [prizeImageUrl, setPrizeImageUrl] = useState("");
   const [maxWinners, setMaxWinners] = useState(1);
   const [allowRepeat, setAllowRepeat] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -160,6 +161,7 @@ export function HostPanel({
     try {
       const res = await raffleApi.createSession({
         title,
+        prizeImageUrl: prizeImageUrl.trim() || undefined,
         maxWinnersPerDraw: maxWinners,
         allowRepeatWinners: allowRepeat,
       });
@@ -281,6 +283,19 @@ export function HostPanel({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ex: Sorteio de Brindes Meetup SP"
+              className="w-full px-3 py-2 rounded-lg bg-background border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/30"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-foreground mb-1.5">
+              URL da Imagem do Prêmio (Opcional — RustFS / S3)
+            </label>
+            <input
+              type="text"
+              value={prizeImageUrl}
+              onChange={(e) => setPrizeImageUrl(e.target.value)}
+              placeholder="Ex: /api/storage/files/:id ou https://..."
               className="w-full px-3 py-2 rounded-lg bg-background border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/30"
             />
           </div>

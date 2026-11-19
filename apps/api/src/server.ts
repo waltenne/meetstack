@@ -14,6 +14,8 @@ import {
   RedisCache,
   InMemoryPresentationRepository,
   type S3StorageAdapter,
+  InMemoryStorageFileRepository,
+  type StorageFileRepository,
 } from "@meetstack/core/server";
 import { LivePresentationService } from "@meetstack/module-live-presentations/server";
 import {
@@ -24,6 +26,7 @@ import { CriticalRateLimiter } from "./critical-rate-limiter.js";
 import { attachRealtime, attachPresentationRealtime } from "./realtime.js";
 import { registerPresentationRoutes } from "./presentation-routes.js";
 import { registerRaffleRoutes } from "./raffle-routes.js";
+import { registerStorageRoutes } from "./storage-routes.js";
 import { livePresentationsManifest } from "@meetstack/module-live-presentations/manifest";
 import { liveRaffleManifest } from "@meetstack/module-live-raffle/manifest";
 
@@ -37,6 +40,7 @@ export interface ServerOptions {
   presentationService?: LivePresentationService;
   cache?: RedisCache;
   storage?: S3StorageAdapter;
+  storageRepository?: StorageFileRepository;
   redisHealthCheck?: () => Promise<boolean>;
 }
 
@@ -82,6 +86,14 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     limiter,
     attachPresentationRealtime(app, io, presentationService, limiter),
   );
+  registerStorageRoutes(app, {
+    storage: options.storage,
+    repository:
+      options.storageRepository ?? new InMemoryStorageFileRepository(),
+    presentations: presentationService,
+    raffle: raffleService,
+    limiter,
+  });
   app.addHook("onClose", async () => {
     cache.close();
     options.storage?.close();

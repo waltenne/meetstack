@@ -33,6 +33,8 @@ export const DEMO_PRESENTATION_DECK: PresentationDeck = {
         "Boas-vindas a todos! Comece agradecendo a presença da comunidade e introduzindo a proposta do MeetStack como um sistema operacional unificado para encontros de tecnologia.",
       visualType: "markdown",
       durationSeconds: 90,
+      imageUrl:
+        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200' viewBox='0 0 400 200'><rect width='400' height='200' rx='12' fill='%231e293b'/><text x='200' y='105' font-family='sans-serif' font-size='18' font-weight='bold' fill='%2360a5fa' text-anchor='middle'>MeetStack Live Architecture</text></svg>",
       steps: [
         {
           id: "s1-1",

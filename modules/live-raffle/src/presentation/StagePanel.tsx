@@ -213,6 +213,17 @@ export function StagePanel({ sessionCode }: StagePanelProps) {
             </div>
 
             <div className="space-y-2">
+              {/* Prize Image */}
+              {snapshot?.prizeImageUrl && (
+                <div className="flex justify-center items-center my-2 max-h-36 overflow-hidden rounded-2xl border border-amber-400/30 bg-amber-950/20 shadow-lg">
+                  <img
+                    src={snapshot.prizeImageUrl}
+                    alt="Prêmio"
+                    className="max-h-32 max-w-xs object-contain rounded-xl"
+                    loading="eager"
+                  />
+                </div>
+              )}
               <h2 className="text-sm uppercase tracking-widest text-amber-400 font-bold">
                 {winners.length === 1
                   ? "Vencedor Sorteado!"

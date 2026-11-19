@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { SessionSchema } from "./session.js";
+import { StorageAssetUrlSchema } from "./storage.js";
 
 export const RaffleStateSchema = z.enum([
   "idle",
@@ -16,6 +17,7 @@ export const RaffleCodeSchema = z
 export const RaffleCreateSchema = z
   .object({
     title: z.string().trim().min(2).max(100),
+    prizeImageUrl: StorageAssetUrlSchema.optional(),
     maxWinnersPerDraw: z.number().int().min(1).max(1000).default(1),
     allowRepeatWinners: z.boolean().default(false),
   })
@@ -78,6 +80,7 @@ export const RafflePublicSnapshotSchema = z.object({
   id: z.string().uuid(),
   code: RaffleCodeSchema,
   title: z.string(),
+  prizeImageUrl: StorageAssetUrlSchema.optional(),
   state: RaffleStateSchema,
   totalParticipants: z.number().int().nonnegative(),
   currentRound: z.number().int().nonnegative(),

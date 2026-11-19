@@ -83,6 +83,7 @@ export class InMemoryLiveRaffleRepository implements RafflePersistence {
   ): Promise<void> {
     const options = RaffleCreateSchema.parse({
       title: input.title,
+      prizeImageUrl: input.prizeImageUrl,
       maxWinnersPerDraw: input.maxWinnersPerDraw,
       allowRepeatWinners: input.allowRepeatWinners,
     });
@@ -98,6 +99,7 @@ export class InMemoryLiveRaffleRepository implements RafflePersistence {
           id: session.id,
           code: session.publicCode,
           title: options.title,
+          prizeImageUrl: options.prizeImageUrl,
           state: "registering",
           registrationsOpen: true,
           totalParticipants: 0,

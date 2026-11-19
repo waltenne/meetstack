@@ -85,6 +85,22 @@ db-migrate: ## Apply pending database migrations to PostgreSQL
 	pnpm --filter @meetstack/core db:migrate
 
 # ------------------------------------------------------------------------------
+# Backup, Verification & Disaster Recovery
+# ------------------------------------------------------------------------------
+
+backup: ## Create consistent cryptographic backup of PostgreSQL and Object Storage
+	@echo -e "$(COLOR_INFO)[MeetStack] Executing automated backup routine...$(COLOR_RESET)"
+	pnpm tsx scripts/backup.ts
+
+backup-verify: ## Verify integrity and checksums of latest backup without altering state
+	@echo -e "$(COLOR_INFO)[MeetStack] Verifying backup integrity...$(COLOR_RESET)"
+	pnpm tsx scripts/backup-verify.ts
+
+restore-test: ## Run non-destructive restore drill into isolated test database
+	@echo -e "$(COLOR_INFO)[MeetStack] Running isolated restore test...$(COLOR_RESET)"
+	pnpm tsx scripts/restore-test.ts
+
+# ------------------------------------------------------------------------------
 # Docker Containerization & Local-First Hybrid Infrastructure
 # ------------------------------------------------------------------------------
 
