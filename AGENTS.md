@@ -1,6 +1,6 @@
 # AGENTS.md — Diretrizes Técnicas para Agentes de Desenvolvimento
 
-Este documento estabelece as regras e restrições obrigatórias para agentes de IA (Antigravity, Codex, Claude Code, etc.) que atuam no repositório **MeetStack**.
+Este documento estabelece as regras e restrições obrigatórias para agentes de IA (Antigravity, Codex, Claude Code, OpenCode, etc.) que atuam no repositório **MeetStack**.
 
 ---
 
@@ -36,14 +36,13 @@ Este documento estabelece as regras e restrições obrigatórias para agentes de
 
 ## 2. Portões de Validação (Verification Gates)
 
-Antes de considerar qualquer tarefa ou pull request concluído, o agente **DEVE** executar e obter sucesso nos 4 portões:
+Antes de considerar qualquer tarefa ou pull request concluído, o agente **DEVE** executar e obter sucesso nos portões:
 
 ```bash
 # 1. Verificação de tipos TypeScript em modo estrito
 pnpm typecheck
 
 # 2. Análise estática com ESLint (v10)
-# (Se executado via terminal encapsulado por rtk, utilize: rtk bypass pnpm lint)
 pnpm lint
 
 # 3. Formatação Prettier
@@ -52,10 +51,13 @@ pnpm format:check
 # 4. Testes unitários e de integração com Vitest
 pnpm test
 
-# 5. Build de produção do monorepo (Turborepo)
+# 5. Testes de orquestração multiagente e rotação de modelos
+make orchestration-test
+
+# 6. Build de produção do monorepo (Turborepo)
 pnpm build
 
-# 6. Testes E2E com Playwright (Chromium)
+# 7. Testes E2E com Playwright (Chromium)
 pnpm test:e2e
 ```
 
@@ -75,69 +77,103 @@ Para adicionar uma nova ferramenta (ex: `live-quiz`):
 
 ---
 
-## 4. Política de Segurança e Segredos
+## 4. Política de Segurança, Privacidade e Segredos
 
 - **Nunca** armazene tokens, senhas ou URLs completas de produção em arquivos rastreados pelo git.
 - **Validação com Zod** obrigatória em todas as rotas e entradas de API e variáveis de ambiente no startup.
 - **CSRNG:** Utilize sempre aleatoriedade criptograficamente segura (`node:crypto.randomInt`) no backend para sorteios e geração de códigos de sessão.
 - **Idempotência e Transacionalidade:** Valide transações e sorteios via PostgreSQL (`db.transaction`) com locks para evitar concorrência ou duplicações acidentais.
 - **URLs Públicas & QR Codes:** O `PublicUrlResolver` e QR Codes do participante NUNCA devem incluir segredos administrativos, tokens do organizador ou hosts de redes privadas.
+- **Filtro de Dados Sensíveis (`SensitiveDataFilter`):** Tarefas contendo arquivos `.env`, segredos, chaves de API, senhas ou dados pessoais de participantes são estritamente **PROIBIDAS** de serem enviadas a modelos gratuitos externos e serão automaticamente roteadas para agentes seguros locais.
 
 ---
 
-## 5. Diretriz Obrigatória — Coordenação Tripartite via Facade (Antigravity + Codex + Claude)
+## 5. Diretriz Obrigatória — Coordenação Multiagente via Facade (4 Agentes)
 
-O desenvolvimento do MeetStack utiliza a coordenação multiagente entre **Antigravity (#a5)**, **Codex (#a4)** e **Claude Code (#a8)** através do **Facade**:
+O desenvolvimento do MeetStack utiliza a coordenação entre quatro agentes através do **Facade**:
 
 ### 5.1. Papéis e Especializações
 
-- **Antigravity (#a5 - Orquestrador & Integrador):**
-  - Inspeciona o estado do projeto e planeja incrementos técnicos.
-  - Coordena execução entre agentes pelo Facade (`send_message`, handoffs estruturados).
+- **Antigravity (#a5 - `Strut` | Prioridade 1):**
+  - Orquestrador geral e integrador.
   - Implementa frontend React, UX, Docker, docker-compose, Makefile e testes E2E do Playwright.
   - Integra código entre componentes, executa suítes de validação e consolida documentação/ADRs.
-- **Codex (#a4 - Engenharia de Backend & Persistência):**
-  - Implementa camada de persistência PostgreSQL e Drizzle ORM com transações `SELECT ... FOR UPDATE`.
+- **Codex (#a4 - `Nickel` | Prioridade 2):**
+  - Engenharia de backend e persistência.
+  - Implementa persistência PostgreSQL e Drizzle ORM com transações `SELECT ... FOR UPDATE`.
   - Implementa adaptadores de Redis (cache, presença e rate limiting defensivo).
   - Desenvolve migrations versionadas e repositories transacionais.
-  - Escreve testes de integração e concorrência para persistência e cache.
-- **Claude Code (#a8 - Arquitetura, Revisão e Qualidade):**
+- **Claude Code (#a8 - `Rover` | Prioridade 3):**
+  - Arquitetura, revisão cruzada e qualidade.
   - Análise de conformidade arquitetural e revisão independente de código.
-  - Identificação de riscos de segurança e concorrência.
   - Implementação de funcionalidades e documentação técnica detalhada.
-  - Testes diagnósticos, identificação de edge cases e auditoria de cobertura.
   - Roteamento configurado: `freellm-fallback` (via gateway FreeLLMAPI) com esforço `medium`.
+- **OpenCode (#a10 - `Bit` | Prioridade 4):**
+  - Documentação, testes unitários, refatorações pontuais, pequenos componentes e análise de logs.
+  - **Política Absoluta FREE_ONLY:** Utiliza exclusivamente modelos 100% gratuitos com custo $0.00 de entrada e saída.
+  - Rotação dinâmica entre modelos elegíveis do catálogo (`FreeModelScheduler`).
+  - Suspensão automática em `WAITING_FOR_FREE_CAPACITY` quando todos os modelos gratuitos estiverem esgotados.
 
 ### 5.2. Protocolo de Comunicação e Handoff
 
-1. Inspecionar agentes ativos antes de iniciar tarefas (`make agents-status`).
+1. Inspecionar agentes ativos antes de iniciar tarefas (`make orchestration-status` ou `make agents-status`).
 2. Definir escopos independentes com critérios de aceite claros antes de despachar.
 3. Não realizar edições simultâneas conflitantes nos mesmos arquivos.
-4. Diferenciar explicitamente os estados: _PENDING_, _ASSIGNED_, _RUNNING_, _REVIEW_, _VALIDATED_, _COMPLETED_, _BLOCKED_, _REASSIGNING_ e _WAITING_FOR_CAPACITY_.
+4. Diferenciar explicitamente os estados: _PENDING_, _ASSIGNED_, _RUNNING_, _REVIEW_, _VALIDATED_, _COMPLETED_, _BLOCKED_, _REASSIGNING_, _WAITING_FOR_CAPACITY_ e _WAITING_FOR_FREE_CAPACITY_.
 5. Handoff obrigatório a cada transferência: agente, escopo, arquivos, decisões, testes, resultados parciais e pendências.
 6. Nunca presumir conclusão sem verificação nos portões de qualidade.
 
 ---
 
-## 6. Gerenciamento de Disponibilidade e Política de Fallback
+## 6. Política FREE_ONLY e Rotação de Modelos do OpenCode
 
-**Princípio Fundamental:** Nenhum agente é obrigatório quando estiver sem limite de utilização disponível.
+### 6.1. Critérios de Elegibilidade
 
-### 6.1. Máquina de Estados de Disponibilidade
+Um modelo somente pode ser selecionado pelo OpenCode se atender simultaneamente a:
 
-- `AVAILABLE`: Agente apto para novas tarefas.
-- `BUSY`: Executando tarefa.
-- `RATE_LIMITED`: Limite temporário atingido (erro 429 / overloaded). Excluído temporariamente durante o cooldown configurado (padrão: 300s ou `Retry-After`).
-- `QUOTA_EXHAUSTED`: Cota esgotada (saldo zero / monthly limit). Suspenso até recarga manual.
-- `AUTH_ERROR`: Erro 401 / credencial inválida. Suspenso preventivamente.
-- `OFFLINE`: Processo ou conexão indisponível.
-- `DEGRADED`: Falhas transitórias (gerenciado por circuit breaker de 3 falhas).
-- `DISABLED`: Desativado manualmente na configuração.
+1. `cost.input === 0` e `cost.output === 0` (custo monetário estritamente zero).
+2. Sem custos adicionais e preço conhecido no catálogo (`reject_unknown_pricing: true`).
+3. Provedor autorizado na allowlist (`allowed_providers: ["opencode"]`).
+4. Suporte a tool calling (`tool_call: true`).
+5. Status ativo (`status !== "deprecated" && status !== "locked"`).
 
-### 6.2. Regras de Escalonamento e Segurança
+### 6.2. Modelos Aprovados e Rejeitados
 
-- **3 agentes disponíveis:** Distribuição tripartite orientada a especialização.
-- **2 agentes disponíveis:** Redistribuição automática das tarefas entre os dois ativos.
-- **1 agente disponível:** Execução sequencial com gates automatizados. **Auto-revisão é proibida:** tarefas com `requiresIndependentReview: true` são bloqueadas em `WAITING_FOR_CAPACITY` até revisão independente.
-- **0 agentes disponíveis:** Suspensão imediata, persistência de checkpoints em disco e notificação.
-- **Custos:** É terminantemente proibido ativar fallbacks pagos automáticos, compras de créditos ou recargas sem autorização explícita (`allow_unapproved_paid_fallback: false`).
+- `opencode/big-pickle`: **APROVADO** (Zero cost, tool calls habilitadas, contexto 200k).
+- `opencode/gpt-5-nano`: **APROVADO** (Zero cost, contexto 400k).
+- `opencode/hy3-preview-free`: **APROVADO** (Zero cost, contexto 256k).
+- `opencode/minimax-m2.5-free`: **APROVADO** (Zero cost, contexto 204.8k).
+- `opencode/nemotron-3-super-free`: **APROVADO** (Zero cost, contexto 204.8k).
+- `opencode/deepseek-v4.1-flash-free`: **REJEITADO** (Inexistente no catálogo oficial ativo).
+- `opencode/mimo-v2.6-flash-free`: **REJEITADO** (Inexistente / descontinuado no catálogo oficial).
+- `opencode/nemotron-3.5-lightning-free`: **REJEITADO** (Inexistente na versão lightning).
+
+### 6.3. Rotação e Suspensão
+
+- Se um modelo atingir rate limit (429), ele entra em cooldown e o scheduler rotaciona imediatamente para o próximo modelo gratuito.
+- Se o erro for global do provedor (`sharedProviderLimit`), todos os modelos do provedor são suspensos simultaneamente.
+- Se todos os modelos gratuitos estiverem em cooldown/esgotados, OpenCode transiciona para `WAITING_FOR_FREE_CAPACITY`, preserva seus checkpoints em disco e libera suas tarefas pendentes para redistribuição aos demais agentes.
+- Retomada automática ocorre assim que o cooldown expira ou o comando `make opencode-resume` é acionado.
+
+---
+
+## 7. Comandos do Makefile
+
+```bash
+# Status da orquestração dos 4 agentes
+make orchestration-status
+
+# Inspeção e verificação de saúde
+make agents-check
+make opencode-check
+
+# Gestão de modelos OpenCode
+make opencode-models        # Lista catálogo completo e status de aprovação
+make opencode-free-models   # Lista apenas modelos 100% gratuitos elegíveis
+make opencode-status        # Exibe modelo ativo e modelos em cooldown
+make opencode-resume        # Limpa cooldowns e reavalia capacidade
+make opencode-suspend       # Testa suspensão em WAITING_FOR_FREE_CAPACITY
+
+# Testes de orquestração (36 cenários consolidados)
+make orchestration-test
+```

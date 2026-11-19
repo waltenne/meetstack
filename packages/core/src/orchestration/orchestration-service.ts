@@ -1,8 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import { parseOrchestrationConfig } from "./config-schema.js";
 import { AgentAvailabilityManager } from "./agent-availability-manager.js";
 import { CheckpointStore } from "./checkpoint-store.js";
+import { parseOrchestrationConfig } from "./config-schema.js";
+import { FreeModelRegistry } from "./free-model-registry.js";
+import { FreeModelScheduler } from "./free-model-scheduler.js";
 import { TaskScheduler } from "./task-scheduler.js";
 import type {
   AgentConfig,
@@ -15,9 +17,15 @@ export class OrchestrationService {
   public readonly config: OrchestrationConfig;
   public readonly availability: AgentAvailabilityManager;
   public readonly checkpoints: CheckpointStore;
+  public readonly modelRegistry: FreeModelRegistry;
+  public readonly modelScheduler: FreeModelScheduler;
   public readonly scheduler: TaskScheduler;
 
-  constructor(customConfig?: OrchestrationConfig, storagePath?: string) {
+  constructor(
+    customConfig?: OrchestrationConfig,
+    storagePath?: string,
+    customRegistry?: FreeModelRegistry,
+  ) {
     if (customConfig) {
       this.config = customConfig;
     } else {
@@ -29,7 +37,7 @@ export class OrchestrationService {
         const raw = fs.readFileSync(configPath, "utf-8");
         this.config = parseOrchestrationConfig(JSON.parse(raw));
       } else {
-        // Fallback default config
+        // Fallback default config with opencode included
         this.config = parseOrchestrationConfig({
           provider: "facade",
           dynamic_assignment: true,
@@ -60,6 +68,14 @@ export class OrchestrationService {
               model: "freellm-fallback",
               effort: "medium",
             },
+            opencode: {
+              enabled: true,
+              priority: 4,
+              role: "documentation_testing_refactor",
+              agentId: "#a10",
+              name: "Bit",
+              cli: "opencode",
+            },
           },
           availability: {
             skip_exhausted_agents: true,
@@ -86,18 +102,29 @@ export class OrchestrationService {
       }
     }
 
-    this.availability = new AgentAvailabilityManager(this.config);
     this.checkpoints = new CheckpointStore(storagePath);
+    this.availability = new AgentAvailabilityManager(
+      this.config,
+      this.checkpoints,
+    );
+    this.modelRegistry = customRegistry || new FreeModelRegistry();
+    this.modelScheduler = new FreeModelScheduler(this.modelRegistry, {
+      baseCooldownSeconds: 60,
+      backoffMultiplier: 2.0,
+      maxCooldownSeconds: 3600,
+    });
     this.scheduler = new TaskScheduler(
       this.config,
       this.availability,
       this.checkpoints,
+      this.modelScheduler,
     );
   }
 
   public getStatusSummary(): OrchestrationStatusSummary {
     const allStatuses = this.availability.getAllStatuses();
     const allCheckpoints = this.checkpoints.getAllCheckpoints();
+    const schedulerState = this.modelScheduler.getSchedulerState();
 
     let activeCount = 0;
     const agentSummaries = {} as OrchestrationStatusSummary["agents"];
@@ -110,15 +137,23 @@ export class OrchestrationService {
       const isAvailable = status?.state === "AVAILABLE";
       if (isAvailable && cfg.enabled) activeCount += 1;
 
+      let activeModel = cfg.model;
+      if (name === "opencode") {
+        activeModel = schedulerState.currentModelId;
+      }
+
       agentSummaries[name] = {
         state: status?.state || "OFFLINE",
         agentId: cfg.agentId,
         name: cfg.name,
         cli: cfg.cli,
-        model: cfg.model,
+        model: activeModel,
         effort: cfg.effort,
         cooldownUntil: status?.cooldownUntil?.toISOString(),
         reason: status?.reason,
+        activeModel,
+        availableFreeModels:
+          name === "opencode" ? schedulerState.availableModels : undefined,
       };
     }
 
@@ -163,9 +198,13 @@ export class OrchestrationService {
       OrchestrationStatusSummary["agents"][AgentName],
     ][]) {
       const padName = formatAgentName(key).padEnd(13, " ");
-      const modelInfo = details.model
-        ? ` (${details.model}${details.effort ? ` / ${details.effort}` : ""})`
-        : "";
+      let modelInfo = "";
+      if (details.model) {
+        modelInfo = ` (${details.model}${details.effort ? ` / ${details.effort}` : ""})`;
+      } else if (key === "opencode") {
+        const availableCount = details.availableFreeModels?.length || 0;
+        modelInfo = ` (Free Models: ${availableCount} disponíveis)`;
+      }
       lines.push(`${padName} ${details.state}${modelInfo}`);
     }
 

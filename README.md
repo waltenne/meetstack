@@ -96,28 +96,35 @@ O MeetStack disponibiliza tanto comandos `pnpm` via Turborepo quanto automação
 
 ### Makefile (Recomendado)
 
-| Alvo                      | Descrição                                                                            |
-| ------------------------- | ------------------------------------------------------------------------------------ |
-| `make help`               | Exibe a lista completa de comandos disponíveis com descrições                        |
-| `make install`            | Instala todas as dependências do monorepo com `pnpm`                                 |
-| `make dev`                | Inicia os servidores de desenvolvimento (Web na porta 3000, API na porta 3001)       |
-| `make check`              | Executa todos os portões de qualidade (format, lint, typecheck e unit tests)         |
-| `make test-integration`   | Executa os testes de integração do Core com PostgreSQL e Redis                       |
-| `make test-e2e`           | Executa a suíte de testes E2E com Playwright                                         |
-| `make build`              | Gera o build otimizado de produção                                                   |
-| `make db-generate`        | Gera migrações Drizzle a partir do schema                                            |
-| `make db-migrate`         | Aplica migrações versionadas no PostgreSQL                                           |
-| `make docker-build`       | Constrói as imagens Docker multi-stage (API e Web)                                   |
-| `make docker-up`          | Sobe os contêineres em segundo plano (Postgres, Redis, API, Web)                     |
-| `make docker-smoke`       | Executa testes de fumaça (curl nos endpoints `/health` e `/`)                        |
-| `make docker-down`        | Encerra todos os contêineres e limpa redes locais                                    |
-| `make tunnel-up`          | Inicia o serviço Cloudflare Tunnel sob profile `tunnel`                              |
-| `make tunnel-url`         | Exibe a URL pública ativa do túnel ou fallback local                                 |
-| `make agents-status`      | Exibe a matriz de disponibilidade e tarefas dos agentes (Antigravity, Codex, Claude) |
-| `make agents-list`        | Lista agentes registrados, papéis, prioridades e modelos                             |
-| `make agents-check`       | Verifica conectividade em tempo real dos agentes e do gateway FreeLLMAPI             |
-| `make agents-recover`     | Reavalia janelas de cooldown e reativa agentes recuperados                           |
-| `make orchestration-test` | Executa os 16 cenários de teste de resiliência e fallback multiagente                |
+| Alvo                        | Descrição                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| `make help`                 | Exibe a lista completa de comandos disponíveis com descrições                   |
+| `make install`              | Instala todas as dependências do monorepo com `pnpm`                            |
+| `make dev`                  | Inicia os servidores de desenvolvimento (Web na porta 3000, API na porta 3001)  |
+| `make check`                | Executa todos os portões de qualidade (format, lint, typecheck e unit tests)    |
+| `make test-integration`     | Executa os testes de integração do Core com PostgreSQL e Redis                  |
+| `make test-e2e`             | Executa a suíte de testes E2E com Playwright                                    |
+| `make build`                | Gera o build otimizado de produção                                              |
+| `make db-generate`          | Gera migrações Drizzle a partir do schema                                       |
+| `make db-migrate`           | Aplica migrações versionadas no PostgreSQL                                      |
+| `make docker-build`         | Constrói as imagens Docker multi-stage (API e Web)                              |
+| `make docker-up`            | Sobe os contêineres em segundo plano (Postgres, Redis, API, Web)                |
+| `make docker-smoke`         | Executa testes de fumaça (curl nos endpoints `/health` e `/`)                   |
+| `make docker-down`          | Encerra todos os contêineres e limpa redes locais                               |
+| `make tunnel-up`            | Inicia o serviço Cloudflare Tunnel sob profile `tunnel`                         |
+| `make tunnel-url`           | Exibe a URL pública ativa do túnel ou fallback local                            |
+| `make agents-status`        | Exibe a matriz de disponibilidade e tarefas dos 4 agentes cadastrados           |
+| `make orchestration-status` | Alias para agents-status                                                        |
+| `make agents-list`          | Lista agentes registrados, papéis, prioridades e modelos                        |
+| `make agents-check`         | Verifica conectividade em tempo real dos agentes e do gateway FreeLLMAPI        |
+| `make agents-recover`       | Reavalia janelas de cooldown e reativa agentes recuperados                      |
+| `make opencode-models`      | Lista o catálogo oficial do OpenCode com status de precificação e ferramentas   |
+| `make opencode-free-models` | Lista os modelos 100% gratuitos aprovados pela política FREE_ONLY               |
+| `make opencode-status`      | Exibe estado atual do OpenCode, modelo ativo e modelos em cooldown              |
+| `make opencode-check`       | Executa diagnóstico completo do OpenCode (binário, servidor, cache e políticas) |
+| `make opencode-resume`      | Limpa cooldowns e reavalia a capacidade de modelos gratuitos                    |
+| `make opencode-suspend`     | Testa a suspensão automática em WAITING_FOR_FREE_CAPACITY                       |
+| `make orchestration-test`   | Executa a suíte completa de 36 testes de orquestração e rotação de modelos      |
 
 ### Comandos pnpm
 
@@ -158,13 +165,15 @@ O MeetStack disponibiliza tanto comandos `pnpm` via Turborepo quanto automação
 
 ---
 
-## 8. Coordenação Multiagente via Facade
+## 8. Coordenação Multiagente via Facade (4 Agentes)
 
-O desenvolvimento do MeetStack segue um fluxo coordenado entre agentes de IA:
+O desenvolvimento do MeetStack segue um fluxo coordenado entre quatro agentes de IA via Facade:
 
-- **Antigravity (#a5 — Orquestrador & Integrador):** Gestão de escopo, Docker multi-stage, Docker Compose, Makefile, validação Zod de runtime em Fastify, integração de dependências e documentação.
-- **Codex (#a4 — Engenharia & Implementação):** Schemas Drizzle ORM, migrações versionadas, repositories transacionais PostgreSQL, adaptadores de Redis resilientes e PublicUrlResolver.
-- Diretrizes permanentes registradas em [AGENTS.md](AGENTS.md) e [docs/decisions/008-facade-multiagent-coordination-model.md](docs/decisions/008-facade-multiagent-coordination-model.md).
+- **Antigravity (#a5 — `Strut` | Prioridade 1):** Orquestrador geral, frontend React, UX, Docker, docker-compose, Makefile e validações E2E.
+- **Codex (#a4 — `Nickel` | Prioridade 2):** Engenharia de persistência PostgreSQL, Drizzle ORM, adaptadores de Redis e consistência transacional.
+- **Claude Code (#a8 — `Rover` | Prioridade 3):** Arquitetura, ADRs, revisão independente de código e qualidade (configurado com `freellm-fallback` e esforço `medium`).
+- **OpenCode (#a10 — `Bit` | Prioridade 4):** Documentação, testes unitários, refatorações pontuais e componentes auxiliares. Opera sob a política estrita **FREE_ONLY** (custo $0.00), com rotação dinâmica entre modelos gratuitos (`FreeModelScheduler`) e suspensão automática em `WAITING_FOR_FREE_CAPACITY`.
+- Diretrizes permanentes registradas em [AGENTS.md](AGENTS.md), [docs/decisions/008-facade-multiagent-coordination-model.md](docs/decisions/008-facade-multiagent-coordination-model.md), [docs/decisions/010-three-agent-orchestration-and-availability-fallback.md](docs/decisions/010-three-agent-orchestration-and-availability-fallback.md) e [docs/decisions/011-opencode-free-model-rotation-and-fallback.md](docs/decisions/011-opencode-free-model-rotation-and-fallback.md).
 
 ---
 

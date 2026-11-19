@@ -156,10 +156,13 @@ tunnel-url: ## Display active Public URL / Tunnel URL
 	fi
 
 # ------------------------------------------------------------------------------
-# Multi-Agent Orchestration & Availability (Antigravity + Codex + Claude)
+# Multi-Agent Orchestration & Availability (Antigravity + Codex + Claude + OpenCode)
 # ------------------------------------------------------------------------------
 
-agents-status: ## Display availability status of all registered agents (Antigravity, Codex, Claude)
+agents-status: ## Display availability status of all registered agents (Antigravity, Codex, Claude, OpenCode)
+	@npx tsx scripts/agents-orchestrator.ts status
+
+orchestration-status: ## Alias for agents-status
 	@npx tsx scripts/agents-orchestrator.ts status
 
 agents-list: ## List registered agents and their configured roles/models
@@ -171,6 +174,24 @@ agents-check: ## Verify live connectivity and health across all agents
 agents-recover: ## Re-evaluate agent cooldowns and recovery policies
 	@npx tsx scripts/agents-orchestrator.ts recover
 
-orchestration-test: ## Run 16 test scenarios for availability, fallback, and resilience
+opencode-models: ## List discovered OpenCode models from catalog with status and pricing
+	@npx tsx scripts/agents-orchestrator.ts opencode-models
+
+opencode-free-models: ## List verified eligible free models for OpenCode (FREE_ONLY policy)
+	@npx tsx scripts/agents-orchestrator.ts opencode-free-models
+
+opencode-status: ## Show OpenCode orchestration status, active model, and cooldown state
+	@npx tsx scripts/agents-orchestrator.ts opencode-status
+
+opencode-check: ## Check OpenCode binary, server health, catalog cache, and policy guards
+	@npx tsx scripts/agents-orchestrator.ts opencode-check
+
+opencode-resume: ## Manually clear cooldowns and resume OpenCode free models
+	@npx tsx scripts/agents-orchestrator.ts opencode-resume
+
+opencode-suspend: ## Suspend OpenCode models to test WAITING_FOR_FREE_CAPACITY state
+	@npx tsx scripts/agents-orchestrator.ts opencode-suspend
+
+orchestration-test: ## Run multi-agent and OpenCode orchestration test scenarios
 	@echo -e "$(COLOR_INFO)[MeetStack] Running multi-agent orchestration test scenarios...$(COLOR_RESET)"
-	pnpm --filter @meetstack/core test test/orchestration.test.ts
+	pnpm --filter @meetstack/core test test/orchestration.test.ts test/opencode-orchestration.test.ts

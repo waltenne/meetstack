@@ -1,5 +1,7 @@
 import type { AgentAvailabilityManager } from "./agent-availability-manager.js";
 import type { CheckpointStore } from "./checkpoint-store.js";
+import type { FreeModelScheduler } from "./free-model-scheduler.js";
+import { SensitiveDataFilter } from "./sensitive-data-filter.js";
 import type {
   AgentName,
   OrchestrationConfig,
@@ -9,7 +11,13 @@ import type {
 export interface TaskInput {
   taskId: string;
   title: string;
-  category: "frontend_infra" | "backend_database" | "review_architecture_docs";
+  category:
+    | "frontend_infra"
+    | "backend_database"
+    | "review_architecture_docs"
+    | "documentation_testing_refactor";
+  description?: string;
+  payload?: string;
   affectedFiles?: string[];
   dependencies?: string[];
   requiresIndependentReview?: boolean;
@@ -18,6 +26,7 @@ export interface TaskInput {
 export interface AssignmentResult {
   assigned: boolean;
   agent?: AgentName;
+  model?: string;
   task: TaskCheckpoint;
   handoffContext?: string;
   reason: string;
@@ -27,15 +36,18 @@ export class TaskScheduler {
   private readonly config: OrchestrationConfig;
   private readonly availability: AgentAvailabilityManager;
   private readonly checkpoints: CheckpointStore;
+  private readonly modelScheduler?: FreeModelScheduler;
 
   constructor(
     config: OrchestrationConfig,
     availability: AgentAvailabilityManager,
     checkpoints: CheckpointStore,
+    modelScheduler?: FreeModelScheduler,
   ) {
     this.config = config;
     this.availability = availability;
     this.checkpoints = checkpoints;
+    this.modelScheduler = modelScheduler;
   }
 
   /**
@@ -49,6 +61,8 @@ export class TaskScheduler {
         return "codex";
       case "review_architecture_docs":
         return "claude";
+      case "documentation_testing_refactor":
+        return "opencode";
       default:
         return "antigravity";
     }
@@ -58,9 +72,18 @@ export class TaskScheduler {
    * Get fallback sequence based on category
    */
   public getFallbackChain(preferred: AgentName): AgentName[] {
-    if (preferred === "antigravity") return ["antigravity", "claude", "codex"];
-    if (preferred === "codex") return ["codex", "claude", "antigravity"];
-    return ["claude", "antigravity", "codex"];
+    switch (preferred) {
+      case "antigravity":
+        return ["antigravity", "claude", "codex", "opencode"];
+      case "codex":
+        return ["codex", "claude", "antigravity", "opencode"];
+      case "claude":
+        return ["claude", "antigravity", "codex", "opencode"];
+      case "opencode":
+        return ["opencode", "claude", "antigravity", "codex"];
+      default:
+        return ["antigravity", "codex", "claude", "opencode"];
+    }
   }
 
   /**
@@ -113,22 +136,38 @@ export class TaskScheduler {
     const preferred = this.getPreferredAgent(input.category);
     const chain = this.getFallbackChain(preferred);
 
-    let selectedAgent: AgentName | undefined = chain.find((agent) =>
-      available.includes(agent),
-    );
+    // Check privacy and security for free models
+    const safetyCheck = SensitiveDataFilter.isSafeForFreeModel({
+      title: input.title,
+      description: input.description,
+      payload: input.payload,
+      affectedFiles: input.affectedFiles,
+    });
+
+    let selectedAgent: AgentName | undefined = chain.find((agent) => {
+      if (agent === "opencode" && !safetyCheck.safe) {
+        return false; // Sensitive data blocked from free models!
+      }
+      return available.includes(agent);
+    });
 
     if (!selectedAgent && available.length > 0) {
-      selectedAgent = available[0];
+      // Find any available agent that respects safety check
+      selectedAgent = available.find(
+        (a) => a !== "opencode" || safetyCheck.safe,
+      );
     }
 
     if (!selectedAgent) {
       task.state = "WAITING_FOR_CAPACITY";
-      task.blockedReason = "Aguardando capacidade de agente compatível";
+      task.blockedReason = !safetyCheck.safe
+        ? `Bloqueado para modelos gratuitos por conter dados sensíveis (${safetyCheck.reasons.join(", ")}) e nenhum agente seguro disponível`
+        : "Aguardando capacidade de agente compatível";
       this.checkpoints.saveCheckpoint(task);
       return {
         assigned: false,
         task,
-        reason: "Nenhum agente compatível disponível na fila",
+        reason: task.blockedReason,
       };
     }
 
@@ -149,16 +188,54 @@ export class TaskScheduler {
       };
     }
 
+    // Model selection for OpenCode
+    let assignedModel: string | undefined;
+    if (selectedAgent === "opencode" && this.modelScheduler) {
+      const freeModel = this.modelScheduler.selectNextModel();
+      if (!freeModel) {
+        // All free models are exhausted! OpenCode enters WAITING_FOR_FREE_CAPACITY
+        this.availability.setAgentState(
+          "opencode",
+          "WAITING_FOR_FREE_CAPACITY",
+          "Todos os modelos gratuitos estão esgotados temporariamente",
+        );
+
+        // Fallback to next agent in chain
+        const substituteAgent = chain.find(
+          (a) => a !== "opencode" && available.includes(a),
+        );
+        if (substituteAgent) {
+          selectedAgent = substituteAgent;
+        } else {
+          task.state = "WAITING_FOR_CAPACITY";
+          task.blockedReason =
+            "OpenCode em WAITING_FOR_FREE_CAPACITY e nenhum agente substituto disponível";
+          this.checkpoints.saveCheckpoint(task);
+          return {
+            assigned: false,
+            task,
+            reason: task.blockedReason,
+          };
+        }
+      } else {
+        assignedModel = freeModel.id;
+      }
+    }
+
     // Assign
     task.state = "ASSIGNED";
     task.assignedAgent = selectedAgent;
+    task.assignedModel = assignedModel;
     this.checkpoints.saveCheckpoint(task);
 
     return {
       assigned: true,
       agent: selectedAgent,
+      model: assignedModel,
       task,
-      reason: `Tarefa atribuída a ${selectedAgent} (${available.length} agentes disponíveis)`,
+      reason: assignedModel
+        ? `Tarefa atribuída a ${selectedAgent} com modelo gratuito ${assignedModel}`
+        : `Tarefa atribuída a ${selectedAgent} (${available.length} agentes disponíveis)`,
     };
   }
 
@@ -241,6 +318,86 @@ export class TaskScheduler {
       task,
       handoffContext,
       reason: `Fallback realizado com sucesso para ${substitute}`,
+    };
+  }
+
+  /**
+   * Rotate model for OpenCode without failing task
+   */
+  public handleOpenCodeModelFailure(
+    taskId: string,
+    failingModelId: string,
+    errorDetails: {
+      message: string;
+      code?: number;
+      sharedProviderLimit?: boolean;
+      retryAfterSeconds?: number;
+    },
+    partialResult?: { affectedFiles?: string[]; summary?: string },
+  ): AssignmentResult {
+    const task = this.checkpoints.getCheckpoint(taskId);
+    if (!task) {
+      throw new Error(`Tarefa ${taskId} não encontrada nos checkpoints`);
+    }
+
+    if (!this.modelScheduler) {
+      return this.handleTaskFailure(
+        taskId,
+        "opencode",
+        errorDetails.message,
+        partialResult,
+      );
+    }
+
+    // Preserve partial progress
+    if (partialResult?.affectedFiles) {
+      task.affectedFiles = Array.from(
+        new Set([...task.affectedFiles, ...partialResult.affectedFiles]),
+      );
+    }
+    if (partialResult?.summary) {
+      task.partialResult = partialResult.summary;
+    }
+
+    const rotation = this.modelScheduler.recordModelFailure(
+      failingModelId,
+      errorDetails,
+    );
+
+    if (rotation.allExhausted) {
+      // Suspend OpenCode
+      this.availability.setAgentState(
+        "opencode",
+        "WAITING_FOR_FREE_CAPACITY",
+        rotation.isSharedProviderLimit
+          ? `Limite compartilhado do provedor: ${errorDetails.message}`
+          : "Todos os modelos gratuitos elegíveis atingiram limite",
+      );
+
+      // Reassign task to peer agent
+      return this.handleTaskFailure(
+        taskId,
+        "opencode",
+        errorDetails.message,
+        partialResult,
+      );
+    }
+
+    // Rotate to next free model while keeping OpenCode
+    task.state = "RUNNING";
+    task.assignedAgent = "opencode";
+    task.assignedModel = rotation.rotatedTo;
+    this.checkpoints.saveCheckpoint(task);
+
+    const handoffContext = `[Rotação de Modelo OpenCode] Modelo ${failingModelId} atingiu limite. Alternado para ${rotation.rotatedTo}. Arquivos preservados: ${task.affectedFiles.join(", ") || "nenhum"}.`;
+
+    return {
+      assigned: true,
+      agent: "opencode",
+      model: rotation.rotatedTo,
+      task,
+      handoffContext,
+      reason: `Rotação automática para o modelo gratuito ${rotation.rotatedTo}`,
     };
   }
 

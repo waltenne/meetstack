@@ -1,3 +1,4 @@
+import type { CheckpointStore } from "./checkpoint-store.js";
 import type {
   AgentAvailabilityState,
   AgentConfig,
@@ -23,21 +24,40 @@ export interface AgentRuntimeStatus {
 export class AgentAvailabilityManager {
   private statuses: Map<AgentName, AgentRuntimeStatus> = new Map();
   private readonly config: OrchestrationConfig;
+  private readonly checkpoints?: CheckpointStore;
 
-  constructor(config: OrchestrationConfig) {
+  constructor(config: OrchestrationConfig, checkpoints?: CheckpointStore) {
     this.config = config;
+    this.checkpoints = checkpoints;
+
+    const persisted = this.checkpoints?.loadAgentStates() || {};
+
     for (const [name, agentCfg] of Object.entries(config.agents) as [
       AgentName,
       AgentConfig,
     ][]) {
-      this.statuses.set(name, {
-        state: agentCfg.enabled ? "AVAILABLE" : "DISABLED",
-        consecutiveFailures: 0,
-        lastCheckedAt: new Date(),
-        reason: agentCfg.enabled
-          ? "Inicializado operacional"
-          : "Desativado por configuração",
-      });
+      const saved = persisted[name];
+      if (saved && saved.state) {
+        const cd = saved.cooldownUntil
+          ? new Date(saved.cooldownUntil)
+          : undefined;
+        this.statuses.set(name, {
+          state: saved.state,
+          consecutiveFailures: 0,
+          lastCheckedAt: new Date(saved.updatedAt || Date.now()),
+          cooldownUntil: cd,
+          reason: saved.reason,
+        });
+      } else {
+        this.statuses.set(name, {
+          state: agentCfg.enabled ? "AVAILABLE" : "DISABLED",
+          consecutiveFailures: 0,
+          lastCheckedAt: new Date(),
+          reason: agentCfg.enabled
+            ? "Inicializado operacional"
+            : "Desativado por configuração",
+        });
+      }
     }
   }
 
@@ -48,6 +68,27 @@ export class AgentAvailabilityManager {
         : errorInput instanceof Error
           ? `${errorInput.name}: ${errorInput.message}`
           : JSON.stringify(errorInput);
+
+    // 0. OPENCODE-SPECIFIC: ALL_FREE_MODELS_EXHAUSTED / WAITING_FOR_FREE_CAPACITY
+    if (
+      /all free models exhausted|all_free_models_exhausted|waiting_for_free_capacity|no available free model|free quota exhausted/i.test(
+        message,
+      )
+    ) {
+      let retrySeconds = 600;
+      const retryMatch = message.match(/retry(?:[-_ ]after)?[:\s=]+(\d+)/i);
+      if (retryMatch && retryMatch[1]) {
+        const parsed = parseInt(retryMatch[1], 10);
+        if (!isNaN(parsed) && parsed > 0) {
+          retrySeconds = parsed;
+        }
+      }
+      return {
+        state: "WAITING_FOR_FREE_CAPACITY",
+        reason: `Todos os modelos gratuitos estão esgotados temporariamente (${message.slice(0, 120)})`,
+        retryAfterSeconds: retrySeconds,
+      };
+    }
 
     // 1. RATE_LIMITED (Temporary quota or concurrency throttle)
     if (
@@ -131,12 +172,19 @@ export class AgentAvailabilityManager {
 
     if (
       classification.state === "RATE_LIMITED" ||
+      classification.state === "MODEL_RATE_LIMITED" ||
+      classification.state === "ALL_FREE_MODELS_EXHAUSTED" ||
+      classification.state === "WAITING_FOR_FREE_CAPACITY" ||
       classification.state === "QUOTA_EXHAUSTED" ||
       classification.state === "AUTH_ERROR" ||
       classification.state === "OFFLINE"
     ) {
       current.state = classification.state;
-      if (classification.state === "RATE_LIMITED") {
+      if (
+        classification.state === "RATE_LIMITED" ||
+        classification.state === "MODEL_RATE_LIMITED" ||
+        classification.state === "WAITING_FOR_FREE_CAPACITY"
+      ) {
         const cooldownMs =
           (classification.retryAfterSeconds ||
             this.config.availability.cooldown_seconds) * 1000;
@@ -159,6 +207,12 @@ export class AgentAvailabilityManager {
     }
 
     this.statuses.set(agentName, current);
+    this.checkpoints?.saveAgentState(
+      agentName,
+      current.state,
+      current.reason,
+      current.cooldownUntil,
+    );
     return current;
   }
 
@@ -172,6 +226,7 @@ export class AgentAvailabilityManager {
       retryAfterSeconds: undefined,
     };
     this.statuses.set(agentName, status);
+    this.checkpoints?.saveAgentState(agentName, "AVAILABLE", status.reason);
     return status;
   }
 
@@ -189,6 +244,12 @@ export class AgentAvailabilityManager {
     current.lastCheckedAt = new Date();
     if (reason) current.reason = reason;
     this.statuses.set(agentName, current);
+    this.checkpoints?.saveAgentState(
+      agentName,
+      state,
+      reason,
+      current.cooldownUntil,
+    );
     return current;
   }
 
@@ -196,14 +257,20 @@ export class AgentAvailabilityManager {
     const status = this.statuses.get(agentName);
     if (!status) return false;
 
-    // Check if cooldown has elapsed for RATE_LIMITED or DEGRADED
-    if (status.state === "RATE_LIMITED" && status.cooldownUntil) {
+    // Check if cooldown has elapsed for RATE_LIMITED, MODEL_RATE_LIMITED or WAITING_FOR_FREE_CAPACITY
+    if (
+      (status.state === "RATE_LIMITED" ||
+        status.state === "MODEL_RATE_LIMITED" ||
+        status.state === "WAITING_FOR_FREE_CAPACITY") &&
+      status.cooldownUntil
+    ) {
       if (Date.now() >= status.cooldownUntil.getTime()) {
         status.state = "AVAILABLE";
         status.reason = "Recuperado após término da janela de cooldown";
         status.cooldownUntil = undefined;
         status.consecutiveFailures = 0;
         this.statuses.set(agentName, status);
+        this.checkpoints?.saveAgentState(agentName, "AVAILABLE", status.reason);
         return true;
       }
     }

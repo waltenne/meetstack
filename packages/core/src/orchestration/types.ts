@@ -1,9 +1,12 @@
-export type AgentName = "antigravity" | "codex" | "claude";
+export type AgentName = "antigravity" | "codex" | "claude" | "opencode";
 
 export type AgentAvailabilityState =
   | "AVAILABLE"
   | "BUSY"
   | "RATE_LIMITED"
+  | "MODEL_RATE_LIMITED"
+  | "ALL_FREE_MODELS_EXHAUSTED"
+  | "WAITING_FOR_FREE_CAPACITY"
   | "QUOTA_EXHAUSTED"
   | "AUTH_ERROR"
   | "OFFLINE"
@@ -11,7 +14,79 @@ export type AgentAvailabilityState =
   | "DISABLED";
 
 export type AgentRole =
-  "orchestrator" | "backend_database_security" | "architecture_review_docs";
+  | "orchestrator"
+  | "backend_database_security"
+  | "architecture_review_docs"
+  | "documentation_testing_refactor";
+
+export interface ModelPricing {
+  input: number;
+  output: number;
+  cache_read?: number;
+  cache_write?: number;
+}
+
+export interface FreeModelMetadata {
+  id: string;
+  name: string;
+  provider: string;
+  status: "active" | "deprecated" | "locked";
+  cost?: ModelPricing;
+  tool_call: boolean;
+  contextLimit?: number;
+  outputLimit?: number;
+  lastChecked: string;
+  cooldownUntil?: string;
+  failureCount: number;
+}
+
+export interface OpenCodeConfig {
+  enabled: boolean;
+  priority: number;
+  role: AgentRole;
+  agentId: string;
+  name: string;
+  cli: string;
+  provider_policy: "FREE_ONLY";
+  allowed_providers: string[];
+  models: {
+    discovery: "dynamic";
+    require_zero_input_cost: boolean;
+    require_zero_output_cost: boolean;
+    reject_unknown_pricing: boolean;
+    allow_paid_fallback: boolean;
+    initial_candidates: string[];
+  };
+  scheduler: {
+    strategy: "ordered_fallback";
+    skip_rate_limited: boolean;
+    respect_shared_provider_limits: boolean;
+  };
+  exhaustion: {
+    action: "suspend";
+    state: "WAITING_FOR_FREE_CAPACITY";
+    preserve_checkpoints: boolean;
+    resume_when_available: boolean;
+  };
+  recovery: {
+    respect_retry_after: boolean;
+    cooldown_seconds: number;
+    exponential_backoff: boolean;
+    backoff_multiplier: number;
+    max_cooldown_seconds: number;
+    max_attempts: number;
+  };
+  billing: {
+    paid_models: false;
+    use_paid_credits: false;
+    automatic_topup: false;
+  };
+  privacy: {
+    restrict_sensitive_data: boolean;
+    disallow_env_files: boolean;
+    disallow_participant_pii: boolean;
+  };
+}
 
 export interface AgentConfig {
   enabled: boolean;
@@ -23,6 +98,7 @@ export interface AgentConfig {
   model?: string;
   effort?: "low" | "medium" | "high";
   cooldownSeconds?: number;
+  opencodeConfig?: OpenCodeConfig;
 }
 
 export interface AvailabilityPolicy {
@@ -75,6 +151,7 @@ export interface TaskCheckpoint {
   title: string;
   state: TaskState;
   assignedAgent?: AgentName;
+  assignedModel?: string;
   previousAgents?: AgentName[];
   affectedFiles: string[];
   dependencies: string[];
@@ -103,6 +180,8 @@ export interface OrchestrationStatusSummary {
       effort?: string;
       cooldownUntil?: string;
       reason?: string;
+      activeModel?: string;
+      availableFreeModels?: string[];
     }
   >;
   activeCount: number;

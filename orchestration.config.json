@@ -28,6 +28,66 @@
       "cli": "claude",
       "model": "freellm-fallback",
       "effort": "medium"
+    },
+    "opencode": {
+      "enabled": true,
+      "priority": 4,
+      "role": "documentation_testing_refactor",
+      "agentId": "#a10",
+      "name": "Bit",
+      "cli": "opencode",
+      "opencodeConfig": {
+        "enabled": true,
+        "priority": 4,
+        "role": "documentation_testing_refactor",
+        "agentId": "#a10",
+        "name": "Bit",
+        "cli": "opencode",
+        "provider_policy": "FREE_ONLY",
+        "allowed_providers": ["opencode"],
+        "models": {
+          "discovery": "dynamic",
+          "require_zero_input_cost": true,
+          "require_zero_output_cost": true,
+          "reject_unknown_pricing": true,
+          "allow_paid_fallback": false,
+          "initial_candidates": [
+            "opencode/deepseek-v4.1-flash-free",
+            "opencode/mimo-v2.6-flash-free",
+            "opencode/nemotron-3.5-lightning-free",
+            "opencode/big-pickle"
+          ]
+        },
+        "scheduler": {
+          "strategy": "ordered_fallback",
+          "skip_rate_limited": true,
+          "respect_shared_provider_limits": true
+        },
+        "exhaustion": {
+          "action": "suspend",
+          "state": "WAITING_FOR_FREE_CAPACITY",
+          "preserve_checkpoints": true,
+          "resume_when_available": true
+        },
+        "recovery": {
+          "respect_retry_after": true,
+          "cooldown_seconds": 600,
+          "exponential_backoff": true,
+          "backoff_multiplier": 2.0,
+          "max_cooldown_seconds": 3600,
+          "max_attempts": 3
+        },
+        "billing": {
+          "paid_models": false,
+          "use_paid_credits": false,
+          "automatic_topup": false
+        },
+        "privacy": {
+          "restrict_sensitive_data": true,
+          "disallow_env_files": true,
+          "disallow_participant_pii": true
+        }
+      }
     }
   },
   "availability": {
