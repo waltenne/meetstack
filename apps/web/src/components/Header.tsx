@@ -1,96 +1,92 @@
-import { useEffect, useState } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun, Menu } from "lucide-react";
 import { useTheme } from "../context/ThemeContext.js";
 import { NavRoute } from "./Sidebar.js";
+import { InfrastructureStatus } from "./InfrastructureStatus.js";
 
 interface HeaderProps {
   currentRoute: NavRoute;
+  onOpenMobileMenu?: () => void;
 }
 
-export function Header({ currentRoute }: HeaderProps) {
+export function Header({ currentRoute, onOpenMobileMenu }: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
-  const [apiOnline, setApiOnline] = useState<boolean | null>(null);
 
-  useEffect(() => {
-    let mounted = true;
-    const checkApi = async () => {
-      try {
-        const res = await fetch("http://localhost:3001/health");
-        if (res.ok && mounted) {
-          setApiOnline(true);
-        } else if (mounted) {
-          setApiOnline(false);
-        }
-      } catch {
-        if (mounted) setApiOnline(false);
-      }
-    };
-
-    checkApi();
-    const interval = setInterval(checkApi, 10000);
-    return () => {
-      mounted = false;
-      clearInterval(interval);
-    };
-  }, []);
-
-  const routeTitles: Record<NavRoute, { title: string; subtitle: string }> = {
+  const routeTitles: Record<
+    NavRoute,
+    { title: string; subtitle: string; category?: string }
+  > = {
     catalog: {
       title: "Catálogo de Ferramentas",
-      subtitle: "Módulos independentes registrados no MeetStack Core",
+      subtitle: "Módulos independentes e ferramentas interativas para eventos",
+      category: "MeetStack Core",
     },
     "live-presentations": {
       title: "Live Presentations",
-      subtitle: "Módulo de Apresentações Interativas e Resiliência no Palco",
+      subtitle:
+        "Apresentações interativas com controle remoto e resiliência no palco",
+      category: "Módulo Interativo",
     },
     "live-raffle": {
       title: "Live Raffle",
-      subtitle: "Módulo de Sorteios em Tempo Real e Aleatoriedade Segura",
+      subtitle:
+        "Sorteios em tempo real com aleatoriedade segura e telão imersivo",
+      category: "Módulo Interativo",
     },
     docs: {
       title: "Documentação & Arquitetura",
       subtitle:
-        "Diretrizes de extensão, contratos de sessão e princípios modulares",
+        "Guias de uso para organizadores e especificações técnicas de extensão",
+      category: "Documentação",
     },
   };
 
+  const current = routeTitles[currentRoute] ?? routeTitles.catalog;
+
   return (
-    <header className="h-16 border-b border-border bg-card/60 backdrop-blur px-6 flex items-center justify-between sticky top-0 z-10">
-      <div>
-        <h2 className="text-sm font-bold tracking-tight text-foreground">
-          {routeTitles[currentRoute].title}
-        </h2>
-        <p className="text-xs text-muted-foreground hidden sm:block">
-          {routeTitles[currentRoute].subtitle}
-        </p>
+    <header className="h-16 border-b border-border bg-card/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 transition-colors">
+      <div className="flex items-center gap-3">
+        {onOpenMobileMenu && (
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            className="md:hidden p-2 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            aria-label="Abrir menu de navegação"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        )}
+
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-semibold text-primary uppercase tracking-wider hidden sm:inline">
+              {current.category}
+            </span>
+            <span className="text-muted-foreground/40 hidden sm:inline">/</span>
+            <h2 className="text-sm sm:text-base font-bold tracking-tight text-foreground">
+              {current.title}
+            </h2>
+          </div>
+          <p className="text-xs text-muted-foreground hidden md:block mt-0.5">
+            {current.subtitle}
+          </p>
+        </div>
       </div>
 
-      <div className="flex items-center gap-3">
-        {/* API Status Indicator */}
-        <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-muted border border-border text-xs">
-          <span
-            className={`w-2 h-2 rounded-full ${
-              apiOnline === true
-                ? "bg-emerald-500 shadow-sm shadow-emerald-500/50"
-                : apiOnline === false
-                  ? "bg-amber-500"
-                  : "bg-slate-500 animate-pulse"
-            }`}
-          />
-          <span className="text-[11px] font-mono text-muted-foreground">
-            {apiOnline === true
-              ? "API Conectada (:3001)"
-              : apiOnline === false
-                ? "Modo Local (In-Memory)"
-                : "Verificando API..."}
-          </span>
-        </div>
+      <div className="flex items-center gap-2.5 sm:gap-3">
+        {/* Real Live Infrastructure Status Popover */}
+        <InfrastructureStatus />
 
         {/* Theme Toggle */}
         <button
+          type="button"
           onClick={toggleTheme}
           aria-label="Alternar tema claro e escuro"
-          className="p-2 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+          title={
+            theme === "dark"
+              ? "Mudar para tema claro"
+              : "Mudar para tema escuro"
+          }
+          className="p-2 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {theme === "dark" ? (
             <Sun className="w-4 h-4 text-amber-400" />

@@ -202,7 +202,7 @@ export const raffleApi = {
       auth: {
         code,
         role,
-        ...(hostToken ? { hostToken } : {}),
+        ...(role === "host" && hostToken ? { hostToken } : {}),
       },
     });
 

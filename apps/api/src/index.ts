@@ -3,6 +3,7 @@ import {
   createDatabase,
   databaseOptionsFromEnv,
   S3StorageAdapter,
+  PublicUrlResolver,
   PostgresStorageFileRepository,
   InMemoryStorageFileRepository,
   PostgresSessionRepository,
@@ -64,6 +65,12 @@ async function start() {
     : new InMemoryLiveRaffleRepository(sessionStore);
 
   const server = buildServer({
+    publicUrlResolver: new PublicUrlResolver({
+      mode: env.TUNNEL_MODE,
+      publicUrl: env.PUBLIC_URL,
+      tunnelUrl: env.TUNNEL_URL,
+      lanUrl: env.LAN_URL,
+    }),
     sessionStore,
     raffleService: new LiveRaffleService(raffleRepository, cache),
     presentationService: new LivePresentationService(

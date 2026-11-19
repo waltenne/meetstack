@@ -170,7 +170,8 @@ export class LivePresentationService {
 
   private async stored(code: string) {
     const record = await this.repository.getSession(this.code(code));
-    if (!record) throw new PresentationNotFoundError("Sessão não encontrada");
+    if (!record || record.session.toolId !== "live-presentations")
+      throw new PresentationNotFoundError("Sessão não encontrada");
     return record;
   }
 

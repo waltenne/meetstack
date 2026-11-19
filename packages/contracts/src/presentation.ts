@@ -152,14 +152,16 @@ export type PresentationTimerInput = z.infer<
   typeof PresentationTimerInputSchema
 >;
 
-export const PresentationSocketAuthSchema = z.object({
-  code: z.string().trim().toUpperCase().pipe(SessionSchema.shape.publicCode),
-  role: z.enum(["host", "stage", "audience"]),
-  hostToken: z
-    .string()
-    .regex(/^[a-f0-9]{64}$/)
-    .optional(),
-});
+export const PresentationSocketAuthSchema = z
+  .object({
+    code: z.string().trim().toUpperCase().pipe(SessionSchema.shape.publicCode),
+    role: z.enum(["host", "stage", "audience"]),
+    hostToken: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional(),
+  })
+  .strict();
 export type PresentationSocketAuth = z.infer<
   typeof PresentationSocketAuthSchema
 >;

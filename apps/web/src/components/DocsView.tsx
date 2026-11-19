@@ -1,198 +1,280 @@
-import { BookOpen, Code2, Layers } from "lucide-react";
+import { useState } from "react";
+import { BookOpen, Tv, Gift, Server, Layers } from "lucide-react";
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@meetstack/ui";
 
 export function DocsView() {
+  const [activeTab, setActiveTab] = useState("guide");
+
   return (
-    <div className="max-w-4xl space-y-10">
+    <div className="max-w-4xl space-y-8 animate-in fade-in-0 duration-200">
       {/* Intro */}
       <div className="space-y-3">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-semibold">
           <BookOpen className="w-3.5 h-3.5" />
-          <span>Arquitetura do MeetStack</span>
+          <span>MeetStack Event OS</span>
         </div>
         <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
-          Fundação Arquitetural e Guia de Extensão
+          Documentação & Guias de Operação
         </h1>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          O MeetStack foi concebido com modularidade real. Cada ferramenta
-          funciona como um módulo de domínio independente que não depende nem
-          importa serviços internos de outras ferramentas.
+          Instruções práticas de uso para organizadores de eventos e
+          especificações arquiteturais para desenvolvimento e extensão de novos
+          módulos.
         </p>
       </div>
 
-      {/* 4 Grandes Domínios */}
-      <div className="space-y-4">
-        <h2 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
-          <Layers className="w-5 h-5 text-primary" />
-          Visão de Longo Prazo — Os 4 Grandes Domínios
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-5 rounded-xl bg-card border border-border space-y-2">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-foreground">
-                1. Live Engagement
-              </h3>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Ativo no MVP (Fase 0)
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Apresentações dinâmicas, sorteios ao vivo, quizzes, enquetes e
-              interação com a plateia em tempo real.
-            </p>
+      {/* Tabs */}
+      <Tabs
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="space-y-6"
+      >
+        <TabsList className="grid grid-cols-3 w-full max-w-lg">
+          <TabsTrigger value="guide" className="text-xs">
+            Guia do Organizador
+          </TabsTrigger>
+          <TabsTrigger value="architecture" className="text-xs">
+            Arquitetura Técnica
+          </TabsTrigger>
+          <TabsTrigger value="infra" className="text-xs">
+            Infraestrutura & DR
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Tab 1: Guia do Organizador */}
+        <TabsContent value="guide" className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Live Presentations Guide */}
+            <Card className="border border-border">
+              <CardHeader>
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                    <Tv className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base">
+                      Live Presentations
+                    </CardTitle>
+                    <CardDescription className="text-xs">
+                      Palco, Slides e Controle Remoto
+                    </CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3 text-xs text-muted-foreground leading-relaxed">
+                <p>
+                  <strong>1. Criar ou Carregar Deck:</strong> Use o gerenciador
+                  para carregar o deck de demonstração ou compor seus próprios
+                  slides com suporte a imagens, títulos e notas do orador.
+                </p>
+                <p>
+                  <strong>2. Iniciar Sessão:</strong> Ao iniciar, um código de 6
+                  caracteres é gerado com tokens administrativos independentes.
+                </p>
+                <p>
+                  <strong>3. Abrir o Telão:</strong> Abra a rota{" "}
+                  <code className="text-cyan-400 font-mono">/stage/:code</code>{" "}
+                  em tela cheia no projetor. As imagens são pré-carregadas para
+                  funcionar offline se houver queda de Wi-Fi.
+                </p>
+                <p>
+                  <strong>4. Controle pelo Celular:</strong> Abra a rota{" "}
+                  <code className="text-cyan-400 font-mono">/remote/:code</code>{" "}
+                  no smartphone para navegar os slides, ler notas privadas de
+                  orador e monitorar o cronômetro.
+                </p>
+                <p>
+                  <strong>5. Interação da Plateia:</strong> Mostre o QR code na
+                  tela para que os participantes acessem{" "}
+                  <code className="text-cyan-400 font-mono">
+                    /session/:code
+                  </code>{" "}
+                  e enviem reações ao vivo.
+                </p>
+              </CardContent>
+            </Card>
+
+            {/* Live Raffle Guide */}
+            <Card className="border border-border">
+              <CardHeader>
+                <div className="flex items-center gap-2.5">
+                  <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                    <Gift className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base">Live Raffle</CardTitle>
+                    <CardDescription className="text-xs">
+                      Sorteios ao Vivo e Aleatoriedade Segura
+                    </CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3 text-xs text-muted-foreground leading-relaxed">
+                <p>
+                  <strong>1. Criar o Sorteio:</strong> Defina o título do prêmio
+                  e quantidade de ganhadores por rodada no painel do
+                  organizador.
+                </p>
+                <p>
+                  <strong>2. Projetar Telão de Inscrições:</strong> O telão
+                  exibe o QR code em alta resolução e o mural animado onde os
+                  nomes dos inscritos aparecem instantaneamente.
+                </p>
+                <p>
+                  <strong>3. Fechar Inscrições:</strong> Ao encerrar as
+                  entradas, o painel confirma o número de elegíveis e prepara a
+                  roleta.
+                </p>
+                <p>
+                  <strong>4. Disparar Sorteio:</strong> A animação da roleta
+                  desacelera sincronizada com o backend. O servidor é a
+                  autoridade absoluta dos ganhadores.
+                </p>
+                <p>
+                  <strong>5. Revelação e Pódio:</strong> O telão celebra os
+                  vencedores com confetes e exibe o histórico de rodadas para
+                  auditoria.
+                </p>
+              </CardContent>
+            </Card>
           </div>
+        </TabsContent>
 
-          <div className="p-5 rounded-xl bg-card border border-border space-y-2 opacity-75">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-foreground">
-                2. ERP de Eventos
-              </h3>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-muted text-muted-foreground border border-border">
-                Fases Futuras (Não implementado)
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Planejamento orçamentário, fornecedores, contratação de espaços,
-              tarefas e finanças operacionais.
-            </p>
-          </div>
+        {/* Tab 2: Arquitetura Técnica */}
+        <TabsContent value="architecture" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <Layers className="w-5 h-5 text-primary" />
+                Princípios de Modularidade
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Como os módulos se comunicam sem acoplamento direto
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 text-xs text-muted-foreground leading-relaxed">
+              <p>
+                O MeetStack adota uma arquitetura em camadas estruturada em um
+                monorepo TypeScript gerenciado com{" "}
+                <strong>pnpm workspaces</strong> e <strong>Turborepo</strong>:
+              </p>
+              <ul className="list-disc pl-5 space-y-1.5">
+                <li>
+                  <strong className="text-foreground">
+                    packages/contracts:
+                  </strong>{" "}
+                  Contratos Zod universais, schemas de validação e tipos
+                  compartilhados entre frontends e APIs.
+                </li>
+                <li>
+                  <strong className="text-foreground">packages/core:</strong>{" "}
+                  Serviços de sessão, persistência PostgreSQL com Drizzle ORM,
+                  cache Redis e adaptadores S3.
+                </li>
+                <li>
+                  <strong className="text-foreground">packages/ui:</strong>{" "}
+                  Design system centralizado baseado em shadcn/ui, tokens
+                  semânticos e componentes acessíveis.
+                </li>
+                <li>
+                  <strong className="text-foreground">modules/*:</strong>{" "}
+                  Módulos de domínio independentes (
+                  <code className="text-foreground font-mono">
+                    live-presentations
+                  </code>
+                  ,{" "}
+                  <code className="text-foreground font-mono">live-raffle</code>
+                  ), contendo regras de negócio, clientes realtime e views
+                  visuais.
+                </li>
+              </ul>
+            </CardContent>
+          </Card>
+        </TabsContent>
 
-          <div className="p-5 rounded-xl bg-card border border-border space-y-2 opacity-75">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-foreground">
-                3. CRM de Eventos
-              </h3>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-muted text-muted-foreground border border-border">
-                Fases Futuras (Não implementado)
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Relacionamento contínuo com patrocinadores, palestrantes,
-              parceiros e participantes entre edições.
-            </p>
-          </div>
-
-          <div className="p-5 rounded-xl bg-card border border-border space-y-2 opacity-75">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-foreground">
-                4. Event Management
-              </h3>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-muted text-muted-foreground border border-border">
-                Fases Futuras (Não implementado)
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Inscrições, credenciamento na portaria, grade de palestras, salas
-              e coordenação de voluntários.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Como Adicionar uma Nova Ferramenta */}
-      <div className="space-y-4">
-        <h2 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
-          <Code2 className="w-5 h-5 text-primary" />
-          Como Adicionar uma Nova Ferramenta ao MeetStack
-        </h2>
-        <div className="p-6 rounded-xl bg-card border border-border space-y-4">
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            Adicionar uma nova ferramenta exige apenas 6 passos bem delimitados,
-            sem alterar a arquitetura interna do núcleo da aplicação:
-          </p>
-
-          <ol className="space-y-3 text-xs text-foreground">
-            <li className="flex items-start gap-2.5">
-              <span className="px-2 py-0.5 rounded bg-primary/10 text-primary font-mono font-bold">
-                1
-              </span>
-              <div>
-                <strong>
-                  Criar o novo pacote em{" "}
-                  <code>modules/&lt;nome-do-modulo&gt;</code>:
-                </strong>
-                <p className="text-muted-foreground mt-0.5">
-                  Organize o módulo respeitando a separação entre{" "}
-                  <code>domain</code>, <code>application</code>,{" "}
-                  <code>infrastructure</code> e <code>presentation</code>.
-                </p>
+        {/* Tab 3: Infraestrutura & DR */}
+        <TabsContent value="infra" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <Server className="w-5 h-5 text-primary" />
+                Operação Local-First & Disaster Recovery
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Ambiente Docker padrão e rotinas de backup criptográfico
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 text-xs text-muted-foreground leading-relaxed">
+              <p>
+                O ambiente padrão roda 100% isolado em Docker sem dependência de
+                serviços em nuvem:
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-3 rounded-lg bg-accent/40 border border-border">
+                  <span className="font-semibold text-foreground block">
+                    PostgreSQL 16
+                  </span>
+                  <span className="text-[11px] text-muted-foreground">
+                    Persistência relacional
+                  </span>
+                </div>
+                <div className="p-3 rounded-lg bg-accent/40 border border-border">
+                  <span className="font-semibold text-foreground block">
+                    Redis 7
+                  </span>
+                  <span className="text-[11px] text-muted-foreground">
+                    Cache & Pub/Sub
+                  </span>
+                </div>
+                <div className="p-3 rounded-lg bg-accent/40 border border-border">
+                  <span className="font-semibold text-foreground block">
+                    RustFS
+                  </span>
+                  <span className="text-[11px] text-muted-foreground">
+                    Object Storage S3
+                  </span>
+                </div>
               </div>
-            </li>
 
-            <li className="flex items-start gap-2.5">
-              <span className="px-2 py-0.5 rounded bg-primary/10 text-primary font-mono font-bold">
-                2
-              </span>
-              <div>
-                <strong>
-                  Declarar o Manifesto Tipado (<code>manifest.ts</code>):
-                </strong>
-                <p className="text-muted-foreground mt-0.5">
-                  Especifique <code>id</code>, <code>name</code>,{" "}
-                  <code>version</code>, <code>category</code>, <code>icon</code>
-                  , <code>routes</code>, <code>capabilities</code> e{" "}
-                  <code>runtime</code> usando os contratos de{" "}
-                  <code>@meetstack/contracts</code>.
-                </p>
+              <div className="pt-2 border-t border-border space-y-2">
+                <span className="font-semibold text-foreground block">
+                  Comandos de Recuperação de Desastres (Makefile):
+                </span>
+                <div className="space-y-1 font-mono text-[11px] bg-muted/60 p-3 rounded-lg border border-border">
+                  <div>
+                    <strong className="text-emerald-400">make backup</strong> —
+                    Dump do PostgreSQL e compactação de objetos do RustFS com
+                    manifesto SHA-256.
+                  </div>
+                  <div>
+                    <strong className="text-emerald-400">
+                      make backup-verify
+                    </strong>{" "}
+                    — Validação de integridade do dump e checksums individuais.
+                  </div>
+                  <div>
+                    <strong className="text-emerald-400">
+                      make restore-test
+                    </strong>{" "}
+                    — Drill não-destrutivo em banco de dados isolado com
+                    reconciliação.
+                  </div>
+                </div>
               </div>
-            </li>
-
-            <li className="flex items-start gap-2.5">
-              <span className="px-2 py-0.5 rounded bg-primary/10 text-primary font-mono font-bold">
-                3
-              </span>
-              <div>
-                <strong>
-                  Implementar as Regras de Domínio e Casos de Uso:
-                </strong>
-                <p className="text-muted-foreground mt-0.5">
-                  Isole as regras de negócio sem importar módulos vizinhos.
-                  Utilize contratos compartilhados do Core para sessões e
-                  mensagens realtime.
-                </p>
-              </div>
-            </li>
-
-            <li className="flex items-start gap-2.5">
-              <span className="px-2 py-0.5 rounded bg-primary/10 text-primary font-mono font-bold">
-                4
-              </span>
-              <div>
-                <strong>Construir a Interface Apresentável:</strong>
-                <p className="text-muted-foreground mt-0.5">
-                  Implemente o shell visual reutilizando os componentes e tokens
-                  de acessibilidade de <code>@meetstack/ui</code>.
-                </p>
-              </div>
-            </li>
-
-            <li className="flex items-start gap-2.5">
-              <span className="px-2 py-0.5 rounded bg-primary/10 text-primary font-mono font-bold">
-                5
-              </span>
-              <div>
-                <strong>Registrar no Catálogo do Core (Build Time):</strong>
-                <p className="text-muted-foreground mt-0.5">
-                  Adicione o manifesto ao <code>ModuleRegistry</code>. O
-                  catálogo e a API descobrem a ferramenta automaticamente.
-                </p>
-              </div>
-            </li>
-
-            <li className="flex items-start gap-2.5">
-              <span className="px-2 py-0.5 rounded bg-primary/10 text-primary font-mono font-bold">
-                6
-              </span>
-              <div>
-                <strong>Adicionar Testes Unitários e de Integração:</strong>
-                <p className="text-muted-foreground mt-0.5">
-                  Valide a integridade do manifesto com Vitest e a
-                  navegabilidade com Playwright.
-                </p>
-              </div>
-            </li>
-          </ol>
-        </div>
-      </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

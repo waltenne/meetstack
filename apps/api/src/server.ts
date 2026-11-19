@@ -1,7 +1,7 @@
 import fastify, { FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
-import { CreateSessionInputSchema } from "@meetstack/contracts";
+import { CreateSessionInputSchema, SessionSchema } from "@meetstack/contracts";
 import {
   defaultModuleRegistry,
   ModuleNotFoundError,
@@ -16,6 +16,7 @@ import {
   type S3StorageAdapter,
   InMemoryStorageFileRepository,
   type StorageFileRepository,
+  PublicUrlResolver,
 } from "@meetstack/core/server";
 import { LivePresentationService } from "@meetstack/module-live-presentations/server";
 import {
@@ -27,6 +28,7 @@ import { attachRealtime, attachPresentationRealtime } from "./realtime.js";
 import { registerPresentationRoutes } from "./presentation-routes.js";
 import { registerRaffleRoutes } from "./raffle-routes.js";
 import { registerStorageRoutes } from "./storage-routes.js";
+import { registerSessionEndpointRoutes } from "./session-endpoint-routes.js";
 import { livePresentationsManifest } from "@meetstack/module-live-presentations/manifest";
 import { liveRaffleManifest } from "@meetstack/module-live-raffle/manifest";
 
@@ -42,6 +44,7 @@ export interface ServerOptions {
   storage?: S3StorageAdapter;
   storageRepository?: StorageFileRepository;
   redisHealthCheck?: () => Promise<boolean>;
+  publicUrlResolver?: PublicUrlResolver;
 }
 
 declare module "fastify" {
@@ -68,6 +71,12 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
       cache,
     );
   const limiter = new CriticalRateLimiter(cache);
+  registerSessionEndpointRoutes(
+    app,
+    sessionService,
+    options.publicUrlResolver ?? new PublicUrlResolver(),
+    limiter,
+  );
   const io = attachRealtime(
     app,
     raffleService,
@@ -209,7 +218,12 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
   app.get<{ Params: { code: string } }>(
     "/api/sessions/:code",
     async (request, reply) => {
-      const { code } = request.params;
+      const parsed = SessionSchema.shape.publicCode.safeParse(
+        request.params.code.trim().toUpperCase(),
+      );
+      if (!parsed.success)
+        return reply.code(400).send({ message: "Código de sessão inválido" });
+      const code = parsed.data;
       const session = await sessionService.getSessionByPublicCode(code);
 
       if (!session) {

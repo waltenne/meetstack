@@ -1,15 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Trophy,
   Users,
   Maximize2,
   Minimize2,
   Sparkles,
-  QrCode,
-  Info,
+  Lock,
+  Gift,
+  Timer,
 } from "lucide-react";
 import { raffleApi, type RaffleSocketCallbacks } from "./client.js";
 import type { RafflePublicSnapshot, RaffleWinner } from "@meetstack/contracts";
+import { SessionQRCode, Confetti, Badge } from "@meetstack/ui";
 
 interface StagePanelProps {
   sessionCode: string;
@@ -21,36 +23,21 @@ export function StagePanel({ sessionCode }: StagePanelProps) {
   const [countdown, setCountdown] = useState<number | null>(null);
   const [winners, setWinners] = useState<RaffleWinner[]>([]);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [qrSvg, setQrSvg] = useState<string | null>(null);
-  const [qrAvailable, setQrAvailable] = useState<boolean>(false);
+  const [rouletteIndex, setRouletteIndex] = useState(0);
+  const hasTriggeredConfettiRef = useRef(false);
 
   useEffect(() => {
     if (!sessionCode) return;
 
     let timerId: NodeJS.Timeout | null = null;
 
-    // Fetch initial snapshot and QR / endpoint info
+    // Fetch initial snapshot
     const loadState = async () => {
       try {
         const snap = await raffleApi.getPublicState(sessionCode);
         setSnapshot(snap);
-
-        // Fetch endpoint info / QR code from server if available
-        try {
-          const res = await fetch(`/api/sessions/${sessionCode}/endpoint`);
-          if (res.ok) {
-            const data = await res.json();
-            setQrAvailable(Boolean(data.qrAvailable));
-            if (data.qrAvailable && data.qrSvg) {
-              setQrSvg(data.qrSvg);
-            }
-          }
-        } catch {
-          // Fallback: local mode
-          setQrAvailable(false);
-        }
       } catch (err) {
-        console.error("Erro ao carregar telão:", err);
+        console.error("Erro ao carregar telão do sorteio:", err);
       }
     };
 
@@ -70,7 +57,10 @@ export function StagePanel({ sessionCode }: StagePanelProps) {
         setSnapshot((prev) =>
           prev ? { ...prev, totalParticipants: data.count } : null,
         );
-        setParticipants((prev) => [data.participantName, ...prev.slice(0, 40)]);
+        setParticipants((prev) => {
+          if (prev.includes(data.participantName)) return prev;
+          return [data.participantName, ...prev.slice(0, 50)];
+        });
       },
       onState: (data) => {
         setSnapshot((prev) =>
@@ -85,9 +75,11 @@ export function StagePanel({ sessionCode }: StagePanelProps) {
       },
       onCountdown: (data) => {
         setWinners([]);
-        setCountdown(data.durationSeconds || 5);
+        hasTriggeredConfettiRef.current = false;
+        const dur = data.durationSeconds || 5;
+        setCountdown(dur);
         if (timerId) clearInterval(timerId);
-        let remaining = data.durationSeconds || 5;
+        let remaining = dur;
         timerId = setInterval(() => {
           remaining -= 1;
           if (remaining <= 0) {
@@ -120,65 +112,80 @@ export function StagePanel({ sessionCode }: StagePanelProps) {
     };
   }, [sessionCode]);
 
+  // Roulette animation while countdown or drawing
+  useEffect(() => {
+    if (countdown === null && snapshot?.state !== "drawing") return;
+    if (participants.length === 0) return;
+
+    const interval = setInterval(() => {
+      setRouletteIndex((prev) => (prev + 1) % participants.length);
+    }, 120);
+
+    return () => clearInterval(interval);
+  }, [countdown, snapshot?.state, participants]);
+
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
       document.documentElement
         .requestFullscreen()
-        .then(() => {
-          setIsFullscreen(true);
-        })
+        .then(() => setIsFullscreen(true))
         .catch(() => {});
     } else {
       document
         .exitFullscreen()
-        .then(() => {
-          setIsFullscreen(false);
-        })
+        .then(() => setIsFullscreen(false))
         .catch(() => {});
     }
   };
 
-  const isLocalHost =
-    typeof window !== "undefined" &&
-    (window.location.hostname === "localhost" ||
-      window.location.hostname === "127.0.0.1");
-
-  const joinUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/session/${sessionCode}`
-      : `/session/${sessionCode}`;
+  // Determine current active state
+  const isStateD_Winners = winners.length > 0 && countdown === null;
+  const isStateC_Drawing = countdown !== null || snapshot?.state === "drawing";
+  const isStateB_Preparing =
+    !isStateD_Winners &&
+    !isStateC_Drawing &&
+    snapshot?.registrationsOpen === false;
+  const isStateA_Open =
+    !isStateD_Winners &&
+    !isStateC_Drawing &&
+    (snapshot?.registrationsOpen ?? true);
 
   return (
-    <div className="min-h-[85vh] rounded-3xl bg-slate-950 text-slate-100 p-8 flex flex-col justify-between border border-slate-800 shadow-2xl relative overflow-hidden select-none">
-      {/* Background ambient glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-purple-600/10 blur-[140px] pointer-events-none rounded-full" />
-      <div className="absolute bottom-10 right-10 w-96 h-96 bg-blue-600/10 blur-[120px] pointer-events-none rounded-full" />
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between p-6 sm:p-10 select-none relative overflow-hidden font-sans">
+      {/* Confetti celebration for winners */}
+      {isStateD_Winners && <Confetti duration={4000} />}
 
-      {/* Top Bar */}
-      <div className="flex items-center justify-between z-10 border-b border-slate-800/80 pb-6">
+      {/* Background ambient lighting */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-purple-600/15 blur-[160px] pointer-events-none rounded-full" />
+      <div className="absolute bottom-10 right-10 w-[500px] h-[500px] bg-blue-600/10 blur-[140px] pointer-events-none rounded-full" />
+
+      {/* Stage Header */}
+      <header className="flex items-center justify-between z-10 border-b border-slate-800/80 pb-5">
         <div className="flex items-center gap-4">
-          <div className="px-5 py-2 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-center gap-3">
-            <span className="text-xs uppercase tracking-widest text-purple-300 font-semibold">
+          <div className="px-4 py-2 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-center gap-2.5">
+            <span className="text-[11px] uppercase tracking-wider text-purple-300 font-bold">
               Código
             </span>
-            <span className="text-3xl md:text-4xl font-black font-mono tracking-widest text-purple-400">
-              {sessionCode}
+            <span className="text-2xl sm:text-3xl font-black font-mono tracking-widest text-purple-400">
+              {sessionCode.toUpperCase()}
             </span>
           </div>
+
           <div>
-            <h1 className="text-xl md:text-2xl font-bold tracking-tight text-white">
-              {snapshot?.title || "Sorteio MeetStack"}
+            <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+              <Gift className="w-5 h-5 text-purple-400" />
+              <span>{snapshot?.title || "Sorteio ao Vivo"}</span>
             </h1>
-            <p className="text-xs text-slate-400">
-              Acesse <strong>{joinUrl}</strong> para concorrer
+            <p className="text-xs text-slate-400 hidden sm:block">
+              MeetStack Event OS · Telão do Palco
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 border border-slate-800">
-            <Users className="w-5 h-5 text-emerald-400" />
-            <span className="text-lg font-bold font-mono text-emerald-400">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <Users className="w-4 h-4 text-emerald-400" />
+            <span className="text-base font-bold font-mono text-emerald-400">
               {snapshot?.totalParticipants || 0}
             </span>
             <span className="text-xs text-slate-400 hidden sm:inline">
@@ -187,58 +194,59 @@ export function StagePanel({ sessionCode }: StagePanelProps) {
           </div>
 
           <button
+            type="button"
             onClick={toggleFullscreen}
             title={isFullscreen ? "Sair da Tela Cheia" : "Tela Cheia"}
-            className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-colors"
+            className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-colors"
           >
             {isFullscreen ? (
-              <Minimize2 className="w-5 h-5" />
+              <Minimize2 className="w-4 h-4" />
             ) : (
-              <Maximize2 className="w-5 h-5" />
+              <Maximize2 className="w-4 h-4" />
             )}
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Main Content Area */}
-      <div className="my-auto py-10 z-10">
-        {/* State 1: Winners Announced (Podium) */}
-        {winners.length > 0 && countdown === null ? (
-          <div className="flex flex-col items-center justify-center text-center space-y-8 animate-in fade-in zoom-in duration-500">
+      {/* Main Stage Viewport (4 Distinct States) */}
+      <main className="my-auto py-8 z-10 flex flex-col items-center justify-center">
+        {/* ESTADO D: Resultado (Vencedores revelados) */}
+        {isStateD_Winners && (
+          <div className="flex flex-col items-center justify-center text-center space-y-8 animate-in fade-in zoom-in-95 duration-500 max-w-4xl w-full">
             <div className="relative">
-              <div className="w-24 h-24 rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-amber-300 shadow-[0_0_50px_rgba(245,158,11,0.4)] animate-bounce">
+              <div className="w-24 h-24 rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-amber-300 shadow-[0_0_60px_rgba(245,158,11,0.4)] animate-bounce">
                 <Trophy className="w-12 h-12" />
               </div>
               <Sparkles className="w-8 h-8 text-amber-300 absolute -top-2 -right-2 animate-pulse" />
             </div>
 
-            <div className="space-y-2">
-              {/* Prize Image */}
-              {snapshot?.prizeImageUrl && (
-                <div className="flex justify-center items-center my-2 max-h-36 overflow-hidden rounded-2xl border border-amber-400/30 bg-amber-950/20 shadow-lg">
-                  <img
-                    src={snapshot.prizeImageUrl}
-                    alt="Prêmio"
-                    className="max-h-32 max-w-xs object-contain rounded-xl"
-                    loading="eager"
-                  />
-                </div>
-              )}
-              <h2 className="text-sm uppercase tracking-widest text-amber-400 font-bold">
+            {snapshot?.prizeImageUrl && (
+              <div className="max-h-40 overflow-hidden rounded-2xl border border-amber-400/30 bg-amber-950/20 shadow-xl p-2">
+                <img
+                  src={snapshot.prizeImageUrl}
+                  alt="Prêmio do Sorteio"
+                  className="max-h-36 max-w-md object-contain rounded-xl"
+                />
+              </div>
+            )}
+
+            <div className="space-y-3">
+              <span className="text-xs uppercase tracking-widest text-amber-400 font-bold bg-amber-500/10 px-4 py-1.5 rounded-full border border-amber-500/30">
                 {winners.length === 1
-                  ? "Vencedor Sorteado!"
-                  : "Vencedores Sorteados!"}
-              </h2>
-              <div className="flex flex-wrap items-center justify-center gap-4 pt-4 max-w-4xl">
+                  ? "Ganhador da Rodada"
+                  : "Ganhadores da Rodada"}
+              </span>
+
+              <div className="flex flex-wrap items-center justify-center gap-6 pt-4">
                 {winners.map((winner, idx) => (
                   <div
                     key={winner.id}
-                    className="p-6 md:p-8 rounded-3xl bg-gradient-to-b from-amber-500/20 to-purple-600/20 border-2 border-amber-400/40 shadow-2xl flex flex-col items-center gap-2 min-w-[280px]"
+                    className="p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-amber-500/20 via-slate-900/80 to-purple-900/30 border-2 border-amber-400/50 shadow-2xl flex flex-col items-center gap-2 min-w-[280px] sm:min-w-[340px] animate-in zoom-in-90 duration-300"
                   >
                     <span className="text-xs font-mono font-bold text-amber-300 uppercase tracking-widest bg-amber-500/20 px-3 py-1 rounded-full border border-amber-500/30">
-                      Ganhador #{idx + 1}
+                      #{idx + 1}
                     </span>
-                    <span className="text-3xl md:text-5xl font-black text-white tracking-tight pt-2">
+                    <span className="text-3xl sm:text-5xl font-black text-white tracking-tight pt-1">
                       {winner.name}
                     </span>
                   </div>
@@ -246,95 +254,109 @@ export function StagePanel({ sessionCode }: StagePanelProps) {
               </div>
             </div>
           </div>
-        ) : countdown !== null ? (
-          /* State 2: Suspense Countdown Wheel */
-          <div className="flex flex-col items-center justify-center text-center space-y-6">
+        )}
+
+        {/* ESTADO C: Sorteando (Roleta e Contagem Sincronizada) */}
+        {isStateC_Drawing && (
+          <div className="flex flex-col items-center justify-center text-center space-y-8 animate-in fade-in duration-300 max-w-2xl w-full">
             <div className="relative flex items-center justify-center">
-              <div className="w-56 h-56 rounded-full border-4 border-dashed border-purple-500 animate-[spin_10s_linear_infinite]" />
-              <div className="absolute text-7xl md:text-8xl font-black font-mono text-purple-300 tracking-tighter">
-                {countdown > 0 ? countdown : "!"}
+              <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-full border-4 border-purple-500/30 border-t-purple-400 animate-spin flex items-center justify-center" />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="text-5xl sm:text-6xl font-black font-mono text-purple-300 animate-pulse">
+                  {countdown ?? 5}
+                </span>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <h2 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight animate-pulse">
-                {countdown > 0 ? "Sorteando agora..." : "Vencedores prontos!"}
-              </h2>
-              <p className="text-sm text-slate-400">
-                Segure o suspense! A revelação está chegando ao telão...
-              </p>
+            <div className="space-y-3 w-full">
+              <span className="text-xs font-bold uppercase tracking-widest text-purple-400 flex items-center justify-center gap-1.5">
+                <Timer className="w-4 h-4 animate-spin" /> Sorteando
+                participantes...
+              </span>
+
+              {/* Roulette Wheel Simulation */}
+              <div className="h-16 rounded-2xl bg-slate-900 border border-purple-500/40 flex items-center justify-center overflow-hidden shadow-inner">
+                <span className="text-2xl sm:text-3xl font-extrabold text-white tracking-wide transition-all duration-100">
+                  {participants[rouletteIndex] || "Carregando..."}
+                </span>
+              </div>
             </div>
           </div>
-        ) : (
-          /* State 3: Waiting / Floating Names Wall */
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
-            {/* Left: QR Code Card */}
-            <div className="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col items-center text-center space-y-4">
-              <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider">
-                Participe pelo Celular
-              </h3>
+        )}
 
-              {qrAvailable && qrSvg ? (
-                <div
-                  className="w-48 h-48 bg-white p-3 rounded-xl flex items-center justify-center shadow-lg"
-                  dangerouslySetInnerHTML={{ __html: qrSvg }}
-                />
-              ) : isLocalHost ? (
-                <div className="w-48 h-48 bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col items-center justify-center text-center space-y-2 text-slate-400">
-                  <QrCode className="w-12 h-12 text-slate-600" />
-                  <span className="text-xs font-semibold text-slate-300">
-                    Modo Local
-                  </span>
-                  <span className="text-[10px] text-slate-400 leading-tight">
-                    Disponível no link direto:
-                    <br />
-                    <code className="text-purple-400 break-all font-mono">
-                      /session/{sessionCode}
-                    </code>
-                  </span>
-                </div>
-              ) : (
-                <div className="w-48 h-48 bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col items-center justify-center text-slate-500 text-xs">
-                  <QrCode className="w-12 h-12 mb-2 opacity-40" />
-                  Gerando QR Code...
-                </div>
-              )}
+        {/* ESTADO B: Preparação (Inscrições Fechadas, Pronto para Rodada) */}
+        {isStateB_Preparing && (
+          <div className="flex flex-col items-center justify-center text-center space-y-6 animate-in fade-in duration-300 max-w-xl">
+            <div className="w-20 h-20 rounded-full bg-amber-500/10 border-2 border-amber-500/30 flex items-center justify-center text-amber-400">
+              <Lock className="w-10 h-10" />
+            </div>
 
-              <p className="text-xs text-slate-400 max-w-[220px]">
-                Aponte a câmera ou digite o código{" "}
-                <span className="font-mono font-bold text-purple-400">
-                  {sessionCode}
-                </span>
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold text-white">
+                Inscrições Encerradas
+              </h2>
+              <p className="text-sm text-slate-400 max-w-md">
+                Temos{" "}
+                <strong className="text-white font-mono">
+                  {snapshot?.totalParticipants || 0}
+                </strong>{" "}
+                participantes elegíveis. Aguardando o organizador iniciar a
+                rodada no palco.
               </p>
             </div>
 
-            {/* Right 2 cols: Live Participants Floating Cloud */}
-            <div className="md:col-span-2 min-h-[300px] flex flex-col justify-center">
-              <div className="text-center mb-6">
-                <span className="text-xs font-semibold tracking-widest text-slate-400 uppercase">
-                  Mural ao Vivo de Participantes
+            <Badge variant="warning" className="text-xs px-3 py-1">
+              Pronto para o Sorteio
+            </Badge>
+          </div>
+        )}
+
+        {/* ESTADO A: Inscrições Abertas (Hero QR Code + Mural Animado) */}
+        {isStateA_Open && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center max-w-5xl w-full">
+            {/* Left: Prominent QR Code */}
+            <div className="flex flex-col items-center justify-center">
+              <h3 className="text-xl font-bold text-white mb-3 tracking-wide">
+                Participe pelo Celular
+              </h3>
+              <SessionQRCode
+                sessionCode={sessionCode}
+                tool="live-raffle"
+                size="hero"
+                theme="projector"
+                className="w-full max-w-sm"
+              />
+            </div>
+
+            {/* Right: Live Participant Wall */}
+            <div className="flex flex-col space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                  <Users className="w-4 h-4 text-purple-400" /> Mural de
+                  Inscritos
+                </span>
+                <span className="text-xs font-mono text-purple-300">
+                  {participants.length > 0
+                    ? `${participants.length} recentes`
+                    : "Aguardando..."}
                 </span>
               </div>
 
               {participants.length === 0 ? (
-                <div className="flex flex-col items-center justify-center text-slate-500 space-y-2 py-12">
-                  <Users className="w-12 h-12 opacity-30" />
-                  <p className="text-sm">Aguardando primeiros inscritos...</p>
+                <div className="h-64 flex flex-col items-center justify-center border border-dashed border-slate-800 rounded-2xl text-slate-500 text-xs text-center p-6 space-y-2">
+                  <Sparkles className="w-6 h-6 text-purple-500/40 animate-pulse" />
+                  <span>
+                    Escaneie o QR Code ao lado para aparecer no telão!
+                  </span>
                 </div>
               ) : (
-                <div className="flex flex-wrap gap-2.5 justify-center items-center max-h-[340px] overflow-hidden">
-                  {participants.map((name, i) => (
+                <div className="h-72 overflow-hidden flex flex-wrap content-start gap-2 p-1">
+                  {participants.map((p, i) => (
                     <span
-                      key={`${name}-${i}`}
-                      className={`px-4 py-2 rounded-2xl text-sm font-semibold border transition-all duration-300 ${
-                        i % 3 === 0
-                          ? "bg-purple-950/70 border-purple-500/40 text-purple-200"
-                          : i % 3 === 1
-                            ? "bg-blue-950/70 border-blue-500/40 text-blue-200"
-                            : "bg-emerald-950/70 border-emerald-500/40 text-emerald-200"
-                      }`}
+                      key={`${p}-${i}`}
+                      className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 text-xs font-medium animate-in fade-in slide-in-from-bottom-2 duration-300"
                     >
-                      {name}
+                      {p}
                     </span>
                   ))}
                 </div>
@@ -342,24 +364,16 @@ export function StagePanel({ sessionCode }: StagePanelProps) {
             </div>
           </div>
         )}
-      </div>
+      </main>
 
-      {/* Footer Info */}
-      <div className="flex items-center justify-between text-xs text-slate-500 border-t border-slate-800/80 pt-4 z-10">
+      {/* Stage Footer */}
+      <footer className="flex items-center justify-between z-10 border-t border-slate-800/80 pt-4 text-xs text-slate-500">
         <div className="flex items-center gap-2">
-          <Info className="w-3.5 h-3.5 text-purple-400" />
-          <span>MeetStack Event OS · Live Raffle</span>
+          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <span>Palco Conectado</span>
         </div>
-        <div>
-          <span>
-            {snapshot?.registrationsOpen
-              ? "🟢 Inscrições abertas aos participantes"
-              : "🔴 Inscrições encerradas"}
-          </span>
-        </div>
-      </div>
+        <span className="font-mono text-[11px]">MeetStack Event OS</span>
+      </footer>
     </div>
   );
 }
-
-export default StagePanel;

@@ -6,11 +6,16 @@ import {
   ArrowRight,
   Sparkles,
   CheckCircle2,
-  Info,
+  Tv,
+  Smartphone,
+  ChevronDown,
+  ChevronUp,
+  SlidersHorizontal,
 } from "lucide-react";
 import { ToolManifest } from "@meetstack/contracts";
 import { livePresentationsManifest } from "@meetstack/module-live-presentations/manifest";
 import { liveRaffleManifest } from "@meetstack/module-live-raffle/manifest";
+import { Card, Button, Badge, Input } from "@meetstack/ui";
 import { NavRoute } from "./Sidebar.js";
 
 interface CatalogViewProps {
@@ -20,7 +25,9 @@ interface CatalogViewProps {
 export function CatalogView({ onNavigate }: CatalogViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [selectedStatus, setSelectedStatus] = useState<string>("all");
+  const [expandedDetails, setExpandedDetails] = useState<
+    Record<string, boolean>
+  >({});
 
   const registeredTools: ToolManifest[] = useMemo(() => {
     return [livePresentationsManifest, liveRaffleManifest];
@@ -38,52 +45,52 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
       const matchesCategory =
         selectedCategory === "all" || tool.category === selectedCategory;
 
-      const matchesStatus =
-        selectedStatus === "all" || tool.status === selectedStatus;
-
-      return matchesSearch && matchesCategory && matchesStatus;
+      return matchesSearch && matchesCategory;
     });
-  }, [registeredTools, searchQuery, selectedCategory, selectedStatus]);
+  }, [registeredTools, searchQuery, selectedCategory]);
 
   const categories = [
-    { id: "all", label: "Todas as Categorias" },
+    { id: "all", label: "Todas as Ferramentas" },
     { id: "presentation", label: "Apresentações" },
-    { id: "engagement", label: "Engajamento" },
-    { id: "utility", label: "Utilidades" },
+    { id: "engagement", label: "Engajamento & Sorteios" },
   ];
 
+  const toggleDetails = (toolId: string) => {
+    setExpandedDetails((prev) => ({ ...prev, [toolId]: !prev[toolId] }));
+  };
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 animate-in fade-in-0 duration-200">
       {/* Hero Section */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-card via-card to-primary/5 border border-border p-8 md:p-10 shadow-sm">
-        <div className="max-w-2xl space-y-4">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-card via-card to-primary/5 border border-border p-6 sm:p-10 shadow-sm">
+        <div className="max-w-3xl space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>MeetStack Event OS · Fundação Modular</span>
+            <span>MeetStack Event OS · Plataforma Interativa</span>
           </div>
 
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground">
             A caixa de ferramentas para seus eventos de tecnologia
           </h1>
 
-          <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
-            Plataforma extensível com arquitetura orientada a módulos
-            independentes. Telão, controle remoto móvel, apresentações e
-            sorteios interativos conectados por contratos tipados.
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+            Execute apresentações sincronizadas em tempo real e sorteios
+            auditáveis com resiliência local-first para palcos, projetores e
+            participação por QR Code.
           </p>
 
-          <div className="pt-2 flex flex-wrap gap-4 text-xs text-muted-foreground">
-            <div className="flex items-center gap-1.5">
+          <div className="pt-2 flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>Modularidade real sem dependências circulares</span>
+              <span>Telão com resiliência offline</span>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>Resiliência offline para telões e palcos</span>
+              <span>Controle remoto mobile ergonômico</span>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>Aleatoriedade criptográfica no backend</span>
+              <span>Sorteios com aleatoriedade segura</span>
             </div>
           </div>
         </div>
@@ -91,20 +98,19 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
 
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-        {/* Search Input */}
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
+          <Search className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Input
             type="text"
             placeholder="Buscar por nome, descrição ou capacidade..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-sm rounded-lg bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+            className="pl-9"
           />
         </div>
 
-        {/* Category Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <SlidersHorizontal className="w-4 h-4 text-muted-foreground mr-1 hidden sm:block" />
           {categories.map((cat) => (
             <button
               key={cat.id}
@@ -112,7 +118,7 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
               className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
                 selectedCategory === cat.id
                   ? "bg-primary text-primary-foreground shadow-sm"
-                  : "bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-muted"
+                  : "bg-card border border-border text-muted-foreground hover:text-foreground hover:bg-accent"
               }`}
             >
               {cat.label}
@@ -121,27 +127,28 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
         </div>
       </div>
 
-      {/* Tools Grid */}
+      {/* Modern Tools Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {filteredTools.map((tool) => {
           const isPresentations = tool.id === "live-presentations";
           const routeTarget: NavRoute = isPresentations
             ? "live-presentations"
             : "live-raffle";
+          const isExpanded = !!expandedDetails[tool.id];
 
           return (
-            <div
+            <Card
               key={tool.id}
-              className="flex flex-col justify-between rounded-xl border border-border bg-card p-6 shadow-sm hover:border-primary/40 hover:shadow-md transition-all group"
+              className="flex flex-col justify-between overflow-hidden border border-border/80 bg-card hover:border-primary/40 hover:shadow-lg transition-all group"
             >
-              <div className="space-y-4">
-                {/* Card Header */}
+              <div className="p-6 space-y-4">
+                {/* Header */}
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <div
                       className={`p-3 rounded-xl border ${
                         isPresentations
-                          ? "bg-blue-500/10 text-blue-400 border-blue-500/20"
+                          ? "bg-cyan-500/10 text-cyan-400 border-cyan-500/20"
                           : "bg-purple-500/10 text-purple-400 border-purple-500/20"
                       }`}
                     >
@@ -152,114 +159,126 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
                       )}
                     </div>
                     <div>
-                      <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">
+                      <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
                         {tool.name}
                       </h3>
-                      <span className="text-[11px] font-mono text-muted-foreground">
-                        id: {tool.id} · v{tool.version}
+                      <span className="text-xs text-muted-foreground">
+                        {isPresentations
+                          ? "Apresentações & Slides"
+                          : "Sorteios em Tempo Real"}
                       </span>
                     </div>
                   </div>
 
-                  <span
-                    className={`px-2.5 py-0.5 text-xs font-semibold rounded-full border ${
-                      tool.status === "available"
-                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                        : "bg-blue-500/10 text-blue-400 border-blue-500/20"
-                    }`}
-                  >
+                  <Badge variant={isPresentations ? "info" : "default"}>
                     {tool.status === "available" ? "Disponível" : "Beta"}
-                  </span>
+                  </Badge>
                 </div>
 
-                {/* Description */}
-                <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3">
+                {/* Clean Description */}
+                <p className="text-sm text-muted-foreground leading-relaxed">
                   {tool.description}
                 </p>
 
-                {/* Capabilities Tags */}
-                <div>
-                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5">
-                    Capacidades Declaradas
-                  </span>
-                  <div className="flex flex-wrap gap-1">
-                    {tool.capabilities.slice(0, 5).map((cap) => (
-                      <span
-                        key={cap}
-                        className="px-2 py-0.5 rounded text-[10px] font-mono bg-muted/60 text-muted-foreground border border-border"
-                      >
-                        {cap}
-                      </span>
-                    ))}
-                    {tool.capabilities.length > 5 && (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-muted/30 text-muted-foreground">
-                        +{tool.capabilities.length - 5}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Declared Routes */}
-                <div className="border-t border-border pt-3">
-                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1.5">
-                    Rotas do Módulo ({tool.routes.length})
-                  </span>
-                  <div className="space-y-1">
-                    {tool.routes.map((route) => (
-                      <div
-                        key={route.path}
-                        className="flex items-center justify-between text-xs text-muted-foreground py-0.5"
-                      >
-                        <span className="font-mono text-[11px] text-foreground/80">
-                          {route.path}
-                        </span>
-                        <span className="text-[10px] px-1.5 rounded bg-muted">
-                          {route.label}
-                        </span>
+                {/* Key Highlights */}
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  {isPresentations ? (
+                    <>
+                      <div className="flex items-center gap-2 p-2 rounded-lg bg-accent/40 text-xs text-foreground">
+                        <Tv className="w-4 h-4 text-cyan-400 shrink-0" />
+                        <span>Telão 16:9 c/ Cache</span>
                       </div>
-                    ))}
-                  </div>
+                      <div className="flex items-center gap-2 p-2 rounded-lg bg-accent/40 text-xs text-foreground">
+                        <Smartphone className="w-4 h-4 text-cyan-400 shrink-0" />
+                        <span>Controle Teleprompter</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-2 p-2 rounded-lg bg-accent/40 text-xs text-foreground">
+                        <Tv className="w-4 h-4 text-purple-400 shrink-0" />
+                        <span>Telão c/ Roleta</span>
+                      </div>
+                      <div className="flex items-center gap-2 p-2 rounded-lg bg-accent/40 text-xs text-foreground">
+                        <Smartphone className="w-4 h-4 text-purple-400 shrink-0" />
+                        <span>Inscrição por QR Code</span>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* Expandable Technical Manifest Drawer */}
+                <div className="pt-2 border-t border-border/50">
+                  <button
+                    type="button"
+                    onClick={() => toggleDetails(tool.id)}
+                    className="flex items-center justify-between w-full text-xs text-muted-foreground hover:text-foreground py-1 transition-colors"
+                  >
+                    <span>
+                      Especificação do Módulo ({tool.capabilities.length}{" "}
+                      capacidades)
+                    </span>
+                    {isExpanded ? (
+                      <ChevronUp className="w-3.5 h-3.5" />
+                    ) : (
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+
+                  {isExpanded && (
+                    <div className="mt-2 space-y-2.5 pt-2 border-t border-border/40 text-xs animate-in fade-in-0 duration-150">
+                      <div>
+                        <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
+                          Capacidades Declaradas
+                        </span>
+                        <div className="flex flex-wrap gap-1">
+                          {tool.capabilities.map((cap) => (
+                            <span
+                              key={cap}
+                              className="px-2 py-0.5 rounded text-[10px] font-mono bg-muted text-muted-foreground border border-border"
+                            >
+                              {cap}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block mb-1">
+                          Rotas Registradas
+                        </span>
+                        <div className="space-y-0.5 font-mono text-[11px] text-muted-foreground">
+                          {tool.routes.map((r) => (
+                            <div key={r.path} className="flex justify-between">
+                              <span className="text-foreground/90">
+                                {r.path}
+                              </span>
+                              <span className="text-[10px] text-muted-foreground">
+                                {r.label}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
 
-              {/* Action Button */}
-              <div className="pt-6 border-t border-border mt-4">
-                <button
+              {/* Action Footer */}
+              <div className="p-4 bg-muted/20 border-t border-border flex items-center gap-2">
+                <Button
                   onClick={() => onNavigate(routeTarget)}
-                  className="w-full py-2 px-4 rounded-lg bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors shadow-sm"
+                  className="flex-1 text-xs gap-2"
                 >
-                  <span>Abrir Ferramenta</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                </button>
+                  <span>Abrir Painel do Organizador</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Button>
               </div>
-            </div>
+            </Card>
           );
         })}
       </div>
-
-      {/* Empty State */}
-      {filteredTools.length === 0 && (
-        <div className="text-center py-12 rounded-xl border border-dashed border-border bg-card/40 space-y-3">
-          <Info className="w-8 h-8 text-muted-foreground mx-auto" />
-          <h4 className="text-sm font-semibold text-foreground">
-            Nenhuma ferramenta encontrada
-          </h4>
-          <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-            Não encontramos nenhum módulo registrado correspondente aos
-            critérios de busca "{searchQuery}".
-          </p>
-          <button
-            onClick={() => {
-              setSearchQuery("");
-              setSelectedCategory("all");
-              setSelectedStatus("all");
-            }}
-            className="text-xs text-primary font-medium hover:underline pt-2 inline-block"
-          >
-            Limpar filtros
-          </button>
-        </div>
-      )}
     </div>
   );
 }

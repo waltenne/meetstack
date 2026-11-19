@@ -1,8 +1,11 @@
 import { useState, useEffect } from "react";
-import { Sidebar, NavRoute } from "./components/Sidebar.js";
-import { Header } from "./components/Header.js";
+import { NavRoute } from "./components/Sidebar.js";
 import { CatalogView } from "./components/CatalogView.js";
 import { DocsView } from "./components/DocsView.js";
+import { DashboardLayout } from "./layouts/DashboardLayout.js";
+import { StageLayout } from "./layouts/StageLayout.js";
+import { AudienceLayout } from "./layouts/AudienceLayout.js";
+import { RemoteLayout } from "./layouts/RemoteLayout.js";
 import {
   PresentationShell,
   StageView,
@@ -60,23 +63,55 @@ export function App() {
   // Track whether stage/session is Presentation or Raffle
   const [stageMode, setStageMode] = useState<"presentation" | "raffle">(() => {
     if (typeof window !== "undefined" && sessionCode) {
-      if (localStorage.getItem(`meetstack_stage_cache_${sessionCode}`)) {
+      if (
+        sessionCode.startsWith("PRES") ||
+        localStorage.getItem(`meetstack_stage_cache_${sessionCode}`)
+      ) {
         return "presentation";
+      }
+      if (
+        sessionCode.startsWith("MEET") ||
+        sessionCode.startsWith("RAF") ||
+        sessionCode.startsWith("SORT")
+      ) {
+        return "raffle";
       }
     }
     return "presentation";
   });
 
+  // Canonical tool discovery via GET /api/sessions/:code
   useEffect(() => {
     if (!sessionCode) return;
-    // Check if session exists in presentations
-    fetch(`/api/presentations/sessions/${sessionCode}/public`)
-      .then((res) => {
-        if (res.ok) setStageMode("presentation");
-        else setStageMode("raffle");
+    fetch(`/api/sessions/${sessionCode}`)
+      .then(async (res) => {
+        if (res.ok) {
+          const session = await res.json();
+          if (session.toolId === "live-presentations") {
+            setStageMode("presentation");
+          } else if (session.toolId === "live-raffle") {
+            setStageMode("raffle");
+          }
+        } else {
+          // Fallback check
+          fetch(`/api/presentations/${sessionCode}/public`)
+            .then((r) => {
+              if (r.ok) setStageMode("presentation");
+              else {
+                fetch(`/api/presentations/sessions/${sessionCode}/public`)
+                  .then((r2) => {
+                    if (r2.ok) setStageMode("presentation");
+                    else if (!sessionCode.startsWith("PRES"))
+                      setStageMode("raffle");
+                  })
+                  .catch(() => {});
+              }
+            })
+            .catch(() => {});
+        }
       })
       .catch(() => {
-        // keep current mode
+        // preserve local heuristics if network unavailable
       });
   }, [sessionCode]);
 
@@ -140,21 +175,31 @@ export function App() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  // Standalone Telão Stage view (Fullscreen projector)
+  // 1. Dedicated Stage Projector Layout (/stage/:code)
   if (isStandaloneStage && sessionCode) {
     return (
-      <div className="relative min-h-screen bg-slate-950 flex flex-col justify-center">
-        {/* Toggle bar at top right for testing/manual switch */}
-        <div className="absolute top-2 right-2 z-50 opacity-40 hover:opacity-100 transition-opacity flex gap-1 bg-black/60 p-1 rounded text-[10px]">
+      <StageLayout>
+        {/* Discrete mode switcher pill for test/drill environments */}
+        <div className="absolute top-3 right-3 z-50 opacity-30 hover:opacity-100 transition-opacity flex gap-1 bg-black/70 backdrop-blur-md p-1 rounded-xl text-[10px] border border-slate-800">
           <button
+            type="button"
             onClick={() => setStageMode("presentation")}
-            className={`px-2 py-0.5 rounded ${stageMode === "presentation" ? "bg-blue-600 text-white" : "text-zinc-400"}`}
+            className={`px-2 py-0.5 rounded-lg transition-colors ${
+              stageMode === "presentation"
+                ? "bg-cyan-600 text-white font-semibold"
+                : "text-slate-400 hover:text-white"
+            }`}
           >
             Apresentação
           </button>
           <button
+            type="button"
             onClick={() => setStageMode("raffle")}
-            className={`px-2 py-0.5 rounded ${stageMode === "raffle" ? "bg-amber-600 text-white" : "text-zinc-400"}`}
+            className={`px-2 py-0.5 rounded-lg transition-colors ${
+              stageMode === "raffle"
+                ? "bg-purple-600 text-white font-semibold"
+                : "text-slate-400 hover:text-white"
+            }`}
           >
             Sorteio
           </button>
@@ -163,58 +208,47 @@ export function App() {
         {stageMode === "presentation" ? (
           <StageView sessionCode={sessionCode} />
         ) : (
-          <div className="p-4 md:p-8 flex flex-col justify-center">
-            <StagePanel sessionCode={sessionCode} />
-          </div>
+          <StagePanel sessionCode={sessionCode} />
         )}
-      </div>
+      </StageLayout>
     );
   }
 
-  // Standalone Remote Control view (Mobile Host Teleprompter)
+  // 2. Dedicated Remote Control Layout (/remote/:code)
   if (isRemoteRoute && sessionCode) {
-    return <RemoteControlView sessionCode={sessionCode} />;
+    return (
+      <RemoteLayout>
+        <RemoteControlView sessionCode={sessionCode} />
+      </RemoteLayout>
+    );
   }
 
-  // Standalone Participant view (Mobile attendee QR entry)
+  // 3. Dedicated Audience Participant Layout (/session/:code)
   if (isParticipantRoute && sessionCode) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col justify-center">
+      <AudienceLayout>
         {stageMode === "presentation" ? (
           <AudienceView sessionCode={sessionCode} />
         ) : (
-          <div className="p-4 md:p-6 flex flex-col items-center justify-center">
-            <div className="w-full max-w-md">
-              <ParticipantView initialCode={sessionCode} />
-            </div>
-          </div>
+          <ParticipantView initialCode={sessionCode} />
         )}
-      </div>
+      </AudienceLayout>
     );
   }
 
+  // 4. Main Dashboard Layout (Catalog, Live Presentations, Live Raffle, Docs)
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
-      {/* Accessible Sidebar */}
-      <Sidebar currentRoute={currentRoute} onNavigate={handleNavigate} />
+    <DashboardLayout currentRoute={currentRoute} onNavigate={handleNavigate}>
+      {currentRoute === "catalog" && (
+        <CatalogView onNavigate={handleNavigate} />
+      )}
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <Header currentRoute={currentRoute} />
+      {currentRoute === "live-presentations" && <PresentationShell />}
 
-        <main className="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto">
-          {currentRoute === "catalog" && (
-            <CatalogView onNavigate={handleNavigate} />
-          )}
+      {currentRoute === "live-raffle" && <RaffleShell />}
 
-          {currentRoute === "live-presentations" && <PresentationShell />}
-
-          {currentRoute === "live-raffle" && <RaffleShell />}
-
-          {currentRoute === "docs" && <DocsView />}
-        </main>
-      </div>
-    </div>
+      {currentRoute === "docs" && <DocsView />}
+    </DashboardLayout>
   );
 }
 

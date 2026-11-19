@@ -143,6 +143,7 @@ export class PostgresRaffleRepository implements RafflePersistence {
           .where(
             and(
               eq(sessions.code, code.trim().toUpperCase()),
+              eq(sessions.toolId, "live-raffle"),
               or(
                 isNull(sessions.expiresAt),
                 gt(sessions.expiresAt, new Date()),

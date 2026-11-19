@@ -115,7 +115,9 @@ export class InMemoryLiveRaffleRepository implements RafflePersistence {
 
   async getSnapshot(code: string): Promise<RafflePublicSnapshot | undefined> {
     const id = this.codes.get(code.trim().toUpperCase());
-    if (!id || !(await this.sessions.findById(id))) return undefined;
+    if (!id) return undefined;
+    const session = await this.sessions.findById(id);
+    if (!session || session.toolId !== "live-raffle") return undefined;
     return structuredClone(this.records.get(id)?.snapshot);
   }
 

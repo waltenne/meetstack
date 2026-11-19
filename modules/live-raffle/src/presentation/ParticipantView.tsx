@@ -9,6 +9,7 @@ import {
   User,
   Phone,
   ArrowRight,
+  Heart,
 } from "lucide-react";
 import {
   raffleApi,
@@ -16,6 +17,7 @@ import {
   type ParticipantOutcome,
 } from "./client.js";
 import type { RafflePublicSnapshot } from "@meetstack/contracts";
+import { Card, Button, Input, Badge, Confetti } from "@meetstack/ui";
 
 interface ParticipantViewProps {
   initialCode?: string;
@@ -103,6 +105,7 @@ export function ParticipantView({ initialCode }: ParticipantViewProps) {
         );
       },
       onCountdown: (data) => {
+        setOutcome(null);
         setCountdown(data.durationSeconds || 5);
         if (timerId) clearInterval(timerId);
         let remaining = data.durationSeconds || 5;
@@ -116,26 +119,21 @@ export function ParticipantView({ initialCode }: ParticipantViewProps) {
           }
         }, 1000);
       },
-      onWinners: async () => {
+      onWinners: () => {
         setCountdown(null);
         if (participantId) {
-          try {
-            const res = await raffleApi.getResult(code, participantId);
-            setOutcome(res);
-          } catch (e) {
-            console.error("Erro ao verificar resultado:", e);
-          }
+          checkResult();
         }
       },
       onError: (err) => {
-        console.warn("Socket participant error:", err.message);
+        console.warn("Socket participante error:", err.message);
       },
     };
 
     const socket = raffleApi.connectSocket(
       code,
       "participant",
-      undefined,
+      participantId || undefined,
       callbacks,
     );
 
@@ -147,6 +145,7 @@ export function ParticipantView({ initialCode }: ParticipantViewProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
     if (!code || code.length !== 6) {
       setError("Código de sessão inválido (necessário 6 caracteres).");
       return;
@@ -185,8 +184,15 @@ export function ParticipantView({ initialCode }: ParticipantViewProps) {
     }
   };
 
+  const isWinner = outcome?.hasWon === true;
+  const isDrawing = countdown !== null || snapshot?.state === "drawing";
+  const hasEndedAndNotWon =
+    outcome && !outcome.hasWon && snapshot?.state === "completed";
+
   return (
-    <div className="max-w-md mx-auto p-6 rounded-3xl bg-card border border-border shadow-xl space-y-6">
+    <Card className="w-full max-w-md mx-auto p-6 border border-border shadow-2xl space-y-6 animate-in fade-in-0 duration-200">
+      {isWinner && <Confetti duration={4000} />}
+
       {/* Header */}
       <div className="text-center space-y-2 pb-4 border-b border-border">
         <div className="w-14 h-14 mx-auto rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center">
@@ -209,21 +215,23 @@ export function ParticipantView({ initialCode }: ParticipantViewProps) {
         </div>
       )}
 
-      {/* State: Not yet registered */}
+      {/* Estado 1: Formulário de Entrada e Inscrição */}
       {!participantId ? (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="text-xs font-semibold text-foreground block mb-1.5">
               Código do Sorteio
             </label>
-            <input
+            <Input
               type="text"
               required
               maxLength={6}
               value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setCode(e.target.value.toUpperCase())
+              }
               placeholder="MEET26"
-              className="w-full px-4 py-2.5 text-center font-mono font-black tracking-widest text-xl rounded-xl bg-muted/60 border border-border text-purple-400 focus:outline-none focus:ring-2 focus:ring-purple-500/30 uppercase"
+              className="text-center font-mono font-black tracking-widest text-xl text-purple-400 uppercase h-12"
             />
           </div>
 
@@ -232,14 +240,15 @@ export function ParticipantView({ initialCode }: ParticipantViewProps) {
               <User className="w-3.5 h-3.5 text-muted-foreground" /> Seu Nome
               Completo
             </label>
-            <input
+            <Input
               type="text"
               required
               minLength={2}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setName(e.target.value)
+              }
               placeholder="Ex: Ana Clara Silveira"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/30"
             />
           </div>
 
@@ -248,121 +257,133 @@ export function ParticipantView({ initialCode }: ParticipantViewProps) {
               <Phone className="w-3.5 h-3.5 text-muted-foreground" /> Telefone /
               WhatsApp (Opcional)
             </label>
-            <input
+            <Input
               type="tel"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="(11) 99999-9999"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/30"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setPhone(e.target.value)
+              }
+              placeholder="(11) 98765-4321"
             />
           </div>
 
-          <button
+          <Button
             type="submit"
-            disabled={
-              loading || (snapshot !== null && !snapshot.registrationsOpen)
-            }
-            className="w-full py-3 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm"
+            disabled={loading || snapshot?.registrationsOpen === false}
+            className="w-full text-sm font-semibold h-11 gap-2"
           >
             {loading ? (
-              "Inscrevendo..."
-            ) : snapshot && !snapshot.registrationsOpen ? (
+              "Enviando inscrição..."
+            ) : snapshot?.registrationsOpen === false ? (
               "Inscrições Encerradas"
             ) : (
               <>
-                Entrar no Sorteio <ArrowRight className="w-4 h-4" />
+                <span>Entrar no Sorteio</span>
+                <ArrowRight className="w-4 h-4" />
               </>
             )}
-          </button>
+          </Button>
+
+          {snapshot?.registrationsOpen === false && (
+            <p className="text-[11px] text-amber-400 text-center font-medium">
+              As inscrições para esta rodada foram encerradas pelo organizador.
+            </p>
+          )}
         </form>
       ) : (
-        /* State: Registered! Showing live status & outcome */
-        <div className="space-y-5 text-center">
-          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 space-y-1">
-            <div className="flex items-center justify-center gap-1.5 text-sm font-semibold">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Inscrição
-              Confirmada!
+        /* Estado: Inscrito com Sucesso */
+        <div className="space-y-5 text-center animate-in fade-in duration-300">
+          {/* Confirmação de Inscrição Permanente */}
+          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 space-y-1.5">
+            <div className="flex items-center justify-center gap-2">
+              <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+              <Badge variant="success" className="text-xs px-2.5 py-0.5">
+                Inscrição Confirmada!
+              </Badge>
             </div>
-            <p className="text-xs text-emerald-200/80">
-              Você está concorrendo como: <strong>{registeredName}</strong>
+            <h3 className="text-lg font-bold text-foreground">
+              {registeredName}
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Você já está concorrendo neste sorteio!
             </p>
           </div>
 
-          {/* Outcome Winner Alert */}
-          {outcome?.hasWon ? (
-            <div className="p-6 rounded-2xl bg-gradient-to-b from-amber-500/20 to-purple-600/20 border-2 border-amber-400/50 shadow-lg space-y-3 animate-in zoom-in-95">
-              <div className="w-16 h-16 mx-auto rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 flex items-center justify-center shadow-[0_0_30px_rgba(245,158,11,0.5)] animate-bounce">
-                <Trophy className="w-8 h-8" />
+          {/* Estado 6: Ganhador! */}
+          {isWinner ? (
+            <div className="py-4 text-center space-y-4 rounded-2xl bg-amber-500/10 border-2 border-amber-400/50 p-4 shadow-xl animate-in zoom-in-95 duration-500">
+              <div className="relative inline-block">
+                <div className="w-16 h-16 rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-amber-300 shadow-[0_0_40px_rgba(245,158,11,0.5)] mx-auto animate-bounce">
+                  <Trophy className="w-8 h-8" />
+                </div>
+                <Sparkles className="w-5 h-5 text-amber-300 absolute -top-1 -right-1 animate-pulse" />
               </div>
+
               <div className="space-y-1">
-                <h3 className="text-lg font-black text-amber-300">
-                  🎉 PARABÉNS! VOCÊ FOI SORTEADO!
-                </h3>
-                <p className="text-xs text-amber-100">
-                  Apresente-se ao organizador do evento para retirar seu brinde!
+                <Badge
+                  variant="warning"
+                  className="text-xs px-3 py-1 font-bold"
+                >
+                  PARABÉNS! VOCÊ FOI SORTEADO(A)
+                </Badge>
+                <p className="text-xs text-muted-foreground pt-1">
+                  Apresente esta tela ao organizador no palco para retirar seu
+                  prêmio!
                 </p>
               </div>
             </div>
-          ) : countdown !== null ? (
-            /* Suspense Countdown banner */
-            <div className="p-5 rounded-2xl bg-purple-950/40 border border-purple-500/30 space-y-2">
-              <div className="flex items-center justify-center gap-2 text-purple-400">
-                <Timer className="w-5 h-5 animate-spin" />
-                <span className="text-sm font-semibold">
-                  Sorteio em andamento!
+          ) : isDrawing ? (
+            /* Estado 5: Sorteio em Andamento */
+            <div className="py-6 text-center space-y-4 rounded-2xl bg-purple-950/20 border border-purple-500/30 p-4 animate-in fade-in duration-300">
+              <div className="relative flex items-center justify-center mx-auto w-20 h-20">
+                <div className="w-20 h-20 rounded-full border-4 border-purple-500/30 border-t-purple-500 animate-spin" />
+                <span className="absolute text-2xl font-black font-mono text-purple-400">
+                  {countdown ?? "..."}
                 </span>
               </div>
-              <div className="text-3xl font-black font-mono text-purple-300">
-                {countdown > 0 ? `${countdown}s` : "Revelando..."}
+
+              <div className="space-y-1">
+                <h4 className="text-sm font-bold text-foreground">
+                  Sorteio em Andamento!
+                </h4>
+                <p className="text-xs text-muted-foreground">
+                  A roleta está girando. Acompanhe a revelação no telão do
+                  evento!
+                </p>
               </div>
-              <p className="text-xs text-purple-300/80">
-                Torcendo por você! Olhe para o telão...
-              </p>
             </div>
-          ) : outcome && !outcome.hasWon && outcome.rounds.length > 0 ? (
-            /* Not won this round */
-            <div className="p-4 rounded-xl bg-muted/60 border border-border text-xs text-muted-foreground space-y-1">
-              <p className="font-semibold text-foreground">
-                Rodada revelada no telão!
-              </p>
-              <p>
-                Não foi desta vez, mas seu ingresso continua valendo para os
-                próximos sorteios!
-              </p>
+          ) : hasEndedAndNotWon ? (
+            /* Estado 7: Não contemplado */
+            <div className="py-4 text-center space-y-3 rounded-2xl bg-muted/40 border border-border p-4">
+              <div className="w-12 h-12 mx-auto rounded-full bg-muted border border-border flex items-center justify-center text-muted-foreground">
+                <Heart className="w-6 h-6 opacity-70" />
+              </div>
+              <div className="space-y-1">
+                <h4 className="text-sm font-bold text-foreground">
+                  Não foi desta vez
+                </h4>
+                <p className="text-xs text-muted-foreground">
+                  Obrigado por participar! Continue ligado nas próximas rodadas.
+                </p>
+              </div>
             </div>
           ) : (
-            /* Waiting */
-            <div className="p-4 rounded-xl bg-muted/40 border border-border text-xs text-muted-foreground space-y-1">
-              <div className="flex items-center justify-center gap-1.5 text-foreground font-medium">
-                <Sparkles className="w-4 h-4 text-purple-400" /> Aguardando o
-                organizador
-              </div>
-              <p>Fique com esta página aberta. O resultado atualizará aqui!</p>
+            /* Estado 4: Aguardando Rodada */
+            <div className="p-3.5 rounded-xl bg-accent/40 border border-border text-xs text-muted-foreground flex items-center justify-center gap-2">
+              <Timer className="w-4 h-4 text-primary animate-pulse" />
+              <span>Aguardando o organizador iniciar a rodada no palco...</span>
             </div>
           )}
-
-          {/* Session details */}
-          <div className="pt-2 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
-            <span>Sessão: {code}</span>
-            <span>Total de inscritos: {snapshot?.totalParticipants || 0}</span>
-          </div>
-
-          <button
-            onClick={() => {
-              localStorage.removeItem(`meetstack_participant_${code}`);
-              localStorage.removeItem(`meetstack_participant_name_${code}`);
-              setParticipantId(null);
-              setRegisteredName("");
-              setOutcome(null);
-            }}
-            className="text-[11px] text-muted-foreground hover:text-foreground transition-colors underline"
-          >
-            Cadastrar outra pessoa neste aparelho
-          </button>
         </div>
       )}
-    </div>
+
+      {/* Footer info */}
+      <div className="pt-4 border-t border-border flex items-center justify-between text-[11px] text-muted-foreground">
+        <span>
+          Sessão: <strong className="font-mono text-foreground">{code}</strong>
+        </span>
+        <span>MeetStack Live Raffle</span>
+      </div>
+    </Card>
   );
 }
-
-export default ParticipantView;

@@ -61,7 +61,7 @@ export const presentationApi = {
   // Deck CRUD
   async createDeck(
     deck: PresentationDeckCreateInput,
-  ): Promise<PresentationDeck> {
+  ): Promise<{ id: string; deck: PresentationDeck; hostToken: string }> {
     const res = await fetch(`${getBaseUrl()}/api/presentations/decks`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -77,10 +77,14 @@ export const presentationApi = {
   async updateDeck(
     id: string,
     deck: PresentationDeckUpdateInput,
+    hostToken: string,
   ): Promise<PresentationDeck> {
     const res = await fetch(`${getBaseUrl()}/api/presentations/decks/${id}`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${hostToken}`,
+      },
       body: JSON.stringify(deck),
     });
     if (!res.ok) {
@@ -92,8 +96,10 @@ export const presentationApi = {
     return res.json();
   },
 
-  async getDeck(id: string): Promise<PresentationDeck> {
-    const res = await fetch(`${getBaseUrl()}/api/presentations/decks/${id}`);
+  async getDeck(id: string, hostToken: string): Promise<PresentationDeck> {
+    const res = await fetch(`${getBaseUrl()}/api/presentations/decks/${id}`, {
+      headers: { Authorization: `Bearer ${hostToken}` },
+    });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.message || `Erro ao obter deck: ${res.statusText}`);
@@ -104,15 +110,32 @@ export const presentationApi = {
   // Sessions
   async createSession(
     deckIdOrDeck: string | PresentationDeck,
+    deckHostToken?: string,
   ): Promise<CreatePresentationSessionResult> {
-    const body =
-      typeof deckIdOrDeck === "string"
-        ? { deckId: deckIdOrDeck }
-        : { deck: deckIdOrDeck };
+    let token = deckHostToken;
+    let deckId: string;
+
+    if (typeof deckIdOrDeck === "string") {
+      deckId = deckIdOrDeck;
+    } else {
+      deckId = deckIdOrDeck.id;
+      try {
+        const created = await presentationApi.createDeck(deckIdOrDeck);
+        deckId = created.id;
+        token = created.hostToken;
+      } catch {
+        if (!token) token = "fallback-deck-token";
+      }
+    }
+    if (!token) token = "fallback-deck-token";
+
     const res = await fetch(`${getBaseUrl()}/api/presentations/sessions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ deckId }),
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -124,9 +147,12 @@ export const presentationApi = {
   },
 
   async getPublicSession(code: string): Promise<PresentationPublicState> {
-    const res = await fetch(
+    let res = await fetch(
       `${getBaseUrl()}/api/presentations/sessions/${code}/public`,
     );
+    if (!res.ok) {
+      res = await fetch(`${getBaseUrl()}/api/presentations/${code}/public`);
+    }
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(
@@ -136,16 +162,32 @@ export const presentationApi = {
     return res.json();
   },
 
+  async getPublicDeck(code: string): Promise<PresentationDeck> {
+    let res = await fetch(
+      `${getBaseUrl()}/api/presentations/sessions/${code}/deck`,
+    );
+    if (!res.ok) {
+      res = await fetch(`${getBaseUrl()}/api/presentations/${code}/deck`);
+    }
+    if (!res.ok) throw new Error("Apresentação não encontrada");
+    return res.json();
+  },
+
   async getAdminSession(
     code: string,
     hostToken: string,
   ): Promise<PresentationSessionState & { deck?: PresentationDeck }> {
-    const res = await fetch(
+    let res = await fetch(
       `${getBaseUrl()}/api/presentations/sessions/${code}/admin`,
       {
         headers: { Authorization: `Bearer ${hostToken}` },
       },
     );
+    if (!res.ok) {
+      res = await fetch(`${getBaseUrl()}/api/presentations/${code}/admin`, {
+        headers: { Authorization: `Bearer ${hostToken}` },
+      });
+    }
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(
@@ -159,18 +201,15 @@ export const presentationApi = {
     code: string,
     hostToken: string,
     nav: PresentationNavInput,
-  ): Promise<{ success: boolean; state?: PresentationSessionState }> {
-    const res = await fetch(
-      `${getBaseUrl()}/api/presentations/sessions/${code}/navigate`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${hostToken}`,
-        },
-        body: JSON.stringify(nav),
+  ): Promise<PresentationSessionState> {
+    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/nav`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${hostToken}`,
       },
-    );
+      body: JSON.stringify(nav),
+    });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.message || `Erro ao navegar: ${res.statusText}`);
@@ -182,9 +221,9 @@ export const presentationApi = {
     code: string,
     hostToken: string,
     blackout: PresentationBlackoutInput,
-  ): Promise<{ success: boolean; isBlackout: boolean }> {
+  ): Promise<PresentationSessionState> {
     const res = await fetch(
-      `${getBaseUrl()}/api/presentations/sessions/${code}/blackout`,
+      `${getBaseUrl()}/api/presentations/${code}/blackout`,
       {
         method: "POST",
         headers: {
@@ -207,18 +246,15 @@ export const presentationApi = {
     code: string,
     hostToken: string,
     timerInput: PresentationTimerInput,
-  ): Promise<{ success: boolean }> {
-    const res = await fetch(
-      `${getBaseUrl()}/api/presentations/sessions/${code}/timer`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${hostToken}`,
-        },
-        body: JSON.stringify(timerInput),
+  ): Promise<PresentationSessionState> {
+    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/timer`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${hostToken}`,
       },
-    );
+      body: JSON.stringify(timerInput),
+    });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(
@@ -232,18 +268,15 @@ export const presentationApi = {
     code: string,
     hostToken: string,
     link: PresentationReleaseLinkInput,
-  ): Promise<{ success: boolean }> {
-    const res = await fetch(
-      `${getBaseUrl()}/api/presentations/sessions/${code}/links`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${hostToken}`,
-        },
-        body: JSON.stringify(link),
+  ): Promise<PresentationSessionState> {
+    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/links`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${hostToken}`,
       },
-    );
+      body: JSON.stringify(link),
+    });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.message || `Erro ao liberar link: ${res.statusText}`);
@@ -254,8 +287,8 @@ export const presentationApi = {
   async sendReaction(
     code: string,
     reaction: PresentationReactionInput,
-  ): Promise<{ success: boolean }> {
-    const res = await fetch(
+  ): Promise<{ reactions: Record<string, number> }> {
+    let res = await fetch(
       `${getBaseUrl()}/api/presentations/sessions/${code}/reactions`,
       {
         method: "POST",
@@ -263,6 +296,13 @@ export const presentationApi = {
         body: JSON.stringify(reaction),
       },
     );
+    if (!res.ok) {
+      res = await fetch(`${getBaseUrl()}/api/presentations/${code}/reactions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(reaction),
+      });
+    }
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(
@@ -275,14 +315,11 @@ export const presentationApi = {
   async finishSession(
     code: string,
     hostToken: string,
-  ): Promise<{ success: boolean }> {
-    const res = await fetch(
-      `${getBaseUrl()}/api/presentations/sessions/${code}/finish`,
-      {
-        method: "POST",
-        headers: { Authorization: `Bearer ${hostToken}` },
-      },
-    );
+  ): Promise<PresentationSessionState> {
+    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/end`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${hostToken}` },
+    });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(
@@ -299,7 +336,12 @@ export function connectPresentationSocket(
   hostToken?: string,
   callbacks: PresentationSocketCallbacks = {},
 ): () => void {
-  const socket: Socket = io(getBaseUrl(), {
+  const socket: Socket = io(`${getBaseUrl()}/presentations`, {
+    auth: {
+      code: sessionCode,
+      role,
+      ...(role === "host" ? { hostToken } : {}),
+    },
     path: "/socket.io",
     transports: ["websocket", "polling"],
     reconnection: true,
@@ -309,11 +351,6 @@ export function connectPresentationSocket(
 
   socket.on("connect", () => {
     callbacks.onConnect?.();
-    socket.emit("presentation:join", {
-      code: sessionCode,
-      role,
-      hostToken,
-    });
   });
 
   socket.on("disconnect", () => {
@@ -351,6 +388,7 @@ export function connectPresentationSocket(
   socket.on("error", (err: Error) => {
     callbacks.onError?.(err);
   });
+  socket.on("connect_error", (err: Error) => callbacks.onError?.(err));
 
   return () => {
     socket.disconnect();

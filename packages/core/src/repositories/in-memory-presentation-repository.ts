@@ -77,6 +77,13 @@ export class InMemoryPresentationRepository implements PresentationPersistence {
     code: string,
   ): Promise<StoredPresentationSession | undefined> {
     const record = this.sessions.get(code);
+    const session = await this.sessionStore.findByPublicCode(code);
+    if (
+      !session ||
+      session.toolId !== "live-presentations" ||
+      session.id !== record?.session.id
+    )
+      return undefined;
     if (
       record?.session.expiresAt &&
       Date.parse(record.session.expiresAt) <= Date.now()
