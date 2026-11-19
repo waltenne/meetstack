@@ -14,6 +14,10 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { RaffleStateSchema, SessionStatusSchema } from "@meetstack/contracts";
+import type {
+  PresentationDeck,
+  PresentationSessionState,
+} from "@meetstack/contracts";
 
 export const sessionStatus = pgEnum(
   "session_status",
@@ -51,6 +55,18 @@ export const sessions = pgTable(
   ],
 );
 
+export const presentationDecks = pgTable("presentation_decks", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  deck: jsonb("deck").$type<PresentationDeck>().notNull(),
+  hostTokenHash: text("host_token_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
 export const presentations = pgTable(
   "presentations",
   {
@@ -60,6 +76,13 @@ export const presentations = pgTable(
       .unique()
       .references(() => sessions.id, { onDelete: "cascade" }),
     currentSlideIndex: integer("current_slide_index").notNull().default(0),
+    deckId: uuid("deck_id").references(() => presentationDecks.id, {
+      onDelete: "restrict",
+    }),
+    deckSnapshot: jsonb("deck_snapshot").$type<PresentationDeck>(),
+    hostTokenHash: text("host_token_hash"),
+    state: jsonb("state").$type<PresentationSessionState>(),
+    timerStartedAt: timestamp("timer_started_at", { withTimezone: true }),
     totalSlides: integer("total_slides").notNull().default(0),
     isPresenting: boolean("is_presenting").notNull().default(false),
     pacingSettings: jsonb("pacing_settings")

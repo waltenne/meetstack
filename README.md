@@ -192,6 +192,33 @@ Com a API iniciada (`pnpm --filter @meetstack/api dev` ou `pnpm dev`):
 - **Consulta de Sessão Pública:** `GET http://localhost:3001/api/sessions/:code`
   - Permite aos participantes consultarem o status público da sessão.
 
+### Rotas do Live Presentations
+
+- **Decks:** `GET /api/presentations/decks/:id`, `POST /api/presentations/decks`
+- **Sessões ao Vivo:** `POST /api/presentations/sessions` (inicia sessão com deck)
+- **Estado Público da Apresentação:** `GET /api/presentations/sessions/:code/public`
+- **Estado Administrativo (Host):** `GET /api/presentations/sessions/:code/admin` (requer `Bearer <Host Token>`)
+- **Navegação de Slides/Passos:** `POST /api/presentations/sessions/:code/navigate`
+- **Modo Blackout:** `POST /api/presentations/sessions/:code/blackout`
+- **Cronômetro:** `POST /api/presentations/sessions/:code/timer`
+- **Liberação de Links:** `POST /api/presentations/sessions/:code/links`
+- **Reações ao Vivo:** `POST /api/presentations/sessions/:code/reactions` (bateladas de emojis 🔥, 👏, ❤️, 🚀, 💡, 🎉)
+
+---
+
+## 10. Live Presentations — Operação no Palco e Resiliência Offline
+
+O módulo Live Presentations traz 4 interfaces integradas:
+
+1. **Gerenciador de Decks (`/tools/live-presentations`):** Editor de slides com markdown, visual types (`markdown`, `code`, `quote`, `split`, `image`), notas de orador teleprompter e deck demo MeetStack de 5 slides.
+2. **Telão do Palco (`/stage/:code`):** Canvas 16:9 de alta definição, revelação progressiva de tópicos, animações flutuantes de reações, QR Code de entrada e modo **Offline-First**. Se a internet cair, a apresentação continua 100% navegável localmente:
+   - `→` / `Espaço`: Avança passo ou slide
+   - `←` / `Backspace`: Recua passo ou slide
+   - `B`: Alterna tela preta (Blackout)
+   - `F`: Alterna tela cheia (Fullscreen)
+3. **Controle Remoto do Orador (`/remote/:code?token=...`):** Teleprompter móvel com notas de orador em destaque, cronômetro de ritmo (pacing) e botões de avanço no polegar.
+4. **Plateia Interativa (`/session/:code`):** Acesso mobile via QR Code com reações ao vivo e acesso imediato a links liberados pelo palestrante, com isolamento absoluto de notas privadas.
+
 ---
 
 ## 7. Como Adicionar uma Nova Ferramenta

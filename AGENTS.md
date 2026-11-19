@@ -177,3 +177,22 @@ make opencode-suspend       # Testa suspensão em WAITING_FOR_FREE_CAPACITY
 # Testes de orquestração (36 cenários consolidados)
 make orchestration-test
 ```
+
+---
+
+## 8. Diretrizes para o Módulo Live Presentations (Talk in Loop MVP)
+
+1. **Garantia Offline-First Obrigatória no Palco:**
+   - O telão (`StageView`) deve armazenar o deck completo em cache local (`meetstack_stage_cache_${code}`).
+   - Toda navegação de slides (`ArrowRight`, `Space`, `PageDown`, `ArrowLeft`, `Backspace`, `PageUp`) e modo Blackout (tecla `B`) devem funcionar localmente sem requisições de rede ativas.
+   - O cronômetro do palco deve manter a contagem de tempo contínua mesmo em modo offline.
+   - Ao restabelecer conectividade, a reconciliação com o backend deve ser suave e não alterar o slide do orador bruscamente.
+
+2. **Isolamento Estrito de Notas de Orador:**
+   - As anotações do orador (`speakerNotes` / `notes`) pertencem exclusivamente ao controle remoto (`RemoteControlView`) com autenticação via `Host Token`.
+   - As rotas públicas (`/api/presentations/sessions/:code/public`) e os sockets de telão/plateia **NUNCA** devem incluir notas de orador ou conteúdo de slides futuros.
+
+3. **Interação com a Plateia (Audience View):**
+   - Acesso móvel instantâneo via QR Code para `/session/:code`.
+   - Envio de reações com animação flutuante no telão e links liberados sob demanda pelo palestrante.
+   - Throttling e batching de eventos Socket.IO para evitar sobrecarga do servidor.

@@ -10,13 +10,18 @@ import {
   InMemorySessionStore,
   type SessionStore,
 } from "@meetstack/core";
-import { RedisCache } from "@meetstack/core/server";
+import {
+  RedisCache,
+  InMemoryPresentationRepository,
+} from "@meetstack/core/server";
+import { LivePresentationService } from "@meetstack/module-live-presentations/server";
 import {
   InMemoryLiveRaffleRepository,
   LiveRaffleService,
 } from "@meetstack/module-live-raffle/server";
 import { CriticalRateLimiter } from "./critical-rate-limiter.js";
-import { attachRealtime } from "./realtime.js";
+import { attachRealtime, attachPresentationRealtime } from "./realtime.js";
+import { registerPresentationRoutes } from "./presentation-routes.js";
 import { registerRaffleRoutes } from "./raffle-routes.js";
 import { livePresentationsManifest } from "@meetstack/module-live-presentations/manifest";
 import { liveRaffleManifest } from "@meetstack/module-live-raffle/manifest";
@@ -28,6 +33,7 @@ export interface ServerOptions {
   dbHealthCheck?: () => Promise<boolean>;
   sessionStore?: SessionStore;
   raffleService?: LiveRaffleService;
+  presentationService?: LivePresentationService;
   cache?: RedisCache;
 }
 
@@ -55,6 +61,17 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     options.corsOrigin ?? true,
   );
   registerRaffleRoutes(app, raffleService, limiter, io);
+  const presentationService =
+    options.presentationService ??
+    new LivePresentationService(
+      new InMemoryPresentationRepository(sessionStore),
+    );
+  registerPresentationRoutes(
+    app,
+    presentationService,
+    limiter,
+    attachPresentationRealtime(app, io, presentationService, limiter),
+  );
   app.addHook("onClose", async () => {
     cache.close();
   });

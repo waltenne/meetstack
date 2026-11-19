@@ -5,3 +5,6 @@ export * from "./repositories/postgres-raffle-repository.js";
 export * from "./cache/redis.js";
 export * from "./tunnel/public-url-resolver.js";
 export * from "./raffle-persistence.js";
+export * from "./presentation-persistence.js";
+export * from "./repositories/postgres-presentation-repository.js";
+export * from "./repositories/in-memory-presentation-repository.js";

@@ -4,6 +4,8 @@ import {
   PostgresSessionRepository,
   PostgresRaffleRepository,
   RedisCache,
+  PostgresPresentationRepository,
+  InMemoryPresentationRepository,
   type RafflePersistence,
 } from "@meetstack/core/server";
 import {
@@ -11,6 +13,7 @@ import {
   LiveRaffleService,
 } from "@meetstack/module-live-raffle/server";
 import { buildServer } from "./server.js";
+import { LivePresentationService } from "@meetstack/module-live-presentations/server";
 import { validateEnv } from "./env.js";
 
 async function start() {
@@ -30,6 +33,11 @@ async function start() {
   const server = buildServer({
     sessionStore,
     raffleService: new LiveRaffleService(raffleRepository, cache),
+    presentationService: new LivePresentationService(
+      database
+        ? new PostgresPresentationRepository(database.db)
+        : new InMemoryPresentationRepository(sessionStore),
+    ),
     cache,
     dbHealthCheck: database?.checkDbHealth,
     corsOrigin: env.CORS_ORIGIN,

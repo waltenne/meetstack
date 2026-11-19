@@ -4,7 +4,13 @@ import {
   RaffleEvents,
   RaffleSocketAuthSchema,
   type RaffleServerEvents,
+  PresentationEvents,
+  PresentationSocketAuthSchema,
+  PresentationPublicStateSchema,
+  type PresentationServerEvents,
+  type PresentationSessionState,
 } from "@meetstack/contracts";
+import type { LivePresentationService } from "@meetstack/module-live-presentations/server";
 import type { LiveRaffleService } from "@meetstack/module-live-raffle/server";
 import type { CriticalRateLimiter } from "./critical-rate-limiter.js";
 
@@ -18,7 +24,7 @@ export function attachRealtime(
 ) {
   const io = new Server<
     Record<string, never>,
-    RaffleServerEvents,
+    RaffleServerEvents & PresentationServerEvents,
     Record<string, never>,
     { code: string; role: string }
   >(app.server, {
@@ -77,4 +83,121 @@ export function attachRealtime(
     await new Promise<void>((resolve) => io.close(() => resolve()));
   });
   return io;
+}
+
+export function attachPresentationRealtime(
+  app: FastifyInstance,
+  io: ReturnType<typeof attachRealtime>,
+  service: LivePresentationService,
+  limiter: CriticalRateLimiter,
+) {
+  const namespace = io.of("/presentations");
+  const room = (code: string) => `presentation:${code}`;
+  namespace.use((socket, next) => {
+    void (async () => {
+      const auth = PresentationSocketAuthSchema.parse(socket.handshake.auth);
+      const quota = await limiter.consume(
+        `presentation:socket:${socket.handshake.address}`,
+        30,
+        60,
+      );
+      if (!quota.allowed) throw new Error("Rate limited");
+      if (auth.role === "host")
+        await service.authorize(auth.code, auth.hostToken);
+      else await service.publicState(auth.code);
+      socket.data = { code: auth.code, role: auth.role };
+      next();
+    })().catch(() => next(new Error("Acesso à sessão recusado")));
+  });
+  namespace.on("connection", (socket) => {
+    void (async () => {
+      const { code, role } = socket.data;
+      await socket.join(room(code));
+      await socket.join(`${room(code)}:${role}`);
+      const state =
+        role === "host"
+          ? await service.admin(
+              code,
+              PresentationSocketAuthSchema.parse(socket.handshake.auth)
+                .hostToken,
+            )
+          : await service.publicState(code);
+      socket.emit(PresentationEvents.SNAPSHOT, state);
+    })().catch(() => socket.disconnect(true));
+  });
+  const pending = new Map<string, ReturnType<typeof setTimeout>>();
+  const bursts = new Map<string, Array<{ id: string; emoji: string }>>();
+  app.addHook("onClose", async () => {
+    for (const timeout of pending.values()) clearTimeout(timeout);
+    pending.clear();
+    bursts.clear();
+  });
+  return {
+    publish(
+      code: string,
+      state: PresentationSessionState,
+      action: "nav" | "blackout" | "timer" | "links" | "end",
+    ) {
+      const publicState = PresentationPublicStateSchema.parse(state);
+      namespace
+        .to(room(code))
+        .except(`${room(code)}:host`)
+        .emit(PresentationEvents.SNAPSHOT, publicState);
+      namespace
+        .to(`${room(code)}:host`)
+        .emit(PresentationEvents.SNAPSHOT, state);
+      if (action === "nav")
+        namespace.to(room(code)).emit(PresentationEvents.SLIDE_CHANGED, {
+          currentSlideIndex: state.currentSlideIndex,
+          currentStepIndex: state.currentStepIndex,
+          currentSlide: publicState.currentSlide,
+          nextSlideTitle: state.nextSlideTitle,
+          isBlackout: state.isBlackout,
+        });
+      if (action === "nav")
+        namespace.to(room(code)).emit(PresentationEvents.STEP_CHANGED, {
+          currentSlideIndex: state.currentSlideIndex,
+          currentStepIndex: state.currentStepIndex,
+        });
+      if (action === "blackout")
+        namespace.to(room(code)).emit(PresentationEvents.BLACKOUT_TOGGLED, {
+          isBlackout: state.isBlackout,
+        });
+      if (action === "timer")
+        namespace.to(room(code)).emit(PresentationEvents.TIMER_UPDATED, {
+          isTimerRunning: state.isTimerRunning,
+          elapsedSeconds: state.elapsedSeconds,
+          pacingDeviationSeconds: state.pacingDeviationSeconds,
+        });
+      if (action === "links")
+        namespace.to(room(code)).emit(PresentationEvents.LINKS_UPDATED, {
+          activeLinks: state.activeLinks,
+        });
+      if (!state.isPresenting)
+        namespace.to(room(code)).emit(PresentationEvents.ENDED, {
+          code,
+          endedAt: new Date().toISOString(),
+        });
+    },
+    reaction(code: string, reaction: { id: string; emoji: string }) {
+      bursts.set(code, [...(bursts.get(code) ?? []), reaction].slice(-50));
+      if (pending.has(code)) return;
+      const timeout = setTimeout(() => {
+        pending.delete(code);
+        const burst = bursts.get(code) ?? [];
+        bursts.delete(code);
+        void service
+          .publicState(code)
+          .then((state) => {
+            namespace.to(room(code)).emit(PresentationEvents.REACTION_BURST, {
+              reactions: state.reactions,
+              burst,
+            });
+          })
+          .catch(() => undefined);
+      }, 250);
+      timeout.unref();
+      pending.set(code, timeout);
+    },
+  };
 }

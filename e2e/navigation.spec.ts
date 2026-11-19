@@ -75,13 +75,17 @@ test.describe("MeetStack E2E Navigation & Catalog", () => {
 
     // Switch to Telão (Stage) tab
     await page.getByRole("button", { name: "Telão (Stage)" }).click();
-    await expect(page.locator("text=STAGE PROJECTION PREVIEW")).toBeVisible();
-    await expect(page.locator("text=meetstack.live/ABCD12")).toBeVisible();
+    await expect(
+      page.locator("text=Visualização integrada do telão"),
+    ).toBeVisible();
+    await expect(
+      page.locator("text=Abrir em Nova Janela Fullscreen"),
+    ).toBeVisible();
 
     // Switch to Controle Remoto tab
     await page.getByRole("button", { name: "Controle Remoto" }).click();
     await expect(
-      page.locator("text=Notas do Apresentador (Privado)"),
+      page.locator("text=Controle remoto mobile para a sessão"),
     ).toBeVisible();
   });
 
