@@ -86,24 +86,32 @@ db-migrate: ## Apply pending database migrations to PostgreSQL
 # Docker Containerization
 # ------------------------------------------------------------------------------
 
+TUNNEL_MODE ?= off
+API_PORT ?= 3002
+WEB_PORT ?= 3000
+
 docker-build: ## Build multi-stage Docker images for Web and API
 	@echo -e "$(COLOR_INFO)[MeetStack] Building Docker images...$(COLOR_RESET)"
 	docker compose build
 
-docker-up: ## Start containers in background (PostgreSQL, Redis, API, Web)
-	@echo -e "$(COLOR_INFO)[MeetStack] Starting Docker compose services...$(COLOR_RESET)"
-	docker compose up -d postgres redis api web
+docker-up: ## Start containers in background (PostgreSQL, Redis, API, Web; optional tunnel if TUNNEL_MODE=quick|named)
+	@echo -e "$(COLOR_INFO)[MeetStack] Starting Docker compose services with TUNNEL_MODE=$(TUNNEL_MODE)...$(COLOR_RESET)"
+	@if [ "$(TUNNEL_MODE)" = "quick" ] || [ "$(TUNNEL_MODE)" = "named" ]; then \
+		API_PORT=$(API_PORT) WEB_PORT=$(WEB_PORT) TUNNEL_MODE=$(TUNNEL_MODE) docker compose --profile tunnel up -d postgres redis api web tunnel; \
+	else \
+		API_PORT=$(API_PORT) WEB_PORT=$(WEB_PORT) TUNNEL_MODE=off docker compose up -d postgres redis api web; \
+	fi
 
 docker-down: ## Stop and remove all containers and networks
 	@echo -e "$(COLOR_INFO)[MeetStack] Stopping Docker compose services...$(COLOR_RESET)"
-	docker compose down
+	docker compose --profile tunnel down
 
 docker-logs: ## Follow logs of all running containers
 	docker compose logs -f
 
 docker-smoke: ## Perform smoke tests against running API and Web containers
 	@echo -e "$(COLOR_INFO)[MeetStack] Running smoke checks...$(COLOR_RESET)"
-	@curl -sf http://localhost:3001/health > /dev/null && echo -e "$(COLOR_SUCCESS)✓ API /health is healthy$(COLOR_RESET)" || (echo -e "$(COLOR_DANGER)✗ API /health failed$(COLOR_RESET)" && exit 1)
+	@(curl -sf http://localhost:$(API_PORT)/health > /dev/null || curl -sf http://localhost:3000/health > /dev/null) && echo -e "$(COLOR_SUCCESS)✓ API /health is healthy$(COLOR_RESET)" || (echo -e "$(COLOR_DANGER)✗ API /health failed$(COLOR_RESET)" && exit 1)
 	@curl -sf http://localhost:3000/ > /dev/null && echo -e "$(COLOR_SUCCESS)✓ Web root is responding$(COLOR_RESET)" || (echo -e "$(COLOR_DANGER)✗ Web root failed$(COLOR_RESET)" && exit 1)
 	@echo -e "$(COLOR_SUCCESS)[MeetStack] Docker smoke verification complete!$(COLOR_RESET)"
 
@@ -131,10 +139,17 @@ tunnel-status: ## Show Cloudflare Tunnel container status
 
 tunnel-url: ## Display active Public URL / Tunnel URL
 	@echo -e "$(COLOR_INFO)[MeetStack] Public Endpoint Resolution:$(COLOR_RESET)"
-	@if [ -n "$$PUBLIC_URL" ]; then \
+	@if [ "$(TUNNEL_MODE)" = "quick" ]; then \
+		QUICK_URL=$$(docker compose logs tunnel 2>/dev/null | grep -o 'https://[-a-zA-Z0-9]*\.trycloudflare\.com' | tail -n 1); \
+		if [ -n "$$QUICK_URL" ]; then \
+			echo -e "$(COLOR_SUCCESS)Discovered Quick Tunnel URL: $$QUICK_URL$(COLOR_RESET)"; \
+		else \
+			echo -e "$(COLOR_WARNING)Quick Tunnel initializing... check back in a few seconds or run 'make tunnel-logs'$(COLOR_RESET)"; \
+		fi; \
+	elif [ -n "$$PUBLIC_URL" ]; then \
 		echo -e "$(COLOR_SUCCESS)Configured PUBLIC_URL: $$PUBLIC_URL$(COLOR_RESET)"; \
 	elif [ -n "$$TUNNEL_URL" ]; then \
 		echo -e "$(COLOR_SUCCESS)Configured TUNNEL_URL: $$TUNNEL_URL$(COLOR_RESET)"; \
 	else \
-		echo -e "$(COLOR_WARNING)Default local fallback: http://localhost:3000$(COLOR_RESET)"; \
+		echo -e "$(COLOR_WARNING)Local mode (TUNNEL_MODE=off): No public URL configured$(COLOR_RESET)"; \
 	fi

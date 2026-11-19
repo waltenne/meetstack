@@ -18,7 +18,10 @@ export const envSchema = z.object({
   PUBLIC_URL: z
     .preprocess(emptyToUndefined, z.string().url().optional())
     .describe("Canonical public base URL (e.g. https://meetstack.example.com)"),
-  TUNNEL_MODE: z.enum(["auto", "quick", "named", "off"]).default("auto"),
+  LAN_URL: z
+    .preprocess(emptyToUndefined, z.string().url().optional())
+    .describe("Private LAN base URL for participants on same local network"),
+  TUNNEL_MODE: z.enum(["auto", "quick", "named", "off"]).default("off"),
   TUNNEL_TOKEN: z
     .preprocess(emptyToUndefined, z.string().optional())
     .describe("Cloudflare Tunnel named tunnel token"),

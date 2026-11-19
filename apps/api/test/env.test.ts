@@ -10,7 +10,7 @@ describe("API Environment Validation", () => {
     expect(config.PORT).toBe(3001);
     expect(config.HOST).toBe("0.0.0.0");
     expect(config.NODE_ENV).toBe("test");
-    expect(config.TUNNEL_MODE).toBe("auto");
+    expect(config.TUNNEL_MODE).toBe("off");
     expect(config.CORS_ORIGIN).toBe("*");
   });
 

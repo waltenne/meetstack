@@ -15,6 +15,7 @@ import {
 } from "../src/db/schema.js";
 import { PostgresSessionRepository } from "../src/repositories/postgres-session-repository.js";
 import { PostgresRaffleRepository } from "../src/repositories/postgres-raffle-repository.js";
+import { RaffleCodeCollisionError } from "../src/raffle-persistence.js";
 import type { Session } from "@meetstack/contracts";
 
 describe("Database schema and health", () => {
@@ -155,6 +156,39 @@ describe.skipIf(!connectionString)("PostgreSQL repositories", () => {
         .insert(presentations)
         .values({ sessionId: parent.id, reactionsCount: -1 }),
     ).rejects.toThrow();
+  });
+
+  it("rolls back parent session creation if raffle initialization fails", async () => {
+    const id = randomUUID();
+    await expect(
+      raffleRepo.createSession(
+        {
+          id,
+          publicCode: "RBCK01",
+          toolId: "live-raffle",
+          status: "active",
+          createdAt: new Date().toISOString(),
+          version: 1,
+        },
+        {
+          title: "Invalid",
+          maxWinnersPerDraw: 0,
+          hostTokenHash: "a".repeat(64),
+        },
+      ),
+    ).rejects.toThrow();
+    expect(await sessionRepo.findById(id)).toBeUndefined();
+  });
+
+  it("identifies public code collisions without overwriting existing sessions", async () => {
+    const existing = await session();
+    await expect(
+      raffleRepo.createSession(
+        { ...existing, id: randomUUID() },
+        { title: "Duplicate code", hostTokenHash: "a".repeat(64) },
+      ),
+    ).rejects.toBeInstanceOf(RaffleCodeCollisionError);
+    expect(await sessionRepo.findById(existing.id)).toEqual(existing);
   });
 
   it("registers atomically, normalizes duplicates and rolls back counters", async () => {

@@ -5,7 +5,9 @@ import { sessions } from "../db/schema.js";
 import type { SessionStore } from "../session-store.js";
 
 export class PostgresSessionRepository implements SessionStore {
-  constructor(private readonly db: Database) {}
+  constructor(
+    private readonly db: Pick<Database, "insert" | "select" | "delete">,
+  ) {}
 
   async save(input: Session): Promise<void> {
     const session = SessionSchema.parse(input);

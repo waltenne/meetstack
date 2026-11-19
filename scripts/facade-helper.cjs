@@ -87,6 +87,11 @@ async function main() {
     } catch {
       console.log(content);
     }
+  } else if (cmd === "press-keys") {
+    const agent = rest[0] || "#a4";
+    const keys = rest.slice(1);
+    const res = await callFacadeTool("press_keys", { agent, keys });
+    console.log(JSON.stringify(res, null, 2));
   } else if (cmd === "read-messages") {
     const res = await callFacadeTool("read_messages", {});
     console.log(res.content?.[0]?.text || JSON.stringify(res, null, 2));

@@ -46,12 +46,12 @@ services:
       HOST: "0.0.0.0"
       DATABASE_URL: ${DATABASE_URL:-postgres://meetstack:meetstack_secret@postgres:5432/meetstack}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379}
-      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
-      TUNNEL_MODE: ${TUNNEL_MODE:-auto}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      TUNNEL_MODE: ${TUNNEL_MODE:-off}
       TUNNEL_URL: ${TUNNEL_URL:-}
       CORS_ORIGIN: "${CORS_ORIGIN:-*}"
     ports:
-      - "${API_PORT:-3001}:3001"
+      - "${API_PORT:-3002}:3001"
     depends_on:
       postgres:
         condition: service_healthy
@@ -70,10 +70,12 @@ services:
       - api
 
   tunnel:
-    image: cloudflare/cloudflared:latest
+    image: cloudflare/cloudflared:2026.10.2
     container_name: meetstack-tunnel
     restart: unless-stopped
-    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN:-}
+    command: ${TUNNEL_COMMAND:-tunnel --no-autoupdate --url http://web:80}
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
     profiles:
       - tunnel
     depends_on:

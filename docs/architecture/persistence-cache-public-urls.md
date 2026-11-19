@@ -1,6 +1,6 @@
 # Persistência, cache e URLs públicas
 
-Os adaptadores de servidor são exportados por `@meetstack/core/server`. As implementações `InMemorySessionStore` e `InMemoryRaffleRepository` continuam disponíveis e não exigem serviços externos. Os adaptadores não selecionam automaticamente o modo de execução; a inicialização da API deve injetá-los quando configurados.
+Os adaptadores de servidor são exportados por `@meetstack/core/server`. As implementações `InMemorySessionStore` e `InMemoryRaffleRepository` continuam disponíveis e não exigem serviços externos. A inicialização da API injeta os repositórios PostgreSQL quando `DATABASE_URL` está configurada; sem ela, usa memória. O fluxo de sorteio está descrito em [Live Raffle: API e realtime](live-raffle-api.md).
 
 ## PostgreSQL
 
@@ -29,11 +29,11 @@ pnpm --filter @meetstack/core db:migrate
 - `revealDraw(sessionId, roundNumber)` usa o relógio do PostgreSQL para impedir revelações antecipadas. A revelação é idempotente e retorna os IDs dos vencedores somente após o prazo.
 - `findBySessionId` e `findByPublicCode` retornam os campos do sorteio, sem histórico de vencedores ou hashes de participantes.
 
-Uma rodada bloqueia novas inscrições até uma futura operação explícita de reabertura. Uma nova rodada pode começar após a revelação. Vencedores anteriores são excluídos, salvo quando `allowRepeatWinners` estiver ativo. A quantidade solicitada deve caber no limite configurado e no conjunto elegível; requisições inválidas não alteram o estado.
+Uma rodada bloqueia novas inscrições até a reabertura explícita com `setRegistration`. Uma nova rodada pode começar após a revelação. Vencedores anteriores são excluídos, salvo quando `allowRepeatWinners` estiver ativo. A quantidade solicitada deve caber no limite configurado e no conjunto elegível; requisições inválidas não alteram o estado.
 
 O construtor aceita um `WinnerSelector` opcional para adaptação ao motor de domínio existente. O repositório verifica quantidade, unicidade e elegibilidade do resultado. Esse callback é código confiável do servidor, nunca entrada de API. `randomness_seed` é um nonce de auditoria; não permite reproduzir a seleção nem comprovar sua justiça. `is_verified` permanece falso.
 
-Esses comandos não implementam `save(snapshot)` do `RaffleRepository` da Fase 0. A integração do serviço de sorteio deve chamar os comandos transacionais explicitamente: envolver operações independentes de leitura e escrita não oferece a mesma garantia. Autorização do host e autenticação continuam sendo responsabilidade da camada de aplicação antes de chamar os comandos; `actor_role` é uma descrição de auditoria, não uma credencial.
+Esses comandos não implementam `save(snapshot)` do `RaffleRepository` da Fase 0. `LiveRaffleService` chama o contrato `RafflePersistence`, incluindo criação atômica de sessão/sorteio e inscrição idempotente com `registerParticipant`. O serviço verifica o token do organizador antes dos comandos administrativos. `actor_role` é uma descrição de auditoria, não uma credencial.
 
 ## Redis e fallback local
 

@@ -1,7 +1,31 @@
 import { randomBytes, randomInt } from "node:crypto";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  or,
+  sql,
+} from "drizzle-orm";
+import type {
+  Session,
+  RaffleCreateInput,
+  RafflePublicSnapshot,
+  RaffleHistoryRound,
+} from "@meetstack/contracts";
 import { z } from "zod";
 import type { Database } from "../db/client.js";
+import {
+  RaffleConflictError,
+  RaffleCodeCollisionError,
+  type RafflePersistence,
+} from "../raffle-persistence.js";
+import { PostgresSessionRepository } from "./postgres-session-repository.js";
 import {
   auditLogs,
   drawHistory,
@@ -15,6 +39,10 @@ const registerSchema = z.object({
   title: z.string().trim().min(2).max(100),
   maxWinnersPerDraw: z.number().int().positive().max(1000).default(1),
   allowRepeatWinners: z.boolean().default(false),
+  hostTokenHash: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/)
+    .optional(),
 });
 const participantSchema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -49,19 +77,243 @@ function selectWinners(
   return winners;
 }
 
-export class PostgresRaffleRepository {
+export class PostgresRaffleRepository implements RafflePersistence {
   constructor(
     private readonly db: Database,
     private readonly select: WinnerSelector = selectWinners,
   ) {}
 
   async registerSession(input: z.input<typeof registerSchema>) {
+    return this.insertSession(this.db, input);
+  }
+  private async insertSession(
+    executor: Pick<Database, "insert">,
+    input: z.input<typeof registerSchema>,
+  ) {
     const values = registerSchema.parse(input);
-    const [row] = await this.db
+    const [row] = await executor
       .insert(raffleSessions)
       .values({ ...values, state: "registering" })
       .returning();
     return row!;
+  }
+  async createSession(
+    session: Session,
+    input: RaffleCreateInput & { hostTokenHash: string },
+  ): Promise<void> {
+    try {
+      await this.db.transaction(async (transaction) => {
+        await new PostgresSessionRepository(transaction).save(session);
+        await this.insertSession(transaction, {
+          ...input,
+          sessionId: session.id,
+        });
+      });
+    } catch (error) {
+      const cause = error instanceof Error && error.cause ? error.cause : error;
+      if (
+        typeof cause === "object" &&
+        cause !== null &&
+        "code" in cause &&
+        cause.code === "23505" &&
+        "constraint" in cause &&
+        cause.constraint === "sessions_code_unique"
+      )
+        throw new RaffleCodeCollisionError("Session code already exists");
+      throw error;
+    }
+  }
+  async getHostTokenHash(sessionId: string): Promise<string | null> {
+    const [row] = await this.db
+      .select({ hash: raffleSessions.hostTokenHash })
+      .from(raffleSessions)
+      .where(eq(raffleSessions.sessionId, sessionId))
+      .limit(1);
+    return row?.hash ?? null;
+  }
+  async getSnapshot(code: string): Promise<RafflePublicSnapshot | undefined> {
+    return this.db.transaction(
+      async (transaction) => {
+        const [row] = await transaction
+          .select({ raffle: raffleSessions, code: sessions.code })
+          .from(raffleSessions)
+          .innerJoin(sessions, eq(sessions.id, raffleSessions.sessionId))
+          .where(
+            and(
+              eq(sessions.code, code.trim().toUpperCase()),
+              or(
+                isNull(sessions.expiresAt),
+                gt(sessions.expiresAt, new Date()),
+              ),
+            ),
+          )
+          .limit(1);
+        if (!row) return undefined;
+        const [last] = await transaction
+          .select({
+            roundNumber: drawHistory.roundNumber,
+            drawnAt: drawHistory.drawnAt,
+            revealAt: drawHistory.revealAt,
+            revealedAt: drawHistory.revealedAt,
+          })
+          .from(drawHistory)
+          .where(eq(drawHistory.raffleSessionId, row.raffle.id))
+          .orderBy(desc(drawHistory.roundNumber))
+          .limit(1);
+        return {
+          id: row.raffle.sessionId,
+          code: row.code,
+          title: row.raffle.title,
+          state: row.raffle.state,
+          totalParticipants: row.raffle.totalParticipants,
+          currentRound: last?.roundNumber ?? 0,
+          allowRepeatWinners: row.raffle.allowRepeatWinners,
+          registrationsOpen: row.raffle.registrationsOpen,
+          maxWinnersPerDraw: row.raffle.maxWinnersPerDraw,
+          pendingDraw:
+            last && !last.revealedAt
+              ? {
+                  roundNumber: last.roundNumber,
+                  drawnAt: last.drawnAt.toISOString(),
+                  revealAt: last.revealAt.toISOString(),
+                }
+              : null,
+        };
+      },
+      { isolationLevel: "repeatable read", accessMode: "read only" },
+    );
+  }
+  async setRegistration(sessionId: string, open: boolean): Promise<void> {
+    await this.db.transaction(async (transaction) => {
+      const raffle = await this.lock(transaction, sessionId);
+      if (raffle.state === "drawing" || raffle.state === "completed")
+        throw new RaffleConflictError(
+          "Registration cannot change in this state",
+        );
+      await transaction
+        .update(raffleSessions)
+        .set({
+          registrationsOpen: open,
+          state: open
+            ? "registering"
+            : raffle.state === "registering"
+              ? "idle"
+              : raffle.state,
+          updatedAt: new Date(),
+        })
+        .where(eq(raffleSessions.id, raffle.id));
+      await transaction.insert(auditLogs).values({
+        sessionId,
+        action: open ? "raffle.registration.open" : "raffle.registration.close",
+        actorRole: "host",
+      });
+    });
+  }
+  async registerParticipant(
+    sessionId: string,
+    input: { name: string; phoneHash?: string },
+  ) {
+    const values = participantSchema.parse(input);
+    return this.db.transaction(async (transaction) => {
+      const raffle = await this.lock(transaction, sessionId);
+      const matches = await transaction
+        .select({ id: participants.id, name: participants.name })
+        .from(participants)
+        .where(
+          and(
+            eq(participants.raffleSessionId, raffle.id),
+            or(
+              sql`lower(btrim(${participants.name})) = lower(${values.name})`,
+              values.phoneHash
+                ? eq(participants.phoneHash, values.phoneHash)
+                : undefined,
+            ),
+          ),
+        );
+      if (matches.length > 1)
+        throw new RaffleConflictError(
+          "Name and phone identify different participants",
+        );
+      if (matches[0])
+        return {
+          ...matches[0],
+          created: false,
+          totalParticipants: raffle.totalParticipants,
+        };
+      if (!raffle.registrationsOpen || raffle.state !== "registering")
+        throw new RaffleConflictError("Registration is closed");
+      const [participant] = await transaction
+        .insert(participants)
+        .values({ ...values, raffleSessionId: raffle.id })
+        .returning({ id: participants.id, name: participants.name });
+      await transaction
+        .update(raffleSessions)
+        .set({
+          totalParticipants: sql`${raffleSessions.totalParticipants} + 1`,
+          updatedAt: new Date(),
+        })
+        .where(eq(raffleSessions.id, raffle.id));
+      return {
+        ...participant!,
+        created: true,
+        totalParticipants: raffle.totalParticipants + 1,
+      };
+    });
+  }
+  async hasParticipant(
+    sessionId: string,
+    participantId: string,
+  ): Promise<boolean> {
+    const [row] = await this.db
+      .select({ id: participants.id })
+      .from(participants)
+      .innerJoin(
+        raffleSessions,
+        eq(participants.raffleSessionId, raffleSessions.id),
+      )
+      .where(
+        and(
+          eq(raffleSessions.sessionId, sessionId),
+          eq(participants.id, participantId),
+        ),
+      )
+      .limit(1);
+    return !!row;
+  }
+  async getRevealedHistory(sessionId: string): Promise<RaffleHistoryRound[]> {
+    const rows = await this.db
+      .select({ draw: drawHistory })
+      .from(drawHistory)
+      .innerJoin(
+        raffleSessions,
+        eq(drawHistory.raffleSessionId, raffleSessions.id),
+      )
+      .where(
+        and(
+          eq(raffleSessions.sessionId, sessionId),
+          isNotNull(drawHistory.revealedAt),
+          lte(drawHistory.revealAt, sql`clock_timestamp()`),
+        ),
+      )
+      .orderBy(asc(drawHistory.roundNumber));
+    const ids = [
+      ...new Set(rows.flatMap(({ draw }) => draw.winnerParticipantIds)),
+    ];
+    if (!ids.length) return [];
+    const winners = await this.db
+      .select({ id: participants.id, name: participants.name })
+      .from(participants)
+      .where(inArray(participants.id, ids));
+    const byId = new Map(winners.map((winner) => [winner.id, winner]));
+    return rows.map(({ draw }) => ({
+      roundNumber: draw.roundNumber,
+      drawnAt: draw.drawnAt.toISOString(),
+      revealAt: draw.revealAt.toISOString(),
+      revealedAt: draw.revealedAt!.toISOString(),
+      winners: draw.winnerParticipantIds
+        .map((id) => byId.get(id)!)
+        .filter(Boolean),
+    }));
   }
 
   async findBySessionId(sessionId: string) {
@@ -90,7 +342,7 @@ export class PostgresRaffleRepository {
       .from(raffleSessions)
       .where(eq(raffleSessions.sessionId, sessionId))
       .for("update");
-    if (!raffle) throw new Error("Raffle session not found");
+    if (!raffle) throw new RaffleConflictError("Raffle session not found");
     return raffle;
   }
 
@@ -101,8 +353,8 @@ export class PostgresRaffleRepository {
     const values = participantSchema.parse(input);
     return this.db.transaction(async (transaction) => {
       const raffle = await this.lock(transaction, sessionId);
-      if (raffle.state !== "registering")
-        throw new Error("Registration is closed");
+      if (raffle.state !== "registering" || !raffle.registrationsOpen)
+        throw new RaffleConflictError("Registration is closed");
       const [participant] = await transaction
         .insert(participants)
         .values({ ...values, raffleSessionId: raffle.id })
@@ -122,8 +374,12 @@ export class PostgresRaffleRepository {
     const options = drawSchema.parse(input);
     return this.db.transaction(async (transaction) => {
       const raffle = await this.lock(transaction, sessionId);
-      if (raffle.state !== "registering" && raffle.state !== "revealed")
-        throw new Error("A draw cannot start in this state");
+      if (
+        raffle.state !== "registering" &&
+        raffle.state !== "revealed" &&
+        raffle.state !== "idle"
+      )
+        throw new RaffleConflictError("A draw cannot start in this state");
       const [last] = await transaction
         .select({
           round: sql<number>`coalesce(max(${drawHistory.roundNumber}), 0)::int`,
@@ -131,9 +387,9 @@ export class PostgresRaffleRepository {
         .from(drawHistory)
         .where(eq(drawHistory.raffleSessionId, raffle.id));
       if (options.roundNumber !== (last?.round ?? 0) + 1)
-        throw new Error("Round already drawn or out of sequence");
+        throw new RaffleConflictError("Round already drawn or out of sequence");
       if (options.count > raffle.maxWinnersPerDraw)
-        throw new Error("Winner limit exceeded");
+        throw new RaffleConflictError("Winner limit exceeded");
       const eligible = await transaction
         .select()
         .from(participants)
@@ -148,7 +404,7 @@ export class PostgresRaffleRepository {
         )
         .orderBy(asc(participants.id));
       if (eligible.length < options.count)
-        throw new Error("Not enough eligible participants");
+        throw new RaffleConflictError("Not enough eligible participants");
       const winnerIds = [...this.select(eligible, options.count)];
       const eligibleIds = new Set(
         eligible.map((participant) => participant.id),
@@ -184,7 +440,7 @@ export class PostgresRaffleRepository {
         .where(inArray(participants.id, winnerIds));
       await transaction
         .update(raffleSessions)
-        .set({ state: "drawing", updatedAt: now })
+        .set({ state: "drawing", registrationsOpen: false, updatedAt: now })
         .where(eq(raffleSessions.id, raffle.id));
       await transaction.insert(auditLogs).values({
         sessionId,
@@ -210,12 +466,13 @@ export class PostgresRaffleRepository {
           ),
         )
         .limit(1);
-      if (!draw) throw new Error("Draw not found");
+      if (!draw) throw new RaffleConflictError("Draw not found");
       const now = await this.databaseTime(transaction);
-      if (now < draw.revealAt) throw new Error("Draw cannot be revealed yet");
+      if (now < draw.revealAt)
+        throw new RaffleConflictError("Draw cannot be revealed yet");
       if (!draw.revealedAt) {
         if (raffle.state !== "drawing")
-          throw new Error("Raffle is not awaiting reveal");
+          throw new RaffleConflictError("Raffle is not awaiting reveal");
         await transaction
           .update(drawHistory)
           .set({ revealedAt: now })

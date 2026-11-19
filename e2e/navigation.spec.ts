@@ -103,12 +103,16 @@ test.describe("MeetStack E2E Navigation & Catalog", () => {
 
     // Switch to Telão do Sorteio
     await page.getByRole("button", { name: "Telão do Sorteio" }).click();
-    await expect(page.locator("text=MEET26")).toBeVisible();
-    await expect(page.locator("text=48 participantes inscritos")).toBeVisible();
+    await expect(
+      page.getByText("MEET26", { exact: true }).first(),
+    ).toBeVisible();
+    await expect(page.getByText("inscritos", { exact: true })).toBeVisible();
 
     // Switch to Entrada Mobile
     await page.getByRole("button", { name: "Entrada Mobile" }).click();
-    await expect(page.locator("text=Entrar no Sorteio")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Entrar no Sorteio/i }),
+    ).toBeVisible();
     await expect(page.locator("input[value='MEET26']")).toBeVisible();
   });
 

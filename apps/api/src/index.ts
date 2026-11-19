@@ -1,74 +1,82 @@
-import { SessionService } from "@meetstack/core";
+import { InMemorySessionStore, type SessionStore } from "@meetstack/core";
 import {
   createDatabase,
   PostgresSessionRepository,
+  PostgresRaffleRepository,
+  RedisCache,
+  type RafflePersistence,
 } from "@meetstack/core/server";
+import {
+  InMemoryLiveRaffleRepository,
+  LiveRaffleService,
+} from "@meetstack/module-live-raffle/server";
 import { buildServer } from "./server.js";
 import { validateEnv } from "./env.js";
 
 async function start() {
   const env = validateEnv();
 
-  let dbClose: (() => Promise<void>) | null = null;
-  let dbHealthCheck: (() => Promise<boolean>) | undefined = undefined;
-  let sessionService: SessionService | undefined = undefined;
-
-  if (env.DATABASE_URL) {
-    try {
-      const { db, checkDbHealth, close } = createDatabase({
-        connectionString: env.DATABASE_URL,
-      });
-      dbClose = close;
-      dbHealthCheck = checkDbHealth;
-      sessionService = new SessionService(new PostgresSessionRepository(db));
-    } catch (dbErr) {
-      console.warn(
-        "[MeetStack API] Failed to initialize PostgreSQL pool, falling back to in-memory store:",
-        dbErr,
-      );
-    }
-  }
+  const database = env.DATABASE_URL
+    ? createDatabase({ connectionString: env.DATABASE_URL })
+    : undefined;
+  const cache = new RedisCache({ url: env.REDIS_URL });
+  const sessionStore: SessionStore = database
+    ? new PostgresSessionRepository(database.db)
+    : new InMemorySessionStore();
+  const raffleRepository: RafflePersistence = database
+    ? new PostgresRaffleRepository(database.db)
+    : new InMemoryLiveRaffleRepository(sessionStore);
 
   const server = buildServer({
-    sessionService,
-    dbHealthCheck,
+    sessionStore,
+    raffleService: new LiveRaffleService(raffleRepository, cache),
+    cache,
+    dbHealthCheck: database?.checkDbHealth,
     corsOrigin: env.CORS_ORIGIN,
   });
 
+  server.addHook("onClose", async () => {
+    await database?.close();
+  });
   try {
+    if (database && !(await database.checkDbHealth()))
+      throw new Error("Database unavailable");
     const address = await server.listen({ port: env.PORT, host: env.HOST });
     console.log(
       `[MeetStack API] Server running at ${address} in ${env.NODE_ENV} mode`,
     );
     console.log(`[MeetStack API] Health endpoint at ${address}/health`);
     console.log(`[MeetStack API] Tools endpoint at ${address}/api/tools`);
-    if (env.DATABASE_URL && dbClose) {
+    if (database) {
       console.log(`[MeetStack API] PostgreSQL: connected`);
     } else {
       console.log(`[MeetStack API] PostgreSQL: using in-memory fallback`);
     }
     if (env.REDIS_URL) {
-      console.log(`[MeetStack API] Redis: configured (${env.REDIS_URL})`);
+      console.log("[MeetStack API] Redis: configured");
     } else {
       console.log(`[MeetStack API] Redis: using in-memory fallback`);
     }
-  } catch (err) {
-    console.error("[MeetStack API] Startup error:", err);
-    if (dbClose) await dbClose().catch(() => undefined);
-    process.exit(1);
+  } catch {
+    console.error(
+      "[MeetStack API] Startup failed; verify configuration and database readiness.",
+    );
+    await server.close();
+    process.exitCode = 1;
+    return;
   }
 
   const signals = ["SIGINT", "SIGTERM"];
   for (const signal of signals) {
-    process.on(signal, async () => {
+    process.once(signal, async () => {
       console.log(`[MeetStack API] Received ${signal}, closing gracefully...`);
       await server.close();
-      if (dbClose) {
-        await dbClose().catch(() => undefined);
-      }
-      process.exit(0);
+      process.exitCode = 0;
     });
   }
 }
 
-start();
+void start().catch(() => {
+  console.error("[MeetStack API] Initialization failed.");
+  process.exitCode = 1;
+});

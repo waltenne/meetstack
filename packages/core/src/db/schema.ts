@@ -13,19 +13,13 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import { SessionStatusSchema } from "@meetstack/contracts";
+import { RaffleStateSchema, SessionStatusSchema } from "@meetstack/contracts";
 
 export const sessionStatus = pgEnum(
   "session_status",
   SessionStatusSchema.options,
 );
-export const raffleState = pgEnum("raffle_state", [
-  "idle",
-  "registering",
-  "drawing",
-  "revealed",
-  "completed",
-]);
+export const raffleState = pgEnum("raffle_state", RaffleStateSchema.options);
 export const participantStatus = pgEnum("participant_status", [
   "active",
   "disqualified",
@@ -95,6 +89,8 @@ export const raffleSessions = pgTable(
       .references(() => sessions.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     state: raffleState("state").notNull().default("idle"),
+    hostTokenHash: text("host_token_hash"),
+    registrationsOpen: boolean("registrations_open").notNull().default(true),
     maxWinnersPerDraw: integer("max_winners_per_draw").notNull().default(1),
     allowRepeatWinners: boolean("allow_repeat_winners")
       .notNull()

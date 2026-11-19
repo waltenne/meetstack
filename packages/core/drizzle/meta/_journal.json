@@ -8,6 +8,13 @@
       "when": 1795095762282,
       "tag": "0000_bitter_mantis",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795097744687,
+      "tag": "0001_tidy_thunderball",
+      "breakpoints": true
     }
   ]
 }

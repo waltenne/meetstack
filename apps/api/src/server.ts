@@ -7,7 +7,17 @@ import {
   ModuleNotFoundError,
   ModuleRegistry,
   SessionService,
+  InMemorySessionStore,
+  type SessionStore,
 } from "@meetstack/core";
+import { RedisCache } from "@meetstack/core/server";
+import {
+  InMemoryLiveRaffleRepository,
+  LiveRaffleService,
+} from "@meetstack/module-live-raffle/server";
+import { CriticalRateLimiter } from "./critical-rate-limiter.js";
+import { attachRealtime } from "./realtime.js";
+import { registerRaffleRoutes } from "./raffle-routes.js";
 import { livePresentationsManifest } from "@meetstack/module-live-presentations/manifest";
 import { liveRaffleManifest } from "@meetstack/module-live-raffle/manifest";
 
@@ -16,6 +26,9 @@ export interface ServerOptions {
   sessionService?: SessionService;
   corsOrigin?: string | boolean;
   dbHealthCheck?: () => Promise<boolean>;
+  sessionStore?: SessionStore;
+  raffleService?: LiveRaffleService;
+  cache?: RedisCache;
 }
 
 export function buildServer(options: ServerOptions = {}): FastifyInstance {
@@ -24,7 +37,27 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
   });
 
   const registry = options.registry || defaultModuleRegistry;
-  const sessionService = options.sessionService || new SessionService();
+  const sessionStore = options.sessionStore ?? new InMemorySessionStore();
+  const sessionService =
+    options.sessionService || new SessionService(sessionStore);
+  const cache = options.cache ?? new RedisCache();
+  const raffleService =
+    options.raffleService ??
+    new LiveRaffleService(
+      new InMemoryLiveRaffleRepository(sessionStore),
+      cache,
+    );
+  const limiter = new CriticalRateLimiter(cache);
+  const io = attachRealtime(
+    app,
+    raffleService,
+    limiter,
+    options.corsOrigin ?? true,
+  );
+  registerRaffleRoutes(app, raffleService, limiter, io);
+  app.addHook("onClose", async () => {
+    cache.close();
+  });
 
   // Register standard modules if not already present
   if (!registry.has(livePresentationsManifest.id)) {
