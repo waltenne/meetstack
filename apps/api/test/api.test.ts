@@ -28,8 +28,29 @@ describe("MeetStack API - Endpoints & Healthcheck", () => {
     expect(body.status).toBe("ok");
     expect(body.service).toBe("meetstack-api");
     expect(body.version).toBe("0.1.0");
+    expect(body.database).toBe("in-memory");
     expect(body.uptime).toBeTypeOf("number");
     expect(body.timestamp).toBeDefined();
+  });
+
+  it("GET /health should report dynamic database health status", async () => {
+    const healthyApp = buildServer({ dbHealthCheck: async () => true });
+    const healthyRes = await healthyApp.inject({
+      method: "GET",
+      url: "/health",
+    });
+    expect(JSON.parse(healthyRes.payload).database).toBe("healthy");
+    expect(JSON.parse(healthyRes.payload).status).toBe("ok");
+    await healthyApp.close();
+
+    const unhealthyApp = buildServer({ dbHealthCheck: async () => false });
+    const unhealthyRes = await unhealthyApp.inject({
+      method: "GET",
+      url: "/health",
+    });
+    expect(JSON.parse(unhealthyRes.payload).database).toBe("unavailable");
+    expect(JSON.parse(unhealthyRes.payload).status).toBe("degraded");
+    await unhealthyApp.close();
   });
 
   it("GET /api/tools should return all registered tools in the catalog", async () => {

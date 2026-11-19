@@ -1,0 +1,140 @@
+.DEFAULT_GOAL := help
+
+# ==============================================================================
+# MeetStack Event OS — Automation & Orchestration Makefile
+# ==============================================================================
+
+SHELL := /bin/bash
+.PHONY: help install dev lint format format-check typecheck test test-integration test-e2e build check \
+        db-generate db-migrate docker-build docker-up docker-down docker-logs docker-smoke \
+        tunnel-up tunnel-down tunnel-restart tunnel-logs tunnel-status tunnel-url
+
+# Colors for terminal output
+COLOR_RESET   := \033[0m
+COLOR_INFO    := \033[36m
+COLOR_SUCCESS := \033[32m
+COLOR_WARNING := \033[33m
+COLOR_DANGER  := \033[31m
+
+help: ## Show this help message
+	@echo -e "$(COLOR_INFO)MeetStack — Event Operating System$(COLOR_RESET)"
+	@echo -e "Usage: make [target]"
+	@echo ""
+	@echo "Available targets:"
+	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  $(COLOR_SUCCESS)%-18s$(COLOR_RESET) %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+# ------------------------------------------------------------------------------
+# Development & Quality
+# ------------------------------------------------------------------------------
+
+install: ## Install workspace dependencies with pnpm
+	@echo -e "$(COLOR_INFO)[MeetStack] Installing dependencies...$(COLOR_RESET)"
+	pnpm install
+
+dev: ## Start all development servers (web + api)
+	@echo -e "$(COLOR_INFO)[MeetStack] Starting development servers...$(COLOR_RESET)"
+	pnpm dev
+
+lint: ## Run ESLint across all workspaces
+	@echo -e "$(COLOR_INFO)[MeetStack] Running linter...$(COLOR_RESET)"
+	pnpm lint
+
+format: ## Format codebase with Prettier
+	@echo -e "$(COLOR_INFO)[MeetStack] Formatting codebase...$(COLOR_RESET)"
+	pnpm format
+
+format-check: ## Check code formatting without writing changes
+	@echo -e "$(COLOR_INFO)[MeetStack] Checking code formatting...$(COLOR_RESET)"
+	pnpm format:check
+
+typecheck: ## Run TypeScript type checking across all workspaces
+	@echo -e "$(COLOR_INFO)[MeetStack] Running typecheck...$(COLOR_RESET)"
+	pnpm typecheck
+
+test: ## Run unit tests in all packages and apps
+	@echo -e "$(COLOR_INFO)[MeetStack] Running unit tests...$(COLOR_RESET)"
+	pnpm test
+
+test-integration: ## Run database & cache integration tests
+	@echo -e "$(COLOR_INFO)[MeetStack] Running integration tests...$(COLOR_RESET)"
+	pnpm --filter @meetstack/core test:integration || pnpm --filter @meetstack/core test
+
+test-e2e: ## Run Playwright end-to-end tests
+	@echo -e "$(COLOR_INFO)[MeetStack] Running E2E tests...$(COLOR_RESET)"
+	pnpm test:e2e
+
+build: ## Build all packages and applications for production
+	@echo -e "$(COLOR_INFO)[MeetStack] Building all packages and apps...$(COLOR_RESET)"
+	pnpm build
+
+check: format-check lint typecheck test ## Run complete verification gate (format, lint, typecheck, test)
+	@echo -e "$(COLOR_SUCCESS)[MeetStack] All quality gates passed successfully!$(COLOR_RESET)"
+
+# ------------------------------------------------------------------------------
+# Database & Migrations
+# ------------------------------------------------------------------------------
+
+db-generate: ## Generate Drizzle database migrations from schema
+	@echo -e "$(COLOR_INFO)[MeetStack] Generating database migrations...$(COLOR_RESET)"
+	pnpm --filter @meetstack/core db:generate
+
+db-migrate: ## Apply pending database migrations to PostgreSQL
+	@echo -e "$(COLOR_INFO)[MeetStack] Applying database migrations...$(COLOR_RESET)"
+	pnpm --filter @meetstack/core db:migrate
+
+# ------------------------------------------------------------------------------
+# Docker Containerization
+# ------------------------------------------------------------------------------
+
+docker-build: ## Build multi-stage Docker images for Web and API
+	@echo -e "$(COLOR_INFO)[MeetStack] Building Docker images...$(COLOR_RESET)"
+	docker compose build
+
+docker-up: ## Start containers in background (PostgreSQL, Redis, API, Web)
+	@echo -e "$(COLOR_INFO)[MeetStack] Starting Docker compose services...$(COLOR_RESET)"
+	docker compose up -d postgres redis api web
+
+docker-down: ## Stop and remove all containers and networks
+	@echo -e "$(COLOR_INFO)[MeetStack] Stopping Docker compose services...$(COLOR_RESET)"
+	docker compose down
+
+docker-logs: ## Follow logs of all running containers
+	docker compose logs -f
+
+docker-smoke: ## Perform smoke tests against running API and Web containers
+	@echo -e "$(COLOR_INFO)[MeetStack] Running smoke checks...$(COLOR_RESET)"
+	@curl -sf http://localhost:3001/health > /dev/null && echo -e "$(COLOR_SUCCESS)✓ API /health is healthy$(COLOR_RESET)" || (echo -e "$(COLOR_DANGER)✗ API /health failed$(COLOR_RESET)" && exit 1)
+	@curl -sf http://localhost:3000/ > /dev/null && echo -e "$(COLOR_SUCCESS)✓ Web root is responding$(COLOR_RESET)" || (echo -e "$(COLOR_DANGER)✗ Web root failed$(COLOR_RESET)" && exit 1)
+	@echo -e "$(COLOR_SUCCESS)[MeetStack] Docker smoke verification complete!$(COLOR_RESET)"
+
+# ------------------------------------------------------------------------------
+# Cloudflare Tunnel Management
+# ------------------------------------------------------------------------------
+
+tunnel-up: ## Start Cloudflare Tunnel service
+	@echo -e "$(COLOR_INFO)[MeetStack] Starting Cloudflare Tunnel...$(COLOR_RESET)"
+	docker compose --profile tunnel up -d tunnel
+
+tunnel-down: ## Stop Cloudflare Tunnel service
+	@echo -e "$(COLOR_INFO)[MeetStack] Stopping Cloudflare Tunnel...$(COLOR_RESET)"
+	docker compose --profile tunnel stop tunnel
+
+tunnel-restart: ## Restart Cloudflare Tunnel service
+	@echo -e "$(COLOR_INFO)[MeetStack] Restarting Cloudflare Tunnel...$(COLOR_RESET)"
+	docker compose --profile tunnel restart tunnel
+
+tunnel-logs: ## Follow Cloudflare Tunnel logs
+	docker compose --profile tunnel logs -f tunnel
+
+tunnel-status: ## Show Cloudflare Tunnel container status
+	docker compose --profile tunnel ps tunnel
+
+tunnel-url: ## Display active Public URL / Tunnel URL
+	@echo -e "$(COLOR_INFO)[MeetStack] Public Endpoint Resolution:$(COLOR_RESET)"
+	@if [ -n "$$PUBLIC_URL" ]; then \
+		echo -e "$(COLOR_SUCCESS)Configured PUBLIC_URL: $$PUBLIC_URL$(COLOR_RESET)"; \
+	elif [ -n "$$TUNNEL_URL" ]; then \
+		echo -e "$(COLOR_SUCCESS)Configured TUNNEL_URL: $$TUNNEL_URL$(COLOR_RESET)"; \
+	else \
+		echo -e "$(COLOR_WARNING)Default local fallback: http://localhost:3000$(COLOR_RESET)"; \
+	fi

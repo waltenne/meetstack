@@ -19,14 +19,14 @@ sequenceDiagram
 
     Host->>API: POST /api/sessions { toolId: "live-raffle" }
     API-->>Host: 201 Created { sessionId: "uuid", publicCode: "MEET26" }
-    
+
     Stage->>RT: connect() + joinRoom("session:uuid:screen")
     Audience->>API: GET /api/sessions/MEET26
     Audience->>RT: connect() + joinRoom("session:uuid")
-    
+
     Audience->>RT: emit("raffle:join", { name: "Lucas" })
     RT-->>Stage: broadcast("raffle:participant_added", { name: "Lucas" })
-    
+
     Host->>API: POST /api/sessions/uuid/draw (Autorização de Host)
     API->>RT: broadcast("raffle:countdown", { revealAt: "now + 5s" })
     RT-->>Stage: Inicia roleta de suspense (5s)
@@ -41,6 +41,7 @@ sequenceDiagram
 ## 2. Modelo de Sessão (`Session`)
 
 Cada sessão é identificada por:
+
 - `id`: UUID v4 interno estável.
 - `publicCode`: Código compartilhável de **6 caracteres alfanuméricos legíveis** (charset `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`, excluindo caracteres visualmente ambíguos: `0`, `O`, `1`, `I`).
 - `toolId`: Identificador da ferramenta proprietária da sessão (`live-presentations`, `live-raffle`).
@@ -57,12 +58,12 @@ Cada sessão é identificada por:
 
 Para garantir privacidade e desempenho, as conexões são organizadas em salas:
 
-| Sala | Finalidade | Quem Escuta |
-|---|---|---|
-| `session:<sessionId>` | Canal de difusão geral da sessão | Todos (Host, Telão e Participantes) |
-| `session:<sessionId>:screen` | Eventos visuais direcionados ao projetor | Somente o Telão |
-| `session:<sessionId>:host` | Métricas confidenciais, notas de rodapé, pacing | Somente o Host autenticado |
-| `session:<sessionId>:p:<pId>` | Notificação direta e individual de resultado | Apenas o participante específico |
+| Sala                          | Finalidade                                      | Quem Escuta                         |
+| ----------------------------- | ----------------------------------------------- | ----------------------------------- |
+| `session:<sessionId>`         | Canal de difusão geral da sessão                | Todos (Host, Telão e Participantes) |
+| `session:<sessionId>:screen`  | Eventos visuais direcionados ao projetor        | Somente o Telão                     |
+| `session:<sessionId>:host`    | Métricas confidenciais, notas de rodapé, pacing | Somente o Host autenticado          |
+| `session:<sessionId>:p:<pId>` | Notificação direta e individual de resultado    | Apenas o participante específico    |
 
 ---
 
@@ -72,14 +73,14 @@ Toda mensagem emitida nos canais de tempo real respeita o contrato padronizado:
 
 ```typescript
 export interface RealtimeEnvelope {
-  id: string;               // UUID único da mensagem (para desduplicação)
-  sessionId: string;        // UUID da sessão
-  toolId: string;           // Ferramenta emissora
-  event: string;            // Nome do evento (ex: "slide:changed", "raffle:winner")
-  payload: unknown;         // Conteúdo validado por Zod
-  timestamp: number;        // Epoch Unix em milissegundos
-  version: number;          // Versão do estado da sessão
-  producerRole: SessionRole;// Papel de quem originou ("host" | "participant" | "screen")
+  id: string; // UUID único da mensagem (para desduplicação)
+  sessionId: string; // UUID da sessão
+  toolId: string; // Ferramenta emissora
+  event: string; // Nome do evento (ex: "slide:changed", "raffle:winner")
+  payload: unknown; // Conteúdo validado por Zod
+  timestamp: number; // Epoch Unix em milissegundos
+  version: number; // Versão do estado da sessão
+  producerRole: SessionRole; // Papel de quem originou ("host" | "participant" | "screen")
 }
 ```
 
@@ -92,7 +93,7 @@ export interface RealtimeEnvelope {
    - Comandos com efeito de escrita passam por autorização estrita no backend via token de host antes de serem retransmitidos pelo gateway realtime.
 
 2. **Mitigação de Tempestade de Conexões (Burst Batching):**
-   - Eventos de alta frequência originados da plateia (ex: palmas ou reações de emoji no telão) são agregados no backend em lotes (*burst batches*) a cada 250ms antes de serem despachados ao projetor, evitando travamento por sobrecarga de renderização no telão.
+   - Eventos de alta frequência originados da plateia (ex: palmas ou reações de emoji no telão) são agregados no backend em lotes (_burst batches_) a cada 250ms antes de serem despachados ao projetor, evitando travamento por sobrecarga de renderização no telão.
 
 3. **Reconexão e Reconciliação:**
    - Ao reconectar após oscilação de rede, o cliente envia seu último `version` conhecido. O servidor responde com um snapshot (`system:snapshot`) trazendo o estado consolidado mais recente.

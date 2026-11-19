@@ -14,15 +14,16 @@ O **MeetStack** é uma plataforma web concebida como uma caixa de ferramentas pa
 
 A visão de longo prazo do MeetStack é se consolidar como um **Event Operating System (Event OS)** estruturado em 4 grandes domínios:
 
-| Domínio | Descrição | Status Atual |
-|---|---|---|
-| **Live Engagement** | Apresentações interativas, sorteios, quizzes e engajamento da plateia | **Fase 0 (Ativo)** |
-| **ERP de Eventos** | Orçamento, compras, fornecedores, contratos, equipe e tarefas | *Futuro (Não implementado)* |
-| **CRM de Eventos** | Gestão de relacionamento com patrocinadores, palestrantes e participantes | *Futuro (Não implementado)* |
-| **Event Management** | Programação, inscrições, portaria, credenciamento e salas | *Futuro (Não implementado)* |
+| Domínio              | Descrição                                                                 | Status Atual                |
+| -------------------- | ------------------------------------------------------------------------- | --------------------------- |
+| **Live Engagement**  | Apresentações interativas, sorteios, quizzes e engajamento da plateia     | **Fase 0 (Ativo)**          |
+| **ERP de Eventos**   | Orçamento, compras, fornecedores, contratos, equipe e tarefas             | _Futuro (Não implementado)_ |
+| **CRM de Eventos**   | Gestão de relacionamento com patrocinadores, palestrantes e participantes | _Futuro (Não implementado)_ |
+| **Event Management** | Programação, inscrições, portaria, credenciamento e salas                 | _Futuro (Não implementado)_ |
 
 > [!IMPORTANT]
-> **Fase 0 — Fundação Arquitetural**: Esta etapa foca exclusivamente na arquitetura modular, monorepo, contratos tipados de sessão/realtime, catálogo de ferramentas e nas cascas funcionais (*shells*) de duas ferramentas inaugurais:
+> **Fase 0 — Fundação Arquitetural**: Esta etapa foca exclusivamente na arquitetura modular, monorepo, contratos tipados de sessão/realtime, catálogo de ferramentas e nas cascas funcionais (_shells_) de duas ferramentas inaugurais:
+>
 > 1. **Live Presentations** (apresentações interativas com telão resiliente offline e controle remoto).
 > 2. **Live Raffle** (sorteios ao vivo com código curto de 6 caracteres e aleatoriedade criptograficamente segura).
 
@@ -65,7 +66,7 @@ meetstack/
 - **Monorepo:** `pnpm` Workspaces (v10) + Turborepo + TypeScript strict mode.
 - **Frontend:** React 19, Vite, Tailwind CSS, Lucide Icons, Dark Theme por padrão, acessibilidade por teclado e suporte a `prefers-reduced-motion`.
 - **Backend:** Node.js LTS (v22/v24), Fastify v5, Zod, arquitetura desacoplada de dados.
-- **Persistência e Infra:** Interfaces de persistência desacopladas com fallbacks *in-memory* para desenvolvimento e testes sem necessidade de Docker/Postgres/Redis locais. Suporte configurável a PostgreSQL remoto e Upstash Redis via variáveis de ambiente.
+- **Persistência e Infra:** Interfaces de persistência desacopladas com fallbacks _in-memory_ para desenvolvimento e testes sem necessidade de Docker/Postgres/Redis locais. Suporte configurável a PostgreSQL remoto e Upstash Redis via variáveis de ambiente.
 - **Qualidade & Testes:** Vitest (unitários e integração), Playwright (testes E2E navegáveis no navegador), ESLint (v10), Prettier.
 
 ---
@@ -73,6 +74,7 @@ meetstack/
 ## 4. Pré-requisitos e Instalação
 
 ### Pré-requisitos
+
 - Node.js `>= 22.0.0`
 - pnpm `>= 10.0.0`
 
@@ -90,21 +92,78 @@ pnpm install
 
 ## 5. Comandos de Execução
 
-| Comando | Descrição |
-|---|---|
-| `pnpm dev` | Executa o frontend e o backend em paralelo via Turborepo |
-| `pnpm build` | Gera o build de produção de todos os pacotes e aplicações |
-| `pnpm test` | Executa todos os testes unitários e de integração com Vitest |
-| `pnpm test:e2e` | Executa a suíte de testes E2E com Playwright (Chromium) |
-| `pnpm typecheck` | Executa verificação de tipos TypeScript em modo estrito |
-| `pnpm lint` | Analisa conformidade de código com ESLint |
-| `pnpm format:check` | Verifica conformidade de formatação com Prettier |
-| `pnpm format` | Aplica formatação automática com Prettier |
-| `pnpm check:all` | Pipeline completo de validação: typecheck + lint + test + build |
+O MeetStack disponibiliza tanto comandos `pnpm` via Turborepo quanto automação de alto nível via `Makefile`:
+
+### Makefile (Recomendado)
+
+| Alvo                    | Descrição                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| `make help`             | Exibe a lista completa de comandos disponíveis com descrições                  |
+| `make install`          | Instala todas as dependências do monorepo com `pnpm`                           |
+| `make dev`              | Inicia os servidores de desenvolvimento (Web na porta 3000, API na porta 3001) |
+| `make check`            | Executa todos os portões de qualidade (format, lint, typecheck e unit tests)   |
+| `make test-integration` | Executa os testes de integração do Core com PostgreSQL e Redis                 |
+| `make test-e2e`         | Executa a suíte de testes E2E com Playwright                                   |
+| `make build`            | Gera o build otimizado de produção                                             |
+| `make db-generate`      | Gera migrações Drizzle a partir do schema                                      |
+| `make db-migrate`       | Aplica migrações versionadas no PostgreSQL                                     |
+| `make docker-build`     | Constrói as imagens Docker multi-stage (API e Web)                             |
+| `make docker-up`        | Sobe os contêineres em segundo plano (Postgres, Redis, API, Web)               |
+| `make docker-smoke`     | Executa testes de fumaça (curl nos endpoints `/health` e `/`)                  |
+| `make docker-down`      | Encerra todos os contêineres e limpa redes locais                              |
+| `make tunnel-up`        | Inicia o serviço Cloudflare Tunnel sob profile `tunnel`                        |
+| `make tunnel-url`       | Exibe a URL pública ativa do túnel ou fallback local                           |
+
+### Comandos pnpm
+
+| Comando             | Descrição                                                       |
+| ------------------- | --------------------------------------------------------------- |
+| `pnpm dev`          | Executa o frontend e o backend em paralelo via Turborepo        |
+| `pnpm build`        | Gera o build de produção de todos os pacotes e aplicações       |
+| `pnpm test`         | Executa todos os testes unitários e de integração com Vitest    |
+| `pnpm test:e2e`     | Executa a suíte de testes E2E com Playwright (Chromium)         |
+| `pnpm typecheck`    | Executa verificação de tipos TypeScript em modo estrito         |
+| `pnpm lint`         | Analisa conformidade de código com ESLint                       |
+| `pnpm format:check` | Verifica conformidade de formatação com Prettier                |
+| `pnpm format`       | Aplica formatação automática com Prettier                       |
+| `pnpm check:all`    | Pipeline completo de validação: typecheck + lint + test + build |
 
 ---
 
-## 6. Endpoints Principais da API
+## 6. Persistência e Cache
+
+- **PostgreSQL 16 + Drizzle ORM:** Fonte da verdade para dados duráveis (`sessions`, `presentations`, `raffle_sessions`, `participants`, `draw_history`, `audit_logs`).
+  - Sorteios com consistência transacional atômica (`db.transaction`) e locks pessimistas (`FOR UPDATE`).
+  - Prevenção rigorosa de corridas, duplicidade de ganhadores e revelações antecipadas.
+- **Redis 7 + Fallback In-Memory:** Cache transitório de alta velocidade, contagem de presença em tempo real (`meetstack:presence:*`) e rate limiting atômico via Lua (`meetstack:rate:*`).
+  - Fallback gracioso automático em memória caso o Redis esteja indisponível ou não configurado.
+- **Isolamento para Testes:** As implementações in-memory originais permanecem ativas como test doubles para desenvolvimento offline.
+
+---
+
+## 7. Cloudflare Tunnel e URLs Públicas
+
+- **PublicUrlResolver:** Resolve URLs sanitizadas para os participantes (`${publicBaseUrl}/session/${sessionCode}`).
+- **Modos de Túnel:**
+  - `auto`: Prioriza `PUBLIC_URL`, senão `TUNNEL_URL`, senão lança erro explícito.
+  - `quick`: Requer `TUNNEL_URL` dinâmico do Cloudflare Quick Tunnel.
+  - `named`: Utiliza domínio configurado via `TUNNEL_TOKEN`.
+  - `off`: Opera estritamente com `PUBLIC_URL` HTTPS pré-definida.
+- **QR Code Seguro:** Geração em PNG DataURL ou SVG via biblioteca `qrcode`. Hosts internos (`localhost`, `127.0.0.1`, IPs privados) e tokens administrativos são estritamente rejeitados e nunca vazam para o participante.
+
+---
+
+## 8. Coordenação Multiagente via Facade
+
+O desenvolvimento do MeetStack segue um fluxo coordenado entre agentes de IA:
+
+- **Antigravity (#a5 — Orquestrador & Integrador):** Gestão de escopo, Docker multi-stage, Docker Compose, Makefile, validação Zod de runtime em Fastify, integração de dependências e documentação.
+- **Codex (#a4 — Engenharia & Implementação):** Schemas Drizzle ORM, migrações versionadas, repositories transacionais PostgreSQL, adaptadores de Redis resilientes e PublicUrlResolver.
+- Diretrizes permanentes registradas em [AGENTS.md](AGENTS.md) e [docs/decisions/008-facade-multiagent-coordination-model.md](docs/decisions/008-facade-multiagent-coordination-model.md).
+
+---
+
+## 9. Endpoints Principais da API
 
 Com a API iniciada (`pnpm --filter @meetstack/api dev` ou `pnpm dev`):
 
@@ -124,6 +183,7 @@ Com a API iniciada (`pnpm --filter @meetstack/api dev` ou `pnpm dev`):
 ## 7. Como Adicionar uma Nova Ferramenta
 
 Consulte o guia completo em [docs/architecture/module-contract.md](docs/architecture/module-contract.md). O processo requer apenas:
+
 1. Criar `modules/<tool-id>/` com a estrutura limpa (`domain`, `application`, `infrastructure`, `presentation`).
 2. Declarar `manifest.ts` estendendo `ToolManifest` de `@meetstack/contracts`.
 3. Implementar a casca visual e componentes usando `@meetstack/ui`.
@@ -134,4 +194,4 @@ Consulte o guia completo em [docs/architecture/module-contract.md](docs/architec
 
 ## 8. Licenças e Condições de Uso
 
-Este projeto adota desenvolvimento limpo (*clean room design*), com arquitetura, código e identidade visual próprios. Referências conceituais como Talk in Loop (AGPLv3) e PorteraTech (proprietário) foram analisadas exclusivamente como especificação de requisitos e lições aprendidas, sem cópia de código-fonte.
+Este projeto adota desenvolvimento limpo (_clean room design_), com arquitetura, código e identidade visual próprios. Referências conceituais como Talk in Loop (AGPLv3) e PorteraTech (proprietário) foram analisadas exclusivamente como especificação de requisitos e lições aprendidas, sem cópia de código-fonte.

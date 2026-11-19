@@ -2,7 +2,7 @@
 
 ## 1. O que é o MeetStack
 
-O **MeetStack** é uma plataforma concebida para atuar como uma caixa de ferramentas para organizadores de conferências, meetups, workshops e encontros de comunidades técnicas. 
+O **MeetStack** é uma plataforma concebida para atuar como uma caixa de ferramentas para organizadores de conferências, meetups, workshops e encontros de comunidades técnicas.
 
 A longo prazo, o MeetStack evoluirá para um **Event Operating System (Event OS)**, composto por quatro pilares complementares:
 
@@ -72,6 +72,7 @@ Para evitar acoplamentos perigosos que frequentemente degradam monorepos ao long
 Eventos presenciais sofrem rotineiramente com instabilidade severa de internet (concorrência de centenas de celulares na mesma rede Wi-Fi).
 
 Por esse motivo, o MeetStack foi desenhado com o princípio de **continuidade operacional**:
-- **Telão de Apresentações:** Opera com cache local resiliente (*indexeddb-cache-first*). Uma vez carregada a palestra, o telão projeta e navega slides mesmo que a conexão caia.
-- **Sorteios:** O backend executa o sorteio com CSRNG e gerencia o cronômetro de revelação (*deferred reveal*), mantendo o telão dinâmico enquanto o suspense é construído.
+
+- **Telão de Apresentações:** Opera com cache local resiliente (_indexeddb-cache-first_). Uma vez carregada a palestra, o telão projeta e navega slides mesmo que a conexão caia.
+- **Sorteios:** O backend executa o sorteio com CSRNG e gerencia o cronômetro de revelação (_deferred reveal_), mantendo o telão dinâmico enquanto o suspense é construído.
 - **Desacoplamento de Infraestrutura:** A plataforma inicia e executa localmente sem depender de contêineres Docker ou banco de dados relacional ativo, utilizando adaptadores em memória por padrão.

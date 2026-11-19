@@ -16,6 +16,7 @@ Agradecemos o interesse em contribuir com o **MeetStack**, o Event Operating Sys
 ## 2. Fluxo de Trabalho (Git Workflow)
 
 1. **Crie uma branch descritiva a partir de `main`:**
+
    ```bash
    git checkout -b feat/nome-da-ferramenta
    # ou
@@ -23,6 +24,7 @@ Agradecemos o interesse em contribuir com o **MeetStack**, o Event Operating Sys
    ```
 
 2. **Desenvolva e execute os testes locais:**
+
    ```bash
    pnpm test
    pnpm test:e2e
@@ -30,6 +32,7 @@ Agradecemos o interesse em contribuir com o **MeetStack**, o Event Operating Sys
    ```
 
 3. **Formate e faça commit seguindo o padrão Conventional Commits:**
+
    ```bash
    git commit -m "feat(raffle): implement atomic lock for concurrent draws"
    ```
@@ -41,6 +44,7 @@ Agradecemos o interesse em contribuir com o **MeetStack**, o Event Operating Sys
 ## 3. Adicionando Novos Módulos
 
 Antes de submeter uma nova ferramenta:
+
 1. Verifique se o módulo não introduz dependências circulares.
 2. Certifique-se de que o manifesto segue estritamente o schema `ToolManifestSchema`.
 3. Garanta que o módulo possui testes unitários em `modules/<tool-id>/test/`.

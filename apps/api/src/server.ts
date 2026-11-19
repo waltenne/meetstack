@@ -15,6 +15,7 @@ export interface ServerOptions {
   registry?: ModuleRegistry;
   sessionService?: SessionService;
   corsOrigin?: string | boolean;
+  dbHealthCheck?: () => Promise<boolean>;
 }
 
 export function buildServer(options: ServerOptions = {}): FastifyInstance {
@@ -45,10 +46,17 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
 
   // Healthcheck Route
   app.get("/health", async () => {
+    let databaseStatus = "in-memory";
+    if (options.dbHealthCheck) {
+      const isHealthy = await options.dbHealthCheck().catch(() => false);
+      databaseStatus = isHealthy ? "healthy" : "unavailable";
+    }
+
     return {
-      status: "ok",
+      status: databaseStatus === "unavailable" ? "degraded" : "ok",
       service: "meetstack-api",
       version: "0.1.0",
+      database: databaseStatus,
       uptime: process.uptime(),
       timestamp: new Date().toISOString(),
     };

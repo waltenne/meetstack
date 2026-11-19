@@ -64,7 +64,7 @@ function callFacadeTool(name, args = {}) {
         child.kill();
         reject(new Error("Facade tool timeout"));
       }
-    }, 10000);
+    }, 35000);
   });
 }
 
@@ -87,6 +87,9 @@ async function main() {
     } catch {
       console.log(content);
     }
+  } else if (cmd === "read-messages") {
+    const res = await callFacadeTool("read_messages", {});
+    console.log(res.content?.[0]?.text || JSON.stringify(res, null, 2));
   } else if (cmd === "list") {
     const res = await callFacadeTool("list_agents", {});
     console.log(res.content?.[0]?.text || JSON.stringify(res, null, 2));

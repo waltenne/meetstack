@@ -1,0 +1,87 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: meetstack-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-meetstack}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-meetstack_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-meetstack}
+    ports:
+      - "${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-meetstack} -d ${POSTGRES_DB:-meetstack}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  redis:
+    image: redis:7-alpine
+    container_name: meetstack-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 3s
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: meetstack-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 3001
+      HOST: "0.0.0.0"
+      DATABASE_URL: ${DATABASE_URL:-postgres://meetstack:meetstack_secret@postgres:5432/meetstack}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+      TUNNEL_MODE: ${TUNNEL_MODE:-auto}
+      TUNNEL_URL: ${TUNNEL_URL:-}
+      CORS_ORIGIN: "${CORS_ORIGIN:-*}"
+    ports:
+      - "${API_PORT:-3001}:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: meetstack-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-3000}:80"
+    depends_on:
+      - api
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: meetstack-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN:-}
+    profiles:
+      - tunnel
+    depends_on:
+      - web
+      - api
+
+volumes:
+  postgres_data:
+    name: meetstack_postgres_data
+  redis_data:
+    name: meetstack_redis_data

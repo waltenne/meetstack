@@ -25,11 +25,11 @@ Este documento estabelece as regras e restrições obrigatórias para agentes de
 
 3. **Escopo Atual (Fase 0):**
    - **NÃO implemente** ERP, CRM ou Event Management.
-   - Os módulos `live-presentations` e `live-raffle` devem permanecer como cascas funcionais (*shells*) e motores de domínio limpos nesta fase. Não adicione lógica massiva não testada.
+   - Os módulos `live-presentations` e `live-raffle` devem permanecer como cascas funcionais (_shells_) e motores de domínio limpos nesta fase. Não adicione lógica massiva não testada.
 
 4. **Persistência Sem Dependência Obrigatória Local:**
    - O projeto deve rodar, compilar e passar em todos os testes sem exigir contêineres Docker, instâncias locais de PostgreSQL ou Redis rodando na máquina.
-   - Sempre forneça implementações em memória (*in-memory*) como fallbacks padrão para testes e desenvolvimento offline.
+   - Sempre forneça implementações em memória (_in-memory_) como fallbacks padrão para testes e desenvolvimento offline.
    - Conexões com banco ou Redis devem ser opcionais e parametrizadas via variáveis de ambiente (`DATABASE_URL`, `UPSTASH_REDIS_REST_URL`).
 
 ---
@@ -64,6 +64,7 @@ pnpm test:e2e
 ## 3. Como Adicionar uma Nova Ferramenta
 
 Para adicionar uma nova ferramenta (ex: `live-quiz`):
+
 1. Crie o diretório em `modules/live-quiz/`.
 2. Configure `package.json` com `@meetstack/contracts` e `@meetstack/core` como dependências.
 3. Crie `manifest.ts` validado contra `ToolManifestSchema`.
@@ -77,6 +78,35 @@ Para adicionar uma nova ferramenta (ex: `live-quiz`):
 ## 4. Política de Segurança e Segredos
 
 - **Nunca** armazene tokens, senhas ou URLs completas de produção em arquivos rastreados pelo git.
-- **Validação com Zod** obrigatória em todas as rotas e entradas de API.
+- **Validação com Zod** obrigatória em todas as rotas e entradas de API e variáveis de ambiente no startup.
 - **CSRNG:** Utilize sempre aleatoriedade criptograficamente segura (`node:crypto.randomInt`) no backend para sorteios e geração de códigos de sessão.
-- **Idempotência:** Valide transações e sorteios para evitar concorrência ou duplicações acidentais.
+- **Idempotência e Transacionalidade:** Valide transações e sorteios via PostgreSQL (`db.transaction`) com locks para evitar concorrência ou duplicações acidentais.
+- **URLs Públicas & QR Codes:** O `PublicUrlResolver` e QR Codes do participante NUNCA devem incluir segredos administrativos, tokens do organizador ou hosts de redes privadas.
+
+---
+
+## 5. Diretriz Obrigatória — Coordenação Multiagente via Facade
+
+O desenvolvimento do MeetStack utiliza a coordenação multiagente entre **Antigravity** e **Codex** através do **Facade**:
+
+### 5.1. Papéis e Responsabilidades
+
+- **Antigravity (Orquestrador & Integrador):**
+  - Inspeciona estado do projeto e planeja incrementos técnicos.
+  - Coordena execução entre agentes pelo Facade (`send_message`, handoffs estruturados).
+  - Implementa Makefile, Docker, docker-compose, validação de runtime e infraestrutura.
+  - Integra código entre componentes, executa suites de validação e consolida documentação/ADRs.
+- **Codex (Engenharia & Implementação):**
+  - Implementa camada de persistência PostgreSQL e Drizzle ORM.
+  - Implementa adaptadores de Redis (cache, presença e rate limiting).
+  - Desenvolve migrations versionadas e repositories transacionais.
+  - Escreve testes de integração e concorrência para persistência e cache.
+
+### 5.2. Protocolo de Comunicação
+
+1. Inspecionar agentes ativos antes de iniciar tarefas.
+2. Definir escopos independentes com critérios de aceite claros antes de despachar.
+3. Não realizar edições simultâneas conflitantes nos mesmos arquivos.
+4. Diferenciar explicitamente os estados: _Solicitada_, _Recebida_, _Em Execução_, _Entregue_, _Revisada_, _Validada_ e _Bloqueada_.
+5. Handoff obrigatório a cada entrega contendo: agente, escopo, arquivos, decisões, testes, resultados e pendências.
+6. Nunca presuma conclusão sem verificação nos portões de qualidade.
