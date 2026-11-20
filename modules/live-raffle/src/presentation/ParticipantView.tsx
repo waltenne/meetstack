@@ -111,10 +111,17 @@ export function ParticipantView({
   }, [activeCode, loadSession]);
 
   useEffect(() => {
-    if (activeCode && participantId) {
+    if (
+      activeCode &&
+      participantId &&
+      snapshot &&
+      (snapshot.state === "completed" ||
+        snapshot.state === "revealed" ||
+        (snapshot.currentRound || 0) > 0)
+    ) {
       checkOutcome(activeCode, participantId);
     }
-  }, [activeCode, participantId, checkOutcome]);
+  }, [activeCode, participantId, snapshot?.state, snapshot?.currentRound, checkOutcome]);
 
   // Socket connection
   useEffect(() => {
@@ -135,12 +142,31 @@ export function ParticipantView({
             : null,
         );
       },
-      onCountdown: (_data) => {
+      onCountdown: (data) => {
         setOutcome(null);
+        setCelebratedWin(false);
+        setSnapshot((prev) =>
+          prev
+            ? {
+                ...prev,
+                state: "drawing",
+                currentRound: data.roundNumber,
+              }
+            : null,
+        );
       },
-      onWinners: () => {
+      onWinners: async (data) => {
+        setSnapshot((prev) =>
+          prev
+            ? {
+                ...prev,
+                state: "revealed",
+                currentRound: data.roundNumber,
+              }
+            : null,
+        );
         if (participantId) {
-          checkOutcome(activeCode, participantId);
+          await checkOutcome(activeCode, participantId);
         }
       },
       onError: (err) => {
@@ -208,7 +234,11 @@ export function ParticipantView({
   };
 
   const isDrawing = snapshot?.state === "drawing";
-  const drawFinished = snapshot?.state === "completed" || outcome !== null;
+  const hasRoundsDrawn = (snapshot?.currentRound || 0) > 0;
+  const drawFinished =
+    hasRoundsDrawn &&
+    (snapshot?.state === "completed" || snapshot?.state === "revealed") &&
+    outcome !== null;
   const participantWon = outcome?.hasWon === true;
 
   const participant: ParticipantItem | undefined = participantId

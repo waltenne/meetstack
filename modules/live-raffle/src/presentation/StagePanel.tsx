@@ -254,11 +254,45 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
             : null,
         );
       },
-      onCountdown: (_data) => {
+      onCountdown: (data) => {
+        setSnapshot((prev) =>
+          prev
+            ? {
+                ...prev,
+                state: "drawing",
+                currentRound: data.roundNumber,
+              }
+            : null,
+        );
         setLastWinners([]);
         setCelebratedDrawKey("");
+
+        // Auto-reveal after countdown window (5 seconds)
+        if (activeCode && hostTokenState && data?.roundNumber) {
+          const delayMs = data.durationSeconds
+            ? data.durationSeconds * 1000 + 100
+            : data.revealAt
+              ? Math.max(500, new Date(data.revealAt).getTime() - Date.now() + 100)
+              : 5100;
+          setTimeout(async () => {
+            try {
+              await raffleApi.reveal(activeCode, hostTokenState, data.roundNumber);
+            } catch {
+              // Ignore if already revealed by backend auto-timer
+            }
+          }, delayMs);
+        }
       },
       onWinners: (data) => {
+        setSnapshot((prev) =>
+          prev
+            ? {
+                ...prev,
+                state: "revealed",
+                currentRound: data.roundNumber,
+              }
+            : null,
+        );
         const nextWinners: WinnerItem[] = (data.winners || []).map(
           (w, idx) => ({
             id: w.id,
@@ -350,9 +384,21 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
     try {
       const nextRoundNumber =
         (snapshot?.currentRound || historyRounds.length) + 1;
-      await raffleApi.draw(activeCode, hostTokenState, nextRoundNumber, nextCount);
+      const drawRes = await raffleApi.draw(activeCode, hostTokenState, nextRoundNumber, nextCount);
       showMessage("Sorteio iniciado!", "success");
       setNewDrawModalOpen(false);
+
+      // Client-side timer to trigger reveal once reveal window expires (5s)
+      const delayMs = drawRes?.revealAt
+        ? Math.max(500, new Date(drawRes.revealAt).getTime() - Date.now() + 100)
+        : 5100;
+      setTimeout(async () => {
+        try {
+          await raffleApi.reveal(activeCode, hostTokenState, nextRoundNumber);
+        } catch {
+          // Handled or already revealed by backend timer
+        }
+      }, delayMs);
     } catch (err: unknown) {
       showMessage(
         err instanceof Error ? err.message : "Falha ao realizar sorteio",

@@ -131,6 +131,34 @@ export function registerRaffleRoutes(
         revealAt: draw.revealAt,
         durationSeconds: 5,
       });
+
+      // Failsafe auto-reveal after reveal window expires (+150ms buffer)
+      const delayMs = Math.max(
+        0,
+        new Date(draw.revealAt).getTime() - Date.now(),
+      );
+      setTimeout(async () => {
+        try {
+          const currentSnap = await service.publicState(code);
+          if (currentSnap.state === "drawing") {
+            const result = await service.reveal(code, token, {
+              roundNumber: draw.roundNumber,
+            });
+            const snapshot = await service.publicState(code);
+            io.to(raffleRoom(code)).emit(RaffleEvents.state, {
+              state: snapshot.state,
+              registrationsOpen: snapshot.registrationsOpen,
+            });
+            io.to(raffleRoom(code)).emit(RaffleEvents.winners, {
+              roundNumber: result.roundNumber,
+              winners: result.winners,
+            });
+          }
+        } catch {
+          // If already revealed or finished, safe to ignore
+        }
+      }, delayMs + 150);
+
       return draw;
     });
     routes.post("/api/raffle/:code/reveal", async (request) => {
