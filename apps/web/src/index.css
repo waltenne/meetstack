@@ -3,49 +3,151 @@
 @tailwind utilities;
 
 @layer base {
+  /* Light Mode — Warm Minimal */
   :root {
-    --background: 220 20% 98%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --background: 80 18% 97%;       /* #F7F8F5 */
+    --foreground: 137 10% 14%;      /* #202722 */
+    --card: 0 0% 100%;              /* #FFFFFF */
+    --card-foreground: 137 10% 14%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 221 83% 53%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222 47% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222 47% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
+    --popover-foreground: 137 10% 14%;
+    --primary: 159 34% 32%;         /* #356C58 - Sage Deep */
+    --primary-foreground: 80 18% 97%;
+    --secondary: 100 13% 93%;       /* #EDF1EB - Elevated Surface */
+    --secondary-foreground: 137 10% 14%;
+    --muted: 100 13% 93%;
+    --muted-foreground: 136 5% 43%; /* #68736B */
+    --accent: 100 13% 93%;
+    --accent-foreground: 137 10% 14%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 105 12% 89%;          /* #E0E6DE */
+    --input: 105 12% 89%;
+    --ring: 159 34% 32%;
     --radius: 0.75rem;
+
+    /* Tool Semantic Accents */
+    --sage: 159 34% 32%;            /* #356C58 */
+    --teal: 164 39% 29%;            /* #2D6A5D */
+    --terracotta: 18 40% 54%;       /* #B9775B */
+
+    /* PorteraTech Theme Variables */
+    --color-background: #F7F8F5;
+    --color-card-bg: #FFFFFF;
+    --color-border: #E0E6DE;
+    --color-badge-bg: #EDF1EB;
+    --color-accent: #B9775B;
+    --color-primary: #356C58;
+    --color-primary-dark: #275341;
+    --color-text: #202722;
+    --color-text-secondary: #68736B;
+    --color-button-text: #FFFFFF;
+    --color-card-hover: #EDF1EB;
   }
 
+  /* Dark Mode — Soft Graphite + Studio Sage */
   .dark {
-    --background: 224 71% 4%;
-    --foreground: 213 31% 91%;
-    --card: 224 71% 6%;
-    --card-foreground: 213 31% 91%;
-    --popover: 224 71% 6%;
-    --popover-foreground: 213 31% 91%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 11%;
-    --secondary: 222 47% 12%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 223 47% 11%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 222 47% 14%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 224 45% 14%;
-    --input: 224 45% 14%;
-    --ring: 217 91% 60%;
+    --background: 140 11% 7%;       /* #111513 */
+    --foreground: 80 14% 94%;       /* #F1F3EE */
+    --card: 142 11% 13%;            /* #1D2420 - Surface */
+    --card-foreground: 80 14% 94%;
+    --popover: 142 11% 13%;
+    --popover-foreground: 80 14% 94%;
+    --primary: 132 20% 72%;         /* #A8C5AE - Sage Green */
+    --primary-foreground: 140 11% 7%;
+    --secondary: 137 7% 18%;        /* #28312B - Elevated Surface */
+    --secondary-foreground: 80 14% 94%;
+    --muted: 137 7% 18%;
+    --muted-foreground: 127 5% 65%; /* #A1AAA2 */
+    --accent: 137 7% 18%;
+    --accent-foreground: 80 14% 94%;
+    --destructive: 0 52% 68%;       /* #E07A7A */
+    --destructive-foreground: 140 11% 7%;
+    --border: 143 11% 23%;          /* #334139 */
+    --input: 143 11% 23%;
+    --ring: 132 20% 72%;
+
+    /* Tool Semantic Accents */
+    --sage: 132 20% 72%;            /* #A8C5AE */
+    --teal: 164 26% 49%;            /* #5E9E8D */
+    --terracotta: 19 47% 69%;       /* #D4A18A */
+
+    /* PorteraTech Theme Variables */
+    --color-background: #111513;
+    --color-card-bg: #1D2420;
+    --color-border: #334139;
+    --color-badge-bg: #28312B;
+    --color-accent: #D4A18A;
+    --color-primary: #D4A18A;
+    --color-primary-dark: #B9775B;
+    --color-text: #F1F3EE;
+    --color-text-secondary: #A1AAA2;
+    --color-button-text: #111513;
+    --color-card-hover: #28312B;
+  }
+
+  /* PorteraTech Shared Components */
+  .section-surface {
+    background-color: var(--color-card-bg);
+    border-radius: 1rem;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-badge-bg);
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-text-secondary);
+  }
+
+  .primary-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: 1px solid var(--color-accent);
+    background-color: var(--color-accent);
+    padding: 0.75rem 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--color-button-text);
+    transition: all 0.2s ease-in-out;
+  }
+  .primary-cta:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+  }
+
+  .secondary-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: 1px solid var(--color-border);
+    background-color: transparent;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text);
+    transition: all 0.2s ease-in-out;
+  }
+  .secondary-cta:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .sorteio-control-panel {
+    background-color: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
   }
 
   * {
@@ -54,7 +156,7 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
 
   code, pre {

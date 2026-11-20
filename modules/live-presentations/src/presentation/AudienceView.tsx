@@ -1,14 +1,26 @@
-import { useState, useEffect } from "react";
-import { Wifi, WifiOff, Sparkles, ExternalLink, Share2 } from "lucide-react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { ExternalLink, EyeOff } from "lucide-react";
 import type {
   PresentationPublicState,
   PresentationLink,
+  PresentationPointerData,
+  PresentationDeck,
+  SlideContent,
 } from "@meetstack/contracts";
 import { presentationApi, connectPresentationSocket } from "./client.js";
+import { SlideMarkdownRenderer } from "@meetstack/ui";
 
 interface AudienceViewProps {
   sessionCode: string;
 }
+
+type Pointer = {
+  x: number;
+  y: number;
+  mode: "laser" | "spot";
+  off: boolean;
+  taps: number;
+};
 
 const REACTIONS: Array<{
   emoji: "🔥" | "👏" | "❤️" | "💡" | "🚀" | "🎉";
@@ -22,12 +34,82 @@ const REACTIONS: Array<{
   { emoji: "🎉", label: "Festa" },
 ];
 
+const buzz = (ms = 10) => {
+  try {
+    navigator.vibrate?.(ms);
+  } catch {
+    /* ignore */
+  }
+};
+
+interface FlyingReaction {
+  id: number;
+  emoji: string;
+  x: number;
+}
+
 export function AudienceView({ sessionCode }: AudienceViewProps) {
   const [session, setSession] = useState<PresentationPublicState | null>(null);
+  const [deck, setDeck] = useState<PresentationDeck | null>(null);
   const [links, setLinks] = useState<PresentationLink[]>([]);
   const [isConnected, setIsConnected] = useState(true);
-  const [recentReaction, setRecentReaction] = useState<string | null>(null);
+  const [flyingReactions, setFlyingReactions] = useState<FlyingReaction[]>([]);
+  const [pointer, setPointer] = useState<Pointer | null>(null);
+  const pointerOffTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const reactionSeq = useRef(0);
+  const lastReactionTime = useRef(0);
 
+  const handlePointerEvent = useCallback((pData: PresentationPointerData) => {
+    clearTimeout(pointerOffTimer.current);
+    if ("off" in pData && pData.off) {
+      setPointer((prev) => (prev ? { ...prev, off: true } : null));
+      pointerOffTimer.current = setTimeout(() => setPointer(null), 1000);
+    } else if ("x" in pData) {
+      setPointer((prev) => ({
+        x: pData.x,
+        y: pData.y,
+        mode: pData.mode || "laser",
+        off: false,
+        taps: (prev?.taps ?? 0) + (pData.tap ? 1 : 0),
+      }));
+      pointerOffTimer.current = setTimeout(() => {
+        setPointer((prev) => (prev ? { ...prev, off: true } : null));
+        setTimeout(() => setPointer(null), 1000);
+      }, 4000);
+    }
+  }, []);
+
+  // BroadcastChannel for instant local updates when testing on same machine
+  const channel = useRef<BroadcastChannel | null>(null);
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const ch = new BroadcastChannel(`meetstack_deck_${sessionCode}`);
+    channel.current = ch;
+    ch.onmessage = (e) => {
+      if (e.data?.type === "go") {
+        setSession((prev) =>
+          prev
+            ? {
+                ...prev,
+                currentSlideIndex: e.data.index ?? prev.currentSlideIndex,
+                currentStepIndex: e.data.step ?? prev.currentStepIndex,
+              }
+            : null,
+        );
+      } else if (e.data?.type === "black") {
+        setSession((prev) =>
+          prev ? { ...prev, isBlackout: Boolean(e.data.on) } : null,
+        );
+      } else if (e.data?.type === "pointer" && e.data.pointer) {
+        handlePointerEvent(e.data.pointer);
+      }
+    };
+    return () => ch.close();
+  }, [sessionCode, handlePointerEvent]);
+
+  // Load public session, deck and connect socket
   useEffect(() => {
     let isMounted = true;
 
@@ -41,8 +123,17 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
           }
           setIsConnected(true);
         }
-      } catch (err) {
-        console.warn("Sessão pública não carregada da API:", err);
+      } catch {
+        setIsConnected(false);
+      }
+
+      try {
+        const pubDeck = await presentationApi.getPublicDeck(sessionCode);
+        if (isMounted && pubDeck) {
+          setDeck(pubDeck);
+        }
+      } catch {
+        /* ignore */
       }
     }
 
@@ -81,6 +172,9 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
         onLinksUpdated: (data) => {
           setLinks(data.activeLinks);
         },
+        onPointer: (pData) => {
+          handlePointerEvent(pData);
+        },
         onState: (state) => {
           setSession(state);
           if (state.activeLinks) setLinks(state.activeLinks);
@@ -92,115 +186,299 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
       isMounted = false;
       disconnect();
     };
-  }, [sessionCode]);
+  }, [sessionCode, handlePointerEvent]);
 
-  const handleSendReaction = async (
-    emoji: "🔥" | "👏" | "❤️" | "💡" | "🚀" | "🎉",
-  ) => {
-    setRecentReaction(emoji);
-    setTimeout(() => setRecentReaction(null), 800);
+  const handleSendReaction = useCallback(
+    async (emoji: "🔥" | "👏" | "❤️" | "💡" | "🚀" | "🎉") => {
+      buzz(10);
+      const now = Date.now();
 
-    try {
-      await presentationApi.sendReaction(sessionCode, { emoji });
-    } catch {
-      // offline silent
-    }
-  };
+      // Trigger visual particle flying up on mobile screen
+      const newParticle: FlyingReaction = {
+        id: reactionSeq.current++,
+        emoji,
+        x: 15 + Math.random() * 70,
+      };
+      setFlyingReactions((prev) => [...prev.slice(-15), newParticle]);
+      setTimeout(() => {
+        setFlyingReactions((prev) =>
+          prev.filter((p) => p.id !== newParticle.id),
+        );
+      }, 1800);
+
+      // Throttling network calls to 300ms
+      if (now - lastReactionTime.current < 300) return;
+      lastReactionTime.current = now;
+
+      try {
+        await presentationApi.sendReaction(sessionCode, { emoji });
+      } catch {
+        /* ignore */
+      }
+    },
+    [sessionCode],
+  );
+
+  const currentSlideIndex = session?.currentSlideIndex ?? 0;
+  const currentSlide: SlideContent | undefined =
+    deck?.slides?.[currentSlideIndex] || session?.currentSlide;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between p-4 max-w-md mx-auto select-none">
-      {/* Top Header */}
-      <header className="flex items-center justify-between pb-3 border-b border-slate-800">
-        <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-blue-400" />
-          <h2 className="font-bold text-xs uppercase tracking-wider text-slate-300">
-            MeetStack Live
-          </h2>
+    <div
+      className="min-h-screen bg-[#111513] text-[#F1F3EE] flex flex-col justify-between selection:bg-[#A8C5AE]/30 touch-manipulation relative"
+      style={{
+        fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
+      }}
+    >
+      {/* Laser Pointer / Spotlight Layer (mirrored from presenter inside audience view) */}
+      {pointer && !pointer.off && (
+        <div
+          className={`pointer-events-none absolute inset-0 z-40 overflow-hidden ${
+            pointer.off ? "opacity-0 transition-opacity duration-500" : ""
+          }`}
+        >
+          {pointer.mode === "laser" ? (
+            <div
+              style={{
+                position: "absolute",
+                left: `${pointer.x * 100}%`,
+                top: `${pointer.y * 100}%`,
+                width: "28px",
+                height: "28px",
+                margin: "-14px 0 0 -14px",
+                borderRadius: "50%",
+                background:
+                  "radial-gradient(circle, #fff 0 16%, #ff3b2f 30%, rgba(255,59,47,0.55) 50%, rgba(255,59,47,0) 72%)",
+                boxShadow: "0 0 24px 8px rgba(255, 59, 47, 0.6)",
+                transition: "left 70ms linear, top 70ms linear",
+              }}
+            />
+          ) : (
+            <div
+              style={{
+                position: "absolute",
+                inset: "-2000px",
+                background: `radial-gradient(circle 180px at calc(${pointer.x * 100}% + 2000px) calc(${pointer.y * 100}% + 2000px), transparent 0 130px, rgba(0,0,0,0.85) 100%)`,
+              }}
+            />
+          )}
+          {pointer.taps > 0 && (
+            <div
+              key={pointer.taps}
+              style={{
+                position: "absolute",
+                left: `${pointer.x * 100}%`,
+                top: `${pointer.y * 100}%`,
+                width: "90px",
+                height: "90px",
+                margin: "-45px 0 0 -45px",
+                borderRadius: "50%",
+                border: "4px solid #5E9E8D",
+                animation:
+                  "pointerPing 0.9s cubic-bezier(0, 0, 0.2, 1) forwards",
+              }}
+            />
+          )}
+        </div>
+      )}
+
+      {/* Flying Particle Animations on Mobile (talkinloop style) */}
+      <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
+        {flyingReactions.map((p) => (
+          <div
+            key={p.id}
+            style={{
+              left: `${p.x}%`,
+              bottom: "90px",
+              animation: "flyUp 1.6s ease-out forwards",
+            }}
+            className="absolute text-5xl select-none"
+          >
+            {p.emoji}
+          </div>
+        ))}
+      </div>
+
+      {/* Top Header (talkinloop style: event, title, status) */}
+      <header className="p-4 border-b border-[#334139] bg-[#1D2420]/80 backdrop-blur sticky top-0 z-30">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="font-mono text-xs uppercase tracking-wider text-[#A8C5AE] font-bold">
+              MeetStack Live
+            </h1>
+            {session?.title && session.title !== "MeetStack Live" && (
+              <div className="text-[10px] text-[#A1AAA2] truncate max-w-[200px]">
+                {session.title}
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#111513] border border-[#334139] text-[11px] font-mono">
+            {isConnected ? (
+              <>
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-emerald-400">Ao Vivo</span>
+              </>
+            ) : (
+              <>
+                <span className="w-2 h-2 rounded-full bg-amber-400" />
+                <span className="text-amber-400">Reconectando</span>
+              </>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-[11px]">
-          {isConnected ? (
-            <>
-              <Wifi className="w-3 h-3 text-emerald-400" />
-              <span className="text-emerald-300">Conectado</span>
-            </>
-          ) : (
-            <>
-              <WifiOff className="w-3 h-3 text-amber-400" />
-              <span className="text-amber-300">Reconectando...</span>
-            </>
-          )}
+        {/* Now On Screen Callout (talkinloop style) */}
+        <div className="mt-3 p-3 rounded-xl bg-[#111513] border-l-4 border-l-[#5E9E8D] border border-[#334139] space-y-1">
+          <div className="text-[10px] font-mono text-[#A1AAA2] uppercase tracking-wider">
+            No Telão Agora:
+          </div>
+          <div className="text-sm font-bold text-[#F1F3EE]">
+            {session?.isBlackout ? (
+              <span className="text-[#A1AAA2] italic">
+                Palco em pausa (Blackout)
+              </span>
+            ) : (
+              currentSlide?.title || "Aguardando início..."
+            )}
+          </div>
         </div>
       </header>
 
-      {/* Main Slide Card (STRICT ISOLATION: only current title and deck title, no notes) */}
-      <main className="my-6 space-y-6">
-        <div className="p-6 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 shadow-xl space-y-3 text-center">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-blue-400 font-bold block">
-            Slide Atual #{(session?.currentSlideIndex ?? 0) + 1}
-          </span>
-
-          <h1 className="text-xl md:text-2xl font-black tracking-tight text-white leading-snug">
-            {session?.currentSlide?.title ||
-              "Acompanhe a Apresentação no Palco"}
-          </h1>
-
-          <p className="text-xs text-slate-400">
-            {session?.title || "MeetStack Live Presentations"}
-          </p>
-        </div>
-
-        {/* Reaction Buttons Matrix */}
-        <div className="space-y-2">
-          <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500 text-center">
-            Reaja ao Vivo no Telão
-          </div>
-
-          <div className="grid grid-cols-3 gap-2.5">
-            {REACTIONS.map((r) => {
-              const isSelected = recentReaction === r.emoji;
-              return (
-                <button
-                  key={r.emoji}
-                  onClick={() => handleSendReaction(r.emoji)}
-                  className={`py-3 px-2 rounded-2xl border flex flex-col items-center justify-center gap-1 transition-all active:scale-90 ${
-                    isSelected
-                      ? "bg-blue-600/30 border-blue-500 scale-95 shadow-md"
-                      : "bg-slate-900 border-slate-800 hover:border-slate-700 active:bg-slate-800"
-                  }`}
-                >
-                  <span className="text-2xl">{r.emoji}</span>
-                  <span className="text-[10px] text-slate-400 font-medium">
-                    {r.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Presenter Released Links */}
-        {links.length > 0 && (
-          <div className="space-y-3 pt-4 border-t border-slate-800/80">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-400">
-              <Share2 className="w-3.5 h-3.5" /> Links Compartilhados
+      {/* Main Content Area */}
+      <main className="flex-1 p-4 max-w-xl mx-auto w-full space-y-4">
+        {/* 16:9 Live Stage Screen - Mirror of the Projector Screen (talkinloop style) */}
+        <div className="w-full aspect-video rounded-2xl bg-[#1D2420] border border-[#334139] relative overflow-hidden p-5 flex flex-col justify-between shadow-2xl transition-all select-none">
+          {/* Blackout State on Stage Screen */}
+          {session?.isBlackout && (
+            <div className="absolute inset-0 z-30 bg-black flex flex-col items-center justify-center space-y-2">
+              <EyeOff className="w-8 h-8 text-amber-400 animate-pulse" />
+              <span className="text-xs font-mono uppercase tracking-widest text-zinc-400 font-bold">
+                Palco em Pausa (Blackout)
+              </span>
             </div>
+          )}
 
+          {/* Laser Pointer & Spotlight Overlay on Stage Screen */}
+          {pointer && !pointer.off && (
+            <div
+              className={`pointer-events-none absolute inset-0 z-20 overflow-hidden ${
+                pointer.off ? "opacity-0 transition-opacity duration-500" : ""
+              }`}
+            >
+              {pointer.mode === "laser" ? (
+                <div
+                  style={{
+                    position: "absolute",
+                    left: `${pointer.x * 100}%`,
+                    top: `${pointer.y * 100}%`,
+                    width: "24px",
+                    height: "24px",
+                    margin: "-12px 0 0 -12px",
+                    borderRadius: "50%",
+                    background:
+                      "radial-gradient(circle, #fff 0 16%, #ff3b2f 30%, rgba(255,59,47,0.55) 50%, rgba(255,59,47,0) 72%)",
+                    boxShadow: "0 0 24px 8px rgba(255, 59, 47, 0.6)",
+                    transition: "left 70ms linear, top 70ms linear",
+                  }}
+                />
+              ) : (
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: "-2000px",
+                    background: `radial-gradient(circle 140px at calc(${pointer.x * 100}% + 2000px) calc(${pointer.y * 100}% + 2000px), transparent 0 100px, rgba(0,0,0,0.8) 100%)`,
+                  }}
+                />
+              )}
+              {pointer.taps > 0 && (
+                <div
+                  key={pointer.taps}
+                  style={{
+                    position: "absolute",
+                    left: `${pointer.x * 100}%`,
+                    top: `${pointer.y * 100}%`,
+                    width: "80px",
+                    height: "80px",
+                    margin: "-40px 0 0 -40px",
+                    borderRadius: "50%",
+                    border: "3px solid #5E9E8D",
+                    animation:
+                      "pointerPing 0.9s cubic-bezier(0, 0, 0.2, 1) forwards",
+                  }}
+                />
+              )}
+            </div>
+          )}
+
+          {/* Slide Visual Content inside 16:9 Screen */}
+          <div className="flex items-center justify-between text-xs font-mono text-[#A8C5AE] shrink-0">
+            <span className="truncate max-w-[70%]">{deck?.title || "MeetStack Live"}</span>
+            <span>
+              {String(currentSlideIndex + 1).padStart(2, "0")} /{" "}
+              {String(deck?.slides?.length || 5).padStart(2, "0")}
+            </span>
+          </div>
+
+          {currentSlide?.imageUrl ? (
+            <div className="my-auto flex items-center justify-center max-h-[65%] overflow-hidden rounded-xl border border-zinc-800">
+              <img
+                src={currentSlide.imageUrl}
+                alt={currentSlide.title}
+                className="max-h-full object-contain"
+              />
+            </div>
+          ) : (
+            <div className="my-auto space-y-2 text-left">
+              <h2 className="text-xl sm:text-2xl font-black text-white leading-tight line-clamp-2">
+                {currentSlide?.title || "MeetStack"}
+              </h2>
+              {currentSlide?.content && (
+                <div className="text-xs text-zinc-300 line-clamp-3 leading-relaxed">
+                  {currentSlide.content.replace(/[#*`>-]/g, " ").trim()}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="flex items-center justify-between text-[10px] font-mono text-[#A1AAA2] shrink-0">
+            <span>Sincronizado com o Telão</span>
+            {pointer && !pointer.off && (
+              <span className="text-red-400 animate-pulse font-semibold">
+                ● Apontador Ativo
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Slide Content Full Markdown Card */}
+        {currentSlide?.content && !session?.isBlackout && (
+          <div className="p-4 rounded-2xl bg-[#1D2420] border border-[#334139] shadow-sm">
+            <SlideMarkdownRenderer
+              content={currentSlide.content}
+              size="audience"
+              accentColor="blue"
+            />
+          </div>
+        )}
+
+        {/* Released Links from Presenter */}
+        {links.length > 0 && (
+          <div className="space-y-2 pt-2">
+            <h3 className="text-xs font-mono font-bold text-[#A1AAA2] uppercase tracking-wider">
+              Links Compartilhados pelo Orador
+            </h3>
             <div className="space-y-2">
               {links.map((link) => (
                 <a
                   key={link.id}
                   href={link.url}
                   target="_blank"
-                  rel="noreferrer"
-                  className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-blue-500/50 flex items-center justify-between gap-3 text-left transition-colors group"
+                  rel="noopener noreferrer"
+                  className="p-3 rounded-xl bg-[#1D2420] hover:bg-[#28312B] border border-[#334139] flex items-center justify-between gap-3 text-sm font-semibold text-[#F1F3EE] transition-colors"
                 >
-                  <div className="min-w-0">
-                    <h4 className="text-xs font-semibold text-slate-200 group-hover:text-blue-400 truncate">
-                      {link.title}
-                    </h4>
-                  </div>
-                  <ExternalLink className="w-3.5 h-3.5 text-slate-500 group-hover:text-blue-400 shrink-0" />
+                  <span className="truncate">{link.title}</span>
+                  <ExternalLink className="w-4 h-4 text-[#A8C5AE] shrink-0" />
                 </a>
               ))}
             </div>
@@ -208,10 +486,46 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="pt-4 border-t border-slate-800 text-center text-[10px] text-slate-500">
-        MeetStack Event OS • Interação ao Vivo Sem Fricção
+      {/* Sticky Bottom Reaction Bar (talkinloop style: 6 emoji buttons) */}
+      <footer className="sticky bottom-0 p-3 bg-[#111513]/95 border-t border-[#334139] backdrop-blur z-30">
+        <div className="grid grid-cols-6 gap-2 max-w-lg mx-auto">
+          {REACTIONS.map((r) => (
+            <button
+              key={r.emoji}
+              onClick={() => handleSendReaction(r.emoji)}
+              aria-label={r.label}
+              className="h-12 rounded-xl bg-[#1D2420] hover:bg-[#28312B] active:scale-90 border border-[#334139] text-xl flex items-center justify-center shadow-sm transition-transform select-none"
+            >
+              {r.emoji}
+            </button>
+          ))}
+        </div>
       </footer>
+
+      <style>{`
+        @keyframes pointerPing {
+          from {
+            transform: scale(0.25);
+            opacity: 1;
+          }
+          to {
+            transform: scale(1.6);
+            opacity: 0;
+          }
+        }
+        @keyframes flyUp {
+          0% {
+            transform: translateY(0) scale(0.8);
+            opacity: 1;
+          }
+          100% {
+            transform: translateY(-55vh) scale(1.4);
+            opacity: 0;
+          }
+        }
+      `}</style>
     </div>
   );
 }
+
+export default AudienceView;

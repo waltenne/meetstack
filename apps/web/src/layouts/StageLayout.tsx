@@ -6,8 +6,10 @@ interface StageLayoutProps {
 
 export function StageLayout({ children }: StageLayoutProps) {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center relative overflow-hidden select-none">
+    <div className="fixed inset-0 overflow-hidden bg-[#111513] text-[#F1F3EE] select-none">
       {children}
     </div>
   );
 }
+
+export default StageLayout;

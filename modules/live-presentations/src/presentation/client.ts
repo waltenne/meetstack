@@ -12,6 +12,8 @@ import type {
   PresentationTimerInput,
   SlideContent,
   PresentationLink,
+  PresentationPointerData,
+  PresentationRemoteKeyData,
 } from "@meetstack/contracts";
 import { PresentationEvents } from "@meetstack/contracts";
 
@@ -51,6 +53,8 @@ export interface PresentationSocketCallbacks {
     elapsedSeconds: number;
     pacingDeviationSeconds: number;
   }) => void;
+  onPointer?: (data: PresentationPointerData) => void;
+  onRemoteKey?: (data: PresentationRemoteKeyData) => void;
   onState?: (data: PresentationPublicState | PresentationSessionState) => void;
   onConnect?: () => void;
   onDisconnect?: () => void;
@@ -330,12 +334,21 @@ export const presentationApi = {
   },
 };
 
+export interface PresentationSocketController {
+  (): void;
+  socket?: Socket;
+  sendPointer?: (pointerData: PresentationPointerData) => void;
+  sendRemoteKey?: (keyData: PresentationRemoteKeyData) => void;
+  sendNavigate?: (nav: { slideIndex: number; stepIndex: number }) => void;
+  sendBlackout?: (blackout: { isBlackout: boolean }) => void;
+}
+
 export function connectPresentationSocket(
   sessionCode: string,
   role: "host" | "stage" | "audience",
   hostToken?: string,
   callbacks: PresentationSocketCallbacks = {},
-): () => void {
+): PresentationSocketController {
   const socket: Socket = io(`${getBaseUrl()}/presentations`, {
     auth: {
       code: sessionCode,
@@ -385,12 +398,36 @@ export function connectPresentationSocket(
     callbacks.onState?.(data);
   });
 
+  socket.on(PresentationEvents.POINTER, (data) => {
+    callbacks.onPointer?.(data);
+  });
+
+  socket.on(PresentationEvents.REMOTE_KEY, (data) => {
+    callbacks.onRemoteKey?.(data);
+  });
+
   socket.on("error", (err: Error) => {
     callbacks.onError?.(err);
   });
   socket.on("connect_error", (err: Error) => callbacks.onError?.(err));
 
-  return () => {
+  const teardown: PresentationSocketController = () => {
     socket.disconnect();
   };
+
+  teardown.socket = socket;
+  teardown.sendPointer = (pointerData: PresentationPointerData) => {
+    socket.emit(PresentationEvents.POINTER, pointerData);
+  };
+  teardown.sendRemoteKey = (keyData: PresentationRemoteKeyData) => {
+    socket.emit(PresentationEvents.REMOTE_KEY, keyData);
+  };
+  teardown.sendNavigate = (nav: { slideIndex: number; stepIndex: number }) => {
+    socket.emit("presentation:navigate", nav);
+  };
+  teardown.sendBlackout = (blackout: { isBlackout: boolean }) => {
+    socket.emit("presentation:blackout", blackout);
+  };
+
+  return teardown;
 }

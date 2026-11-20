@@ -40,7 +40,7 @@ export function PresentationShell() {
       {/* Module Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-border">
         <div className="flex items-center gap-3">
-          <div className="p-3 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
+          <div className="p-3 rounded-xl bg-teal/10 text-teal border border-teal/20">
             <Presentation className="w-8 h-8" />
           </div>
           <div>
@@ -48,8 +48,8 @@ export function PresentationShell() {
               <h1 className="text-2xl font-bold tracking-tight text-foreground">
                 Live Presentations
               </h1>
-              <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                Talk in Loop MVP
+              <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-teal/10 text-teal border border-teal/20">
+                Talk in Loop
               </span>
             </div>
             <p className="text-sm text-muted-foreground mt-1">
@@ -142,13 +142,13 @@ export function PresentationShell() {
               href={`/stage/${sessionCode}`}
               target="_blank"
               rel="noreferrer"
-              className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-lg bg-teal hover:opacity-90 text-white text-xs font-medium flex items-center gap-1.5"
             >
               <ExternalLink className="w-3.5 h-3.5" /> Abrir em Nova Janela
               Fullscreen
             </a>
           </div>
-          <div className="rounded-2xl overflow-hidden border border-border">
+          <div className="rounded-2xl overflow-hidden border border-border relative aspect-video max-h-[600px]">
             <StageView sessionCode={sessionCode} />
           </div>
         </div>
@@ -165,7 +165,7 @@ export function PresentationShell() {
             </span>
             {activeSession && (
               <a
-                href={`/remote/${sessionCode}`}
+                href={`/remote/${sessionCode}${activeSession?.hostToken ? `?token=${activeSession.hostToken}` : ""}`}
                 target="_blank"
                 rel="noreferrer"
                 className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center gap-1.5"
@@ -175,7 +175,7 @@ export function PresentationShell() {
               </a>
             )}
           </div>
-          <div className="rounded-2xl overflow-hidden border border-border">
+          <div className="rounded-2xl overflow-hidden border border-border relative aspect-video max-h-[600px]">
             <RemoteControlView
               sessionCode={sessionCode}
               initialToken={activeSession?.hostToken}
@@ -197,7 +197,7 @@ export function PresentationShell() {
               href={`/session/${sessionCode}`}
               target="_blank"
               rel="noreferrer"
-              className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-lg bg-teal hover:opacity-90 text-white text-xs font-medium flex items-center gap-1.5"
             >
               <ExternalLink className="w-3.5 h-3.5" /> Abrir Tela do
               Participante

@@ -218,6 +218,10 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
           `meetstack_stage_cache_${result.code}`,
           JSON.stringify(deck),
         );
+        localStorage.setItem(
+          `meetstack_host_token_${result.code}`,
+          result.hostToken,
+        );
       }
       onSessionStarted?.(result);
       setStatusMessage(`Sessão ${result.code} iniciada com sucesso!`);
@@ -251,13 +255,13 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
     <div className="space-y-6">
       {/* Session Active Banner */}
       {activeSession && (
-        <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="p-4 rounded-xl bg-teal/10 border border-teal/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
               <h3 className="font-semibold text-foreground text-sm">
                 Sessão ao Vivo Ativa:{" "}
-                <span className="font-mono text-blue-400">
+                <span className="font-mono text-teal">
                   {activeSession.code}
                 </span>
               </h3>
@@ -275,14 +279,14 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
               href={`/stage/${activeSession.code}`}
               target="_blank"
               rel="noreferrer"
-              className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm transition-colors"
+              className="px-3 py-1.5 rounded-lg bg-teal hover:opacity-90 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm transition-colors"
             >
               <Tv className="w-3.5 h-3.5" /> Abrir Telão (Stage)
               <ExternalLink className="w-3 h-3 opacity-70" />
             </a>
 
             <a
-              href={`/remote/${activeSession.code}`}
+              href={`/remote/${activeSession.code}?token=${activeSession.hostToken}`}
               target="_blank"
               rel="noreferrer"
               className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm transition-colors"
@@ -332,7 +336,7 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
           <button
             onClick={handleStartSession}
             disabled={isStarting}
-            className="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-2 shadow-sm transition-colors"
+            className="px-4 py-1.5 rounded-lg bg-teal hover:opacity-90 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-2 shadow-sm transition-colors"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
             {isStarting ? "Iniciando..." : "Iniciar Sessão ao Vivo"}
@@ -392,7 +396,7 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
                 onClick={() => setActiveSlideIndex(idx)}
                 className={`p-3 rounded-lg border transition-all cursor-pointer ${
                   activeSlideIndex === idx
-                    ? "bg-blue-500/10 border-blue-500 text-foreground shadow-sm"
+                    ? "bg-teal/10 border-teal text-foreground shadow-sm"
                     : "bg-card border-border hover:border-border/80 text-muted-foreground"
                 }`}
               >
@@ -562,7 +566,7 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
                   className="w-full text-xs px-3 py-1.5 rounded-lg bg-background border border-border text-foreground focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
 
-                <label className="shrink-0 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer shadow-sm transition-colors">
+                <label className="shrink-0 px-3 py-1.5 rounded-lg bg-teal hover:opacity-90 text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer shadow-sm transition-colors">
                   <Upload className="w-3.5 h-3.5" />
                   <span>Enviar Arquivo</span>
                   <input

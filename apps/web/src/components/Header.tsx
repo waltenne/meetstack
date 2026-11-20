@@ -17,25 +17,25 @@ export function Header({ currentRoute, onOpenMobileMenu }: HeaderProps) {
   > = {
     catalog: {
       title: "Catálogo de Ferramentas",
-      subtitle: "Módulos independentes e ferramentas interativas para eventos",
+      subtitle: "Gerencie apresentações, sorteios e experiências interativas para seus eventos",
       category: "MeetStack Core",
     },
     "live-presentations": {
       title: "Live Presentations",
       subtitle:
         "Apresentações interativas com controle remoto e resiliência no palco",
-      category: "Módulo Interativo",
+      category: "Apresentações",
     },
     "live-raffle": {
       title: "Live Raffle",
       subtitle:
-        "Sorteios em tempo real com aleatoriedade segura e telão imersivo",
-      category: "Módulo Interativo",
+        "Sorteios em tempo real com aleatoriedade criptográfica e telão imersivo",
+      category: "Engajamento",
     },
     docs: {
       title: "Documentação & Arquitetura",
       subtitle:
-        "Guias de uso para organizadores e especificações técnicas de extensão",
+        "Especificações técnicas e guias operacionais para organizadores",
       category: "Documentação",
     },
   };
@@ -43,36 +43,33 @@ export function Header({ currentRoute, onOpenMobileMenu }: HeaderProps) {
   const current = routeTitles[currentRoute] ?? routeTitles.catalog;
 
   return (
-    <header className="h-16 border-b border-border bg-card/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 transition-colors">
+    <header className="h-14 border-b border-border bg-card/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 transition-colors">
       <div className="flex items-center gap-3">
         {onOpenMobileMenu && (
           <button
             type="button"
             onClick={onOpenMobileMenu}
-            className="md:hidden p-2 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            className="md:hidden p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
             aria-label="Abrir menu de navegação"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-4 h-4" />
           </button>
         )}
 
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-semibold text-primary uppercase tracking-wider hidden sm:inline">
+            <span className="text-[10px] font-mono font-medium text-muted-foreground uppercase tracking-wider hidden sm:inline">
               {current.category}
             </span>
-            <span className="text-muted-foreground/40 hidden sm:inline">/</span>
-            <h2 className="text-sm sm:text-base font-bold tracking-tight text-foreground">
+            <span className="text-muted-foreground/30 hidden sm:inline">/</span>
+            <h2 className="text-xs sm:text-sm font-semibold tracking-tight text-foreground">
               {current.title}
             </h2>
           </div>
-          <p className="text-xs text-muted-foreground hidden md:block mt-0.5">
-            {current.subtitle}
-          </p>
         </div>
       </div>
 
-      <div className="flex items-center gap-2.5 sm:gap-3">
+      <div className="flex items-center gap-2 sm:gap-3">
         {/* Real Live Infrastructure Status Popover */}
         <InfrastructureStatus />
 
@@ -86,15 +83,16 @@ export function Header({ currentRoute, onOpenMobileMenu }: HeaderProps) {
               ? "Mudar para tema claro"
               : "Mudar para tema escuro"
           }
-          className="p-2 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         >
           {theme === "dark" ? (
-            <Sun className="w-4 h-4 text-amber-400" />
+            <Sun className="w-3.5 h-3.5 text-amber-400" />
           ) : (
-            <Moon className="w-4 h-4 text-slate-700" />
+            <Moon className="w-3.5 h-3.5 text-slate-700" />
           )}
         </button>
       </div>
     </header>
   );
 }
+export default Header;

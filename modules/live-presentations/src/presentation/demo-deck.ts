@@ -20,17 +20,47 @@ export const DEMO_PRESENTATION_DECK: PresentationDeck = {
   ],
   slides: [
     {
-      id: "slide-1",
+      id: "slide-0-qr",
       order: 0,
+      title: "Participe da Sessão ao Vivo",
+      content: `# Conecte seu Smartphone Agora
+### Aponte a câmera para o QR Code e participe da apresentação
+- **Interação em Tempo Real:** Envie reações, palmas e feedback ao vivo
+- **Links Compartilhados:** Acesse repositórios e materiais com um toque
+- **Sem Instalação:** Funciona instantaneamente no navegador do seu celular`,
+      notes:
+        "Boas-vindas a todos! Peça para a plateia apontar a câmera do celular para o QR Code no telão e se conectar antes de iniciar a palestra.",
+      visualType: "markdown",
+      durationSeconds: 120,
+      steps: [
+        {
+          id: "s0-1",
+          order: 0,
+          content: "1. Aponte a câmera para o QR Code",
+        },
+        {
+          id: "s0-2",
+          order: 1,
+          content: "2. Acesse a sessão sem instalar nada",
+        },
+        {
+          id: "s0-3",
+          order: 2,
+          content: "3. Reaja e receba links em tempo real",
+        },
+      ],
+    },
+    {
+      id: "slide-1",
+      order: 1,
       title: "MeetStack — The Modern Event OS",
-      content: `# MeetStack
-### A Caixa de Ferramentas Definitiva para Eventos & Tech Meetups
+      content: `### A Caixa de Ferramentas Definitiva para Eventos & Tech Meetups
 
 - **Arquitetura Modular:** Ferramentas plugáveis e desacopladas
 - **Tempo Real & Interatividade:** Engajamento dinâmico com a plateia
 - **Resiliência Offline:** O palco nunca cai, mesmo sem internet`,
       notes:
-        "Boas-vindas a todos! Comece agradecendo a presença da comunidade e introduzindo a proposta do MeetStack como um sistema operacional unificado para encontros de tecnologia.",
+        "Comece introduzindo a proposta do MeetStack como um sistema operacional unificado para encontros de tecnologia.",
       visualType: "markdown",
       durationSeconds: 90,
       imageUrl:
@@ -50,7 +80,7 @@ export const DEMO_PRESENTATION_DECK: PresentationDeck = {
     },
     {
       id: "slide-2",
-      order: 1,
+      order: 2,
       title: "O Desafio: Fragmentação no Palco",
       content: `### O Problema que Todo Organizador Enfrenta:
 1. **Soluções Desconexas:** Sorteios em uma aba, slides em outra, formulários dispersos
@@ -80,7 +110,7 @@ export const DEMO_PRESENTATION_DECK: PresentationDeck = {
     },
     {
       id: "slide-3",
-      order: 2,
+      order: 3,
       title: "Arquitetura Modular & Monorepo",
       content: `\`\`\`typescript
 // Contrato Limpo & Desacoplado no Monorepo
@@ -113,7 +143,7 @@ interface EventToolManifest {
     },
     {
       id: "slide-4",
-      order: 3,
+      order: 4,
       title: "Interatividade & Telão Inteligente",
       content: `### Dinâmica ao Vivo para a Plateia:
 - **QR Code Instantâneo:** Entrada sem cadastro nem atrito
@@ -144,7 +174,7 @@ interface EventToolManifest {
     },
     {
       id: "slide-5",
-      order: 4,
+      order: 5,
       title: "Resiliência Offline & O Futuro",
       content: `> "A tecnologia de um evento deve ser invisível: se a internet cair, a palestra continua sem interrupções."
 

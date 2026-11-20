@@ -123,6 +123,54 @@ export function attachPresentationRealtime(
             )
           : await service.publicState(code);
       socket.emit(PresentationEvents.SNAPSHOT, state);
+
+      // Forward laser/spotlight pointer events to ALL clients in session (stage, audience, remote)
+      socket.on(PresentationEvents.POINTER, (data) => {
+        namespace.to(room(code)).emit(PresentationEvents.POINTER, data);
+      });
+      socket.on("presentation:pointer", (data) => {
+        namespace.to(room(code)).emit(PresentationEvents.POINTER, data);
+      });
+
+      // Forward remote keys (ArrowRight, ArrowLeft, b, f) to ALL clients in session
+      socket.on(PresentationEvents.REMOTE_KEY, (data) => {
+        namespace.to(room(code)).emit(PresentationEvents.REMOTE_KEY, data);
+      });
+      socket.on("presentation:remote_key", (data) => {
+        namespace.to(room(code)).emit(PresentationEvents.REMOTE_KEY, data);
+      });
+
+      // Forward instant navigation & blackout to all clients
+      socket.on(
+        "presentation:navigate",
+        async (data: { slideIndex: number; stepIndex: number }) => {
+          try {
+            const pubDeck = await service.publicDeck(code);
+            const slide = pubDeck.slides[data.slideIndex] ?? pubDeck.slides[0];
+            if (!slide) return;
+            const nextSlide = pubDeck.slides[data.slideIndex + 1];
+            namespace.to(room(code)).emit(PresentationEvents.SLIDE_CHANGED, {
+              currentSlideIndex: data.slideIndex,
+              currentStepIndex: data.stepIndex,
+              currentSlide: slide,
+              nextSlideTitle: nextSlide?.title,
+              isBlackout: false,
+            });
+            namespace.to(room(code)).emit(PresentationEvents.STEP_CHANGED, {
+              currentSlideIndex: data.slideIndex,
+              currentStepIndex: data.stepIndex,
+            });
+          } catch {
+            /* ignore */
+          }
+        },
+      );
+
+      socket.on("presentation:blackout", (data: { isBlackout: boolean }) => {
+        namespace.to(room(code)).emit(PresentationEvents.BLACKOUT_TOGGLED, {
+          isBlackout: data.isBlackout,
+        });
+      });
     })().catch(() => socket.disconnect(true));
   });
   const pending = new Map<string, ReturnType<typeof setTimeout>>();

@@ -11,3 +11,4 @@ export * from "./Progress.js";
 export * from "./StatusBadge.js";
 export * from "./SessionQRCode.js";
 export * from "./Confetti.js";
+export * from "./SlideMarkdownRenderer.js";

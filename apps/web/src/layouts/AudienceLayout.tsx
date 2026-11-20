@@ -6,8 +6,12 @@ interface AudienceLayoutProps {
 
 export function AudienceLayout({ children }: AudienceLayoutProps) {
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col justify-center p-4 sm:p-6 selection:bg-primary/20 selection:text-primary">
-      <div className="w-full max-w-lg mx-auto">{children}</div>
+    <div className="min-h-screen bg-[#111513] text-[#F1F3EE] flex flex-col justify-start items-center p-0 sm:py-6 sm:px-4">
+      <div className="w-full max-w-md mx-auto sm:border sm:border-[#334139] sm:rounded-3xl sm:shadow-2xl sm:bg-[#1D2420] flex flex-col min-h-screen sm:min-h-[88vh] overflow-hidden relative">
+        {children}
+      </div>
     </div>
   );
 }
+
+export default AudienceLayout;

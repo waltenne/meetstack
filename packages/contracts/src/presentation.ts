@@ -176,7 +176,17 @@ export const PresentationEvents = {
   LINKS_UPDATED: "presentation:links_updated",
   TIMER_UPDATED: "presentation:timer_updated",
   ENDED: "presentation:ended",
+  POINTER: "presentation:pointer",
+  REMOTE_KEY: "presentation:remote_key",
 } as const;
+
+export type PresentationPointerData =
+  | { x: number; y: number; mode: "laser" | "spot"; tap: boolean; off?: false }
+  | { off: true };
+
+export type PresentationRemoteKeyData = {
+  key: "ArrowRight" | "ArrowLeft" | "b" | "f" | " " | "PageDown" | "PageUp";
+};
 
 export interface PresentationServerEvents {
   [PresentationEvents.SNAPSHOT]: (
@@ -212,4 +222,6 @@ export interface PresentationServerEvents {
     code: string;
     endedAt: string;
   }) => void;
+  [PresentationEvents.POINTER]: (payload: PresentationPointerData) => void;
+  [PresentationEvents.REMOTE_KEY]: (payload: PresentationRemoteKeyData) => void;
 }

@@ -1,21 +1,48 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   ChevronLeft,
   ChevronRight,
   EyeOff,
   Eye,
-  Share2,
-  FileText,
-  AlertTriangle,
-  Send,
+  Maximize2,
+  Key,
+  Flame,
+  Radio,
 } from "lucide-react";
-import type { PresentationDeck, SlideContent } from "@meetstack/contracts";
+import type {
+  PresentationDeck,
+  SlideContent,
+  PresentationPointerData,
+} from "@meetstack/contracts";
 import { DEMO_PRESENTATION_DECK } from "./demo-deck.js";
-import { presentationApi, connectPresentationSocket } from "./client.js";
+import {
+  presentationApi,
+  connectPresentationSocket,
+  type PresentationSocketController,
+} from "./client.js";
+import { SlideMarkdownRenderer } from "@meetstack/ui";
 
 interface RemoteControlViewProps {
   sessionCode: string;
   initialToken?: string;
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const fmtTime = (seconds: number) => {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${pad(m)}:${pad(s)}`;
+};
+const buzz = (ms = 12) => {
+  try {
+    navigator.vibrate?.(ms);
+  } catch {
+    /* ignore */
+  }
+};
+
+interface WakeLockSentinelLike {
+  release: () => Promise<void>;
 }
 
 export function RemoteControlView({
@@ -25,20 +52,28 @@ export function RemoteControlView({
   const [token, setToken] = useState<string>(() => {
     if (initialToken) return initialToken;
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("meetstack_active_session");
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed.code === sessionCode && parsed.hostToken)
-            return parsed.hostToken;
-        } catch {
-          // ignore
-        }
-      }
-      // Fallback for direct runner navigation
       const urlParams = new URLSearchParams(window.location.search);
       const urlToken = urlParams.get("token");
-      if (urlToken) return urlToken;
+      if (urlToken) {
+        localStorage.setItem(`meetstack_host_token_${sessionCode}`, urlToken);
+        return urlToken;
+      }
+      const savedToken = localStorage.getItem(
+        `meetstack_host_token_${sessionCode}`,
+      );
+      if (savedToken) return savedToken;
+
+      const savedSession = localStorage.getItem("meetstack_active_session");
+      if (savedSession) {
+        try {
+          const parsed = JSON.parse(savedSession);
+          if (parsed.code === sessionCode && parsed.hostToken) {
+            return parsed.hostToken;
+          }
+        } catch {
+          /* ignore */
+        }
+      }
     }
     return "";
   });
@@ -52,7 +87,15 @@ export function RemoteControlView({
         try {
           return JSON.parse(cached);
         } catch {
-          // ignore
+          /* ignore */
+        }
+      }
+      const savedDeck = localStorage.getItem("meetstack_saved_deck");
+      if (savedDeck) {
+        try {
+          return JSON.parse(savedDeck);
+        } catch {
+          /* ignore */
         }
       }
     }
@@ -62,66 +105,151 @@ export function RemoteControlView({
   const [slideIndex, setSlideIndex] = useState(0);
   const [stepIndex, setStepIndex] = useState(0);
   const [isBlackout, setIsBlackout] = useState(false);
+  const [isConnected, setIsConnected] = useState(true);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [speakerNotes, setSpeakerNotes] = useState<string>("");
+  const [pointerMode, setPointerMode] = useState<"laser" | "spot">("laser");
+  const [fingerPos, setFingerPos] = useState<{ x: number; y: number } | null>(
+    null,
+  );
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [manualTokenInput, setManualTokenInput] = useState("");
+  const [reactionCount, setReactionCount] = useState(0);
 
-  // Pacing timer state
-  const [slideElapsedSeconds, setSlideElapsedSeconds] = useState(0);
-  const [totalElapsedSeconds, setTotalElapsedSeconds] = useState(0);
-  const [isTimerRunning] = useState(true);
+  const previewBoxRef = useRef<HTMLDivElement>(null);
+  const isPressingPointer = useRef(false);
+  const socketRef = useRef<PresentationSocketController | null>(null);
 
-  // Link release modal
-  const [showLinkModal, setShowLinkModal] = useState(false);
-  const [linkTitle, setLinkTitle] = useState("");
-  const [linkUrl, setLinkUrl] = useState("");
-  const [linkSuccess, setLinkSuccess] = useState(false);
+  // BroadcastChannel for instant local sync (talkinloop style)
+  const channel = useRef<BroadcastChannel | null>(null);
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const ch = new BroadcastChannel(`meetstack_deck_${sessionCode}`);
+    channel.current = ch;
+    ch.onmessage = (e) => {
+      if (e.data?.type === "go") {
+        setSlideIndex(e.data.index ?? 0);
+        setStepIndex(e.data.step ?? 0);
+      } else if (e.data?.type === "black") {
+        setIsBlackout(Boolean(e.data.on));
+      }
+    };
+    return () => ch.close();
+  }, [sessionCode]);
 
-  // Load session from server
+  // Elapsed timer tick
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Screen WakeLock to keep screen on while presenting
+  useEffect(() => {
+    let wakeLock: WakeLockSentinelLike | null = null;
+    const requestLock = async () => {
+      try {
+        if ("wakeLock" in navigator) {
+          const nav = navigator as unknown as {
+            wakeLock: {
+              request: (type: string) => Promise<WakeLockSentinelLike>;
+            };
+          };
+          wakeLock = await nav.wakeLock.request("screen");
+        }
+      } catch {
+        /* ignore */
+      }
+    };
+    requestLock();
+    const handleVis = () => {
+      if (document.visibilityState === "visible") requestLock();
+    };
+    document.addEventListener("visibilitychange", handleVis);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVis);
+      wakeLock?.release?.().catch(() => {});
+    };
+  }, []);
+
+  // Connect socket and load session state
   useEffect(() => {
     let isMounted = true;
 
-    async function loadAdminState() {
-      if (!token) return;
-      try {
-        const adminData = await presentationApi.getAdminSession(
-          sessionCode,
-          token,
-        );
-        if (isMounted) {
-          setSlideIndex(adminData.currentSlideIndex);
-          setStepIndex(adminData.currentStepIndex);
-          setIsBlackout(adminData.isBlackout);
-          if (adminData.speakerNotes) {
-            setSpeakerNotes(adminData.speakerNotes);
+    async function loadInitial() {
+      if (token) {
+        try {
+          const admin = await presentationApi.getAdminSession(
+            sessionCode,
+            token,
+          );
+          if (isMounted) {
+            setSlideIndex(admin.currentSlideIndex);
+            setStepIndex(admin.currentStepIndex);
+            setIsBlackout(admin.isBlackout);
+            if (admin.speakerNotes) setSpeakerNotes(admin.speakerNotes);
+            if (admin.deck) setDeck(admin.deck);
           }
-          if (adminData.deck) {
-            setDeck(adminData.deck);
-          }
+        } catch {
+          /* ignore */
         }
-      } catch (err) {
-        console.warn("Usando fallback de controle remoto:", err);
+      } else {
+        try {
+          const pub = await presentationApi.getPublicSession(sessionCode);
+          if (isMounted) {
+            setSlideIndex(pub.currentSlideIndex);
+            setStepIndex(pub.currentStepIndex);
+            setIsBlackout(pub.isBlackout);
+          }
+          const pubDeck = await presentationApi.getPublicDeck(sessionCode);
+          if (isMounted && pubDeck) setDeck(pubDeck);
+        } catch {
+          /* ignore */
+        }
       }
     }
 
-    loadAdminState();
+    loadInitial();
 
-    const disconnect = connectPresentationSocket(sessionCode, "host", token, {
-      onSlideChanged: (data) => {
-        setSlideIndex(data.currentSlideIndex);
-        setStepIndex(data.currentStepIndex);
-        setIsBlackout(data.isBlackout);
-        setSlideElapsedSeconds(0);
+    const disconnect = connectPresentationSocket(
+      sessionCode,
+      token ? "host" : "audience",
+      token || undefined,
+      {
+        onConnect: () => setIsConnected(true),
+        onDisconnect: () => setIsConnected(false),
+        onSlideChanged: (data) => {
+          setSlideIndex(data.currentSlideIndex);
+          setStepIndex(data.currentStepIndex);
+          setIsBlackout(data.isBlackout);
+        },
+        onStepChanged: (data) => {
+          setSlideIndex(data.currentSlideIndex);
+          setStepIndex(data.currentStepIndex);
+        },
+        onBlackoutToggled: (data) => {
+          setIsBlackout(data.isBlackout);
+        },
+        onReactionBurst: (data) => {
+          const total = Object.values(data.reactions || {}).reduce(
+            (a, b) => a + b,
+            0,
+          );
+          setReactionCount(total);
+        },
+        onState: (state) => {
+          setSlideIndex(state.currentSlideIndex);
+          setStepIndex(state.currentStepIndex);
+          setIsBlackout(state.isBlackout);
+          if ("speakerNotes" in state && state.speakerNotes) {
+            setSpeakerNotes(state.speakerNotes);
+          }
+        },
       },
-      onStepChanged: (data) => {
-        setSlideIndex(data.currentSlideIndex);
-        setStepIndex(data.currentStepIndex);
-      },
-      onBlackoutToggled: (data) => {
-        setIsBlackout(data.isBlackout);
-      },
-      onTimerUpdated: (data) => {
-        setTotalElapsedSeconds(data.elapsedSeconds);
-      },
-    });
+    );
+
+    socketRef.current = disconnect;
 
     return () => {
       isMounted = false;
@@ -129,343 +257,421 @@ export function RemoteControlView({
     };
   }, [sessionCode, token]);
 
-  // Pacing timer tick
-  useEffect(() => {
-    if (!isTimerRunning) return;
-    const interval = setInterval(() => {
-      setSlideElapsedSeconds((s) => s + 1);
-      setTotalElapsedSeconds((t) => t + 1);
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [isTimerRunning]);
+  // Actions with local broadcast + socket + API sync
+  const triggerNavigate = useCallback(
+    async (nextSlide: number, nextStep: number) => {
+      setSlideIndex(nextSlide);
+      setStepIndex(nextStep);
+      buzz(12);
 
-  const currentSlide: SlideContent | undefined =
-    deck.slides[slideIndex] || deck.slides[0];
-  const nextSlide: SlideContent | undefined = deck.slides[slideIndex + 1];
-  const targetDuration = currentSlide?.durationSeconds || 60;
-  const isOverTime = slideElapsedSeconds > targetDuration;
+      // 1. Broadcast locally (< 1ms instant sync)
+      channel.current?.postMessage({
+        type: "go",
+        index: nextSlide,
+        step: nextStep,
+      });
 
-  const handleNext = async () => {
-    const maxSteps = currentSlide?.steps?.length || 0;
-    let nextSlideIdx = slideIndex;
-    let nextStepIdx: number;
+      // 2. Direct Socket Navigate Event
+      if (socketRef.current?.sendNavigate) {
+        socketRef.current.sendNavigate({
+          slideIndex: nextSlide,
+          stepIndex: nextStep,
+        });
+      }
 
+      // 3. Socket Remote Key / Nav
+      if (socketRef.current?.sendRemoteKey) {
+        socketRef.current.sendRemoteKey({
+          key: nextSlide > slideIndex ? "ArrowRight" : "ArrowLeft",
+        });
+      }
+
+      // 4. API persist
+      if (token) {
+        presentationApi
+          .navigate(sessionCode, token, {
+            slideIndex: nextSlide,
+            stepIndex: nextStep,
+          })
+          .catch(() => {});
+      }
+    },
+    [sessionCode, token, slideIndex],
+  );
+
+  const handleNext = () => {
+    const current = deck.slides[slideIndex];
+    const maxSteps = current?.steps?.length || 0;
     if (maxSteps > 0 && stepIndex < maxSteps - 1) {
-      nextStepIdx = stepIndex + 1;
+      triggerNavigate(slideIndex, stepIndex + 1);
     } else if (slideIndex < deck.slides.length - 1) {
-      nextSlideIdx = slideIndex + 1;
-      nextStepIdx = 0;
-      setSlideElapsedSeconds(0);
-    } else {
-      return;
-    }
-
-    setSlideIndex(nextSlideIdx);
-    setStepIndex(nextStepIdx);
-
-    try {
-      await presentationApi.navigate(sessionCode, token, {
-        slideIndex: nextSlideIdx,
-        stepIndex: nextStepIdx,
-      });
-    } catch {
-      // offline fallback
+      triggerNavigate(slideIndex + 1, 0);
     }
   };
 
-  const handlePrev = async () => {
-    let prevSlideIdx = slideIndex;
-    let prevStepIdx: number;
-
+  const handlePrev = () => {
     if (stepIndex > 0) {
-      prevStepIdx = stepIndex - 1;
+      triggerNavigate(slideIndex, stepIndex - 1);
     } else if (slideIndex > 0) {
-      prevSlideIdx = slideIndex - 1;
-      const prevSteps = deck.slides[prevSlideIdx]?.steps?.length || 0;
-      prevStepIdx = prevSteps > 0 ? prevSteps - 1 : 0;
-      setSlideElapsedSeconds(0);
-    } else {
-      return;
+      const prevSlide = deck.slides[slideIndex - 1];
+      const prevSteps = prevSlide?.steps?.length || 0;
+      triggerNavigate(slideIndex - 1, prevSteps > 0 ? prevSteps - 1 : 0);
     }
+  };
 
-    setSlideIndex(prevSlideIdx);
-    setStepIndex(prevStepIdx);
+  const toggleBlackout = () => {
+    const next = !isBlackout;
+    setIsBlackout(next);
+    buzz(16);
+    channel.current?.postMessage({ type: "black", on: next });
+    if (socketRef.current?.sendBlackout) {
+      socketRef.current.sendBlackout({ isBlackout: next });
+    }
+    if (socketRef.current?.sendRemoteKey) {
+      socketRef.current.sendRemoteKey({ key: "b" });
+    }
+    if (token) {
+      presentationApi
+        .blackout(sessionCode, token, { isBlackout: next })
+        .catch(() => {});
+    }
+  };
 
+  const triggerFullscreen = () => {
+    buzz(16);
+    channel.current?.postMessage({ type: "fullscreen" });
+    if (socketRef.current?.sendRemoteKey) {
+      socketRef.current.sendRemoteKey({ key: "f" });
+    }
+  };
+
+  // Touchpad laser pointer handlers (talkinloop style)
+  const sendPointer = useCallback((pData: PresentationPointerData) => {
+    channel.current?.postMessage({ type: "pointer", pointer: pData });
+    if (socketRef.current?.sendPointer) {
+      socketRef.current.sendPointer(pData);
+    }
+  }, []);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!previewBoxRef.current) return;
     try {
-      await presentationApi.navigate(sessionCode, token, {
-        slideIndex: prevSlideIdx,
-        stepIndex: prevStepIdx,
-      });
+      e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // offline fallback
+      /* ignore */
     }
+    isPressingPointer.current = true;
+    const rect = previewBoxRef.current.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const y = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+    setFingerPos({ x, y });
+    buzz(8);
+    sendPointer({ x, y, mode: pointerMode, tap: true });
   };
 
-  const handleToggleBlackout = async () => {
-    const nextVal = !isBlackout;
-    setIsBlackout(nextVal);
-    try {
-      await presentationApi.blackout(sessionCode, token, {
-        isBlackout: nextVal,
-      });
-    } catch {
-      // offline fallback
-    }
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isPressingPointer.current || !previewBoxRef.current) return;
+    const rect = previewBoxRef.current.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const y = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+    setFingerPos({ x, y });
+    sendPointer({ x, y, mode: pointerMode, tap: false });
   };
 
-  const handleReleaseLink = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!linkTitle || !linkUrl) return;
-
-    try {
-      await presentationApi.releaseLink(sessionCode, token, {
-        linkId: `link-${Date.now()}`,
-        released: true,
-      });
-      setLinkSuccess(true);
-      setTimeout(() => {
-        setLinkSuccess(false);
-        setShowLinkModal(false);
-        setLinkTitle("");
-        setLinkUrl("");
-      }, 1500);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      alert(`Falha ao compartilhar link: ${msg}`);
-    }
+  const handlePointerUp = () => {
+    if (!isPressingPointer.current) return;
+    isPressingPointer.current = false;
+    setFingerPos(null);
+    sendPointer({ off: true });
   };
 
-  if (!token) {
-    return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4">
-        <div className="w-full max-w-sm p-6 rounded-2xl bg-card border border-border space-y-4 text-center">
-          <h2 className="text-lg font-bold">Autenticação do Orador</h2>
-          <p className="text-xs text-muted-foreground">
-            Insira o Host Token fornecido no gerenciador para controlar esta
-            sessão.
-          </p>
-          <input
-            type="text"
-            placeholder="Cole o Host Token aqui..."
-            className="w-full px-3 py-2 rounded-lg bg-background border border-border text-xs font-mono"
-            onKeyDown={(e) => {
-              if (e.key === "Enter")
-                setToken((e.target as HTMLInputElement).value.trim());
-            }}
-          />
-          <button
-            onClick={(e) => {
-              const input = e.currentTarget
-                .previousElementSibling as HTMLInputElement;
-              setToken(input.value.trim());
-            }}
-            className="w-full py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold"
-          >
-            Acessar Controle Remoto
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const currentSlide: SlideContent = deck.slides[slideIndex] || {
+    id: "empty",
+    order: 0,
+    title: "Sem título",
+    content: "",
+    visualType: "markdown",
+    steps: [],
+  };
+
+  const nextSlide: SlideContent | undefined = deck.slides[slideIndex + 1];
+  const activeNotes = speakerNotes || currentSlide.notes || "";
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between p-4 max-w-lg mx-auto select-none">
-      {/* Top Bar: Session Info & Connection */}
-      <header className="flex items-center justify-between pb-3 border-b border-slate-800">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-400" />
-          <span className="font-mono text-xs font-bold text-slate-300">
-            Sessão: <strong className="text-blue-400">{sessionCode}</strong>
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handleToggleBlackout}
-            className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors ${
-              isBlackout
-                ? "bg-amber-500 text-black shadow-lg"
-                : "bg-slate-800 text-slate-300 hover:bg-slate-700"
-            }`}
-          >
-            {isBlackout ? (
-              <Eye className="w-3.5 h-3.5" />
-            ) : (
-              <EyeOff className="w-3.5 h-3.5" />
-            )}
-            {isBlackout ? "Blackout Ativo" : "Blackout"}
-          </button>
-
-          <button
-            onClick={() => setShowLinkModal(true)}
-            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-400"
-            title="Compartilhar Link com Plateia"
-          >
-            <Share2 className="w-4 h-4" />
-          </button>
-        </div>
-      </header>
-
-      {/* Pacing Timer Section */}
-      <div className="my-2 p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-        <div className="space-y-0.5">
-          <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">
-            Tempo no Slide {slideIndex + 1}
+    <div
+      className="fixed inset-0 bg-[#111513] text-[#F1F3EE] flex justify-center select-none touch-manipulation overflow-hidden"
+      style={{
+        fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
+      }}
+    >
+      <div className="w-full h-full max-w-md md:max-w-xl mx-auto flex flex-col p-3 gap-2 overflow-hidden">
+        {/* 1. Header (talkinloop style: Pos, Status, Clock, Reactions) */}
+        <header className="grid grid-cols-2 items-center gap-2 pb-2 border-b border-[#334139] shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-mono text-sm font-bold text-[#A8C5AE]">
+              {pad(slideIndex + 1)}/{pad(deck.slides.length)}
+            </span>
+            <span className="text-xs text-[#A1AAA2] truncate">{deck.title}</span>
           </div>
-          <div className="flex items-baseline gap-1.5">
-            <span
-              className={`text-xl font-mono font-extrabold ${
-                isOverTime ? "text-red-400 animate-pulse" : "text-white"
-              }`}
+
+          <div className="flex items-center justify-end gap-3 font-mono text-xs text-[#A1AAA2]">
+            <div className="flex items-center gap-1.5 font-bold text-sm text-[#F1F3EE]">
+              <span className="text-[10px] text-[#A1AAA2] font-normal">
+                Tempo no Slide:
+              </span>
+              <span>{fmtTime(elapsedSeconds)}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  isConnected ? "bg-emerald-400 animate-pulse" : "bg-red-400"
+                }`}
+              />
+              <span className="text-[10px] uppercase">
+                {isConnected ? "Sinc" : "Offline"}
+              </span>
+            </div>
+          </div>
+        </header>
+
+        {/* 2. Script & Teleprompter Area (talkinloop style: expands flex-1 min-h-0 to fill available height and scrolls) */}
+        <section className="flex-1 min-h-0 overflow-y-auto overscroll-contain rounded-xl bg-[#1D2420] p-3 border border-[#334139] space-y-2">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold text-[#F1F3EE] leading-snug">
+            {currentSlide.title}
+          </h2>
+          {!token && (
+            <button
+              onClick={() => setShowAuthModal(true)}
+              className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1"
             >
-              {Math.floor(slideElapsedSeconds / 60)
-                .toString()
-                .padStart(2, "0")}
-              :{(slideElapsedSeconds % 60).toString().padStart(2, "0")}
-            </span>
-            <span className="text-xs font-mono text-slate-500">
-              / {Math.floor(targetDuration / 60)}:
-              {(targetDuration % 60).toString().padStart(2, "0")}
-            </span>
-            {isOverTime && (
-              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 inline ml-1" />
-            )}
-          </div>
+              <Key className="w-3 h-3" /> Orador
+            </button>
+          )}
         </div>
 
-        <div className="text-right">
-          <div className="text-[10px] uppercase font-bold tracking-wider text-slate-500">
-            Total
-          </div>
-          <div className="font-mono text-sm text-slate-300">
-            {Math.floor(totalElapsedSeconds / 60)
-              .toString()
-              .padStart(2, "0")}
-            :{(totalElapsedSeconds % 60).toString().padStart(2, "0")}
-          </div>
-        </div>
-      </div>
-
-      {/* Teleprompter / Speaker Notes (Prominently displayed) */}
-      <div className="flex-1 my-2 p-4 rounded-2xl bg-amber-950/20 border border-amber-500/30 overflow-y-auto flex flex-col justify-between">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs text-amber-400 font-semibold uppercase tracking-wider pb-1 border-b border-amber-500/20">
-            <span className="flex items-center gap-1.5">
-              <FileText className="w-4 h-4" /> Notas do Orador
-            </span>
-            <span className="font-mono text-[11px] text-amber-300">
-              Slide {slideIndex + 1}/{deck.slides.length}
-            </span>
-          </div>
-
-          <p className="text-sm md:text-base leading-relaxed text-amber-100/90 font-medium whitespace-pre-line py-1">
-            {speakerNotes ||
-              currentSlide?.notes ||
-              "Nenhuma anotação adicionada para este slide."}
-          </p>
+        <div className="text-[10px] uppercase font-mono text-[#A1AAA2] font-bold">
+          Notas do Orador
         </div>
 
-        {/* Next Slide Preview */}
+        {/* Speaker notes */}
+        <div className="text-xs leading-relaxed text-[#F1F3EE] font-normal">
+          {activeNotes ? (
+            <SlideMarkdownRenderer
+              content={activeNotes}
+              size="remote"
+              accentColor="blue"
+            />
+          ) : (
+            <div className="space-y-1">
+              <p className="text-xs text-[#A1AAA2] italic">
+                Roteiro do Slide:
+              </p>
+              {currentSlide.content && (
+                <SlideMarkdownRenderer
+                  content={currentSlide.content}
+                  size="remote"
+                  accentColor="blue"
+                />
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Next slide preview callout */}
         {nextSlide && (
-          <div className="mt-4 pt-3 border-t border-amber-500/20 text-xs text-amber-200/60">
-            <span className="uppercase text-[10px] font-bold text-amber-400/80 block">
-              A Seguir:
+          <div className="pt-2 border-t border-[#334139] text-xs text-[#A1AAA2] flex items-center gap-1.5">
+            <span className="text-[#A8C5AE] font-semibold font-mono uppercase text-[10px]">
+              Próximo:
             </span>
-            <span className="truncate font-semibold text-amber-100">
+            <span className="text-[#F1F3EE] truncate font-medium text-xs">
               {nextSlide.title}
             </span>
           </div>
         )}
+      </section>
+
+      {/* 3. Interactive Touchpad Slide Preview (16:9 aspect ratio shrink-0) */}
+      <div className="w-full aspect-video rounded-xl border border-[#334139] bg-[#111513] shrink-0 p-3 flex flex-col justify-between overflow-hidden relative cursor-crosshair select-none shadow-inner transition-colors">
+        <div
+          ref={previewBoxRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          className={`absolute inset-0 p-3 flex flex-col justify-between overflow-hidden cursor-crosshair select-none ${
+            isBlackout ? "bg-black" : ""
+          }`}
+          style={{
+            backgroundImage: "radial-gradient(#334139 1px, transparent 1px)",
+            backgroundSize: "16px 16px",
+          }}
+        >
+          {/* Subtle Corner Reticles */}
+          <div className="absolute top-1 left-1 w-2 h-2 border-t border-l border-[#A1AAA2]/40 pointer-events-none" />
+          <div className="absolute top-1 right-1 w-2 h-2 border-t border-r border-[#A1AAA2]/40 pointer-events-none" />
+          <div className="absolute bottom-1 left-1 w-2 h-2 border-b border-l border-[#A1AAA2]/40 pointer-events-none" />
+          <div className="absolute bottom-1 right-1 w-2 h-2 border-b border-r border-[#A1AAA2]/40 pointer-events-none" />
+
+          <div className="flex items-center justify-between z-10">
+            <div className="text-[11px] font-bold text-[#F1F3EE] truncate max-w-[80%]">
+              {currentSlide.title}
+            </div>
+            <div className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#1D2420] border border-[#334139] text-[#A8C5AE]">
+              {pointerMode === "laser" ? "Laser" : "Holofote"}
+            </div>
+          </div>
+
+          {/* Slide snippet thumbnail */}
+          <div className="my-auto pointer-events-none opacity-40 overflow-hidden line-clamp-2 text-xs">
+            {currentSlide.content}
+          </div>
+
+          <div className="text-[9px] font-mono text-[#A1AAA2] flex justify-between items-center z-10">
+            <span>Toque & Arraste para Apontar</span>
+            {reactionCount > 0 && (
+              <span className="flex items-center gap-1 text-amber-400 font-bold">
+                <Flame className="w-3 h-3" /> {reactionCount}
+              </span>
+            )}
+          </div>
+
+          {/* Blackout indicator overlay on preview */}
+          {isBlackout && (
+            <div className="absolute inset-0 bg-black/85 flex items-center justify-center font-mono text-xs uppercase tracking-widest text-[#A1AAA2] font-bold pointer-events-none">
+              Palco em Blackout
+            </div>
+          )}
+
+          {/* Finger Indicator */}
+          {fingerPos && (
+            <div
+              style={{
+                left: `${fingerPos.x * 100}%`,
+                top: `${fingerPos.y * 100}%`,
+              }}
+              className="absolute w-5 h-5 -ml-2.5 -mt-2.5 rounded-full bg-red-500/90 shadow-[0_0_12px_rgba(239,68,68,0.8)] pointer-events-none animate-pulse border border-white/50"
+            />
+          )}
+        </div>
       </div>
 
-      {/* Navigation Thumb Controls */}
-      <footer className="pt-2">
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            onClick={handlePrev}
-            disabled={slideIndex === 0 && stepIndex === 0}
-            className="py-4 rounded-2xl bg-slate-800 active:bg-slate-700 disabled:opacity-30 text-white font-bold text-sm flex items-center justify-center gap-2 border border-slate-700 shadow-md transition-transform active:scale-95"
-          >
-            <ChevronLeft className="w-5 h-5" /> Voltar
-          </button>
+      {/* 4. Tools Row (Laser/Spotlight, Blackout, Fullscreen) */}
+      <div className="grid grid-cols-3 gap-2 shrink-0">
+        <button
+          onClick={() => {
+            const next = pointerMode === "laser" ? "spot" : "laser";
+            setPointerMode(next);
+            buzz(8);
+          }}
+          className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+            pointerMode === "laser"
+              ? "bg-red-500/10 border-red-500/40 text-red-400"
+              : "bg-[#5E9E8D]/15 border-[#5E9E8D]/40 text-[#A8C5AE]"
+          }`}
+        >
+          <Radio className="w-3.5 h-3.5" />
+          <span>{pointerMode === "laser" ? "Laser" : "Holofote"}</span>
+        </button>
 
-          <button
-            onClick={handleNext}
-            disabled={
-              slideIndex === deck.slides.length - 1 &&
-              (!currentSlide?.steps ||
-                stepIndex >= currentSlide.steps.length - 1)
-            }
-            className="py-4 rounded-2xl bg-blue-600 active:bg-blue-500 disabled:opacity-30 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20 transition-transform active:scale-95"
-          >
-            Avançar <ChevronRight className="w-5 h-5" />
-          </button>
-        </div>
-      </footer>
+        <button
+          onClick={toggleBlackout}
+          className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+            isBlackout
+              ? "bg-amber-500/20 border-amber-500 text-amber-300"
+              : "bg-[#1D2420] border-[#334139] text-[#F1F3EE]"
+          }`}
+        >
+          {isBlackout ? (
+            <Eye className="w-3.5 h-3.5" />
+          ) : (
+            <EyeOff className="w-3.5 h-3.5" />
+          )}
+          <span>{isBlackout ? "Visível" : "Blackout"}</span>
+        </button>
 
-      {/* Share Link Modal */}
-      {showLinkModal && (
+        <button
+          onClick={triggerFullscreen}
+          className="py-2 px-3 rounded-lg bg-[#1D2420] hover:bg-[#28312B] border border-[#334139] text-[#F1F3EE] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+        >
+          <Maximize2 className="w-3.5 h-3.5" />
+          <span>Telão (F)</span>
+        </button>
+      </div>
+
+      {/* 5. Giant Ergonomic Bottom Navigation Bar (Prev and Next) */}
+      <nav className="grid grid-cols-4 gap-2 shrink-0 pt-0.5">
+        <button
+          onClick={handlePrev}
+          disabled={slideIndex === 0 && stepIndex === 0}
+          className="col-span-1 h-14 rounded-xl bg-[#1D2420] hover:bg-[#28312B] disabled:opacity-30 border border-[#334139] text-[#F1F3EE] font-bold flex items-center justify-center active:scale-95 transition-transform"
+          aria-label="Voltar Slide Anterior (Voltar)"
+          title="Voltar"
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+
+        <button
+          onClick={handleNext}
+          disabled={slideIndex >= deck.slides.length - 1}
+          className="col-span-3 h-14 rounded-xl bg-[#A8C5AE] hover:bg-[#BAD3BE] disabled:opacity-30 text-[#111513] font-black text-base flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform"
+          aria-label="Avançar Próximo Slide (Avançar)"
+          title="Avançar"
+        >
+          <span>PRÓXIMO</span>
+          <ChevronRight className="w-6 h-6" />
+        </button>
+      </nav>
+
+      {/* Manual Token Authorization Modal */}
+      {showAuthModal && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 max-w-sm w-full space-y-4 shadow-2xl">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Share2 className="w-4 h-4 text-blue-400" /> Liberar Link para a
-              Plateia
+              <Key className="w-4 h-4 text-blue-400" /> Token de Acesso do
+              Orador
             </h3>
-
-            {linkSuccess ? (
-              <div className="py-6 text-center text-emerald-400 text-xs font-semibold">
-                Link enviado com sucesso para todos os participantes!
-              </div>
-            ) : (
-              <form onSubmit={handleReleaseLink} className="space-y-3">
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-400 mb-1">
-                    Título
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={linkTitle}
-                    onChange={(e) => setLinkTitle(e.target.value)}
-                    placeholder="Ex: Repositório GitHub do MeetStack"
-                    className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-medium text-slate-400 mb-1">
-                    URL
-                  </label>
-                  <input
-                    type="url"
-                    required
-                    value={linkUrl}
-                    onChange={(e) => setLinkUrl(e.target.value)}
-                    placeholder="https://github.com/..."
-                    className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white"
-                  />
-                </div>
-
-                <div className="flex items-center justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowLinkModal(false)}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5"
-                  >
-                    <Send className="w-3.5 h-3.5" /> Liberar Link
-                  </button>
-                </div>
-              </form>
-            )}
+            <p className="text-xs text-zinc-400">
+              Insira o token recebido ao iniciar a sessão no Deck Manager para
+              habilitar controle restrito:
+            </p>
+            <input
+              type="text"
+              value={manualTokenInput}
+              onChange={(e) => setManualTokenInput(e.target.value.trim())}
+              placeholder="Ex: 5def81aed23cca..."
+              className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-blue-500"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => setShowAuthModal(false)}
+                className="px-3 py-1.5 text-xs text-zinc-400 hover:text-white"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={() => {
+                  if (manualTokenInput) {
+                    setToken(manualTokenInput);
+                    localStorage.setItem(
+                      `meetstack_host_token_${sessionCode}`,
+                      manualTokenInput,
+                    );
+                    setShowAuthModal(false);
+                    buzz(20);
+                  }
+                }}
+                className="px-4 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-lg"
+              >
+                Salvar Token
+              </button>
+            </div>
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }
+
+export default RemoteControlView;
