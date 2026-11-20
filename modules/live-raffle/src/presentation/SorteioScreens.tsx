@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CheckCircle2,
@@ -227,6 +228,7 @@ export function OrganizerScreen({
   onCopy: () => void;
   onFinishDraw?: () => void;
 }) {
+  const { t } = useTranslation(["raffle", "common"]);
   const latestRound = drawRounds?.length > 0 ? drawRounds[drawRounds.length - 1] : null;
   const visibleWinners = sortWinnersByPosition(
     lastWinners.length > 0 ? lastWinners : latestRound?.winners || winners,
@@ -265,7 +267,7 @@ export function OrganizerScreen({
         <aside className="flex items-center justify-center p-5 xl:min-h-[calc(100vh-40px)]">
           <div data-sorteio-obstacle="true" className="sorteio-control-panel w-full max-w-xs">
             <div className="mt-6">
-              <FieldLabel label="Quantidade de ganhadores" />
+              <FieldLabel label={t("raffle:numberOfWinners", "Quantidade de ganhadores")} />
               <select
                 value={winnersCount}
                 onChange={(event) => setWinnersCount?.(Number(event.target.value))}
@@ -291,12 +293,12 @@ export function OrganizerScreen({
               ) : (
                 <Shuffle size={22} />
               )}
-              {isDrawing ? "Sorteando" : "Sortear"}
+              {isDrawing ? t("raffle:drawing", "Sorteando") : t("raffle:drawButton", "Sortear")}
             </button>
 
             <button type="button" onClick={onCopy} className="secondary-cta mt-3 h-12 w-full gap-2">
               <Copy size={18} />
-              Copiar link
+              {t("raffle:copyLink", "Copiar link")}
             </button>
 
             {drawFinished && onOpenNewDraw && (
@@ -307,7 +309,7 @@ export function OrganizerScreen({
                 className="primary-cta mt-3 h-12 w-full gap-2 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Shuffle size={18} />
-                Sortear novamente
+                {t("raffle:drawAgain", "Sortear novamente")}
               </button>
             )}
 
@@ -323,7 +325,7 @@ export function OrganizerScreen({
                 ) : (
                   <RefreshCw size={18} />
                 )}
-                Voltar aos sorteios
+                {t("raffle:clearHistory", "Voltar aos sorteios")}
               </button>
             )}
 
@@ -539,6 +541,7 @@ export function EntryStage({
   code?: string;
   participantsCount: number;
 }) {
+  const { t } = useTranslation(["raffle", "common"]);
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.98 }}
@@ -548,7 +551,7 @@ export function EntryStage({
     >
       <div className="mb-5 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-[var(--color-text-secondary)]">
         <QrCode size={18} className="text-[var(--color-accent)]" />
-        <span>Entrada · Participe pelo Celular</span>
+        <span>{t("raffle:scanToJoinMobile", "Entrada · Participe pelo Celular")}</span>
       </div>
 
       {qrCodeUrl ? (
@@ -572,7 +575,7 @@ export function EntryStage({
 
       <div className="mt-7">
         <div className="text-xs font-bold uppercase tracking-wide text-[var(--color-text-secondary)]">
-          Código de acesso
+          {t("common:code", "Código de acesso")}
         </div>
         <motion.div
           data-sorteio-obstacle="true"
@@ -590,6 +593,7 @@ export function EntryStage({
 }
 
 export function DrawingStage({ participants }: { participants: ParticipantItem[] }) {
+  const { t } = useTranslation(["raffle", "common"]);
   const names = participants.slice(-24);
   const reels =
     names.length > 0
@@ -616,7 +620,7 @@ export function DrawingStage({ participants }: { participants: ParticipantItem[]
         data-sorteio-obstacle="true"
         className="mt-6 text-3xl font-extrabold uppercase tracking-wide text-[var(--color-text)] md:text-6xl"
       >
-        Sorteando
+        {t("raffle:drawing", "Sorteando")}
       </h2>
 
       <div
@@ -670,6 +674,7 @@ export function DrawingStage({ participants }: { participants: ParticipantItem[]
 }
 
 export function WinnerStage({ winners }: { winners: WinnerItem[] }) {
+  const { t } = useTranslation(["raffle", "common"]);
   const compact = winners.length > 4;
   const dense = winners.length > 6;
   const gridClass = compact ? "mx-auto grid max-w-5xl gap-3 sm:grid-cols-2" : "grid gap-3";
@@ -703,7 +708,9 @@ export function WinnerStage({ winners }: { winners: WinnerItem[] }) {
         } flex items-center justify-center gap-2 text-[var(--color-accent)]`}
       >
         <Trophy size={28} />
-        <span className="text-sm font-bold uppercase tracking-wide">Resultado</span>
+        <span className="text-sm font-bold uppercase tracking-wide">
+          {t("raffle:winners", "Resultado")}
+        </span>
       </div>
       <div className={gridClass}>
         {winners.map((winner, index) => (
@@ -728,15 +735,16 @@ export function WinnerStage({ winners }: { winners: WinnerItem[] }) {
 }
 
 function ParticipantCount({ value }: { value: number }) {
+  const { t } = useTranslation(["raffle", "common"]);
   return (
     <div className="mt-8 text-center">
       <div className="text-4xl font-extrabold text-[var(--color-accent)] md:text-6xl">{value}</div>
       <div className="mt-1 text-xs font-bold uppercase tracking-wide text-[var(--color-text-secondary)]">
-        Participantes
+        {t("common:participants", "Participantes")}
       </div>
       <div className="mt-0.5 text-xs text-[var(--color-text-secondary)] font-medium flex items-center justify-center gap-1">
         <span>{value}</span>
-        <span>inscritos</span>
+        <span>{t("raffle:enrolled", "inscritos")}</span>
       </div>
     </div>
   );
@@ -777,6 +785,7 @@ export function ParticipantScreen({
   onLoadSession: (e: React.FormEvent) => void;
   onRegister: (e: React.FormEvent) => void;
 }) {
+  const { t } = useTranslation(["raffle", "common"]);
   return (
     <motion.main
       variants={screenVariants}
@@ -788,9 +797,9 @@ export function ParticipantScreen({
       <section className="section-surface relative z-10 w-full max-w-2xl border border-[var(--color-border)] p-5 shadow-xl md:p-8">
         <div className="mb-6 flex items-center justify-between gap-3">
           <div>
-            <span className="eyebrow">Participante</span>
+            <span className="eyebrow">{t("common:participants", "Participante")}</span>
             <h1 className="mt-3 text-3xl font-extrabold text-[var(--color-text)]">
-              Entrar no sorteio
+              {t("raffle:participantPageTitle", "Entrar no sorteio")}
             </h1>
           </div>
           <div className="flex items-center gap-2">
@@ -798,7 +807,7 @@ export function ParticipantScreen({
               type="text"
               value={activeCode || manualCode || "------"}
               readOnly
-              aria-label="Código do sorteio"
+              aria-label={t("common:code", "Código do sorteio")}
               className="rounded-lg border border-[var(--color-border)] bg-[var(--color-badge-bg)] px-3 py-2 font-mono text-lg font-extrabold tracking-[0.14em] text-[var(--color-accent)] w-32 text-center outline-none"
             />
           </div>
@@ -806,7 +815,7 @@ export function ParticipantScreen({
 
         {!activeCode && (
           <form onSubmit={onLoadSession} className="mb-5">
-            <FieldLabel label="Código do sorteio" />
+            <FieldLabel label={t("common:code", "Código do sorteio")} />
             <div className="flex gap-2">
               <input
                 type="text"
@@ -835,14 +844,14 @@ export function ParticipantScreen({
         ) : (
           <form onSubmit={onRegister} className="space-y-4">
             <div>
-              <FieldLabel label="Seu nome" />
+              <FieldLabel label={t("raffle:participantNameLabel", "Seu nome")} />
               <input
                 type="text"
                 value={participantName}
                 onChange={(event) => setParticipantName(event.target.value)}
                 className={inputClass()}
                 maxLength={80}
-                placeholder="Ex.: Ana Clara"
+                placeholder={t("raffle:participantNamePlaceholder", "Ex.: Ana Clara")}
                 disabled={!activeCode || (session?.status === "drawing" || session?.status === "drawn" || session?.status === "closed")}
                 required
               />
@@ -857,7 +866,7 @@ export function ParticipantScreen({
               ) : (
                 <UserPlus size={20} />
               )}
-              Entrar no Sorteio
+              {t("raffle:joinButton", "Entrar no Sorteio")}
             </button>
           </form>
         )}
@@ -879,6 +888,7 @@ export function ParticipantResult({
   drawFinished: boolean;
   participantWon: boolean;
 }) {
+  const { t } = useTranslation(["raffle", "common"]);
   if (isDrawing) {
     return (
       <motion.div
@@ -894,9 +904,11 @@ export function ParticipantResult({
           <Sparkles size={28} />
         </motion.div>
         <h2 className="mt-4 text-3xl font-extrabold text-[var(--color-text)]">
-          O sorteio começou!
+          {t("raffle:drawing", "O sorteio começou!")}
         </h2>
-        <p className="mt-2 text-[var(--color-text-secondary)]">Aguarde o resultado.</p>
+        <p className="mt-2 text-[var(--color-text-secondary)]">
+          {t("raffle:waitOnScreen", "Aguarde o resultado.")}
+        </p>
         <div className="mx-auto mt-5 h-1 max-w-xs overflow-hidden rounded-full bg-[var(--color-badge-bg)]">
           <motion.div
             initial={{ x: "-100%" }}
@@ -917,12 +929,14 @@ export function ParticipantResult({
         className="rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] p-6 text-center"
       >
         <CheckCircle2 className="mx-auto text-[var(--color-accent)]" size={44} />
-        <div className="mt-2 text-sm font-bold text-emerald-400">Inscrição Confirmada!</div>
+        <div className="mt-2 text-sm font-bold text-emerald-400">
+          {t("raffle:youAreIn", "Inscrição Confirmada!")}
+        </div>
         <h2 className="mt-2 text-2xl font-extrabold text-[var(--color-text)]">
           {participant.name}
         </h2>
         <p className="mt-2 text-[var(--color-text-secondary)]">
-          Nome confirmado. Aguarde o sorteio no telão.
+          {t("raffle:waitOnScreen", "Nome confirmado. Aguarde o sorteio no telão.")}
         </p>
       </motion.div>
     );
@@ -940,14 +954,14 @@ export function ParticipantResult({
     >
       <div className="mb-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-semibold">
         <CheckCircle2 size={14} />
-        <span>Inscrição Confirmada!</span>
+        <span>{t("raffle:youAreIn", "Inscrição Confirmada!")}</span>
       </div>
 
       {participantWon ? (
         <>
           <PartyPopper className="mx-auto text-[var(--color-accent)]" size={52} />
           <h2 className="mt-4 text-3xl font-extrabold text-[var(--color-text)]">
-            Você ganhou
+            {t("raffle:youWon", "Você ganhou")}
             {participantWinner
               ? ` em ${winnerPositionLabel(getWinnerPosition(participantWinner, 0))} lugar`
               : ""}
@@ -958,7 +972,7 @@ export function ParticipantResult({
         <>
           <XCircle className="mx-auto text-[var(--color-text-secondary)]" size={52} />
           <h2 className="mt-4 text-3xl font-extrabold text-[var(--color-text)]">
-            Não foi dessa vez
+            {t("raffle:notThisTime", "Não foi dessa vez")}
           </h2>
         </>
       )}

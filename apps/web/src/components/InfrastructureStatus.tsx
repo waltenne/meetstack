@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Server,
   Database,
@@ -23,6 +24,7 @@ interface HealthData {
 }
 
 export function InfrastructureStatus() {
+  const { t } = useTranslation("common");
   const [health, setHealth] = useState<HealthData | null>(null);
   const [loading, setLoading] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
@@ -32,7 +34,6 @@ export function InfrastructureStatus() {
     let mounted = true;
     const fetchHealth = async () => {
       try {
-        // Try relative /health or fallback to API port 3002
         const res = await fetch("/health").catch(() =>
           fetch("http://127.0.0.1:3002/health"),
         );
@@ -82,7 +83,7 @@ export function InfrastructureStatus() {
         className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-card hover:bg-accent border border-border text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-expanded={isOpen}
         aria-haspopup="true"
-        title="Verificar integridade da infraestrutura"
+        title={t("checkHealth", "Verificar integridade da infraestrutura")}
       >
         <span className="relative flex h-2 w-2">
           {loading ? (
@@ -104,12 +105,12 @@ export function InfrastructureStatus() {
 
         <span className="text-xs text-foreground font-medium hidden sm:inline">
           {loading
-            ? "Verificando..."
+            ? t("infraChecking", "Verificando...")
             : isHealthy
-              ? "Infraestrutura Ativa"
+              ? t("infraActive", "Infraestrutura Ativa")
               : isDegraded
-                ? "Serviços Degradados"
-                : "API Desconectada"}
+                ? t("infraDegraded", "Serviços Degradados")
+                : t("infraOffline", "API Desconectada")}
         </span>
 
         <Badge
@@ -118,7 +119,7 @@ export function InfrastructureStatus() {
           }
           className="text-[10px] py-0 px-1.5 hidden md:inline-flex"
         >
-          {loading ? "..." : isHealthy ? "Local-First" : "Atenção"}
+          {loading ? "..." : isHealthy ? t("localFirst", "Local-First") : t("error", "Atenção")}
         </Badge>
       </button>
 
@@ -129,7 +130,7 @@ export function InfrastructureStatus() {
             <div className="flex items-center gap-2">
               <Activity className="w-4 h-4 text-primary" />
               <span className="font-semibold text-foreground">
-                Estado dos Serviços
+                {t("infraTitle", "Estado dos Serviços")}
               </span>
             </div>
             <span className="text-[10px] text-muted-foreground font-mono">
@@ -148,12 +149,12 @@ export function InfrastructureStatus() {
                 {health ? (
                   <>
                     <CheckCircle2 className="w-3 h-3" />
-                    Online
+                    {t("online", "Online")}
                   </>
                 ) : (
                   <span className="text-rose-400 flex items-center gap-1">
                     <XCircle className="w-3 h-3" />
-                    Offline
+                    {t("offline", "Offline")}
                   </span>
                 )}
               </span>
@@ -169,12 +170,12 @@ export function InfrastructureStatus() {
                 {health?.database === "healthy" ? (
                   <span className="text-emerald-400 flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3" />
-                    Ativo (Local)
+                    {t("healthy", "Ativo")}
                   </span>
                 ) : (
                   <span className="text-amber-400 flex items-center gap-1">
                     <AlertTriangle className="w-3 h-3" />
-                    Indisponível
+                    {t("unhealthy", "Indisponível")}
                   </span>
                 )}
               </span>
@@ -190,12 +191,12 @@ export function InfrastructureStatus() {
                 {health?.redis === "healthy" ? (
                   <span className="text-emerald-400 flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3" />
-                    Ativo
+                    {t("healthy", "Ativo")}
                   </span>
                 ) : (
                   <span className="text-amber-400 flex items-center gap-1">
                     <AlertTriangle className="w-3 h-3" />
-                    Indisponível
+                    {t("unhealthy", "Indisponível")}
                   </span>
                 )}
               </span>
@@ -211,11 +212,11 @@ export function InfrastructureStatus() {
                 {health?.storage === "healthy" ? (
                   <span className="text-emerald-400 flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3" />
-                    Ativo
+                    {t("healthy", "Ativo")}
                   </span>
                 ) : (
                   <span className="text-slate-400 flex items-center gap-1">
-                    Desativado
+                    {t("disabled", "Desativado")}
                   </span>
                 )}
               </span>
@@ -225,13 +226,13 @@ export function InfrastructureStatus() {
             <div className="flex items-center justify-between pt-2 border-t border-border">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Wifi className="w-3.5 h-3.5" />
-                <span>Conectividade</span>
+                <span>{t("services", "Conectividade")}</span>
               </div>
               <Badge
                 variant="outline"
                 className="text-[10px] py-0 px-1.5 font-normal"
               >
-                Local-First
+                {t("localFirst", "Local-First")}
               </Badge>
             </div>
           </div>
@@ -240,3 +241,5 @@ export function InfrastructureStatus() {
     </div>
   );
 }
+
+export default InfrastructureStatus;

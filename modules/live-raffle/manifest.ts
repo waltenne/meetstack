@@ -2,7 +2,7 @@ import { ToolManifest } from "@meetstack/contracts";
 
 export const liveRaffleManifest: ToolManifest = {
   id: "live-raffle",
-  name: "Sorteio",
+  name: "Live Raffle",
   description:
     "Sorteios interativos com telão dinâmico, código de 6 caracteres, inscrição simplificada via smartphone e aleatoriedade criptograficamente segura.",
   version: "0.1.0",

@@ -20,6 +20,20 @@ test.describe("Live Raffle Interactive Flow", () => {
       }
     });
 
+    await page.route("**/api/sessions/MEET26", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          id: "11111111-1111-1111-1111-111111111111",
+          publicCode: "MEET26",
+          toolId: "live-raffle",
+          status: "active",
+          createdAt: new Date().toISOString(),
+        }),
+      });
+    });
+
     await page.route("**/api/raffle/MEET26/public", async (route) => {
       await route.fulfill({
         status: 200,
@@ -158,11 +172,13 @@ test.describe("Live Raffle Interactive Flow", () => {
     await expect(page.locator("input[value='MEET26']")).toBeVisible();
 
     // Fill participant registration
-    await page.fill("input[placeholder*='Ana Clara']", "Carlos Eduardo");
+    await page.fill("input[placeholder*='Ana']", "Carlos Eduardo");
     await page.getByRole("button", { name: "Entrar no Sorteio" }).click();
 
     // Verify confirmation
-    await expect(page.locator("text=Inscrição Confirmada!")).toBeVisible();
+    await expect(
+      page.locator("text=/Você está participando|Inscrição Confirmada/"),
+    ).toBeVisible();
     await expect(page.locator("text=Carlos Eduardo")).toBeVisible();
   });
 

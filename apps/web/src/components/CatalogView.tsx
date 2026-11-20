@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Search,
   Presentation,
@@ -19,6 +20,7 @@ interface CatalogViewProps {
 }
 
 export function CatalogView({ onNavigate }: CatalogViewProps) {
+  const { t, i18n } = useTranslation(["catalog", "common"]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [expandedDetails, setExpandedDetails] = useState<
@@ -29,13 +31,28 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
     return [livePresentationsManifest, liveRaffleManifest];
   }, []);
 
+  const isEnglish = i18n.language === "en";
+
+  const getToolDescription = (tool: ToolManifest) => {
+    if (isEnglish) {
+      if (tool.id === "live-presentations") {
+        return "Interactive presentations with stage sync, mobile speaker remote, private notes, and audience reactions via QR Code.";
+      }
+      if (tool.id === "live-raffle") {
+        return "Interactive raffles with animated stage screen, 6-character code, instant mobile check-in, and cryptographic fairness.";
+      }
+    }
+    return tool.description;
+  };
+
   const filteredTools = useMemo(() => {
     return registeredTools.filter((tool) => {
+      const desc = getToolDescription(tool);
       const matchesSearch =
         tool.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        tool.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        desc.toLowerCase().includes(searchQuery.toLowerCase()) ||
         tool.capabilities.some((cap) =>
-          cap.toLowerCase().includes(searchQuery.toLowerCase())
+          cap.toLowerCase().includes(searchQuery.toLowerCase()),
         );
 
       const matchesCategory =
@@ -43,12 +60,18 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
 
       return matchesSearch && matchesCategory;
     });
-  }, [registeredTools, searchQuery, selectedCategory]);
+  }, [registeredTools, searchQuery, selectedCategory, isEnglish]);
 
   const categories = [
-    { id: "all", label: "Todas" },
-    { id: "presentation", label: "Apresentações" },
-    { id: "engagement", label: "Engajamento & Sorteios" },
+    { id: "all", label: t("catalog:categories.all", "Todas") },
+    {
+      id: "presentation",
+      label: t("catalog:categories.presentation", "Apresentações"),
+    },
+    {
+      id: "engagement",
+      label: t("catalog:categories.engagement", "Engajamento & Sorteios"),
+    },
   ];
 
   const toggleDetails = (toolId: string) => {
@@ -60,10 +83,10 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
       {/* Editorial Header (Linear/Notion minimal) */}
       <div className="pb-6 border-b border-border space-y-1">
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-          A caixa de ferramentas para seus eventos de tecnologia
+          {t("catalog:title", "A caixa de ferramentas para seus eventos de tecnologia")}
         </h1>
         <p className="text-xs sm:text-sm text-muted-foreground">
-          Gerencie apresentações, sorteios e experiências interativas para seus eventos.
+          {t("catalog:subtitle", "Gerencie apresentações, sorteios e experiências interativas para seus eventos.")}
         </p>
       </div>
 
@@ -73,7 +96,7 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
           <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <Input
             type="text"
-            placeholder="Buscar por nome, descrição ou capacidade..."
+            placeholder={t("catalog:searchPlaceholder", "Buscar por nome, descrição ou capacidade...")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-8 text-xs h-9 bg-card border-border"
@@ -107,6 +130,7 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
           const targetRoute: NavRoute = isPresentation
             ? "live-presentations"
             : "raffle";
+          const toolDisplayName = isPresentation ? "Live Presentations" : "Live Raffle";
 
           return (
             <Card
@@ -132,10 +156,13 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
                     </div>
                     <div>
                       <h3 className="text-sm font-semibold text-foreground">
-                        {tool.name}
+                        {toolDisplayName}
                       </h3>
                       <span className="text-[10px] font-mono text-muted-foreground">
-                        v{tool.version} · {tool.category === "presentation" ? "Apresentação" : "Engajamento"}
+                        v{tool.version} ·{" "}
+                        {tool.category === "presentation"
+                          ? t("catalog:categoryPresentation", "Apresentação")
+                          : t("catalog:categoryEngagement", "Engajamento")}
                       </span>
                     </div>
                   </div>
@@ -148,13 +175,15 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
                         : "text-amber-500 border-amber-500/30 bg-amber-500/5"
                     }`}
                   >
-                    {isPresentation ? "Disponível" : "Beta"}
+                    {isPresentation
+                      ? t("catalog:statusAvailable", "Disponível")
+                      : t("catalog:statusBeta", "Beta")}
                   </Badge>
                 </div>
 
                 {/* Description */}
                 <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
-                  {tool.description}
+                  {getToolDescription(tool)}
                 </p>
 
                 {/* Capabilities Chips */}
@@ -175,7 +204,11 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
                   onClick={() => toggleDetails(tool.id)}
                   className="flex items-center gap-1.5 text-[11px] text-muted-foreground/80 hover:text-foreground font-medium pt-1 transition-colors"
                 >
-                  <span>Detalhes Técnicos & Rotas</span>
+                  <span>
+                    {isExpanded
+                      ? t("catalog:hideDetails", "Ocultar Detalhes")
+                      : t("catalog:viewDetails", "Ver Detalhes Técnicos & Rotas")}
+                  </span>
                   {isExpanded ? (
                     <ChevronUp className="w-3.5 h-3.5" />
                   ) : (
@@ -189,7 +222,7 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
                     <div className="grid grid-cols-2 gap-2 text-[11px]">
                       <div className="p-2 rounded-lg bg-secondary/60">
                         <span className="text-muted-foreground block text-[10px] uppercase font-mono">
-                          Canal WebSocket
+                          {isEnglish ? "WebSocket Channel" : "Canal WebSocket"}
                         </span>
                         <span className="font-mono text-foreground">
                           {isPresentation ? "presentation:*" : "raffle:*"}
@@ -197,7 +230,7 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
                       </div>
                       <div className="p-2 rounded-lg bg-secondary/60">
                         <span className="text-muted-foreground block text-[10px] uppercase font-mono">
-                          Armazenamento
+                          {isEnglish ? "Persistence" : "Armazenamento"}
                         </span>
                         <span className="font-mono text-foreground">
                           PostgreSQL + Local Cache
@@ -207,7 +240,7 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
 
                     <div className="space-y-1">
                       <span className="text-muted-foreground block text-[10px] uppercase font-mono">
-                        Rotas do Módulo:
+                        {isEnglish ? "Module Routes:" : "Rotas do Módulo:"}
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {tool.routes.map((r, i) => (
@@ -238,7 +271,7 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
                       : "bg-terracotta text-white hover:opacity-90"
                   }`}
                 >
-                  <span>Abrir Ferramenta</span>
+                  <span>{t("catalog:openTool", "Acessar Ferramenta")}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Button>
               </div>
@@ -249,4 +282,5 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
     </div>
   );
 }
+
 export default CatalogView;

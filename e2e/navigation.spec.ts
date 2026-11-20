@@ -21,7 +21,7 @@ test.describe("MeetStack E2E Navigation & Catalog", () => {
       page.getByRole("heading", { name: "Live Presentations" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Sorteio" }),
+      page.getByRole("heading", { name: "Live Raffle" }),
     ).toBeVisible();
 
     // Verify status badges
@@ -37,9 +37,9 @@ test.describe("MeetStack E2E Navigation & Catalog", () => {
     );
     await searchInput.fill("Sorteios");
 
-    // Sorteio matches "Sorteios", Live Presentations does not
+    // Live Raffle matches "Sorteios", Live Presentations does not
     await expect(
-      page.getByRole("heading", { name: "Sorteio" }),
+      page.getByRole("heading", { name: "Live Raffle" }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Live Presentations" }),
@@ -51,7 +51,7 @@ test.describe("MeetStack E2E Navigation & Catalog", () => {
       page.getByRole("heading", { name: "Live Presentations" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Sorteio" }),
+      page.getByRole("heading", { name: "Live Raffle" }),
     ).toBeVisible();
   });
 
@@ -60,7 +60,14 @@ test.describe("MeetStack E2E Navigation & Catalog", () => {
   }) => {
     await page.goto("/");
 
-    // Click Live Presentations in navigation
+    // Open Tools if needed and click Live Presentations
+    const toolsButton = page.getByRole("button", { name: /Tools/i });
+    if (await toolsButton.isVisible()) {
+      const isExpanded = await toolsButton.getAttribute("aria-expanded");
+      if (isExpanded === "false") {
+        await toolsButton.click();
+      }
+    }
     await page.getByRole("button", { name: "Live Presentations" }).click();
 
     // Verify Live Presentations Shell is rendered
@@ -94,8 +101,15 @@ test.describe("MeetStack E2E Navigation & Catalog", () => {
   }) => {
     await page.goto("/");
 
-    // Navigate via Sidebar
-    await page.getByRole("button", { name: "Raffle", exact: true }).click();
+    // Navigate via Sidebar (open Tools if collapsed)
+    const toolsButton = page.getByRole("button", { name: /Tools/i });
+    if (await toolsButton.isVisible()) {
+      const isExpanded = await toolsButton.getAttribute("aria-expanded");
+      if (isExpanded === "false") {
+        await toolsButton.click();
+      }
+    }
+    await page.getByRole("button", { name: "Live Raffle" }).click();
 
     // Verify Telão is rendered directly
     await expect(page.locator("text=Participe pelo Celular")).toBeVisible();

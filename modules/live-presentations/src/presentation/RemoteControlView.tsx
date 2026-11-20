@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ChevronLeft,
   ChevronRight,
@@ -49,6 +50,7 @@ export function RemoteControlView({
   sessionCode,
   initialToken,
 }: RemoteControlViewProps) {
+  const { t } = useTranslation(["presentations", "common"]);
   const [token, setToken] = useState<string>(() => {
     if (initialToken) return initialToken;
     if (typeof window !== "undefined") {
@@ -492,7 +494,9 @@ export function RemoteControlView({
 
           <div className="flex items-center justify-end gap-3 font-mono text-xs text-[#A1AAA2]">
             <div className="flex items-center gap-1.5 font-bold text-sm text-[#F1F3EE]">
-              <span className="sr-only">Tempo no Slide</span>
+              <span className="sr-only">
+                {t("presentations:slideTime", "Tempo no Slide")}
+              </span>
               <span>{fmtTime(elapsedSeconds)}</span>
               {currentSlide.minute && (
                 <span className="text-[10px] text-[#A1AAA2] font-normal">
@@ -546,7 +550,7 @@ export function RemoteControlView({
         </div>
 
         <div className="text-[10px] uppercase font-mono text-[#A1AAA2] font-bold">
-          Notas do Orador
+          {t("presentations:speakerNotes", "Notas do Orador")}
         </div>
 
         {/* Speaker notes */}
@@ -560,7 +564,7 @@ export function RemoteControlView({
           ) : (
             <div className="space-y-1">
               <p className="text-xs text-[#A1AAA2] italic">
-                Roteiro do Slide:
+                {t("presentations:slideScript", "Roteiro do Slide:")}
               </p>
               {currentSlide.content && (
                 <SlideMarkdownRenderer
@@ -577,7 +581,7 @@ export function RemoteControlView({
         {nextSlide && (
           <div className="pt-2 border-t border-[#334139] text-xs text-[#A1AAA2] flex items-center gap-1.5">
             <span className="text-[#A8C5AE] font-semibold font-mono uppercase text-[10px]">
-              Próximo:
+              {t("presentations:nextSlideCallout", "Próximo:")}
             </span>
             <span className="text-[#F1F3EE] truncate font-medium text-xs">
               {nextSlide.title}
@@ -613,7 +617,9 @@ export function RemoteControlView({
               {currentSlide.title}
             </div>
             <div className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#1D2420] border border-[#334139] text-[#A8C5AE]">
-              {pointerMode === "laser" ? "Laser" : "Holofote"}
+              {pointerMode === "laser"
+                ? t("presentations:laserMode", "Laser")
+                : t("presentations:spotMode", "Holofote")}
             </div>
           </div>
 
@@ -623,7 +629,7 @@ export function RemoteControlView({
           </div>
 
           <div className="text-[9px] font-mono text-[#A1AAA2] flex justify-between items-center z-10">
-            <span>Toque & Arraste para Apontar</span>
+            <span>{t("presentations:touchToPoint", "Toque & Arraste para Apontar")}</span>
             {reactionCount > 0 && (
               <span className="flex items-center gap-1 text-amber-400 font-bold">
                 <Flame className="w-3 h-3" /> {reactionCount}
@@ -634,7 +640,7 @@ export function RemoteControlView({
           {/* Blackout indicator overlay on preview */}
           {isBlackout && (
             <div className="absolute inset-0 bg-black/85 flex items-center justify-center font-mono text-xs uppercase tracking-widest text-[#A1AAA2] font-bold pointer-events-none">
-              Palco em Blackout
+              {t("presentations:stageBlackoutOverlay", "Palco em Blackout")}
             </div>
           )}
 
@@ -690,7 +696,11 @@ export function RemoteControlView({
           }`}
         >
           <Radio className="w-3.5 h-3.5" />
-          <span>{pointerMode === "laser" ? "Laser" : "Holofote"}</span>
+          <span>
+            {pointerMode === "laser"
+              ? t("presentations:laserMode", "Laser")
+              : t("presentations:spotMode", "Holofote")}
+          </span>
         </button>
 
         <button
@@ -706,7 +716,11 @@ export function RemoteControlView({
           ) : (
             <EyeOff className="w-3.5 h-3.5" />
           )}
-          <span>{isBlackout ? "Visível" : "Blackout"}</span>
+          <span>
+            {isBlackout
+              ? t("presentations:visibleToggle", "Visível")
+              : t("presentations:blackoutToggle", "Blackout")}
+          </span>
         </button>
 
         <button
@@ -717,7 +731,11 @@ export function RemoteControlView({
               : "bg-[#1D2420] border-[#334139] text-[#F1F3EE]"
           }`}
         >
-          <span>{poll.open ? "Fechar Enquete" : "Enquete 👍"}</span>
+          <span>
+            {poll.open
+              ? t("presentations:pollClose", "Fechar Enquete")
+              : t("presentations:pollToggle", "Enquete 👍")}
+          </span>
         </button>
       </div>
 
@@ -730,7 +748,11 @@ export function RemoteControlView({
               : "bg-[#1D2420] border-[#334139] text-[#F1F3EE]"
           }`}
         >
-          <span>{share.on ? "Transmitindo" : "Transmitir Tela"}</span>
+          <span>
+            {share.on
+              ? t("presentations:sharingScreen", "Transmitindo")
+              : t("presentations:shareScreen", "Transmitir Tela")}
+          </span>
         </button>
 
         <button
@@ -741,7 +763,9 @@ export function RemoteControlView({
               : "bg-[#1D2420] border-[#334139] text-[#F1F3EE]"
           }`}
         >
-          <span>🤖 {bot.on ? "Bot Ativo" : "Bot"}</span>
+          <span>
+            🤖 {bot.on ? t("presentations:botActive", "Bot Ativo") : t("presentations:botToggle", "Bot")}
+          </span>
         </button>
 
         <button
@@ -749,7 +773,7 @@ export function RemoteControlView({
           className="py-2 px-2.5 rounded-lg bg-[#1D2420] hover:bg-[#28312B] border border-[#334139] text-[#F1F3EE] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
         >
           <Maximize2 className="w-3.5 h-3.5" />
-          <span>Telão (F)</span>
+          <span>{t("presentations:stageFullscreen", "Telão (F)")}</span>
         </button>
       </div>
 
@@ -759,8 +783,8 @@ export function RemoteControlView({
           onClick={handlePrev}
           disabled={slideIndex === 0 && stepIndex === 0}
           className="col-span-1 h-14 rounded-xl bg-[#1D2420] hover:bg-[#28312B] disabled:opacity-30 border border-[#334139] text-[#F1F3EE] font-bold flex items-center justify-center active:scale-95 transition-transform"
-          aria-label="Voltar"
-          title="Voltar"
+          aria-label={t("presentations:prevSlide", "Voltar")}
+          title={t("presentations:prevSlide", "Voltar")}
         >
           <ChevronLeft className="w-6 h-6" />
         </button>
@@ -769,10 +793,10 @@ export function RemoteControlView({
           onClick={handleNext}
           disabled={slideIndex >= deck.slides.length - 1}
           className="col-span-3 h-14 rounded-xl bg-[#A8C5AE] hover:bg-[#BAD3BE] disabled:opacity-30 text-[#111513] font-black text-base flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform"
-          aria-label="Avançar"
-          title="Avançar"
+          aria-label={t("presentations:advanceSlide", "Avançar")}
+          title={t("presentations:advanceSlide", "Avançar")}
         >
-          <span>PRÓXIMO</span>
+          <span>{t("presentations:nextSlide", "PRÓXIMO")}</span>
           <ChevronRight className="w-6 h-6" />
         </button>
       </nav>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { ExternalLink, EyeOff } from "lucide-react";
 import type {
   PresentationPublicState,
@@ -49,6 +50,7 @@ interface FlyingReaction {
 }
 
 export function AudienceView({ sessionCode }: AudienceViewProps) {
+  const { t } = useTranslation(["presentations", "common"]);
   const [session, setSession] = useState<PresentationPublicState | null>(null);
   const [deck, setDeck] = useState<PresentationDeck | null>(null);
   const [links, setLinks] = useState<PresentationLink[]>([]);
@@ -372,12 +374,12 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
             {isConnected ? (
               <>
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-emerald-400">Ao Vivo</span>
+                <span className="text-emerald-400">{t("live", "Ao Vivo")}</span>
               </>
             ) : (
               <>
                 <span className="w-2 h-2 rounded-full bg-amber-400" />
-                <span className="text-amber-400">Reconectando</span>
+                <span className="text-amber-400">{t("reconnecting", "Reconectando")}</span>
               </>
             )}
           </div>
@@ -386,15 +388,15 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
         {/* Now On Screen Callout (talkinloop style) */}
         <div className="mt-3 p-3 rounded-xl bg-[#111513] border-l-4 border-l-[#5E9E8D] border border-[#334139] space-y-1">
           <div className="text-[10px] font-mono text-[#A1AAA2] uppercase tracking-wider">
-            No Telão Agora:
+            {t("nowOnScreen", "No Telão Agora:")}
           </div>
           <div className="text-sm font-bold text-[#F1F3EE]">
             {session?.isBlackout ? (
               <span className="text-[#A1AAA2] italic">
-                Palco em pausa (Blackout)
+                {t("blackoutAudience", "Palco em pausa (Blackout)")}
               </span>
             ) : (
-              currentSlide?.title || "Aguardando início..."
+              currentSlide?.title || t("waitingStart", "Aguardando início...")
             )}
           </div>
         </div>
@@ -407,13 +409,13 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
           <div className="p-3 rounded-xl bg-[#1D2420] border border-blue-500/40 flex items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2 text-[#F1F3EE]">
               <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
-              <span>Transmissão em alta resolução disponível</span>
+              <span>{t("highResAvailable", "Transmissão em alta resolução disponível")}</span>
             </div>
             <button
               onClick={() => setShowSlideMirror(true)}
               className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs"
             >
-              Ver Slide HD
+              {t("viewHdSlide", "Ver Slide HD")}
             </button>
           </div>
         )}
@@ -425,7 +427,7 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
             <div className="absolute inset-0 z-30 bg-black flex flex-col items-center justify-center space-y-2">
               <EyeOff className="w-8 h-8 text-amber-400 animate-pulse" />
               <span className="text-xs font-mono uppercase tracking-widest text-zinc-400 font-bold">
-                Palco em Pausa (Blackout)
+                {t("blackoutAudience", "Palco em Pausa (Blackout)")}
               </span>
             </div>
           )}
@@ -513,10 +515,10 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
           )}
 
           <div className="flex items-center justify-between text-[10px] font-mono text-[#A1AAA2] shrink-0">
-            <span>Sincronizado com o Telão</span>
+            <span>{t("syncedWithStage", "Sincronizado com o Telão")}</span>
             {pointer && !pointer.off && (
               <span className="text-red-400 animate-pulse font-semibold">
-                ● Apontador Ativo
+                {t("activePointer", "● Apontador Ativo")}
               </span>
             )}
           </div>
@@ -528,16 +530,18 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
             <div className="flex items-center justify-between">
               <span className="text-xs font-mono uppercase tracking-wider text-[#A8C5AE] font-bold flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                Enquete ao Vivo
+                {t("pollTitle", "Enquete ao Vivo")}
               </span>
               <span className="text-xs text-[#A1AAA2] font-mono">
                 {poll.up + poll.down}{" "}
-                {poll.up + poll.down === 1 ? "voto" : "votos"}
+                {poll.up + poll.down === 1
+                  ? t("voteSingular", "voto")
+                  : t("votePlural", "votos")}
               </span>
             </div>
 
             <p className="text-sm font-semibold text-[#F1F3EE]">
-              Você concorda com o que está sendo apresentado?
+              {t("pollAudienceQuestion", "Você concorda com o que está sendo apresentado?")}
             </p>
 
             <div className="grid grid-cols-2 gap-3 pt-1">
@@ -550,7 +554,7 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                 }`}
               >
                 <span className="text-xl">👍</span>
-                <span>Sim ({poll.up})</span>
+                <span>{t("voteYes", "Sim")} ({poll.up})</span>
               </button>
 
               <button
@@ -562,7 +566,7 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                 }`}
               >
                 <span className="text-xl">👎</span>
-                <span>Não ({poll.down})</span>
+                <span>{t("voteNo", "Não")} ({poll.down})</span>
               </button>
             </div>
 
@@ -599,7 +603,7 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
         {links.length > 0 && (
           <div className="space-y-2 pt-2">
             <h3 className="text-xs font-mono font-bold text-[#A1AAA2] uppercase tracking-wider">
-              Links Compartilhados pelo Orador
+              {t("speakerSharedLinks", "Links Compartilhados pelo Orador")}
             </h3>
             <div className="space-y-2">
               {links.map((link) => (
@@ -640,13 +644,13 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
         <div className="fixed inset-0 z-50 bg-black/95 flex flex-col p-4 justify-between select-none">
           <div className="flex justify-between items-center text-white pb-2 border-b border-zinc-800">
             <span className="text-xs font-mono text-[#A8C5AE] font-bold">
-              Slide Espelhado em Alta Resolução
+              {t("hdSlideModalTitle", "Slide Espelhado em Alta Resolução")}
             </span>
             <button
               onClick={() => setShowSlideMirror(false)}
               className="px-3 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white"
             >
-              Fechar ✕
+              {t("close", "Fechar ✕")}
             </button>
           </div>
           <div className="flex-1 flex items-center justify-center overflow-auto p-2">
@@ -657,7 +661,7 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
             />
           </div>
           <p className="text-[11px] text-center text-zinc-400 pt-2 font-mono">
-            Transmissão ao vivo do slide pelo orador
+            {t("hdSlideSub", "Transmissão ao vivo do slide pelo orador")}
           </p>
         </div>
       )}

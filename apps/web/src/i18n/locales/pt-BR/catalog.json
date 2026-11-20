@@ -1,0 +1,23 @@
+{
+  "title": "A caixa de ferramentas para seus eventos de tecnologia",
+  "subtitle": "Gerencie apresentações, sorteios e experiências interativas para seus eventos.",
+  "searchPlaceholder": "Buscar por nome, descrição ou capacidade...",
+  "categories": {
+    "all": "Todas",
+    "presentation": "Apresentações",
+    "engagement": "Engajamento & Sorteios"
+  },
+  "version": "v{{version}}",
+  "categoryPresentation": "Apresentação",
+  "categoryEngagement": "Engajamento",
+  "statusAvailable": "Disponível",
+  "statusBeta": "Beta",
+  "capabilitiesTitle": "Capacidades Técnicas",
+  "viewDetails": "Ver Detalhes",
+  "hideDetails": "Ocultar Detalhes",
+  "openTool": "Acessar Ferramenta",
+  "openPanel": "Abrir Painel",
+  "viewStage": "Ver Telão",
+  "mobileEntry": "Entrada Mobile",
+  "noToolsFound": "Nenhuma ferramenta encontrada com os filtros selecionados."
+}

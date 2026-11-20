@@ -241,7 +241,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
       if (!parsed.success)
         return reply.code(400).send({ message: "Código de sessão inválido" });
       const code = parsed.data;
-      let session = await sessionService.getSessionByPublicCode(code);
+      const session = await sessionService.getSessionByPublicCode(code);
 
       // If not in sessionService, check raffleService or presentationService
       if (!session) {
@@ -251,7 +251,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
             return {
               id: rSnap.id || code,
               publicCode: code,
-              toolId: "raffle",
+              toolId: "live-raffle",
               status: rSnap.state === "completed" ? "completed" : "active",
               createdAt: new Date().toISOString(),
             };
@@ -285,10 +285,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
       return {
         id: session.id,
         publicCode: session.publicCode,
-        toolId:
-          session.toolId === "live-raffle" || session.toolId === "sorteio"
-            ? "raffle"
-            : session.toolId,
+        toolId: session.toolId,
         status: session.status,
         createdAt: session.createdAt,
       };

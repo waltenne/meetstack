@@ -1,0 +1,23 @@
+{
+  "title": "The toolbox for your tech events",
+  "subtitle": "Manage presentations, raffles and interactive experiences for your events.",
+  "searchPlaceholder": "Search by name, description or capability...",
+  "categories": {
+    "all": "All",
+    "presentation": "Presentations",
+    "engagement": "Engagement & Raffles"
+  },
+  "version": "v{{version}}",
+  "categoryPresentation": "Presentation",
+  "categoryEngagement": "Engagement",
+  "statusAvailable": "Available",
+  "statusBeta": "Beta",
+  "capabilitiesTitle": "Technical Capabilities",
+  "viewDetails": "View Details",
+  "hideDetails": "Hide Details",
+  "openTool": "Open Tool",
+  "openPanel": "Open Panel",
+  "viewStage": "View Stage",
+  "mobileEntry": "Mobile Entry",
+  "noToolsFound": "No tools found matching the selected filters."
+}

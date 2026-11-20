@@ -35,7 +35,7 @@ export function registerSessionEndpointRoutes(
             .code(429)
             .send({ message: "Limite de requisições excedido" });
         const code = parsed.data;
-        let session = await sessions.getSessionByPublicCode(code);
+        const session = await sessions.getSessionByPublicCode(code);
         let toolId = session?.toolId;
 
         // If not found in core session store, check raffle and presentation services
@@ -44,7 +44,7 @@ export function registerSessionEndpointRoutes(
             try {
               const rSnap = await raffleService.publicState(code);
               if (rSnap && rSnap.code) {
-                toolId = "raffle";
+                toolId = "live-raffle";
               }
             } catch {
               /* ignore */
@@ -68,7 +68,7 @@ export function registerSessionEndpointRoutes(
         const info = resolver.getEndpointInfo(code);
         return {
           code,
-          toolId: toolId || "raffle",
+          toolId: toolId || "live-raffle",
           ...info,
           qrSvg: info.qrAvailable
             ? await resolver.qrCode(code, "svg")

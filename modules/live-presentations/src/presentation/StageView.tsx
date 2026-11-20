@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { Maximize2, Minimize2, Wifi, WifiOff, Sparkles } from "lucide-react";
 import type {
   PresentationDeck,
@@ -53,6 +54,7 @@ export function StageView({ sessionCode }: StageViewProps) {
     return DEMO_PRESENTATION_DECK;
   });
 
+  const { t } = useTranslation(["presentations", "common"]);
   const [slideIndex, setSlideIndex] = useState(0);
   const [stepIndex, setStepIndex] = useState(0);
   const [isBlackout, setIsBlackout] = useState(false);
@@ -594,7 +596,7 @@ export function StageView({ sessionCode }: StageViewProps) {
       {isBlackout && (
         <div className="fixed inset-0 z-50 bg-black flex items-center justify-center cursor-none">
           <div className="text-zinc-500 text-sm font-mono tracking-widest uppercase select-none">
-            Pausa / Blackout Ativo (Pressione B para restaurar)
+            {t("presentations:blackoutNotice", "Pausa / Blackout Ativo (Pressione B para restaurar)")}
           </div>
         </div>
       )}
@@ -641,13 +643,16 @@ export function StageView({ sessionCode }: StageViewProps) {
 
         <div className="flex items-center gap-2">
           <div className="hidden sm:block text-[11px] text-zinc-400 font-mono">
-            Controles: [→ / Espaço] Avançar · [←] Voltar · [B] Blackout · [F]
-            Tela Cheia
+            {t(
+              "presentations:controlsHelp",
+              "Controles: [→ / Espaço] Avançar · [←] Voltar · [B] Blackout · [F] Tela Cheia",
+            )}
           </div>
           <div className="px-3 py-1 rounded-full bg-zinc-900/80 border border-zinc-800 text-zinc-400 font-mono text-[11px]">
-            Slide {slideIndex + 1} / {totalSlides} (
-            {String(slideIndex + 1).padStart(2, "0")} /{" "}
-            {String(totalSlides).padStart(2, "0")})
+            {t("presentations:slideCounter", {
+              current: slideIndex + 1,
+              total: totalSlides,
+            })}
           </div>
           <button
             onClick={toggleFullscreen}
@@ -932,17 +937,20 @@ export function StageView({ sessionCode }: StageViewProps) {
             <div className="flex items-center justify-between pb-4 border-b border-[#334139]">
               <div>
                 <h2 className="text-2xl font-bold text-[#F1F3EE]">
-                  Visão Geral da Apresentação
+                  {t("presentations:overviewTitle", "Visão Geral da Apresentação")}
                 </h2>
                 <p className="text-xs text-[#A1AAA2]">
-                  Pressione [ESC] ou clique em um slide para navegar diretamente
+                  {t(
+                    "presentations:overviewHelp",
+                    "Pressione [ESC] ou clique em um slide para navegar diretamente",
+                  )}
                 </p>
               </div>
               <button
                 onClick={() => setOverview(false)}
                 className="px-4 py-1.5 rounded-lg border border-[#334139] text-[#A1AAA2] hover:text-[#F1F3EE] hover:bg-[#1D2420] text-xs font-mono"
               >
-                Fechar [ESC]
+                {t("presentations:closeOverview", "Fechar [ESC]")}
               </button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

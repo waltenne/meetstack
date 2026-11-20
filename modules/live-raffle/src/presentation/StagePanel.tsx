@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import confetti from "canvas-confetti";
 import { AnimatePresence } from "framer-motion";
 import { Cloud, CloudOff, RefreshCw } from "lucide-react";
@@ -31,6 +32,7 @@ interface TunnelInfo {
 }
 
 export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
+  const { t } = useTranslation(["raffle", "common"]);
   const [activeCode, setActiveCode] = useState<string>(() => {
     if (initialCode && initialCode.length === 6 && initialCode !== "MEET26") {
       return normalizeCode(initialCode);
@@ -460,7 +462,7 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
         setSnapshot(snap);
         showMessage(`Novo sorteio gerado: ${created.code}`, "success");
       }
-    } catch (err: unknown) {
+    } catch {
       showMessage("Erro ao gerar novo sorteio", "error");
     } finally {
       setLoadingAction("");
@@ -487,7 +489,7 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
             title="Cloudflare Tunnel ativo: celulares fora da rede local podem escanear o QR Code"
           >
             <Cloud className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-            <span>Túnel Cloudflare Ativo</span>
+            <span>{t("raffle:tunnelActive", "Túnel Cloudflare Ativo")}</span>
           </div>
         ) : (
           <div
@@ -495,7 +497,7 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
             title="Túnel Desativado (Modo Local). Para habilitar para a plateia via 4G/5G, execute 'make tunnel-up' no terminal."
           >
             <CloudOff className="w-3.5 h-3.5 text-[#A1AAA2]" />
-            <span>Túnel Desativado (Modo Local)</span>
+            <span>{t("raffle:localMode", "Túnel Desativado (Modo Local)")}</span>
           </div>
         )}
 
@@ -510,7 +512,7 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
               loadingAction === "new_session" ? "animate-spin" : ""
             }`}
           />
-          <span>Novo Código</span>
+          <span>{t("raffle:newCode", "Novo Código")}</span>
         </button>
       </div>
 

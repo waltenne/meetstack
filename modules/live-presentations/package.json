@@ -34,9 +34,11 @@
     "@meetstack/core": "workspace:*",
     "@meetstack/realtime": "workspace:*",
     "@meetstack/ui": "workspace:*",
+    "i18next": "^27.2.2",
     "lucide-react": "^1.16.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-i18next": "^18.0.3",
     "socket.io-client": "^4.8.4"
   },
   "devDependencies": {

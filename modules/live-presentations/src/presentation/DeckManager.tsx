@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Plus,
   Trash2,
@@ -33,6 +34,7 @@ interface DeckManagerProps {
 }
 
 export function DeckManager({ onSessionStarted }: DeckManagerProps) {
+  const { t } = useTranslation(["presentations", "common"]);
   const [deck, setDeck] = useState<PresentationDeck>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("meetstack_saved_deck");
@@ -260,14 +262,14 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
               <h3 className="font-semibold text-foreground text-sm">
-                Sessão ao Vivo Ativa:{" "}
+                {t("presentations:activeSessionBanner", "Sessão ao Vivo Ativa:")}{" "}
                 <span className="font-mono text-teal">
                   {activeSession.code}
                 </span>
               </h3>
             </div>
             <p className="text-xs text-muted-foreground">
-              Token do Orador:{" "}
+              {t("presentations:speakerTokenTitle", "Token do Orador")}:{" "}
               <span className="font-mono bg-muted px-1.5 py-0.5 rounded text-[11px]">
                 {activeSession.hostToken}
               </span>
@@ -281,7 +283,7 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
               rel="noreferrer"
               className="px-3 py-1.5 rounded-lg bg-teal hover:opacity-90 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm transition-colors"
             >
-              <Tv className="w-3.5 h-3.5" /> Abrir Telão (Stage)
+              <Tv className="w-3.5 h-3.5" /> {t("presentations:openStage", "Abrir Telão (Stage)")}
               <ExternalLink className="w-3 h-3 opacity-70" />
             </a>
 
@@ -291,7 +293,7 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
               rel="noreferrer"
               className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm transition-colors"
             >
-              <Smartphone className="w-3.5 h-3.5" /> Controle Remoto
+              <Smartphone className="w-3.5 h-3.5" /> {t("presentations:openRemote", "Controle Remoto")}
               <ExternalLink className="w-3 h-3 opacity-70" />
             </a>
 
@@ -299,7 +301,7 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
               onClick={handleEndSession}
               className="px-3 py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 text-xs font-medium flex items-center gap-1.5 transition-colors"
             >
-              <Square className="w-3.5 h-3.5" /> Encerrar Sessão
+              <Square className="w-3.5 h-3.5" /> {t("common:close", "Encerrar Sessão")}
             </button>
           </div>
         </div>
@@ -317,10 +319,10 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-foreground">
-            Gerenciador de Apresentação
+            {t("presentations:title", "Live Presentations")}
           </h2>
           <p className="text-xs text-muted-foreground">
-            Crie e edite os slides, notas de orador e tempos estimados.
+            {t("presentations:subtitle", "Crie e edite os slides, notas de orador e tempos estimados.")}
           </p>
         </div>
 
@@ -329,8 +331,7 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
             onClick={handleLoadDemo}
             className="px-3 py-1.5 rounded-lg bg-muted hover:bg-muted/80 text-foreground border border-border text-xs font-medium flex items-center gap-1.5 transition-colors"
           >
-            <Sparkles className="w-3.5 h-3.5 text-blue-400" /> Carregar Demo
-            MeetStack
+            <Sparkles className="w-3.5 h-3.5 text-blue-400" /> {t("presentations:loadDemoButton", "Carregar Demo MeetStack")}
           </button>
 
           <button
@@ -339,7 +340,11 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
             className="px-4 py-1.5 rounded-lg bg-teal hover:opacity-90 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-2 shadow-sm transition-colors"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
-            {isStarting ? "Iniciando..." : "Iniciar Sessão ao Vivo"}
+            <span>
+              {isStarting
+                ? t("common:loading", "Iniciando...")
+                : t("presentations:startSessionButton", "Iniciar Sessão ao Vivo")}
+            </span>
           </button>
         </div>
       </div>

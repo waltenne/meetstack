@@ -1,5 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import "./i18n/index.js";
 import { ThemeProvider } from "./context/ThemeContext.js";
 import App from "./App.js";
 import "./index.css";

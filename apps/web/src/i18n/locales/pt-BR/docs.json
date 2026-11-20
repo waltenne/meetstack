@@ -1,0 +1,30 @@
+{
+  "title": "Documentação & Guias de Operação",
+  "subtitle": "Instruções práticas de uso para organizadores de eventos e especificações arquiteturais para desenvolvimento e extensão de novos módulos.",
+  "badge": "MeetStack Event OS",
+  "tabs": {
+    "guide": "Guia do Organizador",
+    "architecture": "Arquitetura Técnica",
+    "infra": "Infraestrutura & DR"
+  },
+  "guides": {
+    "livePresentations": {
+      "title": "Live Presentations",
+      "subtitle": "Palco, Slides e Controle Remoto",
+      "step1": "1. Criar ou Carregar Deck: Use o gerenciador para carregar o deck de demonstração ou compor seus próprios slides com suporte a imagens, títulos e notas do orador.",
+      "step2": "2. Iniciar Sessão: Ao iniciar, um código de 6 caracteres é gerado com tokens administrativos independentes.",
+      "step3": "3. Abrir o Telão: Abra a rota /stage/:code em tela cheia no projetor. As imagens são pré-carregadas para funcionar offline se houver queda de Wi-Fi.",
+      "step4": "4. Controle pelo Celular: Abra a rota /remote/:code no smartphone para navegar os slides, ler notas privadas de orador e monitorar o cronômetro.",
+      "step5": "5. Interação da Plateia: Mostre o QR code na tela para que os participantes acessem /session/:code para enviar reações de aplauso/fogo e votar em enquetes."
+    },
+    "liveRaffle": {
+      "title": "Live Raffle",
+      "subtitle": "Sorteios em Tempo Real no Telão",
+      "step1": "1. Abrir o Telão do Sorteio: Navegue até Live Raffle e posicione o telão no projetor principal.",
+      "step2": "2. Inscrição da Plateia: Os participantes escaneiam o QR code no telão para acessar /session e enviar seus nomes em tempo real.",
+      "step3": "3. Configurar Ganhadores: Selecione a quantidade de ganhadores (1 a 10) pelo seletor rápido.",
+      "step4": "4. Realizar o Sorteio: Clique em Sortear. O backend executa o Fisher-Yates criptográfico com reveal diferido de 5 segundos.",
+      "step5": "5. Vitória e Verificação: O nome vencedor é anunciado no telão com confetes e a tela do smartphone do ganhador é atualizada instantaneamente."
+    }
+  }
+}
