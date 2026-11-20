@@ -23,7 +23,7 @@ export function App() {
     if (typeof window !== "undefined") {
       const path = window.location.pathname;
       if (path.includes("live-presentations")) return "live-presentations";
-      if (path.includes("live-raffle")) return "live-raffle";
+      if (path.includes("sorteio") || path.includes("live-raffle")) return "sorteio";
       if (path.includes("docs")) return "docs";
     }
     return "catalog";
@@ -32,7 +32,7 @@ export function App() {
   const [sessionCode, setSessionCode] = useState<string | null>(() => {
     if (typeof window !== "undefined") {
       const match = window.location.pathname.match(
-        /\/(?:session|stage|remote)\/([A-Za-z0-9]{6})/i,
+        /\/(?:session|stage|remote|sorteio)\/([A-Za-z0-9]{6})/i,
       );
       return match && match[1] ? match[1].toUpperCase() : null;
     }
@@ -48,7 +48,7 @@ export function App() {
 
   const [isParticipantRoute, setIsParticipantRoute] = useState<boolean>(() => {
     if (typeof window !== "undefined") {
-      return /^\/session\/[A-Za-z0-9]{6}/i.test(window.location.pathname);
+      return /^\/(?:session|sorteio)\/[A-Za-z0-9]{6}/i.test(window.location.pathname);
     }
     return false;
   });
@@ -62,25 +62,30 @@ export function App() {
 
   // Track whether stage/session is Presentation or Raffle
   const [stageMode, setStageMode] = useState<"presentation" | "raffle">(() => {
-    if (typeof window !== "undefined" && sessionCode) {
-      if (
-        sessionCode.startsWith("PRES") ||
-        localStorage.getItem(`meetstack_stage_cache_${sessionCode}`)
-      ) {
-        return "presentation";
-      }
-      if (
-        sessionCode.startsWith("MEET") ||
-        sessionCode.startsWith("RAF") ||
-        sessionCode.startsWith("SORT")
-      ) {
+    if (typeof window !== "undefined") {
+      if (window.location.pathname.startsWith("/sorteio/")) {
         return "raffle";
       }
+      if (sessionCode) {
+        if (
+          sessionCode.startsWith("PRES") ||
+          localStorage.getItem(`meetstack_stage_cache_${sessionCode}`)
+        ) {
+          return "presentation";
+        }
+        if (
+          sessionCode.startsWith("MEET") ||
+          sessionCode.startsWith("RAF") ||
+          sessionCode.startsWith("SORT")
+        ) {
+          return "raffle";
+        }
+      }
     }
-    return "presentation";
+    return "raffle"; // Default raffle if opened via QR
   });
 
-  // Canonical tool discovery via GET /api/sessions/:code
+  // Canonical tool discovery via GET /api/sessions/:code with direct probe fallback
   useEffect(() => {
     if (!sessionCode) return;
     fetch(`/api/sessions/${sessionCode}`)
@@ -89,15 +94,30 @@ export function App() {
           const session = await res.json();
           if (session.toolId === "live-presentations") {
             setStageMode("presentation");
-          } else if (session.toolId === "live-raffle") {
+          } else if (
+            session.toolId === "live-raffle" ||
+            session.toolId === "sorteio"
+          ) {
             setStageMode("raffle");
           }
-        } else if (res.status === 404) {
-          fetch(`/api/presentations/${sessionCode}/public`)
-            .then((r) => {
-              if (r.ok) setStageMode("presentation");
-            })
-            .catch(() => {});
+        } else {
+          try {
+            const rRes = await fetch(`/api/raffle/${sessionCode}/public`);
+            if (rRes.ok) {
+              setStageMode("raffle");
+              return;
+            }
+          } catch {
+            /* ignore */
+          }
+          try {
+            const pRes = await fetch(`/api/presentations/${sessionCode}/public`);
+            if (pRes.ok) {
+              setStageMode("presentation");
+            }
+          } catch {
+            /* ignore */
+          }
         }
       })
       .catch(() => {
@@ -115,7 +135,8 @@ export function App() {
       const pathMap: Record<NavRoute, string> = {
         catalog: "/",
         "live-presentations": "/tools/live-presentations",
-        "live-raffle": "/tools/live-raffle",
+        "live-raffle": "/tools/sorteio",
+        sorteio: "/tools/sorteio",
         docs: "/docs",
       };
       window.history.pushState({}, "", pathMap[route]);
@@ -125,7 +146,7 @@ export function App() {
   useEffect(() => {
     const handlePopState = () => {
       const path = window.location.pathname;
-      const sessionMatch = path.match(/^\/session\/([A-Za-z0-9]{6})/i);
+      const sessionMatch = path.match(/^\/(?:session|sorteio)\/([A-Za-z0-9]{6})/i);
       const stageMatch = path.match(/^\/stage\/([A-Za-z0-9]{6})/i);
       const remoteMatch = path.match(/^\/remote\/([A-Za-z0-9]{6})/i);
 
@@ -134,6 +155,9 @@ export function App() {
         setIsStandaloneStage(false);
         setIsRemoteRoute(false);
         setSessionCode(sessionMatch[1].toUpperCase());
+        if (path.startsWith("/sorteio/")) {
+          setStageMode("raffle");
+        }
       } else if (stageMatch && stageMatch[1]) {
         setIsStandaloneStage(true);
         setIsParticipantRoute(false);
@@ -151,8 +175,8 @@ export function App() {
         setSessionCode(null);
         if (path.includes("live-presentations")) {
           setCurrentRoute("live-presentations");
-        } else if (path.includes("live-raffle")) {
-          setCurrentRoute("live-raffle");
+        } else if (path.includes("sorteio") || path.includes("live-raffle")) {
+          setCurrentRoute("sorteio");
         } else if (path.includes("docs")) {
           setCurrentRoute("docs");
         } else {
@@ -234,7 +258,9 @@ export function App() {
 
       {currentRoute === "live-presentations" && <PresentationShell />}
 
-      {currentRoute === "live-raffle" && <RaffleShell />}
+      {(currentRoute === "sorteio" || currentRoute === "live-raffle") && (
+        <RaffleShell />
+      )}
 
       {currentRoute === "docs" && <DocsView />}
     </DashboardLayout>

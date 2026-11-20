@@ -21,11 +21,16 @@ import {
 } from "./sorteioClient.js";
 
 interface ParticipantViewProps {
+  sessionCode?: string;
   initialCode?: string;
 }
 
-export function ParticipantView({ initialCode }: ParticipantViewProps) {
+export function ParticipantView({
+  sessionCode,
+  initialCode,
+}: ParticipantViewProps) {
   const [activeCode, setActiveCode] = useState<string>(() => {
+    if (sessionCode) return normalizeCode(sessionCode);
     if (initialCode) return normalizeCode(initialCode);
     if (typeof window !== "undefined") {
       const match = window.location.pathname.match(

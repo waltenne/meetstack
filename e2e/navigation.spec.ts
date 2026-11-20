@@ -21,7 +21,7 @@ test.describe("MeetStack E2E Navigation & Catalog", () => {
       page.getByRole("heading", { name: "Live Presentations" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Live Raffle" }),
+      page.getByRole("heading", { name: "Sorteio" }),
     ).toBeVisible();
 
     // Verify status badges
@@ -37,9 +37,9 @@ test.describe("MeetStack E2E Navigation & Catalog", () => {
     );
     await searchInput.fill("Sorteios");
 
-    // Live Raffle matches "Sorteios", Live Presentations does not
+    // Sorteio matches "Sorteios", Live Presentations does not
     await expect(
-      page.getByRole("heading", { name: "Live Raffle" }),
+      page.getByRole("heading", { name: "Sorteio" }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Live Presentations" }),
@@ -51,7 +51,7 @@ test.describe("MeetStack E2E Navigation & Catalog", () => {
       page.getByRole("heading", { name: "Live Presentations" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Live Raffle" }),
+      page.getByRole("heading", { name: "Sorteio" }),
     ).toBeVisible();
   });
 
@@ -89,35 +89,18 @@ test.describe("MeetStack E2E Navigation & Catalog", () => {
     ).toBeVisible();
   });
 
-  test("should navigate to Live Raffle and verify stage and join views", async ({
+  test("should navigate to Sorteio and verify telão view", async ({
     page,
   }) => {
     await page.goto("/");
 
     // Navigate via Sidebar
-    await page.getByRole("button", { name: "Live Raffle" }).click();
+    await page.getByRole("button", { name: "Sorteio", exact: true }).click();
 
-    // Verify Live Raffle Shell is rendered
-    await expect(
-      page.locator("text=Sorteios ao vivo com telão animado"),
-    ).toBeVisible();
-    await expect(
-      page.locator("text=Aleatoriedade Criptográfica e Revelação Diferida"),
-    ).toBeVisible();
-
-    // Switch to Telão do Sorteio
-    await page.getByRole("button", { name: "Telão do Sorteio" }).click();
-    await expect(
-      page.getByText("MEET26", { exact: true }).first(),
-    ).toBeVisible();
+    // Verify Telão is rendered directly
+    await expect(page.locator("text=Participe pelo Celular")).toBeVisible();
     await expect(page.getByText("inscritos", { exact: true })).toBeVisible();
-
-    // Switch to Entrada Mobile
-    await page.getByRole("button", { name: "Entrada Mobile" }).click();
-    await expect(
-      page.getByRole("button", { name: /Entrar no Sorteio/i }),
-    ).toBeVisible();
-    await expect(page.locator("input[value='MEET26']")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sortear" })).toBeVisible();
   });
 
   test("should toggle between dark and light themes", async ({ page }) => {

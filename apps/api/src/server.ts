@@ -71,11 +71,19 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
       cache,
     );
   const limiter = new CriticalRateLimiter(cache);
+  const presentationService =
+    options.presentationService ??
+    new LivePresentationService(
+      new InMemoryPresentationRepository(sessionStore),
+    );
+
   registerSessionEndpointRoutes(
     app,
     sessionService,
     options.publicUrlResolver ?? new PublicUrlResolver(),
     limiter,
+    raffleService,
+    presentationService,
   );
   const io = attachRealtime(
     app,
@@ -84,11 +92,6 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     options.corsOrigin ?? true,
   );
   registerRaffleRoutes(app, raffleService, limiter, io);
-  const presentationService =
-    options.presentationService ??
-    new LivePresentationService(
-      new InMemoryPresentationRepository(sessionStore),
-    );
   registerPresentationRoutes(
     app,
     presentationService,
@@ -215,6 +218,20 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     return reply.status(201).send(session);
   });
 
+  // Cloudflare Tunnel & Endpoint Status
+  app.get("/api/tunnel", async () => {
+    const resolver = options.publicUrlResolver ?? new PublicUrlResolver();
+    const info = resolver.getEndpointInfo("------");
+    return {
+      enabled: info.mode !== "off",
+      mode: info.mode,
+      isPublic: info.isPublic,
+      isLan: info.isLan,
+      tunnelUrl: info.url ? info.url.replace(/\/session\/------$/, "") : null,
+      message: info.message,
+    };
+  });
+
   app.get<{ Params: { code: string } }>(
     "/api/sessions/:code",
     async (request, reply) => {
@@ -224,9 +241,40 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
       if (!parsed.success)
         return reply.code(400).send({ message: "Código de sessão inválido" });
       const code = parsed.data;
-      const session = await sessionService.getSessionByPublicCode(code);
+      let session = await sessionService.getSessionByPublicCode(code);
 
+      // If not in sessionService, check raffleService or presentationService
       if (!session) {
+        try {
+          const rSnap = await raffleService.publicState(code);
+          if (rSnap && rSnap.code) {
+            return {
+              id: rSnap.id || code,
+              publicCode: code,
+              toolId: "sorteio",
+              status: rSnap.state === "completed" ? "completed" : "active",
+              createdAt: new Date().toISOString(),
+            };
+          }
+        } catch {
+          /* ignore */
+        }
+
+        try {
+          const pSnap = await presentationService.publicState(code);
+          if (pSnap && pSnap.code) {
+            return {
+              id: code,
+              publicCode: code,
+              toolId: "live-presentations",
+              status: "active",
+              createdAt: new Date().toISOString(),
+            };
+          }
+        } catch {
+          /* ignore */
+        }
+
         return reply.status(404).send({
           error: "Not Found",
           message: `Session with code "${code}" was not found or has expired.`,
@@ -237,7 +285,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
       return {
         id: session.id,
         publicCode: session.publicCode,
-        toolId: session.toolId,
+        toolId: session.toolId === "live-raffle" ? "sorteio" : session.toolId,
         status: session.status,
         createdAt: session.createdAt,
       };

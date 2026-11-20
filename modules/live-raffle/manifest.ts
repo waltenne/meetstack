@@ -2,7 +2,7 @@ import { ToolManifest } from "@meetstack/contracts";
 
 export const liveRaffleManifest: ToolManifest = {
   id: "live-raffle",
-  name: "Live Raffle",
+  name: "Sorteio",
   description:
     "Sorteios interativos com telão dinâmico, código de 6 caracteres, inscrição simplificada via smartphone e aleatoriedade criptograficamente segura.",
   version: "0.1.0",
@@ -11,15 +11,7 @@ export const liveRaffleManifest: ToolManifest = {
   status: "available",
   routes: [
     {
-      path: "/tools/live-raffle",
-      label: "Visão Geral",
-      icon: "Layout",
-      public: true,
-      description:
-        "Painel central de controle do sorteio e configuração de rodadas",
-    },
-    {
-      path: "/tools/live-raffle/stage",
+      path: "/tools/sorteio",
       label: "Telão do Sorteio",
       icon: "Tv",
       role: "screen",
@@ -28,7 +20,15 @@ export const liveRaffleManifest: ToolManifest = {
         "Telão interativo com nomes flutuantes, roleta de suspense e pódio",
     },
     {
-      path: "/tools/live-raffle/join",
+      path: "/tools/live-raffle",
+      label: "Visão Geral",
+      icon: "Layout",
+      public: true,
+      description:
+        "Telão central de controle do sorteio",
+    },
+    {
+      path: "/session",
       label: "Entrar no Sorteio",
       icon: "UserPlus",
       role: "participant",

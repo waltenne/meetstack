@@ -106,7 +106,7 @@ export function CatalogView({ onNavigate }: CatalogViewProps) {
           const Icon = isPresentation ? Presentation : Gift;
           const targetRoute: NavRoute = isPresentation
             ? "live-presentations"
-            : "live-raffle";
+            : "sorteio";
 
           return (
             <Card

@@ -11,7 +11,11 @@ import {
 import { cn } from "@meetstack/ui";
 
 export type NavRoute =
-  "catalog" | "live-presentations" | "live-raffle" | "docs";
+  | "catalog"
+  | "live-presentations"
+  | "live-raffle"
+  | "sorteio"
+  | "docs";
 
 interface SidebarProps {
   currentRoute: NavRoute;
@@ -44,8 +48,8 @@ export function Sidebar({
       icon: Presentation,
     },
     {
-      route: "live-raffle",
-      label: "Live Raffle",
+      route: "sorteio",
+      label: "Sorteio",
       icon: Gift,
     },
   ];
@@ -132,7 +136,9 @@ export function Sidebar({
             <nav className="space-y-1">
               {mainTools.map((item) => {
                 const Icon = item.icon;
-                const isActive = currentRoute === item.route;
+                const isActive =
+                  currentRoute === item.route ||
+                  (item.route === "sorteio" && currentRoute === "live-raffle");
                 return (
                   <button
                     key={item.route}

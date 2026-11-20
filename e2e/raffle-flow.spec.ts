@@ -139,22 +139,13 @@ test.describe("Live Raffle Interactive Flow", () => {
     await page.evaluate(() => localStorage.clear());
     await page.reload();
 
-    // Verify Create Session form
-    await expect(
-      page.getByRole("heading", { name: "Criar Sessão de Sorteio" }),
-    ).toBeVisible();
-
-    // Fill session form
-    await page.fill("input[placeholder*='Ex: Sorteio']", "Sorteio Meetup Tech");
-    await page.getByRole("button", { name: "Criar Sorteio" }).click();
-
-    // Verify session code displayed prominently
+    // Verify session code displayed prominently on Telão
     await expect(
       page.getByText("MEET26", { exact: true }).first(),
     ).toBeVisible();
-    await expect(page.locator("text=Inscrições Abertas")).toBeVisible();
+    await expect(page.locator("text=Participe pelo Celular")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Sortear Agora" }),
+      page.getByRole("button", { name: "Sortear" }),
     ).toBeVisible();
   });
 
@@ -188,7 +179,7 @@ test.describe("Live Raffle Interactive Flow", () => {
     await expect(page.getByText("inscritos", { exact: true })).toBeVisible();
   });
 
-  test("should toggle registrations and trigger draw countdown", async ({
+  test("should trigger draw countdown on telão", async ({
     page,
   }) => {
     await page.goto("/tools/live-raffle");
@@ -211,13 +202,12 @@ test.describe("Live Raffle Interactive Flow", () => {
       page.getByText("MEET26", { exact: true }).first(),
     ).toBeVisible();
 
-    // Toggle registration to closed
-    await page.getByRole("button", { name: "Fechar Inscrições" }).click();
-
     // Trigger Draw
-    await page.getByRole("button", { name: "Sortear Agora" }).click();
+    await page.getByRole("button", { name: "Sortear" }).click();
 
-    // Verify suspense window appeared
-    await expect(page.locator("text=Janela de Suspense")).toBeVisible();
+    // Verify drawing action / countdown triggered
+    await expect(
+      page.getByRole("button", { name: "Sorteando" }).or(page.getByText("Sorteio iniciado")),
+    ).toBeVisible();
   });
 });

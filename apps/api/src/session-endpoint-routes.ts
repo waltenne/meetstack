@@ -2,6 +2,8 @@ import type { FastifyInstance } from "fastify";
 import { SessionSchema } from "@meetstack/contracts";
 import type { SessionService } from "@meetstack/core";
 import type { PublicUrlResolver } from "@meetstack/core/server";
+import type { LiveRaffleService } from "@meetstack/module-live-raffle/server";
+import type { LivePresentationService } from "@meetstack/module-live-presentations/server";
 import type { CriticalRateLimiter } from "./critical-rate-limiter.js";
 
 export function registerSessionEndpointRoutes(
@@ -9,6 +11,8 @@ export function registerSessionEndpointRoutes(
   sessions: SessionService,
   resolver: PublicUrlResolver,
   limiter: CriticalRateLimiter,
+  raffleService?: LiveRaffleService,
+  presentationService?: LivePresentationService,
 ) {
   app.get<{ Params: { code: string } }>(
     "/api/sessions/:code/endpoint",
@@ -30,16 +34,44 @@ export function registerSessionEndpointRoutes(
             .header("Retry-After", quota.retryAfterSeconds)
             .code(429)
             .send({ message: "Limite de requisições excedido" });
-        const session = await sessions.getSessionByPublicCode(parsed.data);
-        if (!session)
+        const code = parsed.data;
+        let session = await sessions.getSessionByPublicCode(code);
+        let toolId = session?.toolId;
+
+        // If not found in core session store, check raffle and presentation services
+        if (!session) {
+          if (raffleService) {
+            try {
+              const rSnap = await raffleService.publicState(code);
+              if (rSnap && rSnap.code) {
+                toolId = "sorteio";
+              }
+            } catch {
+              /* ignore */
+            }
+          }
+          if (!toolId && presentationService) {
+            try {
+              const pSnap = await presentationService.publicState(code);
+              if (pSnap && pSnap.code) {
+                toolId = "live-presentations";
+              }
+            } catch {
+              /* ignore */
+            }
+          }
+        }
+
+        if (!session && !toolId)
           return reply.code(404).send({ message: "Sessão não encontrada" });
-        const info = resolver.getEndpointInfo(parsed.data);
+
+        const info = resolver.getEndpointInfo(code);
         return {
-          code: parsed.data,
-          toolId: session.toolId,
+          code,
+          toolId: toolId || "sorteio",
           ...info,
           qrSvg: info.qrAvailable
-            ? await resolver.qrCode(parsed.data, "svg")
+            ? await resolver.qrCode(code, "svg")
             : null,
         };
       } catch {
@@ -50,3 +82,4 @@ export function registerSessionEndpointRoutes(
     },
   );
 }
+

@@ -27,9 +27,15 @@ export function Header({ currentRoute, onOpenMobileMenu }: HeaderProps) {
       category: "Apresentações",
     },
     "live-raffle": {
-      title: "Live Raffle",
+      title: "Sorteio",
       subtitle:
-        "Sorteios em tempo real com aleatoriedade criptográfica e telão imersivo",
+        "Sorteios ao vivo com telão animado, Fisher-Yates e revelação em tempo real",
+      category: "Engajamento",
+    },
+    sorteio: {
+      title: "Sorteio",
+      subtitle:
+        "Sorteios ao vivo com telão animado, Fisher-Yates e revelação em tempo real",
       category: "Engajamento",
     },
     docs: {
