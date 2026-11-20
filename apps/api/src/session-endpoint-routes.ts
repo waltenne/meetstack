@@ -44,7 +44,7 @@ export function registerSessionEndpointRoutes(
             try {
               const rSnap = await raffleService.publicState(code);
               if (rSnap && rSnap.code) {
-                toolId = "sorteio";
+                toolId = "raffle";
               }
             } catch {
               /* ignore */
@@ -68,7 +68,7 @@ export function registerSessionEndpointRoutes(
         const info = resolver.getEndpointInfo(code);
         return {
           code,
-          toolId: toolId || "sorteio",
+          toolId: toolId || "raffle",
           ...info,
           qrSvg: info.qrAvailable
             ? await resolver.qrCode(code, "svg")

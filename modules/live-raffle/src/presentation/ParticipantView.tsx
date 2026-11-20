@@ -34,7 +34,7 @@ export function ParticipantView({
     if (initialCode) return normalizeCode(initialCode);
     if (typeof window !== "undefined") {
       const match = window.location.pathname.match(
-        /\/(?:session|sorteio)\/([A-Za-z0-9]{6})/i,
+        /\/(?:session|raffle|sorteio)\/([A-Za-z0-9]{6})/i,
       );
       if (match && match[1]) return normalizeCode(match[1]);
     }

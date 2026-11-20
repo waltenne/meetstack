@@ -95,7 +95,7 @@ test.describe("MeetStack E2E Navigation & Catalog", () => {
     await page.goto("/");
 
     // Navigate via Sidebar
-    await page.getByRole("button", { name: "Sorteio", exact: true }).click();
+    await page.getByRole("button", { name: "Raffle", exact: true }).click();
 
     // Verify Telão is rendered directly
     await expect(page.locator("text=Participe pelo Celular")).toBeVisible();

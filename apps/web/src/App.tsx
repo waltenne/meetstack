@@ -23,7 +23,7 @@ export function App() {
     if (typeof window !== "undefined") {
       const path = window.location.pathname;
       if (path.includes("live-presentations")) return "live-presentations";
-      if (path.includes("sorteio") || path.includes("live-raffle")) return "sorteio";
+      if (path.includes("raffle") || path.includes("sorteio")) return "raffle";
       if (path.includes("docs")) return "docs";
     }
     return "catalog";
@@ -32,7 +32,7 @@ export function App() {
   const [sessionCode, setSessionCode] = useState<string | null>(() => {
     if (typeof window !== "undefined") {
       const match = window.location.pathname.match(
-        /\/(?:session|stage|remote|sorteio)\/([A-Za-z0-9]{6})/i,
+        /\/(?:session|stage|remote|raffle|sorteio)\/([A-Za-z0-9]{6})/i,
       );
       return match && match[1] ? match[1].toUpperCase() : null;
     }
@@ -48,7 +48,7 @@ export function App() {
 
   const [isParticipantRoute, setIsParticipantRoute] = useState<boolean>(() => {
     if (typeof window !== "undefined") {
-      return /^\/(?:session|sorteio)\/[A-Za-z0-9]{6}/i.test(window.location.pathname);
+      return /^\/(?:session|raffle|sorteio)\/[A-Za-z0-9]{6}/i.test(window.location.pathname);
     }
     return false;
   });
@@ -63,7 +63,10 @@ export function App() {
   // Track whether stage/session is Presentation or Raffle
   const [stageMode, setStageMode] = useState<"presentation" | "raffle">(() => {
     if (typeof window !== "undefined") {
-      if (window.location.pathname.startsWith("/sorteio/")) {
+      if (
+        window.location.pathname.startsWith("/raffle/") ||
+        window.location.pathname.startsWith("/sorteio/")
+      ) {
         return "raffle";
       }
       if (sessionCode) {
@@ -96,6 +99,7 @@ export function App() {
             setStageMode("presentation");
           } else if (
             session.toolId === "live-raffle" ||
+            session.toolId === "raffle" ||
             session.toolId === "sorteio"
           ) {
             setStageMode("raffle");
@@ -135,8 +139,9 @@ export function App() {
       const pathMap: Record<NavRoute, string> = {
         catalog: "/",
         "live-presentations": "/tools/live-presentations",
-        "live-raffle": "/tools/sorteio",
-        sorteio: "/tools/sorteio",
+        "live-raffle": "/tools/raffle",
+        raffle: "/tools/raffle",
+        sorteio: "/tools/raffle",
         docs: "/docs",
       };
       window.history.pushState({}, "", pathMap[route]);
@@ -146,7 +151,7 @@ export function App() {
   useEffect(() => {
     const handlePopState = () => {
       const path = window.location.pathname;
-      const sessionMatch = path.match(/^\/(?:session|sorteio)\/([A-Za-z0-9]{6})/i);
+      const sessionMatch = path.match(/^\/(?:session|raffle|sorteio)\/([A-Za-z0-9]{6})/i);
       const stageMatch = path.match(/^\/stage\/([A-Za-z0-9]{6})/i);
       const remoteMatch = path.match(/^\/remote\/([A-Za-z0-9]{6})/i);
 
@@ -155,7 +160,7 @@ export function App() {
         setIsStandaloneStage(false);
         setIsRemoteRoute(false);
         setSessionCode(sessionMatch[1].toUpperCase());
-        if (path.startsWith("/sorteio/")) {
+        if (path.startsWith("/raffle/") || path.startsWith("/sorteio/")) {
           setStageMode("raffle");
         }
       } else if (stageMatch && stageMatch[1]) {
@@ -175,8 +180,8 @@ export function App() {
         setSessionCode(null);
         if (path.includes("live-presentations")) {
           setCurrentRoute("live-presentations");
-        } else if (path.includes("sorteio") || path.includes("live-raffle")) {
-          setCurrentRoute("sorteio");
+        } else if (path.includes("raffle") || path.includes("sorteio")) {
+          setCurrentRoute("raffle");
         } else if (path.includes("docs")) {
           setCurrentRoute("docs");
         } else {
@@ -258,9 +263,9 @@ export function App() {
 
       {currentRoute === "live-presentations" && <PresentationShell />}
 
-      {(currentRoute === "sorteio" || currentRoute === "live-raffle") && (
-        <RaffleShell />
-      )}
+      {(currentRoute === "raffle" ||
+        currentRoute === "sorteio" ||
+        currentRoute === "live-raffle") && <RaffleShell />}
 
       {currentRoute === "docs" && <DocsView />}
     </DashboardLayout>

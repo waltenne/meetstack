@@ -11,7 +11,7 @@ export const liveRaffleManifest: ToolManifest = {
   status: "available",
   routes: [
     {
-      path: "/tools/sorteio",
+      path: "/tools/raffle",
       label: "Telão do Sorteio",
       icon: "Tv",
       role: "screen",

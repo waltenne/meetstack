@@ -251,7 +251,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
             return {
               id: rSnap.id || code,
               publicCode: code,
-              toolId: "sorteio",
+              toolId: "raffle",
               status: rSnap.state === "completed" ? "completed" : "active",
               createdAt: new Date().toISOString(),
             };
@@ -285,7 +285,10 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
       return {
         id: session.id,
         publicCode: session.publicCode,
-        toolId: session.toolId === "live-raffle" ? "sorteio" : session.toolId,
+        toolId:
+          session.toolId === "live-raffle" || session.toolId === "sorteio"
+            ? "raffle"
+            : session.toolId,
         status: session.status,
         createdAt: session.createdAt,
       };
