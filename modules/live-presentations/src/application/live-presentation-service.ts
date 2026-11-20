@@ -24,6 +24,11 @@ import {
   PresentationTimerInputSchema,
   PresentationReleaseLinkInputSchema,
   PresentationReactionInputSchema,
+  PresentationPollToggleInputSchema,
+  PresentationPollVoteInputSchema,
+  PresentationShareToggleInputSchema,
+  PresentationShotInputSchema,
+  PresentationBotToggleInputSchema,
   type PresentationDeck,
   type PresentationSessionState,
 } from "@meetstack/contracts";
@@ -37,7 +42,51 @@ export class PresentationAccessError extends Error {
   }
 }
 
+export interface PresentationMetricsPoint {
+  t: number;
+  slide: number;
+  title: string;
+  audience: number;
+  reactions: number;
+  botReactions: number;
+  up: number;
+  down: number;
+}
+
+export interface PresentationMetricsReport {
+  code: string;
+  deckTitle: string;
+  author: string;
+  startedAt: string;
+  endedAt: string | null;
+  totalSlides: number;
+  peakAudience: number;
+  totalReactions: number;
+  humanReactions: number;
+  botReactions: number;
+  uniqueDevices: number;
+  clicks: Record<string, number>;
+  pollsCount: number;
+  timeline: PresentationMetricsPoint[];
+}
+
 export class LivePresentationService {
+  private readonly shots = new Map<string, Buffer>();
+  private readonly votes = new Map<string, Map<string, "up" | "down">>();
+  private readonly metricsStore = new Map<
+    string,
+    {
+      startedAt: string;
+      peakAudience: number;
+      devices: Set<string>;
+      clicks: Record<string, number>;
+      humanReactions: number;
+      botReactions: number;
+      pollsCount: number;
+      timeline: PresentationMetricsPoint[];
+    }
+  >();
+
   constructor(
     private readonly repository: PresentationPersistence,
     private readonly now: () => number = Date.now,
@@ -318,5 +367,236 @@ export class LivePresentationService {
       record.state.isPresenting = false;
       record.session.status = "finished";
     });
+  }
+
+  // --- Talk in Loop Parity: Poll State Machine ---
+  async togglePoll(code: string, input: unknown, token?: string) {
+    const { open } = PresentationPollToggleInputSchema.parse(input);
+    return this.command(code, token, (record) => {
+      if (open && !record.state.poll.open) {
+        record.state.poll = {
+          id: record.state.poll.id + 1,
+          open: true,
+          up: 0,
+          down: 0,
+        };
+        this.votes.delete(code);
+        const m = this.metricsStore.get(code);
+        if (m) m.pollsCount++;
+      } else if (!open && record.state.poll.open) {
+        record.state.poll.open = false;
+      }
+    });
+  }
+
+  async votePoll(code: string, input: unknown) {
+    const { choice, cid = `anon:${Math.random().toString(36).slice(2)}` } =
+      PresentationPollVoteInputSchema.parse(input);
+    const record = await this.repository.mutateSession(
+      this.code(code),
+      (stored) => {
+        if (!stored.state.isPresenting)
+          throw new PresentationConflictError("Sessão encerrada");
+        if (!stored.state.poll.open)
+          throw new PresentationConflictError("Enquete fechada");
+
+        let sessionVotes = this.votes.get(code);
+        if (!sessionVotes) {
+          sessionVotes = new Map<string, "up" | "down">();
+          this.votes.set(code, sessionVotes);
+        }
+
+        const prevChoice = sessionVotes.get(cid);
+        if (prevChoice === choice) return;
+
+        if (prevChoice) {
+          stored.state.poll[prevChoice] = Math.max(
+            0,
+            stored.state.poll[prevChoice] - 1,
+          );
+        }
+        stored.state.poll[choice] = (stored.state.poll[choice] ?? 0) + 1;
+        sessionVotes.set(cid, choice);
+      },
+    );
+    return this.snapshot(record);
+  }
+
+  // --- Talk in Loop Parity: Slide Mirroring & Screen Share ---
+  async toggleShare(code: string, input: unknown, token?: string) {
+    const { on } = PresentationShareToggleInputSchema.parse(input);
+    if (!on) {
+      this.shots.delete(code);
+    }
+    return this.command(code, token, (record) => {
+      record.state.share = {
+        on,
+        v: on ? this.now() : 0,
+      };
+    });
+  }
+
+  async saveShot(code: string, input: unknown, token?: string) {
+    await this.authorize(code, token);
+    const { data } = PresentationShotInputSchema.parse(input);
+    const prefix = /^data:image\/(jpeg|jpg|png);base64,/i;
+    const match = prefix.exec(data);
+    if (!match) {
+      throw new PresentationConflictError("Formato de imagem inválido");
+    }
+    const base64Data = data.slice(match[0].length);
+    const buf = Buffer.from(base64Data, "base64");
+    if (buf.length < 4 || buf.length > 4 * 1024 * 1024) {
+      throw new PresentationConflictError("Tamanho de screenshot inválido");
+    }
+    this.shots.set(code, buf);
+
+    return this.command(code, token, (record) => {
+      record.state.share = {
+        on: true,
+        v: this.now(),
+      };
+    });
+  }
+
+  getShot(code: string): Buffer | null {
+    return this.shots.get(code) ?? null;
+  }
+
+  // --- Talk in Loop Parity: Icebreaker Bot ---
+  async toggleBot(code: string, input: unknown, token?: string) {
+    const { on } = PresentationBotToggleInputSchema.parse(input);
+    return this.command(code, token, (record) => {
+      record.state.bot = {
+        on,
+        enabled: on,
+      };
+    });
+  }
+
+  // --- Talk in Loop Parity: Post-Event Analytics & Metrics ---
+  recordAudienceCount(code: string, count: number) {
+    let m = this.metricsStore.get(code);
+    if (!m) {
+      m = {
+        startedAt: new Date(this.now()).toISOString(),
+        peakAudience: 0,
+        devices: new Set(),
+        clicks: {},
+        humanReactions: 0,
+        botReactions: 0,
+        pollsCount: 0,
+        timeline: [],
+      };
+      this.metricsStore.set(code, m);
+    }
+    if (count > m.peakAudience) {
+      m.peakAudience = count;
+    }
+  }
+
+  recordDevice(code: string, cid?: string) {
+    if (!cid) return;
+    const m = this.metricsStore.get(code);
+    if (m) m.devices.add(cid);
+  }
+
+  recordClick(code: string, url: string) {
+    const m = this.metricsStore.get(code);
+    if (m) {
+      m.clicks[url] = (m.clicks[url] ?? 0) + 1;
+    }
+  }
+
+  recordMetricsTick(code: string, state: PresentationSessionState, audience: number) {
+    let m = this.metricsStore.get(code);
+    if (!m) {
+      m = {
+        startedAt: new Date(this.now()).toISOString(),
+        peakAudience: 0,
+        devices: new Set(),
+        clicks: {},
+        humanReactions: 0,
+        botReactions: 0,
+        pollsCount: 0,
+        timeline: [],
+      };
+      this.metricsStore.set(code, m);
+    }
+    if (audience > m.peakAudience) {
+      m.peakAudience = audience;
+    }
+
+    const reactionsTotal = Object.values(state.reactions).reduce(
+      (a, b) => a + b,
+      0,
+    );
+
+    m.timeline.push({
+      t: this.now(),
+      slide: state.currentSlideIndex,
+      title: state.currentSlide.title,
+      audience,
+      reactions: reactionsTotal,
+      botReactions: m.botReactions,
+      up: state.poll.up,
+      down: state.poll.down,
+    });
+  }
+
+  async getMetrics(code: string): Promise<PresentationMetricsReport> {
+    const record = await this.stored(code);
+    let m = this.metricsStore.get(code);
+    if (!m) {
+      m = {
+        startedAt: record.session.createdAt,
+        peakAudience: 0,
+        devices: new Set(),
+        clicks: {},
+        humanReactions: 0,
+        botReactions: 0,
+        pollsCount: 0,
+        timeline: [],
+      };
+      this.metricsStore.set(code, m);
+    }
+
+    const totalReactions = Object.values(record.state.reactions).reduce(
+      (a, b) => a + b,
+      0,
+    );
+
+    return {
+      code,
+      deckTitle: record.deck.title,
+      author: record.deck.author,
+      startedAt: m.startedAt,
+      endedAt: record.state.isPresenting ? null : new Date(this.now()).toISOString(),
+      totalSlides: record.deck.slides.length,
+      peakAudience: m.peakAudience,
+      totalReactions,
+      humanReactions: Math.max(0, totalReactions - m.botReactions),
+      botReactions: m.botReactions,
+      uniqueDevices: m.devices.size,
+      clicks: m.clicks,
+      pollsCount: m.pollsCount,
+      timeline: m.timeline,
+    };
+  }
+
+  async resetMetrics(code: string, token?: string) {
+    await this.authorize(code, token);
+    const archivedAt = new Date(this.now()).toISOString();
+    this.metricsStore.set(code, {
+      startedAt: archivedAt,
+      peakAudience: 0,
+      devices: new Set(),
+      clicks: {},
+      humanReactions: 0,
+      botReactions: 0,
+      pollsCount: 0,
+      timeline: [],
+    });
+    return { ok: true, archivedAt };
   }
 }

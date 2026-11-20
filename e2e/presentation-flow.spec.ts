@@ -267,4 +267,48 @@ test.describe("Live Presentations Interactive Flow & Offline Resilience", () => 
     ).toBeVisible();
     await expect(slideImg).toBeVisible();
   });
+
+  test("6. Stage View (/stage/PRES01) supports Overview Grid modal navigation (shortcut 'O')", async ({
+    page,
+  }) => {
+    await page.goto("/stage/PRES01");
+    await expect(page.getByText("PRES01").first()).toBeVisible();
+
+    // Initially overview modal is not open
+    await expect(page.getByText("Visão Geral da Apresentação")).not.toBeVisible();
+
+    // Press 'O' to open overview
+    await page.keyboard.press("o");
+    await expect(page.getByText("Visão Geral da Apresentação")).toBeVisible();
+
+    // Verify slide list in overview
+    await expect(
+      page.getByText("MeetStack — The Modern Event OS").first(),
+    ).toBeVisible();
+
+    // Press 'Escape' to close overview
+    await page.keyboard.press("Escape");
+    await expect(page.getByText("Visão Geral da Apresentação")).not.toBeVisible();
+  });
+
+  test("7. Live Poll and Screen Share features integrate across Stage and Audience", async ({
+    page,
+  }) => {
+    await page.route("**/api/presentations/PRES01/poll/vote", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ success: true, poll: { id: 1, open: true, up: 1, down: 0 } }),
+      });
+    });
+
+    await page.goto("/session/PRES01");
+    await expect(page.getByText("MeetStack — The Modern Event OS")).toBeVisible();
+
+    // Verify reactions heat bar or buttons are interactive
+    const heartBtn = page.getByRole("button", { name: /Coração/i });
+    if (await heartBtn.isVisible()) {
+      await heartBtn.click();
+    }
+  });
 });

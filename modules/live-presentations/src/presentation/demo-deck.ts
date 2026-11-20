@@ -23,6 +23,9 @@ export const DEMO_PRESENTATION_DECK: PresentationDeck = {
       id: "slide-0-qr",
       order: 0,
       title: "Participe da Sessão ao Vivo",
+      kind: "title",
+      block: "Abertura",
+      minute: "0:00",
       content: `# Conecte seu Smartphone Agora
 ### Aponte a câmera para o QR Code e participe da apresentação
 - **Interação em Tempo Real:** Envie reações, palmas e feedback ao vivo
@@ -54,6 +57,9 @@ export const DEMO_PRESENTATION_DECK: PresentationDeck = {
       id: "slide-1",
       order: 1,
       title: "MeetStack — The Modern Event OS",
+      kind: "statement",
+      block: "Introdução",
+      minute: "1:30",
       content: `### A Caixa de Ferramentas Definitiva para Eventos & Tech Meetups
 
 - **Arquitetura Modular:** Ferramentas plugáveis e desacopladas
@@ -82,6 +88,9 @@ export const DEMO_PRESENTATION_DECK: PresentationDeck = {
       id: "slide-2",
       order: 2,
       title: "O Desafio: Fragmentação no Palco",
+      kind: "content",
+      block: "Problema",
+      minute: "3:30",
       content: `### O Problema que Todo Organizador Enfrenta:
 1. **Soluções Desconexas:** Sorteios em uma aba, slides em outra, formulários dispersos
 2. **Quedas de Conexão:** O Wi-Fi do local oscila e a apresentação congela
@@ -112,6 +121,9 @@ export const DEMO_PRESENTATION_DECK: PresentationDeck = {
       id: "slide-3",
       order: 3,
       title: "Arquitetura Modular & Monorepo",
+      kind: "content",
+      block: "Arquitetura",
+      minute: "6:00",
       content: `\`\`\`typescript
 // Contrato Limpo & Desacoplado no Monorepo
 interface EventToolManifest {
@@ -145,6 +157,9 @@ interface EventToolManifest {
       id: "slide-4",
       order: 4,
       title: "Interatividade & Telão Inteligente",
+      kind: "content",
+      block: "Ao Vivo",
+      minute: "9:00",
       content: `### Dinâmica ao Vivo para a Plateia:
 - **QR Code Instantâneo:** Entrada sem cadastro nem atrito
 - **Reações em Tempo Real:** Emojis flutuantes projetados no telão
@@ -176,6 +191,9 @@ interface EventToolManifest {
       id: "slide-5",
       order: 5,
       title: "Resiliência Offline & O Futuro",
+      kind: "final",
+      block: "Conclusão",
+      minute: "12:00",
       content: `> "A tecnologia de um evento deve ser invisível: se a internet cair, a palestra continua sem interrupções."
 
 ### Próximos Passos do MeetStack:

@@ -138,5 +138,108 @@ export function registerPresentationRoutes(
         return { reactions: state.reactions };
       },
     );
+
+    // --- Talk in Loop Parity: Poll Endpoints ---
+    routes.post(
+      "/api/presentations/:code/poll/toggle",
+      async (request, reply) => {
+        const code = codeOf(request);
+        await service.authorize(code, bearer(request));
+        if (!(await quota(request, reply, `poll-toggle:${code}`, 60))) return;
+        const state = await service.togglePoll(
+          code,
+          request.body,
+          bearer(request),
+        );
+        realtime.publish(code, state, "poll");
+        return { poll: state.poll };
+      },
+    );
+
+    routes.post("/api/presentations/:code/poll/vote", async (request, reply) => {
+      const code = codeOf(request);
+      if (!(await quota(request, reply, `poll-vote:${code}`, 120))) return;
+      const state = await service.votePoll(code, request.body);
+      realtime.publish(code, state, "poll");
+      return { poll: state.poll };
+    });
+
+    // --- Talk in Loop Parity: Screen Share & Slide Mirroring ---
+    routes.post("/api/presentations/:code/share", async (request, reply) => {
+      const code = codeOf(request);
+      await service.authorize(code, bearer(request));
+      if (!(await quota(request, reply, `share:${code}`, 60))) return;
+      const state = await service.toggleShare(
+        code,
+        request.body,
+        bearer(request),
+      );
+      realtime.publish(code, state, "share");
+      return { share: state.share };
+    });
+
+    routes.post("/api/presentations/:code/shot", async (request, reply) => {
+      const code = codeOf(request);
+      await service.authorize(code, bearer(request));
+      if (!(await quota(request, reply, `shot:${code}`, 120))) return;
+      const state = await service.saveShot(
+        code,
+        request.body,
+        bearer(request),
+      );
+      realtime.publish(code, state, "share");
+      return { share: state.share };
+    });
+
+    routes.get("/api/presentations/:code/tela.jpg", async (request, reply) => {
+      const code = codeOf(request);
+      const shot = service.getShot(code);
+      if (!shot) {
+        return reply.code(404).send({ message: "Foto do slide não encontrada" });
+      }
+      return reply
+        .header("Content-Type", "image/jpeg")
+        .header("Cache-Control", "public, max-age=3600")
+        .send(shot);
+    });
+
+    // --- Talk in Loop Parity: Icebreaker Bot ---
+    routes.post("/api/presentations/:code/bot", async (request, reply) => {
+      const code = codeOf(request);
+      await service.authorize(code, bearer(request));
+      if (!(await quota(request, reply, `bot:${code}`, 60))) return;
+      const state = await service.toggleBot(
+        code,
+        request.body,
+        bearer(request),
+      );
+      realtime.publish(code, state, "bot");
+      return { bot: state.bot };
+    });
+
+    // --- Talk in Loop Parity: Metrics & Reporting ---
+    routes.get("/api/presentations/:code/metrics", async (request) => {
+      const code = codeOf(request);
+      return service.getMetrics(code);
+    });
+
+    routes.get("/api/presentations/:code/metrics.json", async (request, reply) => {
+      const code = codeOf(request);
+      const metrics = await service.getMetrics(code);
+      reply
+        .header("Content-Type", "application/json")
+        .header(
+          "Content-Disposition",
+          `attachment; filename="metricas-${code}-${new Date().toISOString().slice(0, 10)}.json"`,
+        )
+        .send(metrics);
+    });
+
+    routes.post("/api/presentations/:code/metrics/reset", async (request, reply) => {
+      const code = codeOf(request);
+      await service.authorize(code, bearer(request));
+      if (!(await quota(request, reply, `metrics-reset:${code}`, 10))) return;
+      return reply.send(await service.resetMetrics(code, bearer(request)));
+    });
   });
 }

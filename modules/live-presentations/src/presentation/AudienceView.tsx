@@ -55,11 +55,35 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
   const [isConnected, setIsConnected] = useState(true);
   const [flyingReactions, setFlyingReactions] = useState<FlyingReaction[]>([]);
   const [pointer, setPointer] = useState<Pointer | null>(null);
+  const [poll, setPoll] = useState<{
+    id: number;
+    open: boolean;
+    up: number;
+    down: number;
+  }>({ id: 0, open: false, up: 0, down: 0 });
+  const [share, setShare] = useState<{ on: boolean; v: number }>({
+    on: false,
+    v: 0,
+  });
+  const [userVote, setUserVote] = useState<"up" | "down" | null>(null);
+  const [showSlideMirror, setShowSlideMirror] = useState(false);
+
+  const [cid] = useState<string>(() => {
+    if (typeof window === "undefined") return "anon";
+    let stored = localStorage.getItem("meetstack_audience_cid");
+    if (!stored) {
+      stored = "aud_" + Math.random().toString(36).slice(2, 12);
+      localStorage.setItem("meetstack_audience_cid", stored);
+    }
+    return stored;
+  });
+
   const pointerOffTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
   const reactionSeq = useRef(0);
   const lastReactionTime = useRef(0);
+  const socketRef = useRef<any>(null);
 
   const handlePointerEvent = useCallback((pData: PresentationPointerData) => {
     clearTimeout(pointerOffTimer.current);
@@ -169,6 +193,12 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
             prev ? { ...prev, isBlackout: data.isBlackout } : null,
           );
         },
+        onPollUpdated: (data) => {
+          if (data.poll) setPoll(data.poll);
+        },
+        onShareUpdated: (data) => {
+          if (data.share) setShare(data.share);
+        },
         onLinksUpdated: (data) => {
           setLinks(data.activeLinks);
         },
@@ -178,15 +208,40 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
         onState: (state) => {
           setSession(state);
           if (state.activeLinks) setLinks(state.activeLinks);
+          if (state.poll) setPoll(state.poll);
+          if (state.share) setShare(state.share);
         },
       },
     );
+
+    socketRef.current = disconnect;
 
     return () => {
       isMounted = false;
       disconnect();
     };
   }, [sessionCode, handlePointerEvent]);
+
+  const handleVote = useCallback(
+    async (choice: "up" | "down") => {
+      buzz(12);
+      setUserVote(choice);
+      try {
+        localStorage.setItem(`meetstack_poll_vote_${poll.id}`, choice);
+      } catch {
+        /* ignore */
+      }
+      if (socketRef.current?.sendPollVote) {
+        socketRef.current.sendPollVote(choice, cid);
+      }
+      try {
+        await presentationApi.votePoll(sessionCode, choice, cid);
+      } catch {
+        /* ignore */
+      }
+    },
+    [sessionCode, poll.id, cid],
+  );
 
   const handleSendReaction = useCallback(
     async (emoji: "🔥" | "👏" | "❤️" | "💡" | "🚀" | "🎉") => {
@@ -347,6 +402,22 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
 
       {/* Main Content Area */}
       <main className="flex-1 p-4 max-w-xl mx-auto w-full space-y-4">
+        {/* Screen Share Callout if Presenter is broadcasting slide */}
+        {share.on && (
+          <div className="p-3 rounded-xl bg-[#1D2420] border border-blue-500/40 flex items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2 text-[#F1F3EE]">
+              <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
+              <span>Transmissão em alta resolução disponível</span>
+            </div>
+            <button
+              onClick={() => setShowSlideMirror(true)}
+              className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs"
+            >
+              Ver Slide HD
+            </button>
+          </div>
+        )}
+
         {/* 16:9 Live Stage Screen - Mirror of the Projector Screen (talkinloop style) */}
         <div className="w-full aspect-video rounded-2xl bg-[#1D2420] border border-[#334139] relative overflow-hidden p-5 flex flex-col justify-between shadow-2xl transition-all select-none">
           {/* Blackout State on Stage Screen */}
@@ -451,6 +522,68 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
           </div>
         </div>
 
+        {/* Live Binary Poll Card (talkinloop enquetes parity) */}
+        {poll.open && (
+          <div className="p-4 rounded-2xl bg-[#1D2420] border border-[#334139] shadow-md space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-mono uppercase tracking-wider text-[#A8C5AE] font-bold flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                Enquete ao Vivo
+              </span>
+              <span className="text-xs text-[#A1AAA2] font-mono">
+                {poll.up + poll.down}{" "}
+                {poll.up + poll.down === 1 ? "voto" : "votos"}
+              </span>
+            </div>
+
+            <p className="text-sm font-semibold text-[#F1F3EE]">
+              Você concorda com o que está sendo apresentado?
+            </p>
+
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <button
+                onClick={() => handleVote("up")}
+                className={`py-3 px-4 rounded-xl border text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-95 ${
+                  userVote === "up"
+                    ? "bg-emerald-500/25 border-emerald-500 text-emerald-300 shadow-md ring-1 ring-emerald-500/50"
+                    : "bg-[#161B18] hover:bg-[#28312B] border-[#334139] text-[#F1F3EE]"
+                }`}
+              >
+                <span className="text-xl">👍</span>
+                <span>Sim ({poll.up})</span>
+              </button>
+
+              <button
+                onClick={() => handleVote("down")}
+                className={`py-3 px-4 rounded-xl border text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-95 ${
+                  userVote === "down"
+                    ? "bg-red-500/25 border-red-500 text-red-300 shadow-md ring-1 ring-red-500/50"
+                    : "bg-[#161B18] hover:bg-[#28312B] border-[#334139] text-[#F1F3EE]"
+                }`}
+              >
+                <span className="text-xl">👎</span>
+                <span>Não ({poll.down})</span>
+              </button>
+            </div>
+
+            {/* Live Progress Bar */}
+            <div className="pt-1">
+              <div className="h-2.5 w-full bg-[#111513] rounded-full overflow-hidden border border-[#334139]">
+                <div
+                  className="h-full bg-emerald-400 transition-all duration-300"
+                  style={{
+                    width: `${
+                      poll.up + poll.down
+                        ? Math.round((poll.up / (poll.up + poll.down)) * 100)
+                        : 50
+                    }%`,
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Slide Content Full Markdown Card */}
         {currentSlide?.content && !session?.isBlackout && (
           <div className="p-4 rounded-2xl bg-[#1D2420] border border-[#334139] shadow-sm">
@@ -501,6 +634,33 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
           ))}
         </div>
       </footer>
+
+      {/* High-Resolution Slide Screenshot Viewer Modal (talkinloop /tela.jpg parity) */}
+      {showSlideMirror && (
+        <div className="fixed inset-0 z-50 bg-black/95 flex flex-col p-4 justify-between select-none">
+          <div className="flex justify-between items-center text-white pb-2 border-b border-zinc-800">
+            <span className="text-xs font-mono text-[#A8C5AE] font-bold">
+              Slide Espelhado em Alta Resolução
+            </span>
+            <button
+              onClick={() => setShowSlideMirror(false)}
+              className="px-3 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white"
+            >
+              Fechar ✕
+            </button>
+          </div>
+          <div className="flex-1 flex items-center justify-center overflow-auto p-2">
+            <img
+              src={`/api/presentations/${sessionCode}/tela.jpg?v=${share.v || Date.now()}`}
+              alt="Slide ao Vivo"
+              className="max-w-full max-h-full object-contain rounded-xl shadow-2xl"
+            />
+          </div>
+          <p className="text-[11px] text-center text-zinc-400 pt-2 font-mono">
+            Transmissão ao vivo do slide pelo orador
+          </p>
+        </div>
+      )}
 
       <style>{`
         @keyframes pointerPing {

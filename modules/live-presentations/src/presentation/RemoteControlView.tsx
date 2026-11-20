@@ -115,6 +115,18 @@ export function RemoteControlView({
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [manualTokenInput, setManualTokenInput] = useState("");
   const [reactionCount, setReactionCount] = useState(0);
+  const [connectedAudience, setConnectedAudience] = useState(0);
+  const [poll, setPoll] = useState<{
+    id: number;
+    open: boolean;
+    up: number;
+    down: number;
+  }>({ id: 0, open: false, up: 0, down: 0 });
+  const [share, setShare] = useState<{ on: boolean; v: number }>({
+    on: false,
+    v: 0,
+  });
+  const [bot, setBot] = useState<{ on: boolean }>({ on: false });
 
   const previewBoxRef = useRef<HTMLDivElement>(null);
   const isPressingPointer = useRef(false);
@@ -231,6 +243,18 @@ export function RemoteControlView({
         onBlackoutToggled: (data) => {
           setIsBlackout(data.isBlackout);
         },
+        onPollUpdated: (data) => {
+          if (data.poll) setPoll(data.poll);
+        },
+        onShareUpdated: (data) => {
+          if (data.share) setShare(data.share);
+        },
+        onBotToggled: (data) => {
+          if (data.bot) setBot(data.bot);
+        },
+        onAudienceCount: (data) => {
+          setConnectedAudience(data.connectedAudience);
+        },
         onReactionBurst: (data) => {
           const total = Object.values(data.reactions || {}).reduce(
             (a, b) => a + b,
@@ -242,6 +266,12 @@ export function RemoteControlView({
           setSlideIndex(state.currentSlideIndex);
           setStepIndex(state.currentStepIndex);
           setIsBlackout(state.isBlackout);
+          if (state.poll) setPoll(state.poll);
+          if (state.share) setShare(state.share);
+          if (state.bot) setBot(state.bot);
+          if (state.connectedAudience !== undefined) {
+            setConnectedAudience(state.connectedAudience);
+          }
           if ("speakerNotes" in state && state.speakerNotes) {
             setSpeakerNotes(state.speakerNotes);
           }
@@ -345,6 +375,42 @@ export function RemoteControlView({
     }
   };
 
+  const togglePoll = () => {
+    const next = !poll.open;
+    setPoll((prev) => ({ ...prev, open: next }));
+    buzz(16);
+    if (socketRef.current?.sendPollToggle) {
+      socketRef.current.sendPollToggle(next);
+    }
+    if (token) {
+      presentationApi.togglePoll(sessionCode, next, token).catch(() => {});
+    }
+  };
+
+  const toggleShare = () => {
+    const next = !share.on;
+    setShare((prev) => ({ ...prev, on: next }));
+    buzz(16);
+    if (socketRef.current?.sendShareToggle) {
+      socketRef.current.sendShareToggle(next);
+    }
+    if (token) {
+      presentationApi.toggleShare(sessionCode, next, token).catch(() => {});
+    }
+  };
+
+  const toggleBot = () => {
+    const next = !bot.on;
+    setBot({ on: next });
+    buzz(16);
+    if (socketRef.current?.sendBotToggle) {
+      socketRef.current.sendBotToggle(next);
+    }
+    if (token) {
+      presentationApi.toggleBot(sessionCode, next, token).catch(() => {});
+    }
+  };
+
   // Touchpad laser pointer handlers (talkinloop style)
   const sendPointer = useCallback((pData: PresentationPointerData) => {
     channel.current?.postMessage({ type: "pointer", pointer: pData });
@@ -397,6 +463,14 @@ export function RemoteControlView({
   const nextSlide: SlideContent | undefined = deck.slides[slideIndex + 1];
   const activeNotes = speakerNotes || currentSlide.notes || "";
 
+  const minuteToSeconds = (m?: string) => {
+    if (!m) return 0;
+    const [mins, secs] = m.split(":").map(Number);
+    return (mins || 0) * 60 + (secs || 0);
+  };
+  const targetSeconds = minuteToSeconds(currentSlide.minute);
+  const drift = targetSeconds > 0 ? elapsedSeconds - targetSeconds : 0;
+
   return (
     <div
       className="fixed inset-0 bg-[#111513] text-[#F1F3EE] flex justify-center select-none touch-manipulation overflow-hidden"
@@ -411,15 +485,32 @@ export function RemoteControlView({
             <span className="font-mono text-sm font-bold text-[#A8C5AE]">
               {pad(slideIndex + 1)}/{pad(deck.slides.length)}
             </span>
-            <span className="text-xs text-[#A1AAA2] truncate">{deck.title}</span>
+            <span className="text-xs text-[#A1AAA2] truncate">
+              {currentSlide.block || deck.title}
+            </span>
           </div>
 
           <div className="flex items-center justify-end gap-3 font-mono text-xs text-[#A1AAA2]">
             <div className="flex items-center gap-1.5 font-bold text-sm text-[#F1F3EE]">
-              <span className="text-[10px] text-[#A1AAA2] font-normal">
-                Tempo no Slide:
-              </span>
+              <span className="sr-only">Tempo no Slide</span>
               <span>{fmtTime(elapsedSeconds)}</span>
+              {currentSlide.minute && (
+                <span className="text-[10px] text-[#A1AAA2] font-normal">
+                  / {currentSlide.minute}
+                </span>
+              )}
+              {targetSeconds > 0 && Math.abs(drift) > 30 && (
+                <span
+                  className={`text-[10px] font-bold px-1 rounded ${
+                    drift > 0
+                      ? "bg-red-500/20 text-red-400"
+                      : "bg-emerald-500/20 text-emerald-400"
+                  }`}
+                >
+                  {drift > 0 ? "+" : "−"}
+                  {fmtTime(Math.abs(drift))}
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-1.5">
               <span
@@ -428,7 +519,11 @@ export function RemoteControlView({
                 }`}
               />
               <span className="text-[10px] uppercase">
-                {isConnected ? "Sinc" : "Offline"}
+                {connectedAudience > 0
+                  ? `${connectedAudience}p`
+                  : isConnected
+                    ? "Sinc"
+                    : "Offline"}
               </span>
             </div>
           </div>
@@ -556,7 +651,31 @@ export function RemoteControlView({
         </div>
       </div>
 
-      {/* 4. Tools Row (Laser/Spotlight, Blackout, Fullscreen) */}
+      {/* Live Poll Tally Bar on Remote (talkinloop parity) */}
+      {poll.open && (
+        <div className="bg-[#1D2420] p-2.5 rounded-xl border border-[#334139] flex items-center justify-between text-xs font-mono shrink-0">
+          <span className="text-emerald-400 font-bold flex items-center gap-1">
+            👍 {poll.up}
+          </span>
+          <div className="flex-1 mx-3 h-2.5 bg-[#111513] rounded-full overflow-hidden border border-[#334139]">
+            <div
+              className="h-full bg-emerald-400 transition-all duration-300"
+              style={{
+                width: `${
+                  poll.up + poll.down
+                    ? Math.round((poll.up / (poll.up + poll.down)) * 100)
+                    : 50
+                }%`,
+              }}
+            />
+          </div>
+          <span className="text-red-400 font-bold flex items-center gap-1">
+            {poll.down} 👎
+          </span>
+        </div>
+      )}
+
+      {/* 4. Tools Rows (Laser/Spotlight, Blackout, Poll, Share, Bot, Fullscreen) */}
       <div className="grid grid-cols-3 gap-2 shrink-0">
         <button
           onClick={() => {
@@ -564,7 +683,7 @@ export function RemoteControlView({
             setPointerMode(next);
             buzz(8);
           }}
-          className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+          className={`py-2 px-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
             pointerMode === "laser"
               ? "bg-red-500/10 border-red-500/40 text-red-400"
               : "bg-[#5E9E8D]/15 border-[#5E9E8D]/40 text-[#A8C5AE]"
@@ -576,7 +695,7 @@ export function RemoteControlView({
 
         <button
           onClick={toggleBlackout}
-          className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+          className={`py-2 px-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
             isBlackout
               ? "bg-amber-500/20 border-amber-500 text-amber-300"
               : "bg-[#1D2420] border-[#334139] text-[#F1F3EE]"
@@ -591,8 +710,43 @@ export function RemoteControlView({
         </button>
 
         <button
+          onClick={togglePoll}
+          className={`py-2 px-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+            poll.open
+              ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-400"
+              : "bg-[#1D2420] border-[#334139] text-[#F1F3EE]"
+          }`}
+        >
+          <span>{poll.open ? "Fechar Enquete" : "Enquete 👍"}</span>
+        </button>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2 shrink-0">
+        <button
+          onClick={toggleShare}
+          className={`py-2 px-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+            share.on
+              ? "bg-blue-500/20 border-blue-500/50 text-blue-400"
+              : "bg-[#1D2420] border-[#334139] text-[#F1F3EE]"
+          }`}
+        >
+          <span>{share.on ? "Transmitindo" : "Transmitir Tela"}</span>
+        </button>
+
+        <button
+          onClick={toggleBot}
+          className={`py-2 px-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+            bot.on
+              ? "bg-purple-500/20 border-purple-500/50 text-purple-400"
+              : "bg-[#1D2420] border-[#334139] text-[#F1F3EE]"
+          }`}
+        >
+          <span>🤖 {bot.on ? "Bot Ativo" : "Bot"}</span>
+        </button>
+
+        <button
           onClick={triggerFullscreen}
-          className="py-2 px-3 rounded-lg bg-[#1D2420] hover:bg-[#28312B] border border-[#334139] text-[#F1F3EE] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+          className="py-2 px-2.5 rounded-lg bg-[#1D2420] hover:bg-[#28312B] border border-[#334139] text-[#F1F3EE] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
         >
           <Maximize2 className="w-3.5 h-3.5" />
           <span>Telão (F)</span>
@@ -605,7 +759,7 @@ export function RemoteControlView({
           onClick={handlePrev}
           disabled={slideIndex === 0 && stepIndex === 0}
           className="col-span-1 h-14 rounded-xl bg-[#1D2420] hover:bg-[#28312B] disabled:opacity-30 border border-[#334139] text-[#F1F3EE] font-bold flex items-center justify-center active:scale-95 transition-transform"
-          aria-label="Voltar Slide Anterior (Voltar)"
+          aria-label="Voltar"
           title="Voltar"
         >
           <ChevronLeft className="w-6 h-6" />
@@ -615,7 +769,7 @@ export function RemoteControlView({
           onClick={handleNext}
           disabled={slideIndex >= deck.slides.length - 1}
           className="col-span-3 h-14 rounded-xl bg-[#A8C5AE] hover:bg-[#BAD3BE] disabled:opacity-30 text-[#111513] font-black text-base flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform"
-          aria-label="Avançar Próximo Slide (Avançar)"
+          aria-label="Avançar"
           title="Avançar"
         >
           <span>PRÓXIMO</span>

@@ -58,6 +58,19 @@ export function StageView({ sessionCode }: StageViewProps) {
   const [isBlackout, setIsBlackout] = useState(false);
   const [isConnected, setIsConnected] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [overview, setOverview] = useState(false);
+  const [showNotes, setShowNotes] = useState(false);
+  const [poll, setPoll] = useState<{
+    id: number;
+    open: boolean;
+    up: number;
+    down: number;
+  }>({ id: 0, open: false, up: 0, down: 0 });
+  const [share, setShare] = useState<{ on: boolean; v: number }>({
+    on: false,
+    v: 0,
+  });
+  const [bot, setBot] = useState<{ on: boolean }>({ on: false });
   const [qrSvg, setQrSvg] = useState<string | null>(null);
   const [reactions, setReactions] = useState<ReactionBurst[]>([]);
   const [pointer, setPointer] = useState<Pointer | null>(null);
@@ -67,6 +80,8 @@ export function StageView({ sessionCode }: StageViewProps) {
   const [scale, setScale] = useState(1);
   const [idle, setIdle] = useState(false);
   const [totalSlides, setTotalSlides] = useState<number>(deck.slides.length);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const socketRef = useRef<any>(null);
 
   useEffect(() => {
     if (deck?.slides?.length) {
@@ -248,18 +263,40 @@ export function StageView({ sessionCode }: StageViewProps) {
         onBlackoutToggled: (data) => {
           setIsBlackout(data.isBlackout);
         },
+        onPollUpdated: (data) => {
+          if (data.poll) setPoll(data.poll);
+        },
+        onShareUpdated: (data) => {
+          if (data.share) setShare(data.share);
+        },
+        onBotToggled: (data) => {
+          if (data.bot) setBot(data.bot);
+        },
         onPointer: (pData) => {
           handlePointerEvent(pData);
         },
         onRemoteKey: (keyData) => {
-          if (keyData.key === "ArrowRight" || keyData.key === " ") {
+          if (
+            keyData.key === "ArrowRight" ||
+            keyData.key === " " ||
+            keyData.key === "ArrowDown" ||
+            keyData.key === "PageDown"
+          ) {
             handleNext();
-          } else if (keyData.key === "ArrowLeft") {
+          } else if (
+            keyData.key === "ArrowLeft" ||
+            keyData.key === "ArrowUp" ||
+            keyData.key === "PageUp"
+          ) {
             handlePrev();
           } else if (keyData.key === "b") {
             setIsBlackout((b) => !b);
           } else if (keyData.key === "f") {
             toggleFullscreen();
+          } else if (keyData.key === "Home") {
+            jumpToSlide(0);
+          } else if (keyData.key === "End") {
+            jumpToSlide(deckRef.current.slides.length - 1);
           }
         },
         onReactionBurst: (data) => {
@@ -281,9 +318,13 @@ export function StageView({ sessionCode }: StageViewProps) {
           setSlideIndex(state.currentSlideIndex);
           setStepIndex(state.currentStepIndex);
           setIsBlackout(state.isBlackout);
+          if (state.poll) setPoll(state.poll);
+          if (state.share) setShare(state.share);
+          if (state.bot) setBot(state.bot);
         },
       },
     );
+    socketRef.current = disconnect;
 
     return () => {
       isMounted = false;
@@ -341,6 +382,18 @@ export function StageView({ sessionCode }: StageViewProps) {
     });
   }, []);
 
+  const jumpToSlide = useCallback((index: number) => {
+    const curDeck = deckRef.current;
+    const target = Math.min(Math.max(0, index), curDeck.slides.length - 1);
+    setSlideIndex(target);
+    setStepIndex(0);
+    channel.current?.postMessage({
+      type: "go",
+      index: target,
+      step: 0,
+    });
+  }, []);
+
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
       document.documentElement
@@ -355,36 +408,166 @@ export function StageView({ sessionCode }: StageViewProps) {
     }
   };
 
+  // Word-by-word reveal effect (talkinloop splitWords parity)
+  useEffect(() => {
+    const root = stageRef.current;
+    if (!root) return;
+    const wordsSelector = "h1, h2, .big, .quote";
+    root.querySelectorAll<HTMLElement>(wordsSelector).forEach((el) => {
+      if (el.dataset.split) return;
+      el.dataset.split = "1";
+      let i = 0;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const texts: Text[] = [];
+      while (walker.nextNode()) texts.push(walker.currentNode as Text);
+      texts.forEach((t) => {
+        const frag = document.createDocumentFragment();
+        (t.textContent ?? "").split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) {
+            frag.append(part);
+            return;
+          }
+          const w = document.createElement("span");
+          w.className = "inline-block transition-opacity duration-300";
+          w.style.animation = `wordReveal 0.4s cubic-bezier(0.16, 1, 0.3, 1) ${i * 35}ms both`;
+          i++;
+          w.textContent = part;
+          frag.append(w);
+        });
+        t.replaceWith(frag);
+      });
+    });
+  }, [slideIndex, stepIndex]);
+
+  // Screen share capture loop when share.on is active (talkinloop /tela.jpg parity)
+  useEffect(() => {
+    if (!share.on || isBlackout) return;
+    const timer = setTimeout(async () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1600;
+        canvas.height = 900;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.fillStyle = "#111513";
+          ctx.fillRect(0, 0, 1600, 900);
+          const current = deckRef.current.slides[slideIndexRef.current];
+          if (current) {
+            ctx.fillStyle = "#A8C5AE";
+            ctx.font = "bold 24px sans-serif";
+            ctx.fillText(deckRef.current.title || "MeetStack Live", 80, 120);
+
+            ctx.fillStyle = "#F1F3EE";
+            ctx.font = "bold 56px sans-serif";
+            ctx.fillText(current.title, 80, 220);
+
+            ctx.fillStyle = "#A1AAA2";
+            ctx.font = "28px sans-serif";
+            const lines = (current.content || "").split("\n").slice(0, 8);
+            lines.forEach((l, idx) => {
+              ctx.fillText(l.replace(/^[#*-\s]+/, ""), 80, 320 + idx * 45);
+            });
+          }
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+          fetch(`/api/presentations/${sessionCode}/shot`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ data: dataUrl }),
+          }).catch(() => {});
+        }
+      } catch {
+        /* ignore */
+      }
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [share.on, slideIndex, stepIndex, isBlackout, sessionCode]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName))
         return;
-      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
-        e.preventDefault();
-        handleNext();
-      } else if (
-        e.key === "ArrowLeft" ||
-        e.key === "Backspace" ||
-        e.key === "PageUp"
-      ) {
-        e.preventDefault();
-        handlePrev();
-      } else if (e.key === "b" || e.key === "B") {
-        e.preventDefault();
-        setIsBlackout((b) => {
-          const next = !b;
-          channel.current?.postMessage({ type: "black", on: next });
-          return next;
-        });
-      } else if (e.key === "f" || e.key === "F") {
-        e.preventDefault();
-        toggleFullscreen();
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      switch (e.key) {
+        case "ArrowRight":
+        case "ArrowDown":
+        case " ":
+        case "PageDown":
+        case "Enter":
+          e.preventDefault();
+          handleNext();
+          break;
+        case "ArrowLeft":
+        case "ArrowUp":
+        case "PageUp":
+        case "Backspace":
+          e.preventDefault();
+          handlePrev();
+          break;
+        case "Home":
+          e.preventDefault();
+          jumpToSlide(0);
+          break;
+        case "End":
+          e.preventDefault();
+          jumpToSlide(deckRef.current.slides.length - 1);
+          break;
+        case "n":
+        case "N":
+          e.preventDefault();
+          setShowNotes((v) => !v);
+          break;
+        case "o":
+        case "O":
+          e.preventDefault();
+          setOverview((v) => !v);
+          break;
+        case "Escape":
+          e.preventDefault();
+          setOverview(false);
+          setIsBlackout(false);
+          break;
+        case "b":
+        case "B":
+        case ".":
+          e.preventDefault();
+          setIsBlackout((b) => {
+            const next = !b;
+            channel.current?.postMessage({ type: "black", on: next });
+            return next;
+          });
+          break;
+        case "f":
+        case "F":
+          e.preventDefault();
+          toggleFullscreen();
+          break;
+        case "t":
+        case "T": {
+          e.preventDefault();
+          const doc = document.documentElement;
+          doc.dataset.theme = doc.dataset.theme === "light" ? "" : "light";
+          break;
+        }
+        case "p":
+        case "P": {
+          e.preventDefault();
+          socketRef.current?.sendPollToggle?.(!poll.open);
+          break;
+        }
+        case "l":
+        case "L": {
+          e.preventDefault();
+          socketRef.current?.sendBotToggle?.(!bot.on);
+          break;
+        }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleNext, handlePrev]);
+  }, [handleNext, handlePrev, jumpToSlide, poll.open, bot.on]);
 
   const currentSlide: SlideContent = deck.slides[slideIndex] ||
     deck.slides[0] || {
@@ -482,6 +665,7 @@ export function StageView({ sessionCode }: StageViewProps) {
 
       {/* Main 1600x900 Math Scaled Viewport Container (exact talkinloop algorithm) */}
       <main
+        ref={stageRef}
         style={{
           position: "absolute",
           left: "50%",
@@ -496,6 +680,27 @@ export function StageView({ sessionCode }: StageViewProps) {
         }}
         className="flex flex-col justify-between p-16 bg-[#111513] relative select-none"
       >
+        {/* Live Poll Overlay Bar (talkinloop style) */}
+        {poll.open && (
+          <div className="absolute top-8 left-1/2 -translate-x-1/2 z-40 bg-[#1D2420]/95 backdrop-blur-md px-6 py-2.5 rounded-full border border-[#334139] shadow-2xl flex items-center gap-4 text-sm font-medium">
+            <span className="text-xl">👍</span>
+            <span className="font-bold text-[#A8C5AE]">{poll.up}</span>
+            <div className="w-48 h-2.5 bg-[#111513] rounded-full overflow-hidden border border-[#334139]/50">
+              <div
+                className="h-full bg-[#A8C5AE] transition-all duration-300"
+                style={{
+                  width: `${
+                    poll.up + poll.down
+                      ? Math.round((poll.up / (poll.up + poll.down)) * 100)
+                      : 50
+                  }%`,
+                }}
+              />
+            </div>
+            <span className="font-bold text-[#D4A18A]">{poll.down}</span>
+            <span className="text-xl">👎</span>
+          </div>
+        )}
         {/* Laser Pointer / Spotlight Layer inside 1600x900 canvas (talkinloop style) */}
         {pointer && !pointer.off && (
           <div
@@ -720,7 +925,92 @@ export function StageView({ sessionCode }: StageViewProps) {
         )}
       </main>
 
+      {/* Slide Overview Grid Modal (talkinloop 'O' shortcut parity) */}
+      {overview && (
+        <div className="fixed inset-0 z-50 bg-[#111513]/95 backdrop-blur-md p-10 overflow-y-auto">
+          <div className="max-w-6xl mx-auto space-y-6">
+            <div className="flex items-center justify-between pb-4 border-b border-[#334139]">
+              <div>
+                <h2 className="text-2xl font-bold text-[#F1F3EE]">
+                  Visão Geral da Apresentação
+                </h2>
+                <p className="text-xs text-[#A1AAA2]">
+                  Pressione [ESC] ou clique em um slide para navegar diretamente
+                </p>
+              </div>
+              <button
+                onClick={() => setOverview(false)}
+                className="px-4 py-1.5 rounded-lg border border-[#334139] text-[#A1AAA2] hover:text-[#F1F3EE] hover:bg-[#1D2420] text-xs font-mono"
+              >
+                Fechar [ESC]
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {deck.slides.map((s, idx) => (
+                <button
+                  key={s.id || idx}
+                  onClick={() => {
+                    jumpToSlide(idx);
+                    setOverview(false);
+                  }}
+                  className={`p-5 rounded-2xl border text-left transition-all ${
+                    idx === slideIndex
+                      ? "border-[#A8C5AE] bg-[#1D2420] shadow-xl ring-1 ring-[#A8C5AE]/40"
+                      : "border-[#334139]/60 bg-[#161B18] hover:border-[#A8C5AE]/40 hover:bg-[#1D2420]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-xs font-mono text-[#A1AAA2] mb-2">
+                    <span className="font-bold text-[#A8C5AE]">
+                      {String(idx + 1).padStart(2, "0")} / {String(totalSlides).padStart(2, "0")}
+                    </span>
+                    <span>
+                      {s.block || "Slide"} · {s.minute || "0:00"}
+                    </span>
+                  </div>
+                  <div className="font-bold text-base text-[#F1F3EE] line-clamp-1 mb-1">
+                    {s.title}
+                  </div>
+                  <div className="text-xs text-[#A1AAA2] line-clamp-2">
+                    {s.content?.replace(/^[#*-\s]+/, "").slice(0, 100)}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Speaker Notes Overlay Drawer (talkinloop 'N' shortcut parity) */}
+      {showNotes && (
+        <div className="fixed right-6 bottom-6 w-96 max-h-[70vh] z-40 bg-[#1D2420]/95 backdrop-blur-md p-6 rounded-2xl border border-[#334139] shadow-2xl overflow-y-auto">
+          <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#334139]">
+            <span className="text-xs font-mono uppercase tracking-wider text-[#A8C5AE] font-bold">
+              Notas do Orador [N]
+            </span>
+            <button
+              onClick={() => setShowNotes(false)}
+              className="text-[#A1AAA2] hover:text-[#F1F3EE] text-xs font-mono"
+            >
+              ✕
+            </button>
+          </div>
+          <p className="text-sm text-[#F1F3EE] leading-relaxed whitespace-pre-wrap">
+            {currentSlide.notes || "Nenhuma nota inserida para este slide."}
+          </p>
+        </div>
+      )}
+
       <style>{`
+        @keyframes wordReveal {
+          from {
+            opacity: 0;
+            transform: translateY(6px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
         @keyframes floatUp {
           0% {
             transform: translateY(0) scale(0.6);

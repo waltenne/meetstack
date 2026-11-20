@@ -24,6 +24,20 @@ export const SlideContentSchema = z.object({
   content: z.string().default(""),
   notes: z.string().optional(),
   visualType: SlideVisualTypeSchema.default("markdown"),
+  kind: z.enum(["title", "statement", "final", "content"]).optional(),
+  block: z.string().optional(),
+  minute: z.string().optional(),
+  top: z.boolean().optional(),
+  showChrome: z.boolean().optional(),
+  showAudienceQr: z.boolean().optional(),
+  audienceQrSize: z.number().optional(),
+  audienceQrPosition: z
+    .object({
+      x: z.number(),
+      y: z.number(),
+    })
+    .optional(),
+  hasVideo: z.boolean().optional(),
   codeLanguage: z.string().optional(),
   imageUrl: z.string().optional(),
   imageFileId: z.string().uuid().optional(),
@@ -68,6 +82,26 @@ export const PresentationDeckSchema = PresentationDeckCreateSchema.extend({
 });
 export type PresentationDeck = z.infer<typeof PresentationDeckSchema>;
 
+export const PresentationPollSchema = z.object({
+  id: z.number().int().min(0).default(0),
+  open: z.boolean().default(false),
+  up: z.number().int().min(0).default(0),
+  down: z.number().int().min(0).default(0),
+});
+export type PresentationPoll = z.infer<typeof PresentationPollSchema>;
+
+export const PresentationShareSchema = z.object({
+  on: z.boolean().default(false),
+  v: z.number().int().min(0).default(0),
+});
+export type PresentationShare = z.infer<typeof PresentationShareSchema>;
+
+export const PresentationBotSchema = z.object({
+  on: z.boolean().default(false),
+  enabled: z.boolean().default(false),
+});
+export type PresentationBot = z.infer<typeof PresentationBotSchema>;
+
 export const PresentationSessionStateSchema = z.object({
   code: z.string().trim().toUpperCase().pipe(SessionSchema.shape.publicCode),
   version: z.number().int().min(1).default(1),
@@ -95,6 +129,12 @@ export const PresentationSessionStateSchema = z.object({
     .default([]),
   activeLinks: z.array(PresentationLinkSchema).default([]),
   slidesCount: z.number().int().min(1),
+  // Poll, Share & Bot (Talk in loop parity)
+  poll: PresentationPollSchema.default({ id: 0, open: false, up: 0, down: 0 }),
+  share: PresentationShareSchema.default({ on: false, v: 0 }),
+  bot: PresentationBotSchema.default({ on: false, enabled: false }),
+  connectedAudience: z.number().int().min(0).default(0),
+  reactionsHeat: z.number().int().min(0).default(0),
   // Current slide public content
   currentSlide: SlideContentSchema.omit({ notes: true }),
   // Next slide preview title (only for host or public preview)
@@ -152,6 +192,40 @@ export type PresentationTimerInput = z.infer<
   typeof PresentationTimerInputSchema
 >;
 
+export const PresentationPollToggleInputSchema = z.object({
+  open: z.boolean(),
+});
+export type PresentationPollToggleInput = z.infer<
+  typeof PresentationPollToggleInputSchema
+>;
+
+export const PresentationPollVoteInputSchema = z.object({
+  choice: z.enum(["up", "down"]),
+  cid: z.string().optional(),
+});
+export type PresentationPollVoteInput = z.infer<
+  typeof PresentationPollVoteInputSchema
+>;
+
+export const PresentationShareToggleInputSchema = z.object({
+  on: z.boolean(),
+});
+export type PresentationShareToggleInput = z.infer<
+  typeof PresentationShareToggleInputSchema
+>;
+
+export const PresentationShotInputSchema = z.object({
+  data: z.string().min(1).max(4 * 1024 * 1024),
+});
+export type PresentationShotInput = z.infer<typeof PresentationShotInputSchema>;
+
+export const PresentationBotToggleInputSchema = z.object({
+  on: z.boolean(),
+});
+export type PresentationBotToggleInput = z.infer<
+  typeof PresentationBotToggleInputSchema
+>;
+
 export const PresentationSocketAuthSchema = z
   .object({
     code: z.string().trim().toUpperCase().pipe(SessionSchema.shape.publicCode),
@@ -178,6 +252,10 @@ export const PresentationEvents = {
   ENDED: "presentation:ended",
   POINTER: "presentation:pointer",
   REMOTE_KEY: "presentation:remote_key",
+  POLL_UPDATED: "presentation:poll_updated",
+  SHARE_UPDATED: "presentation:share_updated",
+  BOT_TOGGLED: "presentation:bot_toggled",
+  AUDIENCE_COUNT: "presentation:audience_count",
 } as const;
 
 export type PresentationPointerData =
@@ -185,7 +263,19 @@ export type PresentationPointerData =
   | { off: true };
 
 export type PresentationRemoteKeyData = {
-  key: "ArrowRight" | "ArrowLeft" | "b" | "f" | " " | "PageDown" | "PageUp";
+  key:
+    | "ArrowRight"
+    | "ArrowLeft"
+    | "ArrowDown"
+    | "ArrowUp"
+    | "b"
+    | "v"
+    | "f"
+    | " "
+    | "PageDown"
+    | "PageUp"
+    | "Home"
+    | "End";
 };
 
 export interface PresentationServerEvents {
@@ -224,4 +314,16 @@ export interface PresentationServerEvents {
   }) => void;
   [PresentationEvents.POINTER]: (payload: PresentationPointerData) => void;
   [PresentationEvents.REMOTE_KEY]: (payload: PresentationRemoteKeyData) => void;
+  [PresentationEvents.POLL_UPDATED]: (payload: {
+    poll: PresentationPoll;
+  }) => void;
+  [PresentationEvents.SHARE_UPDATED]: (payload: {
+    share: PresentationShare;
+  }) => void;
+  [PresentationEvents.BOT_TOGGLED]: (payload: {
+    bot: PresentationBot;
+  }) => void;
+  [PresentationEvents.AUDIENCE_COUNT]: (payload: {
+    connectedAudience: number;
+  }) => void;
 }

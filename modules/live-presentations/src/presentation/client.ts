@@ -14,6 +14,9 @@ import type {
   PresentationLink,
   PresentationPointerData,
   PresentationRemoteKeyData,
+  PresentationPoll,
+  PresentationShare,
+  PresentationBot,
 } from "@meetstack/contracts";
 import { PresentationEvents } from "@meetstack/contracts";
 
@@ -55,6 +58,10 @@ export interface PresentationSocketCallbacks {
   }) => void;
   onPointer?: (data: PresentationPointerData) => void;
   onRemoteKey?: (data: PresentationRemoteKeyData) => void;
+  onPollUpdated?: (data: { poll: PresentationPoll }) => void;
+  onShareUpdated?: (data: { share: PresentationShare }) => void;
+  onBotToggled?: (data: { bot: PresentationBot }) => void;
+  onAudienceCount?: (data: { connectedAudience: number }) => void;
   onState?: (data: PresentationPublicState | PresentationSessionState) => void;
   onConnect?: () => void;
   onDisconnect?: () => void;
@@ -332,6 +339,126 @@ export const presentationApi = {
     }
     return res.json();
   },
+
+  // --- Talk in Loop Parity: Poll Methods ---
+  async togglePoll(
+    code: string,
+    open: boolean,
+    hostToken: string,
+  ): Promise<{ poll: PresentationPoll }> {
+    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/poll/toggle`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${hostToken}`,
+      },
+      body: JSON.stringify({ open }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `Erro ao alterar enquete: ${res.statusText}`);
+    }
+    return res.json();
+  },
+
+  async votePoll(
+    code: string,
+    choice: "up" | "down",
+    cid?: string,
+  ): Promise<{ poll: PresentationPoll }> {
+    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/poll/vote`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ choice, cid }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `Erro ao votar na enquete: ${res.statusText}`);
+    }
+    return res.json();
+  },
+
+  // --- Talk in Loop Parity: Screen Share & Shot ---
+  async toggleShare(
+    code: string,
+    on: boolean,
+    hostToken: string,
+  ): Promise<{ share: PresentationShare }> {
+    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/share`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${hostToken}`,
+      },
+      body: JSON.stringify({ on }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `Erro ao alternar compartilhamento de tela: ${res.statusText}`);
+    }
+    return res.json();
+  },
+
+  async sendShot(
+    code: string,
+    data: string,
+    hostToken: string,
+  ): Promise<{ share: PresentationShare }> {
+    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/shot`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${hostToken}`,
+      },
+      body: JSON.stringify({ data }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `Erro ao enviar screenshot do slide: ${res.statusText}`);
+    }
+    return res.json();
+  },
+
+  // --- Talk in Loop Parity: Bot ---
+  async toggleBot(
+    code: string,
+    on: boolean,
+    hostToken: string,
+  ): Promise<{ bot: PresentationBot }> {
+    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/bot`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${hostToken}`,
+      },
+      body: JSON.stringify({ on }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `Erro ao alternar bot: ${res.statusText}`);
+    }
+    return res.json();
+  },
+
+  // --- Talk in Loop Parity: Metrics ---
+  async getMetrics(code: string): Promise<any> {
+    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/metrics`);
+    if (!res.ok) {
+      throw new Error(`Erro ao obter métricas: ${res.statusText}`);
+    }
+    return res.json();
+  },
+
+  async resetMetrics(code: string, hostToken: string): Promise<{ ok: boolean }> {
+    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/metrics/reset`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${hostToken}` },
+    });
+    if (!res.ok) {
+      throw new Error(`Erro ao zerar métricas: ${res.statusText}`);
+    }
+    return res.json();
+  },
 };
 
 export interface PresentationSocketController {
@@ -341,6 +468,10 @@ export interface PresentationSocketController {
   sendRemoteKey?: (keyData: PresentationRemoteKeyData) => void;
   sendNavigate?: (nav: { slideIndex: number; stepIndex: number }) => void;
   sendBlackout?: (blackout: { isBlackout: boolean }) => void;
+  sendPollToggle?: (open: boolean) => void;
+  sendPollVote?: (choice: "up" | "down", cid?: string) => void;
+  sendShareToggle?: (on: boolean) => void;
+  sendBotToggle?: (on: boolean) => void;
 }
 
 export function connectPresentationSocket(
@@ -394,6 +525,22 @@ export function connectPresentationSocket(
     callbacks.onTimerUpdated?.(data);
   });
 
+  socket.on(PresentationEvents.POLL_UPDATED, (data) => {
+    callbacks.onPollUpdated?.(data);
+  });
+
+  socket.on(PresentationEvents.SHARE_UPDATED, (data) => {
+    callbacks.onShareUpdated?.(data);
+  });
+
+  socket.on(PresentationEvents.BOT_TOGGLED, (data) => {
+    callbacks.onBotToggled?.(data);
+  });
+
+  socket.on(PresentationEvents.AUDIENCE_COUNT, (data) => {
+    callbacks.onAudienceCount?.(data);
+  });
+
   socket.on(PresentationEvents.SNAPSHOT, (data) => {
     callbacks.onState?.(data);
   });
@@ -427,6 +574,18 @@ export function connectPresentationSocket(
   };
   teardown.sendBlackout = (blackout: { isBlackout: boolean }) => {
     socket.emit("presentation:blackout", blackout);
+  };
+  teardown.sendPollToggle = (open: boolean) => {
+    socket.emit("presentation:poll_toggle", { open });
+  };
+  teardown.sendPollVote = (choice: "up" | "down", cid?: string) => {
+    socket.emit("presentation:poll_vote", { choice, cid });
+  };
+  teardown.sendShareToggle = (on: boolean) => {
+    socket.emit("presentation:share_toggle", { on });
+  };
+  teardown.sendBotToggle = (on: boolean) => {
+    socket.emit("presentation:bot_toggle", { on });
   };
 
   return teardown;
