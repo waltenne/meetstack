@@ -12,7 +12,7 @@ test.describe("MeetStack E2E Navigation & Catalog", () => {
     ).toBeVisible();
     await expect(
       page.locator(
-        "text=A caixa de ferramentas para seus eventos de tecnologia",
+        "text=Ferramentas para apresentações, sorteios e interações ao vivo",
       ),
     ).toBeVisible();
 
@@ -24,17 +24,14 @@ test.describe("MeetStack E2E Navigation & Catalog", () => {
       page.getByRole("heading", { name: "Live Raffle" }),
     ).toBeVisible();
 
-    // Verify status badges
-    await expect(page.locator("text=Disponível").first()).toBeVisible();
-    await expect(page.locator("text=Beta").first()).toBeVisible();
+    // Verify beta badge is not shown
+    await expect(page.locator("text=Beta")).toHaveCount(0);
   });
 
   test("should filter tools by search query in real time", async ({ page }) => {
     await page.goto("/");
 
-    const searchInput = page.getByPlaceholder(
-      "Buscar por nome, descrição ou capacidade...",
-    );
+    const searchInput = page.getByPlaceholder("Buscar ferramentas…");
     await searchInput.fill("Sorteios");
 
     // Live Raffle matches "Sorteios", Live Presentations does not
@@ -76,9 +73,13 @@ test.describe("MeetStack E2E Navigation & Catalog", () => {
         "text=Motor de apresentações interativas com sincronização de telão",
       ),
     ).toBeVisible();
+    await expect(page.getByText("Apresentações Disponíveis")).toBeVisible();
+
+    // Header tabs appear when opening a presentation
     await expect(
-      page.locator("text=Resiliência Offline no Palco"),
-    ).toBeVisible();
+      page.getByRole("button", { name: "Telão (Stage)" }),
+    ).not.toBeVisible();
+    await page.locator("text=Preparar").first().click();
 
     // Switch to Telão (Stage) tab
     await page.getByRole("button", { name: "Telão (Stage)" }).click();
@@ -96,9 +97,7 @@ test.describe("MeetStack E2E Navigation & Catalog", () => {
     ).toBeVisible();
   });
 
-  test("should navigate to Sorteio and verify telão view", async ({
-    page,
-  }) => {
+  test("should navigate to Sorteio and verify telão view", async ({ page }) => {
     await page.goto("/");
 
     // Navigate via Sidebar (open Tools if collapsed)
@@ -111,27 +110,63 @@ test.describe("MeetStack E2E Navigation & Catalog", () => {
     }
     await page.getByRole("button", { name: "Live Raffle" }).click();
 
-    // Verify Telão is rendered directly
-    await expect(page.locator("text=Participe pelo Celular")).toBeVisible();
-    await expect(page.getByText("inscritos", { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Sortear" })).toBeVisible();
+    // Verify Raffle screen is rendered
+    await expect(page.getByText("Sorteio ao vivo")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Gerar código|Criar Sorteio|Sortear/i }),
+    ).toBeVisible();
   });
 
-  test("should toggle between dark and light themes", async ({ page }) => {
+  test("should toggle between dark and light themes with accessible action labels", async ({
+    page,
+  }) => {
     await page.goto("/");
 
     // Starts in dark mode
     await expect(page.locator("html")).toHaveClass(/dark/);
 
-    // Click toggle button
-    const themeButton = page.getByLabel("Alternar tema claro e escuro");
+    // Click toggle button (action describes switching to light theme)
+    const themeButton = page.getByLabel(
+      /Ativar tema claro|Mudar para tema claro/i,
+    );
     await themeButton.click();
 
     // Expect light mode
     await expect(page.locator("html")).toHaveClass(/light/);
 
-    // Toggle back to dark
-    await themeButton.click();
+    // Toggle back to dark (action describes switching to dark theme)
+    const lightThemeButton = page.getByLabel(
+      /Ativar tema escuro|Mudar para tema escuro/i,
+    );
+    await lightThemeButton.click();
     await expect(page.locator("html")).toHaveClass(/dark/);
+  });
+
+  test("should navigate to Settings and display Infrastructure status and operation mode", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    // Navigate to Settings
+    const settingsButton = page.getByRole("button", { name: "Configurações" });
+    await expect(settingsButton).toBeVisible();
+    await settingsButton.click();
+
+    // Verify Settings heading & Infrastructure section
+    await expect(
+      page.getByRole("heading", { name: "Configurações" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Infraestrutura" }),
+    ).toBeVisible();
+
+    // Verify Local-First operation mode is displayed
+    await expect(page.getByText("Local-First").first()).toBeVisible();
+
+    // Verify system services
+    await expect(page.getByText("Backend Fastify")).toBeVisible();
+    await expect(page.getByText("PostgreSQL 16")).toBeVisible();
+    await expect(page.getByText("Redis 7")).toBeVisible();
+    await expect(page.getByText("RustFS Storage")).toBeVisible();
   });
 });

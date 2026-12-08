@@ -119,7 +119,11 @@ export function InfrastructureStatus() {
           }
           className="text-[10px] py-0 px-1.5 hidden md:inline-flex"
         >
-          {loading ? "..." : isHealthy ? t("localFirst", "Local-First") : t("error", "Atenção")}
+          {loading
+            ? "..."
+            : isHealthy
+              ? t("localFirst", "Local-First")
+              : t("error", "Atenção")}
         </Badge>
       </button>
 

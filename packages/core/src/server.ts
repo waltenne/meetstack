@@ -11,3 +11,6 @@ export * from "./raffle-persistence.js";
 export * from "./presentation-persistence.js";
 export * from "./repositories/postgres-presentation-repository.js";
 export * from "./repositories/in-memory-presentation-repository.js";
+export * from "./features/index.js";
+export * from "./features/module-settings-service.js";
+export * from "./settings/index.js";

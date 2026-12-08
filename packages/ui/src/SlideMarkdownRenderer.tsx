@@ -1,5 +1,55 @@
-import React from "react";
+import React, { useEffect, useId, useState } from "react";
+import mermaid from "mermaid";
 import { cn } from "./cn.js";
+
+let mermaidInitialized = false;
+
+function MermaidBlock({ code }: { code: string }) {
+  const uid = useId().replace(/:/g, "");
+  const [svg, setSvg] = useState<string>("");
+  const [error, setError] = useState<boolean>(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!mermaidInitialized) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: "dark",
+        securityLevel: "strict",
+      });
+      mermaidInitialized = true;
+    }
+    mermaid
+      .render(`mermaid-${uid}`, code)
+      .then(({ svg: rendered }) => {
+        if (!cancelled) {
+          setSvg(rendered);
+          setError(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [code, uid]);
+
+  if (error) {
+    return (
+      <pre className="my-4 p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-300 overflow-x-auto">
+        <code>{code}</code>
+      </pre>
+    );
+  }
+
+  return (
+    <div
+      className="my-4 p-4 rounded-xl border border-zinc-800 bg-zinc-950/80 overflow-x-auto flex justify-center [&_svg]:max-w-full [&_svg]:h-auto"
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  );
+}
 
 export interface SlideMarkdownRendererProps {
   content?: string;
@@ -19,9 +69,12 @@ function renderInline(text: string, accentColor: string): React.ReactNode[] {
           key={i}
           className={cn(
             "font-semibold text-white",
-            (accentColor === "blue" || accentColor === "teal") && "text-teal-300",
-            (accentColor === "violet" || accentColor === "terracotta") && "text-amber-200",
-            (accentColor === "emerald" || accentColor === "sage") && "text-emerald-200",
+            (accentColor === "blue" || accentColor === "teal") &&
+              "text-teal-300",
+            (accentColor === "violet" || accentColor === "terracotta") &&
+              "text-amber-200",
+            (accentColor === "emerald" || accentColor === "sage") &&
+              "text-emerald-200",
           )}
         >
           {boldText}
@@ -64,6 +117,62 @@ export function SlideMarkdownRenderer({
   let codeBuffer: string[] = [];
   let codeLang = "";
   let listBuffer: { type: "ul" | "ol"; items: string[] } | null = null;
+  let tableBuffer: string[] = [];
+
+  const flushTable = () => {
+    if (tableBuffer.length < 2) {
+      tableBuffer = [];
+      return;
+    }
+    const parseRow = (row: string) =>
+      row
+        .trim()
+        .replace(/^\|/, "")
+        .replace(/\|$/, "")
+        .split("|")
+        .map((c) => c.trim());
+
+    const headers = parseRow(tableBuffer[0] || "");
+    const isSeparator = (row: string) =>
+      /^\|?(\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?$/.test(row.trim());
+    const bodyRows = tableBuffer
+      .slice(isSeparator(tableBuffer[1] || "") ? 2 : 1)
+      .map(parseRow);
+
+    nodes.push(
+      <div
+        key={`table-${nodes.length}`}
+        className="my-4 overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-950/60"
+      >
+        <table className="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr className="border-b border-zinc-800 bg-zinc-900/80">
+              {headers.map((h, idx) => (
+                <th
+                  key={idx}
+                  className="px-3.5 py-2.5 font-semibold text-zinc-200 whitespace-nowrap"
+                >
+                  {renderInline(h, accentColor)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-zinc-800/70">
+            {bodyRows.map((row, rIdx) => (
+              <tr key={rIdx} className="hover:bg-zinc-900/40 transition-colors">
+                {row.map((cell, cIdx) => (
+                  <td key={cIdx} className="px-3.5 py-2.5 text-zinc-300">
+                    {renderInline(cell, accentColor)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>,
+    );
+    tableBuffer = [];
+  };
 
   const flushList = () => {
     if (!listBuffer) return;
@@ -153,6 +262,13 @@ export function SlideMarkdownRenderer({
   const flushCode = () => {
     if (!inCodeBlock) return;
     const code = codeBuffer.join("\n");
+    if (codeLang.toLowerCase() === "mermaid") {
+      nodes.push(<MermaidBlock key={`mermaid-${nodes.length}`} code={code} />);
+      codeBuffer = [];
+      codeLang = "";
+      inCodeBlock = false;
+      return;
+    }
     const isStage = size === "stage";
     nodes.push(
       <div
@@ -211,6 +327,14 @@ export function SlideMarkdownRenderer({
       codeBuffer.push(rawLine);
       continue;
     }
+
+    // Markdown table rows
+    if (line.trim().startsWith("|") && line.trim().endsWith("|")) {
+      flushList();
+      tableBuffer.push(line);
+      continue;
+    }
+    flushTable();
 
     // Unordered list
     if (line.startsWith("- ") || line.startsWith("* ")) {

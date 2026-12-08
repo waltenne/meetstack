@@ -122,3 +122,80 @@ export interface RaffleServerEvents {
     winners: RaffleWinner[];
   }) => void;
 }
+
+/** Minimal raffle protocol for mascot-racer domain dependency */
+export const RaffleProtocolSchema = z.object({
+  create: z
+    .object({
+      input: RaffleCreateSchema,
+      output: z.object({
+        id: z.string().uuid(),
+        code: RaffleCodeSchema,
+        hostToken: z.string(),
+        session: z.object({
+          code: RaffleCodeSchema,
+          status: RaffleStateSchema,
+          registrationsOpen: z.boolean(),
+        }),
+      }),
+    })
+    .strict(),
+  register: z
+    .object({
+      input: z.object({
+        code: RaffleCodeSchema,
+        raffleInput: RaffleParticipantInputSchema,
+      }),
+      output: z.object({
+        participantId: z.string().uuid(),
+        name: z.string(),
+        racerNumber: z.number().int().positive(),
+        species: z.string(),
+        palette: z.string(),
+      }),
+    })
+    .strict(),
+  admin: z
+    .object({
+      input: z.object({ code: RaffleCodeSchema, hostToken: z.string() }),
+      output: z.object({
+        registrationsOpen: z.boolean(),
+        currentRound: z.number().int().nonnegative(),
+        state: RaffleStateSchema,
+      }),
+    })
+    .strict(),
+  reveal: z
+    .object({
+      input: z.object({
+        code: RaffleCodeSchema,
+        hostToken: z.string(),
+        roundNumber: z.number().int().positive(),
+      }),
+      output: z.object({ winners: z.array(RaffleWinnerSchema) }),
+    })
+    .strict(),
+  draw: z
+    .object({
+      input: z.object({
+        code: RaffleCodeSchema,
+        hostToken: z.string(),
+        roundNumber: z.number().int().positive(),
+        count: z.number().int().positive(),
+      }),
+      output: z.object({ winners: z.array(RaffleWinnerSchema) }),
+    })
+    .strict(),
+  registration: z
+    .object({
+      input: z.object({
+        code: RaffleCodeSchema,
+        hostToken: z.string(),
+        state: z.enum(["open", "closed"]),
+      }),
+      output: z.void(),
+    })
+    .strict(),
+});
+
+export type RaffleProtocol = z.infer<typeof RaffleProtocolSchema>;

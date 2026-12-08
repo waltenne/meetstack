@@ -17,18 +17,21 @@
     "@fastify/helmet": "^13.0.1",
     "@meetstack/contracts": "workspace:*",
     "@meetstack/core": "workspace:*",
+    "@meetstack/module-crm": "workspace:*",
+    "@meetstack/module-live-interactions": "workspace:*",
     "@meetstack/module-live-presentations": "workspace:*",
     "@meetstack/module-live-raffle": "workspace:*",
+    "@meetstack/module-mascot-racer": "workspace:*",
     "@meetstack/realtime": "workspace:*",
     "fastify": "^5.2.1",
     "socket.io": "^4.8.4",
-    "zod": "^3.24.2"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@types/node": "^22.13.4",
     "socket.io-client": "^4.8.4",
     "tsx": "^4.19.3",
     "typescript": "^5.7.3",
-    "vitest": "^3.0.5"
+    "vitest": "^4.1.11"
   }
 }

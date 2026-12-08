@@ -25,7 +25,7 @@ export const SessionSchema = z.object({
   createdAt: z.string().datetime(),
   expiresAt: z.string().datetime().optional(),
   version: z.number().int().nonnegative().default(1),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 export type Session = z.infer<typeof SessionSchema>;
 
@@ -33,7 +33,7 @@ export const CreateSessionInputSchema = z.object({
   toolId: z.string().min(2),
   title: z.string().min(2).max(100).optional(),
   expiresInSeconds: z.number().int().positive().max(86400).optional(),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 export type CreateSessionInput = z.infer<typeof CreateSessionInputSchema>;
 
@@ -58,13 +58,13 @@ export const SessionStateResponseSchema = z.object({
   toolId: z.string(),
   participantCount: z.number().int().nonnegative(),
   isHost: z.boolean().default(false),
-  state: z.record(z.unknown()).optional(),
+  state: z.record(z.string(), z.unknown()).optional(),
 });
 export type SessionStateResponse = z.infer<typeof SessionStateResponseSchema>;
 
 export const AdminActionInputSchema = z.object({
   sessionId: z.string().uuid(),
   action: z.string().min(1),
-  payload: z.record(z.unknown()).optional(),
+  payload: z.record(z.string(), z.unknown()).optional(),
 });
 export type AdminActionInput = z.infer<typeof AdminActionInputSchema>;

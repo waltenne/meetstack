@@ -15,10 +15,7 @@ import {
   type WinnerItem,
   type ToastMessage,
 } from "./SorteioScreens.js";
-import {
-  normalizeCode,
-  participantStorageKey,
-} from "./sorteioClient.js";
+import { normalizeCode, participantStorageKey } from "./sorteioClient.js";
 
 interface ParticipantViewProps {
   sessionCode?: string;
@@ -51,7 +48,9 @@ export function ParticipantView({
   });
   const [registeredName, setRegisteredName] = useState<string>(() => {
     if (typeof window !== "undefined" && activeCode) {
-      return localStorage.getItem(`${participantStorageKey(activeCode)}:name`) || "";
+      return (
+        localStorage.getItem(`${participantStorageKey(activeCode)}:name`) || ""
+      );
     }
     return "";
   });
@@ -62,9 +61,12 @@ export function ParticipantView({
   const [message, setMessage] = useState<ToastMessage | null>(null);
   const [celebratedWin, setCelebratedWin] = useState(false);
 
-  const showMessage = useCallback((text: string, type: ToastMessage["type"] = "info") => {
-    setMessage({ text, type });
-  }, []);
+  const showMessage = useCallback(
+    (text: string, type: ToastMessage["type"] = "info") => {
+      setMessage({ text, type });
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!message) return undefined;
@@ -73,36 +75,42 @@ export function ParticipantView({
   }, [message]);
 
   // Load session state
-  const loadSession = useCallback(async (codeToLoad: string) => {
-    const code = normalizeCode(codeToLoad);
-    if (!code || code.length !== 6) return;
+  const loadSession = useCallback(
+    async (codeToLoad: string) => {
+      const code = normalizeCode(codeToLoad);
+      if (!code || code.length !== 6) return;
 
-    try {
-      const snap = await raffleApi.getPublicState(code);
-      setSnapshot(snap);
-      setActiveCode(code);
-    } catch (err: unknown) {
-      showMessage(
-        err instanceof Error ? err.message : "Sessão não encontrada",
-        "error",
-      );
-    }
-  }, [showMessage]);
+      try {
+        const snap = await raffleApi.getPublicState(code);
+        setSnapshot(snap);
+        setActiveCode(code);
+      } catch (err: unknown) {
+        showMessage(
+          err instanceof Error ? err.message : "Sessão não encontrada",
+          "error",
+        );
+      }
+    },
+    [showMessage],
+  );
 
   // Check outcome if participant is registered
-  const checkOutcome = useCallback(async (codeToCheck: string, pId: string) => {
-    if (!codeToCheck || !pId) return;
-    try {
-      const res = await raffleApi.getResult(codeToCheck, pId);
-      setOutcome(res);
-      if (res.hasWon && !celebratedWin) {
-        setCelebratedWin(true);
-        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+  const checkOutcome = useCallback(
+    async (codeToCheck: string, pId: string) => {
+      if (!codeToCheck || !pId) return;
+      try {
+        const res = await raffleApi.getResult(codeToCheck, pId);
+        setOutcome(res);
+        if (res.hasWon && !celebratedWin) {
+          setCelebratedWin(true);
+          confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+        }
+      } catch {
+        // not yet revealed or drawn
       }
-    } catch {
-      // not yet revealed or drawn
-    }
-  }, [celebratedWin]);
+    },
+    [celebratedWin],
+  );
 
   useEffect(() => {
     if (activeCode) {
@@ -121,7 +129,13 @@ export function ParticipantView({
     ) {
       checkOutcome(activeCode, participantId);
     }
-  }, [activeCode, participantId, snapshot?.state, snapshot?.currentRound, checkOutcome]);
+  }, [
+    activeCode,
+    participantId,
+    snapshot?.state,
+    snapshot?.currentRound,
+    checkOutcome,
+  ]);
 
   // Socket connection
   useEffect(() => {

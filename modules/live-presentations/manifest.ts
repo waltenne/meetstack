@@ -8,7 +8,7 @@ export const livePresentationsManifest: ToolManifest = {
   version: "0.1.0",
   category: "presentation",
   icon: "Presentation",
-  status: "beta",
+  status: "available",
   routes: [
     {
       path: "/tools/live-presentations",

@@ -74,6 +74,36 @@ describe("Live presentation service", () => {
     );
   });
 
+  it("adds an entrance slide only to raster imports without shifting source slides", async () => {
+    const service = new LivePresentationService(
+      new InMemoryPresentationRepository(),
+    );
+    const deck = await service.createDeck({
+      ...input,
+      slides: [
+        {
+          ...input.slides[0],
+          imageUrl: "/api/presentations/decks/deck/slides/slide/image",
+        },
+      ],
+    });
+    const session = await service.createSession(deck.id, deck.hostToken);
+
+    expect((await service.publicState(session.code)).currentSlide.title).toBe(
+      "Acesso à Sessão",
+    );
+    const navigated = await service.navigate(
+      session.code,
+      { slideIndex: 1 },
+      session.hostToken,
+    );
+    expect(navigated.currentSlide.title).toBe("One");
+    expect(navigated.speakerNotes).toBe("private");
+    expect((await service.publicState(session.code)).currentSlide.title).toBe(
+      "One",
+    );
+  });
+
   it("uses the server clock and preserves concurrent reaction totals", async () => {
     let now = Date.now();
     const service = new LivePresentationService(
@@ -102,5 +132,62 @@ describe("Live presentation service", () => {
     expect(state.recentReactions).toHaveLength(50);
     await service.timer(session.code, { action: "reset" }, session.hostToken);
     expect((await service.publicState(session.code)).elapsedSeconds).toBe(0);
+  });
+
+  it("syncs custom speaker links to active session and exposes only released links publicly", async () => {
+    const service = new LivePresentationService(
+      new InMemoryPresentationRepository(),
+    );
+    const deck = await service.createDeck(input);
+    const session = await service.createSession(deck.id, deck.hostToken);
+
+    const synced = await service.releaseLink(
+      session.code,
+      {
+        action: "sync",
+        links: [
+          {
+            id: "lnk-1",
+            title: "GitHub",
+            url: "https://github.com/meetstack",
+            released: true,
+          },
+          {
+            id: "lnk-2",
+            title: "Draft Material",
+            url: "https://example.com/draft",
+            released: false,
+          },
+        ],
+      },
+      session.hostToken,
+    );
+
+    expect(synced.activeLinks).toHaveLength(1);
+    expect(synced.activeLinks[0]?.title).toBe("GitHub");
+
+    const pub = await service.publicState(session.code);
+    expect(pub.activeLinks).toHaveLength(1);
+    expect(pub.activeLinks[0]?.url).toBe("https://github.com/meetstack");
+
+    const pubDeck = await service.publicDeck(session.code);
+    expect(pubDeck.links).toHaveLength(1);
+    expect(pubDeck.links[0]?.id).toBe("lnk-1");
+  });
+
+  it("blocks publicDeck access and marks isPresenting false once a session ends", async () => {
+    const service = new LivePresentationService(
+      new InMemoryPresentationRepository(),
+    );
+    const deck = await service.createDeck(input);
+    const session = await service.createSession(deck.id, deck.hostToken);
+
+    await service.end(session.code, session.hostToken);
+
+    const pub = await service.publicState(session.code);
+    expect(pub.isPresenting).toBe(false);
+    await expect(service.publicDeck(session.code)).rejects.toThrow(
+      /encerrada/i,
+    );
   });
 });

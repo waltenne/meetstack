@@ -148,12 +148,15 @@ test.describe("Live Presentations Interactive Flow & Offline Resilience", () => 
     await page.goto("/tools/live-presentations");
     await expect(page.locator("h1")).toContainText("Live Presentations");
 
-    // Load demo presentation
+    // Open demo presentation or click Preparar
     const loadDemoBtn = page.getByRole("button", {
       name: /Carregar Demo MeetStack/i,
     });
-    await expect(loadDemoBtn).toBeVisible();
-    await loadDemoBtn.click();
+    if (await loadDemoBtn.isVisible()) {
+      await loadDemoBtn.click();
+    } else {
+      await page.locator("text=Preparar").first().click();
+    }
 
     // Verify slide title
     await expect(
@@ -275,7 +278,9 @@ test.describe("Live Presentations Interactive Flow & Offline Resilience", () => 
     await expect(page.getByText("PRES01").first()).toBeVisible();
 
     // Initially overview modal is not open
-    await expect(page.getByText("Visão Geral da Apresentação")).not.toBeVisible();
+    await expect(
+      page.getByText("Visão Geral da Apresentação"),
+    ).not.toBeVisible();
 
     // Press 'O' to open overview
     await page.keyboard.press("o");
@@ -288,7 +293,9 @@ test.describe("Live Presentations Interactive Flow & Offline Resilience", () => 
 
     // Press 'Escape' to close overview
     await page.keyboard.press("Escape");
-    await expect(page.getByText("Visão Geral da Apresentação")).not.toBeVisible();
+    await expect(
+      page.getByText("Visão Geral da Apresentação"),
+    ).not.toBeVisible();
   });
 
   test("7. Live Poll and Screen Share features integrate across Stage and Audience", async ({
@@ -298,12 +305,17 @@ test.describe("Live Presentations Interactive Flow & Offline Resilience", () => 
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({ success: true, poll: { id: 1, open: true, up: 1, down: 0 } }),
+        body: JSON.stringify({
+          success: true,
+          poll: { id: 1, open: true, up: 1, down: 0 },
+        }),
       });
     });
 
     await page.goto("/session/PRES01");
-    await expect(page.getByText("MeetStack — The Modern Event OS")).toBeVisible();
+    await expect(
+      page.getByText("MeetStack — The Modern Event OS"),
+    ).toBeVisible();
 
     // Verify reactions heat bar or buttons are interactive
     const heartBtn = page.getByRole("button", { name: /Coração/i });

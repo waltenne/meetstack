@@ -26,17 +26,28 @@ test.describe("MeetStack i18n and Collapsible Tools Sidebar", () => {
     // Verify Portuguese navigation labels
     await expect(page.getByRole("button", { name: "Catálogo" })).toBeVisible();
     await expect(page.getByRole("button", { name: /Tools/i })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Documentação" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Documentação" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Configurações" }),
+    ).toBeVisible();
 
     // Verify Tools menu contains Live Presentations & Live Raffle
-    await expect(page.getByRole("button", { name: "Live Presentations" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Live Raffle" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Live Presentations" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Live Raffle" }),
+    ).toBeVisible();
 
     // Verify Portuguese catalog titles & badges
     await expect(
-      page.locator("text=A caixa de ferramentas para seus eventos de tecnologia"),
+      page.locator(
+        "text=Ferramentas para apresentações, sorteios e interações ao vivo",
+      ),
     ).toBeVisible();
-    await expect(page.locator("text=Disponível").first()).toBeVisible();
+    await expect(page.locator("text=Beta")).toHaveCount(0);
   });
 
   test("should switch to English instantly without page reload when selecting US flag", async ({
@@ -65,15 +76,25 @@ test.describe("MeetStack i18n and Collapsible Tools Sidebar", () => {
 
     // Verify instant translation without page reload
     await expect(page.getByRole("button", { name: "Catalog" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Documentation" })).toBeVisible();
     await expect(
-      page.locator("text=The toolbox for your tech events"),
+      page.getByRole("button", { name: "Documentation" }),
     ).toBeVisible();
-    await expect(page.locator("text=Available").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Settings" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Settings" })).toBeVisible();
+    await expect(
+      page.locator(
+        "text=Tools for presentations, raffles, and live interactions",
+      ),
+    ).toBeVisible();
+    await expect(page.locator("text=Beta")).toHaveCount(0);
 
     // Tool names remain in English
-    await expect(page.getByRole("button", { name: "Live Presentations" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Live Raffle" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Live Presentations" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Live Raffle" }),
+    ).toBeVisible();
 
     // Verify localStorage persistence
     const savedLang = await page.evaluate(() =>
@@ -99,7 +120,10 @@ test.describe("MeetStack i18n and Collapsible Tools Sidebar", () => {
     // Verify still English
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.getByRole("button", { name: "Catalog" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Documentation" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Documentation" }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Settings" })).toBeVisible();
     const updatedLangButton = page.getByRole("button", { name: /Language/i });
     await expect(updatedLangButton).toContainText("🇺🇸");
 
@@ -120,14 +144,22 @@ test.describe("MeetStack i18n and Collapsible Tools Sidebar", () => {
 
     // Tools is expanded by default
     await expect(toolsButton).toHaveAttribute("aria-expanded", "true");
-    await expect(page.getByRole("button", { name: "Live Presentations" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Live Raffle" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Live Presentations" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Live Raffle" }),
+    ).toBeVisible();
 
     // Collapse Tools
     await toolsButton.click();
     await expect(toolsButton).toHaveAttribute("aria-expanded", "false");
-    await expect(page.getByRole("button", { name: "Live Presentations" })).not.toBeVisible();
-    await expect(page.getByRole("button", { name: "Live Raffle" })).not.toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Live Presentations" }),
+    ).not.toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Live Raffle" }),
+    ).not.toBeVisible();
 
     // Verify state persisted in localStorage
     const savedExpanded = await page.evaluate(() =>
@@ -138,8 +170,12 @@ test.describe("MeetStack i18n and Collapsible Tools Sidebar", () => {
     // Expand Tools again
     await toolsButton.click();
     await expect(toolsButton).toHaveAttribute("aria-expanded", "true");
-    await expect(page.getByRole("button", { name: "Live Presentations" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Live Raffle" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Live Presentations" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Live Raffle" }),
+    ).toBeVisible();
   });
 
   test("should auto-expand Tools menu when navigating to a tool route", async ({
@@ -161,8 +197,12 @@ test.describe("MeetStack i18n and Collapsible Tools Sidebar", () => {
 
     // The Tools menu must auto-expand because the active route belongs to Tools
     await expect(toolsButton).toHaveAttribute("aria-expanded", "true");
-    await expect(page.getByRole("button", { name: "Live Presentations" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Live Raffle" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Live Presentations" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Live Raffle" }),
+    ).toBeVisible();
   });
 
   test("should translate Documentation view completely", async ({ page }) => {

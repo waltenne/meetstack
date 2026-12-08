@@ -1,0 +1,22 @@
+{
+  "id": "penguin",
+  "name": {
+    "pt-BR": "Pinguim",
+    "en": "Penguin"
+  },
+  "species": "penguin",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "columns": 8,
+  "rows": 4,
+  "anchor": [0.5, 0],
+  "scale": 1,
+  "defaultColors": {
+    "primary": "#334155",
+    "secondary": "#cbd5e1",
+    "shadow": "#0f172a"
+  },
+  "version": "3.3.0",
+  "license": "MIT",
+  "author": "MeetStack Pixel Art Pipeline"
+}

@@ -207,7 +207,9 @@ async function main() {
 
     case "opencode-check": {
       console.log("Performing full OpenCode diagnostic check...\n");
-      const binPath = "/home/waltenne/.opencode/bin/opencode";
+      const binPath =
+        process.env.OPENCODE_BIN ||
+        path.join(os.homedir(), ".opencode", "bin", "opencode");
       const binExists = fs.existsSync(binPath);
       console.log(
         `1. OpenCode Binary: ${binExists ? `FOUND (${binPath})` : "MISSING"}`,

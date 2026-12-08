@@ -11,7 +11,18 @@
   "drawButton": "Draw",
   "drawingButton": "Drawing...",
   "copyLink": "Copy link",
-  "linkCopied": "Link copied!",
+  "linkCopied": "Link copied",
+  "scanToJoin": "Scan to participate",
+  "orEnterWithCode": "Or enter with code",
+  "waitingParticipants": "Waiting for participants",
+  "participantEnrolledSingle": "participant joined",
+  "participantsEnrolledPlural": "participants joined",
+  "liveRaffleHeader": "Live raffle",
+  "stateOpen": "Entries open",
+  "stateDrawing": "Drawing…",
+  "stateDrawn": "Draw completed",
+  "noEligibleToDraw": "Waiting for participants to draw",
+  "notEnoughEligible": "Not enough eligible participants for selected count",
   "scanToJoinMobile": "ENTRY · JOIN FROM YOUR PHONE",
   "drawing": "DRAWING",
   "congratulations": "CONGRATULATIONS!",
@@ -36,5 +47,7 @@
   "raffleNotFound": "Raffle Not Found",
   "raffleNotFoundSubtitle": "Check the code or ask the organizer for a new link.",
   "cryptographicNotice": "Cryptographic Randomness & Deferred Reveal",
-  "cryptographicNoticeDesc": "The draw runs 100% on the backend via Fisher-Yates with crypto.randomInt. A 5-second deferred reveal window (revealAt) synchronizes suspense animations on stage without exposing the winner in advance."
+  "cryptographicNoticeDesc": "The draw runs 100% on the backend via Fisher-Yates with crypto.randomInt. A 5-second deferred reveal window (revealAt) synchronizes suspense animations on stage without exposing the winner in advance.",
+  "fullscreen": "Fullscreen",
+  "exitFullscreen": "Exit fullscreen"
 }

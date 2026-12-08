@@ -1,0 +1,22 @@
+{
+  "id": "urso",
+  "name": {
+    "pt-BR": "Urso",
+    "en": "Bear"
+  },
+  "species": "urso",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "columns": 8,
+  "rows": 4,
+  "anchor": [0.5, 0],
+  "scale": 1,
+  "defaultColors": {
+    "primary": "#92400e",
+    "secondary": "#b45309",
+    "shadow": "#451a03"
+  },
+  "version": "3.3.0",
+  "license": "MIT",
+  "author": "MeetStack Pixel Art Pipeline"
+}

@@ -24,8 +24,7 @@ export const liveRaffleManifest: ToolManifest = {
       label: "Visão Geral",
       icon: "Layout",
       public: true,
-      description:
-        "Telão central de controle do sorteio",
+      description: "Telão central de controle do sorteio",
     },
     {
       path: "/session",

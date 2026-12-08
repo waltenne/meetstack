@@ -15,8 +15,8 @@ COPY packages ./packages
 COPY modules ./modules
 COPY apps/api ./apps/api
 
-# Install workspace dependencies
-RUN pnpm install --frozen-lockfile
+# Install workspace dependencies with cache mount
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 # Build API application and all its workspace dependencies
 RUN pnpm exec turbo run build --filter=@meetstack/api...
@@ -32,8 +32,8 @@ ENV NODE_ENV=production
 ENV PORT=3001
 ENV HOST=0.0.0.0
 
-# Install curl for health check
-RUN apk add --no-cache curl
+# Install runtime utilities, health check and document conversion dependencies
+RUN apk add --no-cache curl poppler-utils unzip util-linux font-dejavu ca-certificates libreoffice
 
 # Create unprivileged runtime user
 RUN addgroup --system --gid 1001 nodejs && \

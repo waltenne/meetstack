@@ -23,7 +23,7 @@ flowchart TD
     class ERP,CRM,MGMT future;
 ```
 
-> **Atenção:** Na presente Fase 0, **ERP**, **CRM** e **Event Management** não estão implementados. A fundação foca exclusivamente na infraestrutura modular, nos contratos de sessão/realtime e no domínio de **Live Engagement** através dos módulos `live-presentations` e `live-raffle`.
+> **Estado atual (`v0.1.0`):** A release `v0.1.0` entrega a fundação completa de **Live Engagement** (`live-presentations`, `live-raffle`, `live-interactions` com Live Quiz e Word Cloud, e `mascot-racer`) junto com o núcleo da plataforma (Settings 2.0, Module Manager, Feature Flags e infraestrutura híbrida local-first). O módulo `crm` está presente em estágio **Beta** (desativado por padrão via feature flag); **ERP** e **Event Management** permanecem fora do escopo da `v0.1.0`.
 
 ---
 
@@ -45,10 +45,13 @@ meetstack/
 │   └── config/                  # Configurações TypeScript e ferramentas
 │
 ├── modules/
-│   ├── live-presentations/      # Motor de slides, telão offline, remote do speaker
-│   └── live-raffle/             # Sorteios em tempo real com CSRNG e revelação diferida
+│   ├── live-presentations/      # Motor de slides (nativo, Slidev, PDF/PPTX), telão offline, remote, Q&A e enquetes
+│   ├── live-raffle/             # Sorteios em tempo real com CSPRNG e revelação diferida
+│   ├── live-interactions/       # Live Quiz (pódio 3D, pontuação autoritativa) e Word Cloud em tempo real
+│   ├── mascot-racer/            # Corridas gamificadas de mascotes em Three.js com resultado autoritativo
+│   └── crm/                     # CRM de Eventos (Beta, desativado por padrão na v0.1.0)
 │
-├── docs/                        # Documentação técnica, contratos e decisões (ADRs)
+├── docs/                        # Documentação técnica, guias publicados, design e ADRs
 └── e2e/                         # Suíte de testes ponta a ponta (Playwright)
 ```
 
@@ -58,7 +61,7 @@ meetstack/
 
 Para evitar acoplamentos perigosos que frequentemente degradam monorepos ao longo do tempo, o MeetStack estabelece barreiras rígidas:
 
-1. **Isolamento Horizontal:** Módulos de domínio (`modules/*`) nunca importam outros módulos de domínio. `live-presentations` e `live-raffle` não se conhecem.
+1. **Isolamento Horizontal:** Módulos de domínio (`modules/*`) nunca importam outros módulos de domínio (`live-presentations`, `live-raffle`, `live-interactions`, `mascot-racer` e `crm` não se acoplam diretamente).
 2. **Dependência Unidirecional:** Módulos e aplicações dependem exclusivamente dos pacotes de fundação (`@meetstack/contracts`, `@meetstack/core`, `@meetstack/ui`, `@meetstack/realtime`).
 3. **Contratos como Verdade:** Todas as fronteiras de dados (entrada em sessões, criação de eventos, manifestos) são validadas em tempo de execução via **Zod**.
 4. **Isolamento de Runtime (Client vs Server):**

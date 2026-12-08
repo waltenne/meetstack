@@ -2,10 +2,18 @@
   "brandName": "MeetStack",
   "brandSubtitle": "Event OS · MVP",
   "catalog": "Catálogo",
-  "tools": "Tools",
-  "livePresentations": "Live Presentations",
-  "liveRaffle": "Live Raffle",
+  "tools": "Engajamento ao vivo",
+  "livePresentations": "Apresentações ao vivo",
+  "liveRaffle": "Sorteios ao vivo",
+  "liveQuiz": "Quiz ao vivo",
+  "wordCloud": "Nuvem de palavras",
+  "liveInteractions": "Interações ao vivo",
+  "crm": "CRM",
+  "erp": "ERP",
+  "eventManagement": "Gestão de eventos",
+  "liveEngagement": "Engajamento ao vivo",
   "docs": "Documentação",
+  "settings": "Configurações",
   "expandSidebar": "Expandir barra lateral",
   "collapseSidebar": "Recolher barra lateral",
   "openMenu": "Abrir menu de navegação",
@@ -22,12 +30,12 @@
       "category": "MeetStack Core"
     },
     "livePresentations": {
-      "title": "Live Presentations",
+      "title": "Apresentações ao vivo",
       "subtitle": "Apresentações interativas com controle remoto e resiliência no palco",
       "category": "Apresentações"
     },
     "raffle": {
-      "title": "Live Raffle",
+      "title": "Sorteios ao vivo",
       "subtitle": "Sorteios ao vivo com telão animado, Fisher-Yates e revelação em tempo real",
       "category": "Engajamento"
     },
@@ -35,6 +43,11 @@
       "title": "Documentação & Arquitetura",
       "subtitle": "Especificações técnicas e guias operacionais para organizadores",
       "category": "Documentação"
+    },
+    "settings": {
+      "title": "Configurações",
+      "subtitle": "Preferências do sistema, diagnóstico e estado da infraestrutura",
+      "category": "Sistema"
     }
   }
 }

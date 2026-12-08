@@ -1,5 +1,5 @@
 {
-  "title": "Live Raffle",
+  "title": "Sorteios ao vivo",
   "subtitle": "Sorteios ao vivo com telão animado, Fisher-Yates criptográfico no PostgreSQL, Redis rate limiting e revelação com suspense.",
   "organizerPanel": "Painel Organizador",
   "raffleStage": "Telão do Sorteio",
@@ -11,7 +11,18 @@
   "drawButton": "Sortear",
   "drawingButton": "Sorteando...",
   "copyLink": "Copiar link",
-  "linkCopied": "Link copiado!",
+  "linkCopied": "Link copiado",
+  "scanToJoin": "Escaneie para participar",
+  "orEnterWithCode": "Ou entre com o código",
+  "waitingParticipants": "Aguardando participantes",
+  "participantEnrolledSingle": "participante inscrito",
+  "participantsEnrolledPlural": "participantes inscritos",
+  "liveRaffleHeader": "Sorteio ao vivo",
+  "stateOpen": "Entrada aberta",
+  "stateDrawing": "Sorteando…",
+  "stateDrawn": "Sorteio realizado",
+  "noEligibleToDraw": "Aguardando participantes para sortear",
+  "notEnoughEligible": "Participantes elegíveis insuficientes para a quantidade selecionada",
   "scanToJoinMobile": "ENTRADA · PARTICIPE PELO CELULAR",
   "drawing": "SORTEANDO",
   "congratulations": "PARABÉNS!",
@@ -36,5 +47,7 @@
   "raffleNotFound": "Sorteio Não Encontrado",
   "raffleNotFoundSubtitle": "Verifique o código ou solicite um novo link ao organizador.",
   "cryptographicNotice": "Aleatoriedade Criptográfica e Revelação Diferida",
-  "cryptographicNoticeDesc": "O sorteio ocorre 100% no backend através de Fisher-Yates com crypto.randomInt. Uma janela de 5 segundos de revelação diferida (revealAt) sincroniza a animação de suspense no telão sem expor o ganhador antecipadamente no tráfego de rede."
+  "cryptographicNoticeDesc": "O sorteio ocorre 100% no backend através de Fisher-Yates com crypto.randomInt. Uma janela de 5 segundos de revelação diferida (revealAt) sincroniza a animação de suspense no telão sem expor o ganhador antecipadamente no tráfego de rede.",
+  "fullscreen": "Tela cheia",
+  "exitFullscreen": "Sair da tela cheia"
 }

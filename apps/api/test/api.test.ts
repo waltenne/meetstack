@@ -61,12 +61,14 @@ describe("MeetStack API - Endpoints & Healthcheck", () => {
 
     expect(response.statusCode).toBe(200);
     const body = JSON.parse(response.payload);
-    expect(body.total).toBe(2);
-    expect(body.tools).toHaveLength(2);
+    expect(body.total).toBe(5);
+    expect(body.tools).toHaveLength(5);
 
     const ids = body.tools.map((t: { id: string }) => t.id);
     expect(ids).toContain("live-presentations");
     expect(ids).toContain("live-raffle");
+    expect(ids).toContain("live-interactions");
+    expect(ids).toContain("crm");
   });
 
   it("GET /api/tools/:id should return specific tool manifest", async () => {

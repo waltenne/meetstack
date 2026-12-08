@@ -1,0 +1,324 @@
+{
+  "title": "Configurações",
+  "subtitle": "Gerencie preferências pessoais, workspace, módulos e infraestrutura.",
+  "active": "Ativo",
+  "searchPlaceholder": "Buscar configurações...",
+  "searchEmpty": "Nenhuma configuração encontrada.",
+  "restoreDefaults": "Restaurar padrões",
+  "saveStatus": {
+    "saving": "Salvando...",
+    "saved": "Salvo",
+    "error": "Falha ao salvar"
+  },
+  "scopes": {
+    "USER": "Pessoal",
+    "WORKSPACE": "Workspace",
+    "SYSTEM": "Sistema",
+    "RUNTIME": "Runtime"
+  },
+  "groups": {
+    "home": "Início",
+    "personal": "Preferências pessoais",
+    "workspace": "Workspace",
+    "system": "Administração do sistema",
+    "info": "Informações"
+  },
+  "nav": {
+    "overview": "Visão geral",
+    "general": "Geral",
+    "appearance": "Aparência",
+    "language": "Idioma e região",
+    "accessibility": "Acessibilidade",
+    "workspace": "Informações gerais",
+    "modules": "Módulos e funcionalidades",
+    "infrastructure": "Infraestrutura",
+    "security": "Segurança",
+    "audit": "Auditoria",
+    "about": "Sobre o MeetStack"
+  },
+  "overview": {
+    "infraNote": "Operação Local-First • Clique para detalhes dos serviços",
+    "viewInfra": "Ver infraestrutura",
+    "shortcutsHeading": "Atalhos rápidos",
+    "categoriesHeading": "Todas as áreas"
+  },
+  "shortcuts": {
+    "appearanceTitle": "Aparência e tema",
+    "appearanceDesc": "Claro, escuro, sistema e densidade visual.",
+    "languageTitle": "Idioma e região",
+    "languageDesc": "Português, inglês, fuso horário e formatos.",
+    "modulesTitle": "Gerenciar módulos",
+    "modulesDesc": "Ative módulos, testes internos e feature flags.",
+    "infraTitle": "Verificar infraestrutura",
+    "infraDesc": "Status do Fastify, PostgreSQL, Redis e Storage."
+  },
+  "generalPrefs": {
+    "navigationTitle": "Navegação e produtividade",
+    "navigationDesc": "Preferências pessoais de inicialização e comportamento da interface.",
+    "defaultRouteTitle": "Página inicial preferida",
+    "defaultRouteDesc": "Define qual área é carregada ao abrir o MeetStack.",
+    "sidebarTitle": "Comportamento da sidebar",
+    "sidebarDesc": "Controla o estado inicial do menu lateral.",
+    "confirmTitle": "Confirmar operações destrutivas",
+    "confirmDesc": "Solicita confirmação antes de encerrar sessões ou excluir registros.",
+    "routes": {
+      "catalog": "Catálogo",
+      "interactions": "Interações ao vivo",
+      "presentations": "Apresentações ao vivo",
+      "raffle": "Sorteios ao vivo"
+    },
+    "sidebarModes": {
+      "adaptive": "Adaptativa",
+      "expanded": "Expandida",
+      "collapsed": "Recolhida"
+    },
+    "betaImportsTitle": "Modos beta de importação",
+    "betaImportsDesc": "Habilita importação por link (Google Slides/Canva) e Slidev. Recursos ainda em validação."
+  },
+  "appearance": {
+    "themeTitle": "Tema da interface",
+    "themeDesc": "Selecione o esquema de cores ou acompanhe o sistema operacional.",
+    "themes": {
+      "light": "Claro",
+      "dark": "Escuro",
+      "system": "Sistema"
+    },
+    "layoutSection": "Densidade",
+    "motionShortcut": "Configurar movimento em Acessibilidade",
+    "densityTitle": "Densidade visual",
+    "densityDesc": "Ajusta espaçamento e altura das linhas em listas e formulários.",
+    "densities": {
+      "compact": "Compacta",
+      "comfortable": "Confortável",
+      "spacious": "Espaçosa"
+    },
+    "motionTitle": "Animações",
+    "motionDesc": "Sincronizado com a preferência de movimento reduzido em Acessibilidade.",
+    "motions": {
+      "enabled": "Habilitadas",
+      "reduced": "Movimento reduzido",
+      "system": "Seguir sistema"
+    }
+  },
+  "languageRegion": {
+    "title": "Idioma e localização",
+    "desc": "Alterações de idioma são aplicadas imediatamente sem recarregar a página.",
+    "interfaceLang": "Idioma da interface",
+    "interfaceLangDesc": "Selecione o idioma padrão para menus, controles e mensagens.",
+    "timezone": "Fuso horário (IANA)",
+    "preview": "Pré-visualização",
+    "formats": "Formato de data e hora",
+    "dateFormat": "Formato de data",
+    "timeFormat": "Formato de hora"
+  },
+  "accessibility": {
+    "title": "Acessibilidade",
+    "desc": "Preferências pessoais de movimento, contraste e leitura.",
+    "motionGroup": "Movimento",
+    "visualGroup": "Visual",
+    "motionPreference": "Preferência de movimento",
+    "reducedMotion": "Reduzir movimento",
+    "reducedMotionDesc": "Minimiza animações e transições. Reflete automaticamente em Aparência.",
+    "highContrast": "Contraste elevado",
+    "highContrastDesc": "Reforça bordas e divisores para maior legibilidade.",
+    "textScale": "Escala de texto",
+    "textScaleDesc": "Ajusta o tamanho base da tipografia na interface.",
+    "soundEffects": "Efeitos sonoros",
+    "soundEffectsDesc": "Habilita feedback sonoro em transições e interações ao vivo.",
+    "scales": {
+      "sm": "Pequeno",
+      "md": "Padrão",
+      "lg": "Grande"
+    }
+  },
+  "workspace": {
+    "title": "Informações do Workspace",
+    "desc": "Identidade e padrões compartilhados do workspace ativo.",
+    "name": "Nome do workspace",
+    "description": "Descrição",
+    "defaultLanguage": "Idioma padrão",
+    "accentColor": "Cor de destaque",
+    "pendingChanges": "Alterações pendentes",
+    "discard": "Descartar",
+    "save": "Salvar alterações",
+    "saved": "Configurações do workspace salvas.",
+    "saveError": "Falha ao salvar alterações."
+  },
+  "infra": {
+    "refresh": "Atualizar",
+    "localFirst": "Local-First",
+    "localFirstDesc": "O MeetStack opera em arquitetura Local-First. Quizzes, Nuvem de Palavras, Sorteios e Apresentações funcionam em rede local sem dependência obrigatória de internet externa.",
+    "autoRefresh": "Atualização automática",
+    "colService": "Serviço",
+    "colCategory": "Categoria",
+    "colStatus": "Estado",
+    "colLatency": "Latência",
+    "colMode": "Modo",
+    "states": {
+      "operational": "Operacional",
+      "degraded": "Degradado",
+      "offline": "Indisponível",
+      "checking": "Verificando",
+      "unknown": "Desconhecido"
+    },
+    "modes": {
+      "active": "Ativo",
+      "connected": "Conectado",
+      "disconnected": "Desconectado",
+      "unavailable": "Indisponível",
+      "in-memory": "Em memória",
+      "off": "Desativado"
+    }
+  },
+  "security": {
+    "title": "Segurança e governança",
+    "desc": "Políticas ativas de proteção, isolamento por workspace e recuperação administrativa.",
+    "rbacTitle": "Controle de acesso administrativo (RBAC)",
+    "rbacDesc": "Operações administrativas exigem privilégios validados pelo servidor.",
+    "criticalTitle": "Proteção de módulos essenciais",
+    "criticalDesc": "Os módulos settings, feature_flags e auth são protegidos contra desativação acidental.",
+    "workspaceIsolation": "Isolamento por Workspace",
+    "workspaceIsolationDesc": "Overrides de workspace não podem contornar bloqueios globais nem Kill Switches.",
+    "enforced": "Imposto"
+  },
+  "audit": {
+    "search": "Filtrar por módulo, ação ou usuário...",
+    "records": "registros",
+    "recordCount_one": "{{count}} registro",
+    "recordCount_other": "{{count}} registros",
+    "category": "Categoria",
+    "allCategories": "Todas",
+    "modules": "Módulos",
+    "actions": {
+      "WORKSPACE_SETTINGS_UPDATED": "Configurações do workspace atualizadas",
+      "CREATED": "Configuração criada",
+      "UPDATED": "Configuração atualizada",
+      "ENABLED": "Funcionalidade ativada",
+      "DISABLED": "Funcionalidade desativada",
+      "ROLLED_BACK": "Alteração revertida"
+    },
+    "empty": "Nenhum evento de auditoria registrado."
+  },
+  "about": {
+    "title": "Sobre o MeetStack",
+    "desc": "Informações técnicas da instalação atual e diagnóstico sanitizado.",
+    "platform": "Plataforma",
+    "version": "Versão",
+    "mode": "Arquitetura",
+    "runtime": "Runtime",
+    "licenses": "Licenças",
+    "copied": "Diagnóstico copiado",
+    "copyDiagnostics": "Copiar diagnóstico sanitizado"
+  },
+  "sections": {
+    "infrastructure": "Infraestrutura",
+    "general": "Geral & Aparência",
+    "systemAdmin": "Administração do sistema",
+    "modulesTab": "Módulos e funcionalidades"
+  },
+  "modules": {
+    "title": "Módulos e funcionalidades",
+    "subtitle": "Controle disponibilidade em tempo real, estágios de maturidade, overrides por workspace e auditoria.",
+    "critical": "Crítico",
+    "criticalProtected": "Módulos críticos do sistema não podem ser desativados.",
+    "saved": "Configuração do módulo atualizada.",
+    "rollbackDone": "Alteração revertida com sucesso.",
+    "details": "Gerenciar",
+    "all": "Todos",
+    "environment": "Ambiente",
+    "loading": "Carregando catálogo de módulos...",
+    "empty": "Nenhum módulo está registrado no catálogo.",
+    "filteredEmpty": "Nenhum módulo corresponde aos filtros selecionados.",
+    "errors": {
+      "unauthorizedTitle": "Sessão administrativa necessária",
+      "unauthorizedDescription": "Sua sessão administrativa é inválida ou expirou. Autentique-se novamente para continuar.",
+      "forbiddenTitle": "Acesso restrito",
+      "forbiddenDescription": "Você não possui as permissões necessárias para administrar os módulos e funcionalidades deste workspace. Solicite acesso ao administrador.",
+      "unavailableTitle": "Não foi possível carregar os módulos",
+      "unavailableDescription": "A API está temporariamente indisponível. Tente novamente em instantes.",
+      "requestId": "ID da solicitação",
+      "retry": "Tentar novamente",
+      "back": "Retornar à visão geral"
+    },
+    "environments": {
+      "development": "Desenvolvimento",
+      "staging": "Homologação",
+      "production": "Produção",
+      "test": "Testes"
+    },
+    "expandAll": "Expandir todos",
+    "collapseAll": "Recolher todos",
+    "moduleColumn": "Módulo",
+    "protected": "Protegido",
+    "effective": "Efetivo",
+    "activeSessions_one": "{{count}} sessão ativa",
+    "activeSessions_other": "{{count}} sessões ativas",
+    "tabs": {
+      "overview": "Visão geral",
+      "availability": "Disponibilidade",
+      "settings": "Configurações",
+      "dependencies": "Dependências",
+      "workspaces": "Workspaces",
+      "history": "Histórico"
+    },
+    "searchPlaceholder": "Buscar módulo ou funcionalidade...",
+    "availabilityMode": "Modo de disponibilidade",
+    "maintenanceMessage": "Mensagem de manutenção",
+    "lifecycle": "Estágio de maturidade",
+    "disablePolicy": "Política de desativação",
+    "internalTesters": "Testadores internos (IDs separados por vírgula)",
+    "reason": "Motivo da alteração (auditoria)",
+    "saveChanges": "Salvar alterações",
+    "sourceSettingsLoadError": "Não foi possível carregar as fontes de apresentação.",
+    "sourceSettingsSaved": "Fontes de apresentação atualizadas.",
+    "presentationSources": {
+      "title": "Fontes de apresentação",
+      "description": "Gerencie os formatos de arquivos, fontes externas e métodos de criação disponíveis neste módulo.",
+      "enabled": "habilitadas",
+      "enableAll": "Habilitar todas",
+      "disableAll": "Desabilitar todas",
+      "existingPolicy": "Política para apresentações existentes",
+      "preserve": "Preservar apresentações existentes",
+      "block": "Bloquear novas execuções",
+      "reason": "Motivo da alteração (obrigatório)",
+      "pending": "Alterações pendentes"
+    },
+    "impactTitle": "Impacto operacional",
+    "workspaceOverrides": "Overrides por Workspace",
+    "auditHistory": "Histórico e Rollback",
+    "rollback": "Reverter último",
+    "unavailableTitle": "Módulo indisponível",
+    "unavailableDesc": "Este recurso está desativado no momento pela administração do sistema.",
+    "maintenanceTitle": "Módulo em manutenção",
+    "maintenanceDesc": "Este recurso está passando por manutenção programada. Tente novamente mais tarde.",
+    "internalTitle": "Acesso restrito a testes internos",
+    "internalDesc": "Esta funcionalidade está habilitada apenas para testadores internos autorizados.",
+    "killSwitchTitle": "Recurso temporariamente suspenso",
+    "killSwitchDesc": "Um bloqueio emergencial foi ativado para este módulo.",
+    "blockedBy": "Dependência bloqueada",
+    "backToCatalog": "Voltar ao Catálogo",
+    "metrics": {
+      "total": "Total"
+    },
+    "modes": {
+      "ENABLED": "Ativo",
+      "INTERNAL": "Interno",
+      "MAINTENANCE": "Manutenção",
+      "DISABLED": "Desativado"
+    },
+    "shortModes": {
+      "ENABLED": "Ativo",
+      "INTERNAL": "Interno",
+      "MAINTENANCE": "Manut.",
+      "DISABLED": "Off"
+    },
+    "lifecycleStatuses": {
+      "PLANNED": "Planejado",
+      "DEVELOPMENT": "Em desenvolvimento",
+      "ALPHA": "Alfa",
+      "BETA": "Beta",
+      "STABLE": "Estável",
+      "DEPRECATED": "Descontinuado"
+    }
+  }
+}

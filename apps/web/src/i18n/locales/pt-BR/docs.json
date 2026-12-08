@@ -9,7 +9,7 @@
   },
   "guides": {
     "livePresentations": {
-      "title": "Live Presentations",
+      "title": "Apresentações ao vivo",
       "subtitle": "Palco, Slides e Controle Remoto",
       "step1": "1. Criar ou Carregar Deck: Use o gerenciador para carregar o deck de demonstração ou compor seus próprios slides com suporte a imagens, títulos e notas do orador.",
       "step2": "2. Iniciar Sessão: Ao iniciar, um código de 6 caracteres é gerado com tokens administrativos independentes.",

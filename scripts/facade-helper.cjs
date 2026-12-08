@@ -3,22 +3,28 @@ const cp = require("child_process");
 
 function callFacadeTool(name, args = {}) {
   return new Promise((resolve, reject) => {
-    const child = cp.spawn("/snap/code/267/usr/share/code/code", [
-      "/home/waltenne/.vscode/extensions/facade.facadecode-0.1.5-linux-x64/dist/shim.js"
-    ], {
+    const codeBin = process.env.FACADE_CODE_BIN || "code";
+    const shimPath = process.env.FACADE_SHIM_PATH;
+    if (!shimPath) {
+      reject(
+        new Error(
+          "FACADE_SHIM_PATH environment variable is required to invoke Facade bridge",
+        ),
+      );
+      return;
+    }
+
+    const child = cp.spawn(codeBin, [shimPath], {
       env: {
         ...process.env,
         ELECTRON_RUN_AS_NODE: "1",
-        FACADE_RUN: "run-0253fe9a2559c4937832cdfeff40fb19",
-        FACADE_AGENT: "#a5",
-        FACADE_PTYD: "/tmp/facade-ptyd-1000/extension-ptyd-17-62f05f73ed-1a0b19bffdef.sock"
-      }
+      },
     });
 
     let buffer = "";
     let resolved = false;
 
-    child.stdout.on("data", d => {
+    child.stdout.on("data", (d) => {
       buffer += d.toString();
       const lines = buffer.split("\n");
       buffer = lines.pop();
@@ -27,12 +33,14 @@ function callFacadeTool(name, args = {}) {
         try {
           const msg = JSON.parse(line);
           if (msg.id === 1) {
-            child.stdin.write(JSON.stringify({
-              jsonrpc: "2.0",
-              id: 2,
-              method: "tools/call",
-              params: { name, arguments: args }
-            }) + "\n");
+            child.stdin.write(
+              JSON.stringify({
+                jsonrpc: "2.0",
+                id: 2,
+                method: "tools/call",
+                params: { name, arguments: args },
+              }) + "\n",
+            );
           } else if (msg.id === 2) {
             resolved = true;
             resolve(msg.result);
@@ -52,12 +60,18 @@ function callFacadeTool(name, args = {}) {
       }
     });
 
-    child.stdin.write(JSON.stringify({
-      jsonrpc: "2.0",
-      id: 1,
-      method: "initialize",
-      params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "antigravity", version: "1.0" } }
-    }) + "\n");
+    child.stdin.write(
+      JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: {
+          protocolVersion: "2024-11-05",
+          capabilities: {},
+          clientInfo: { name: "antigravity", version: "1.0" },
+        },
+      }) + "\n",
+    );
 
     setTimeout(() => {
       if (!resolved) {
@@ -68,7 +82,7 @@ function callFacadeTool(name, args = {}) {
   });
 }
 
-const [,, cmd, ...rest] = process.argv;
+const [, , cmd, ...rest] = process.argv;
 
 async function main() {
   if (cmd === "send") {
@@ -104,14 +118,16 @@ async function main() {
     const res = await callFacadeTool("list_agents", {});
     console.log(res.content?.[0]?.text || JSON.stringify(res, null, 2));
   } else {
-    console.log("Usage: node facade-helper.cjs [send|read-screen|list] [args...]");
+    console.log(
+      "Usage: node facade-helper.cjs [send|read-screen|list] [args...]",
+    );
   }
   setTimeout(() => {
     process.exit(0);
   }, 500);
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error(err);
   process.exit(1);
 });

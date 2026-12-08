@@ -17,39 +17,78 @@ import {
   InMemoryStorageFileRepository,
   type StorageFileRepository,
   PublicUrlResolver,
+  FeatureAccessService,
+  SettingsService,
+  ModuleSettingsService,
 } from "@meetstack/core/server";
 import { LivePresentationService } from "@meetstack/module-live-presentations/server";
 import {
-  InMemoryLiveRaffleRepository,
   LiveRaffleService,
+  InMemoryLiveRaffleRepository,
 } from "@meetstack/module-live-raffle/server";
 import { CriticalRateLimiter } from "./critical-rate-limiter.js";
-import { attachRealtime, attachPresentationRealtime } from "./realtime.js";
+import {
+  attachRealtime,
+  attachPresentationRealtime,
+  attachQuizRealtime,
+  attachWordCloudRealtime,
+} from "./realtime.js";
 import { registerPresentationRoutes } from "./presentation-routes.js";
+import { registerPresentationImportRoutes } from "./presentation-import-routes.js";
+import type { DocumentConverter } from "@meetstack/module-live-presentations/server";
 import { registerRaffleRoutes } from "./raffle-routes.js";
+import { registerRaffleProtocolRoutes } from "./raffle-protocol-routes.js";
 import { registerStorageRoutes } from "./storage-routes.js";
 import { registerSessionEndpointRoutes } from "./session-endpoint-routes.js";
 import { livePresentationsManifest } from "@meetstack/module-live-presentations/manifest";
 import { liveRaffleManifest } from "@meetstack/module-live-raffle/manifest";
+import { liveInteractionsManifest } from "@meetstack/module-live-interactions/manifest";
+import {
+  LiveInteractionService,
+  QuizManagementService,
+  QuizSessionService,
+  WordCloudService,
+} from "@meetstack/module-live-interactions/server";
+import { registerInteractionRoutes } from "./interaction-routes.js";
+import { registerQuizRoutes } from "./quiz-routes.js";
+import { registerWordCloudRoutes } from "./word-cloud-routes.js";
+import { crmManifest } from "@meetstack/module-crm/manifest";
+import { CrmService } from "@meetstack/module-crm/server";
+import { registerCrmRoutes } from "./crm-routes.js";
+import { mascotRacerManifest } from "@meetstack/module-mascot-racer/manifest";
+import { MascotRacerService } from "@meetstack/module-mascot-racer/server";
+import { registerMascotRacerRoutes } from "./mascot-racer-routes.js";
+import { registerGlobalFeatureApiGuard } from "./feature-guard.js";
+import { registerFeatureRoutes } from "./feature-routes.js";
+import { registerSettingsRoutes } from "./settings-routes.js";
+import { registerModuleSettingsRoutes } from "./module-settings-routes.js";
 
 export interface ServerOptions {
   registry?: ModuleRegistry;
   sessionService?: SessionService;
+  featureAccessService?: FeatureAccessService;
   corsOrigin?: string | boolean;
   dbHealthCheck?: () => Promise<boolean>;
   sessionStore?: SessionStore;
-  raffleService?: LiveRaffleService;
   presentationService?: LivePresentationService;
+  documentConverter?: DocumentConverter;
   cache?: RedisCache;
   storage?: S3StorageAdapter;
   storageRepository?: StorageFileRepository;
   redisHealthCheck?: () => Promise<boolean>;
   publicUrlResolver?: PublicUrlResolver;
+  settingsService?: SettingsService;
+  moduleSettingsService?: ModuleSettingsService;
+  raffleService?: LiveRaffleService;
+  // Note: if raffleService not provided, it's auto-created in the build function
 }
 
 declare module "fastify" {
   interface FastifyInstance {
     storage: S3StorageAdapter | undefined;
+    featureAccess: FeatureAccessService;
+    moduleSettings: ModuleSettingsService;
+    raffle: LiveRaffleService;
   }
 }
 
@@ -59,52 +98,107 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
   });
   app.decorate("storage", options.storage);
 
+  const featureAccess =
+    options.featureAccessService ??
+    new FeatureAccessService({
+      persistencePath: process.env.VITEST
+        ? null
+        : process.env.MEETSTACK_FEATURES_STORE ||
+          "/tmp/meetstack-data/features-state.json",
+    });
+  app.decorate("featureAccess", featureAccess);
+  registerGlobalFeatureApiGuard(app, featureAccess);
+  registerFeatureRoutes(app, featureAccess);
+  const moduleSettings =
+    options.moduleSettingsService ??
+    new ModuleSettingsService(
+      process.env.VITEST
+        ? null
+        : process.env.MEETSTACK_MODULE_SETTINGS_STORE ||
+            "/tmp/meetstack-data/module-settings.json",
+    );
+  app.decorate("moduleSettings", moduleSettings);
+  registerModuleSettingsRoutes(app, moduleSettings);
+
+  const settingsService =
+    options.settingsService ??
+    new SettingsService({
+      persistencePath: process.env.VITEST
+        ? null
+        : process.env.MEETSTACK_SETTINGS_STORE ||
+          "/tmp/meetstack-data/settings-state.json",
+    });
+  registerSettingsRoutes(app, {
+    settingsService,
+    featureAccess,
+    dbHealthCheck: options.dbHealthCheck,
+    redisHealthCheck: options.redisHealthCheck,
+    storage: options.storage,
+  });
+
   const registry = options.registry || defaultModuleRegistry;
   const sessionStore = options.sessionStore ?? new InMemorySessionStore();
   const sessionService =
     options.sessionService || new SessionService(sessionStore);
   const cache = options.cache ?? new RedisCache();
-  const raffleService =
-    options.raffleService ??
-    new LiveRaffleService(
-      new InMemoryLiveRaffleRepository(sessionStore),
-      cache,
-    );
   const limiter = new CriticalRateLimiter(cache);
   const presentationService =
     options.presentationService ??
     new LivePresentationService(
       new InMemoryPresentationRepository(sessionStore),
     );
+  const raffleService =
+    options.raffleService ??
+    new LiveRaffleService(
+      new InMemoryLiveRaffleRepository(sessionStore),
+      cache,
+    );
+  app.decorate("raffle", raffleService);
 
   registerSessionEndpointRoutes(
     app,
     sessionService,
     options.publicUrlResolver ?? new PublicUrlResolver(),
     limiter,
-    raffleService,
     presentationService,
   );
   const io = attachRealtime(
     app,
-    raffleService,
     limiter,
     options.corsOrigin ?? true,
+    featureAccess,
+    raffleService,
   );
   registerRaffleRoutes(app, raffleService, limiter, io);
+  registerRaffleProtocolRoutes(app, raffleService, limiter);
   registerPresentationRoutes(
     app,
     presentationService,
     limiter,
-    attachPresentationRealtime(app, io, presentationService, limiter),
+    attachPresentationRealtime(
+      app,
+      io,
+      presentationService,
+      limiter,
+      featureAccess,
+    ),
+    moduleSettings,
+  );
+  registerPresentationImportRoutes(
+    app,
+    presentationService,
+    limiter,
+    options.storage,
+    options.documentConverter,
+    moduleSettings,
   );
   registerStorageRoutes(app, {
     storage: options.storage,
     repository:
       options.storageRepository ?? new InMemoryStorageFileRepository(),
     presentations: presentationService,
-    raffle: raffleService,
     limiter,
+    raffle: raffleService,
   });
   app.addHook("onClose", async () => {
     cache.close();
@@ -118,6 +212,51 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
   if (!registry.has(liveRaffleManifest.id)) {
     registry.register(liveRaffleManifest);
   }
+  if (!registry.has(mascotRacerManifest.id)) {
+    registry.register(mascotRacerManifest);
+  }
+  const racerStoragePath = process.env.VITEST
+    ? undefined
+    : process.env.MEETSTACK_RACER_STORE ||
+      "/tmp/meetstack-data/mascot-racer.json";
+  const mascotRacerService = new MascotRacerService(
+    racerStoragePath,
+    raffleService,
+  );
+  registerMascotRacerRoutes(app, mascotRacerService, limiter);
+  if (!registry.has(liveInteractionsManifest.id)) {
+    registry.register(liveInteractionsManifest);
+  }
+  registerInteractionRoutes(app, new LiveInteractionService());
+  const quizStoragePath = process.env.VITEST
+    ? undefined
+    : process.env.MEETSTACK_QUIZ_STORE || "/tmp/meetstack-data/quizzes.json";
+  const quizSessionsStoragePath = process.env.VITEST
+    ? undefined
+    : process.env.MEETSTACK_QUIZ_SESSIONS_STORE ||
+      "/tmp/meetstack-data/quiz-sessions.json";
+  const quizManagement = new QuizManagementService(
+    undefined,
+    undefined,
+    quizStoragePath,
+  );
+  const quizSession = new QuizSessionService(
+    quizManagement,
+    undefined,
+    quizSessionsStoragePath,
+  );
+  attachQuizRealtime(io, quizSession, limiter, featureAccess);
+  registerQuizRoutes(app, quizManagement, quizSession);
+  const wcStoragePath = process.env.VITEST
+    ? undefined
+    : process.env.MEETSTACK_WC_STORE || "/tmp/meetstack-data/word-clouds.json";
+  const wordCloudService = new WordCloudService(undefined, wcStoragePath);
+  attachWordCloudRealtime(io, wordCloudService, limiter, featureAccess);
+  registerWordCloudRoutes(app, wordCloudService);
+  if (!registry.has(crmManifest.id)) {
+    registry.register(crmManifest);
+  }
+  registerCrmRoutes(app, new CrmService());
 
   // Security & Middleware
   app.register(helmet, {
@@ -126,7 +265,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
 
   app.register(cors, {
     origin: options.corsOrigin ?? true,
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   });
 
   // Healthcheck Route
@@ -218,16 +357,47 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     return reply.status(201).send(session);
   });
 
-  // Cloudflare Tunnel & Endpoint Status
+  // Cloudflare Tunnel & Endpoint Status (with live Quick Tunnel auto-discovery)
+  const discoverQuickTunnel = async (resolver: PublicUrlResolver) => {
+    const mode = resolver.getMode();
+    if (mode !== "quick" && mode !== "auto") return;
+    const metricsBase = (
+      process.env.TUNNEL_METRICS_URL || "http://tunnel:2000"
+    ).replace(/\/+$/, "");
+    for (const url of [
+      `${metricsBase}/quicktunnel`,
+      "http://127.0.0.1:2000/quicktunnel",
+    ]) {
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(1200) });
+        if (!res.ok) continue;
+        const data = (await res.json()) as { hostname?: string };
+        if (
+          typeof data?.hostname === "string" &&
+          /^[a-z0-9-]+\.trycloudflare\.com$/i.test(data.hostname.trim())
+        ) {
+          resolver.setDiscoveredTunnelUrl(`https://${data.hostname.trim()}`);
+          return;
+        }
+      } catch {
+        /* try next candidate */
+      }
+    }
+  };
+
   app.get("/api/tunnel", async () => {
     const resolver = options.publicUrlResolver ?? new PublicUrlResolver();
-    const info = resolver.getEndpointInfo("------");
+    let info = resolver.getEndpointInfo("AAAAAA");
+    if (!info.url && (info.mode === "quick" || info.mode === "auto")) {
+      await discoverQuickTunnel(resolver);
+      info = resolver.getEndpointInfo("AAAAAA");
+    }
     return {
       enabled: info.mode !== "off",
       mode: info.mode,
       isPublic: info.isPublic,
       isLan: info.isLan,
-      tunnelUrl: info.url ? info.url.replace(/\/session\/------$/, "") : null,
+      tunnelUrl: info.url ? info.url.replace(/\/session\/AAAAAA$/, "") : null,
       message: info.message,
     };
   });

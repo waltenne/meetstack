@@ -73,6 +73,6 @@ export const ToolManifestSchema = z.object({
   capabilities: z.array(z.string().min(1)).default([]),
   runtime: ToolRuntimeRequirementSchema,
   permissions: z.array(z.string().min(1)).default([]),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 });
 export type ToolManifest = z.infer<typeof ToolManifestSchema>;

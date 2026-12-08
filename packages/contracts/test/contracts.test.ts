@@ -43,7 +43,7 @@ describe("Contracts & Schemas Validation", () => {
 
   it("should validate session schemas", () => {
     const sessionData = {
-      id: "11111111-2222-3333-4444-555555555555",
+      id: "11111111-2222-4333-8444-555555555555",
       publicCode: "ABC234",
       toolId: "live-raffle",
       status: "active",
@@ -57,8 +57,8 @@ describe("Contracts & Schemas Validation", () => {
 
   it("should validate realtime envelopes", () => {
     const envelope = {
-      id: "11111111-2222-3333-4444-555555555555",
-      sessionId: "22222222-3333-4444-5555-666666666666",
+      id: "11111111-2222-4333-8444-555555555555",
+      sessionId: "22222222-3333-4444-8555-666666666666",
       toolId: "live-raffle",
       event: "raffle:winner_announced",
       payload: { winnerName: "Lucas" },
@@ -69,5 +69,35 @@ describe("Contracts & Schemas Validation", () => {
 
     const parsed = RealtimeEnvelopeSchema.safeParse(envelope);
     expect(parsed.success).toBe(true);
+  });
+
+  it("should validate presentation sources and capabilities matrix", async () => {
+    const { PresentationSourceSchema, getPresentationCapabilities } =
+      await import("../src/presentation.js");
+
+    expect(PresentationSourceSchema.safeParse("native").success).toBe(true);
+    expect(PresentationSourceSchema.safeParse("pdf").success).toBe(true);
+    expect(PresentationSourceSchema.safeParse("pptx").success).toBe(true);
+    expect(PresentationSourceSchema.safeParse("google_slides").success).toBe(
+      true,
+    );
+    expect(PresentationSourceSchema.safeParse("canva").success).toBe(true);
+    expect(PresentationSourceSchema.safeParse("unknown").success).toBe(false);
+
+    const nativeCaps = getPresentationCapabilities("native");
+    expect(nativeCaps.offline).toBe(true);
+    expect(nativeCaps.remoteControl).toBe(true);
+    expect(nativeCaps.editableContent).toBe(true);
+
+    const pdfCaps = getPresentationCapabilities("pdf");
+    expect(pdfCaps.offline).toBe(true);
+    expect(pdfCaps.remoteControl).toBe(true);
+    expect(pdfCaps.editableContent).toBe(false);
+
+    const googleCaps = getPresentationCapabilities("google_slides");
+    expect(googleCaps.offline).toBe(false);
+    expect(googleCaps.remoteControl).toBe(false);
+    expect(googleCaps.laser).toBe(true);
+    expect(googleCaps.spotlight).toBe(true);
   });
 });

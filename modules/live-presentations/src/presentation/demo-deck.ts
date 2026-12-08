@@ -1,6 +1,6 @@
-import type { PresentationDeck } from "@meetstack/contracts";
+import { PresentationDeckSchema } from "@meetstack/contracts";
 
-export const DEMO_PRESENTATION_DECK: PresentationDeck = {
+export const DEMO_PRESENTATION_DECK = PresentationDeckSchema.parse({
   id: "e5a32b21-4f1b-4d43-a629-8a39a799c011",
   title: "MeetStack: O Event OS para a Nova Geração de Comunidades",
   description:
@@ -218,4 +218,4 @@ interface EventToolManifest {
       ],
     },
   ],
-};
+});

@@ -7,3 +7,7 @@ dist
 .git
 .github
 *.log
+test-results
+coverage
+.playwright
+playwright-report

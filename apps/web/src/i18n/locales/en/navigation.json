@@ -2,10 +2,18 @@
   "brandName": "MeetStack",
   "brandSubtitle": "Event OS · MVP",
   "catalog": "Catalog",
-  "tools": "Tools",
+  "tools": "Live Engagement",
   "livePresentations": "Live Presentations",
   "liveRaffle": "Live Raffle",
+  "liveQuiz": "Live Quiz",
+  "wordCloud": "Word Cloud",
+  "liveInteractions": "Live Interactions",
+  "crm": "CRM",
+  "erp": "ERP",
+  "eventManagement": "Event Management",
+  "liveEngagement": "Live Engagement",
   "docs": "Documentation",
+  "settings": "Settings",
   "expandSidebar": "Expand sidebar",
   "collapseSidebar": "Collapse sidebar",
   "openMenu": "Open navigation menu",
@@ -35,6 +43,11 @@
       "title": "Documentation & Architecture",
       "subtitle": "Technical specifications and operational guides for organizers",
       "category": "Documentation"
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "System preferences, diagnostics and infrastructure status",
+      "category": "System"
     }
   }
 }

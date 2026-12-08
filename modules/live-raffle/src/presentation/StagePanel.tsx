@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import confetti from "canvas-confetti";
 import { AnimatePresence } from "framer-motion";
-import { Cloud, CloudOff, RefreshCw } from "lucide-react";
+import QRCode from "qrcode";
 import { raffleApi, type RaffleSocketCallbacks } from "./client.js";
 import type {
   RafflePublicSnapshot,
@@ -42,7 +42,11 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
         const saved = localStorage.getItem("meetstack_host_session");
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (parsed.code && parsed.code.length === 6 && parsed.code !== "MEET26") {
+          if (
+            parsed.code &&
+            parsed.code.length === 6 &&
+            parsed.code !== "MEET26"
+          ) {
             return normalizeCode(parsed.code);
           }
         }
@@ -80,7 +84,10 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
   const [newDrawModalOpen, setNewDrawModalOpen] = useState(false);
   const [loadingAction, setLoadingAction] = useState("");
   const [message, setMessage] = useState<ToastMessage | null>(null);
+  const [drawError, setDrawError] = useState<string | null>(null);
   const [celebratedDrawKey, setCelebratedDrawKey] = useState("");
+  const [localQrCodeUrl, setLocalQrCodeUrl] = useState<string>("");
+
   const isDrawing = snapshot?.state === "drawing";
 
   const showMessage = useCallback(
@@ -124,7 +131,30 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
     return `http://localhost:3000/session/${code}`;
   }, [activeCode, tunnelInfo]);
 
-  const qrCodeUrl = useMemo(() => buildQrCodeUrl(joinUrl), [joinUrl]);
+  // Generate QR Code locally (offline-first) with fallback
+  useEffect(() => {
+    let isMounted = true;
+    if (!joinUrl) return;
+
+    QRCode.toDataURL(joinUrl, {
+      margin: 1,
+      width: 520,
+      errorCorrectionLevel: "M",
+      color: { dark: "#000000", light: "#ffffff" },
+    })
+      .then((url) => {
+        if (isMounted) setLocalQrCodeUrl(url);
+      })
+      .catch(() => {
+        if (isMounted) setLocalQrCodeUrl(buildQrCodeUrl(joinUrl));
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [joinUrl]);
+
+  const qrCodeUrl = localQrCodeUrl || buildQrCodeUrl(joinUrl);
 
   // Guaranteed Session Auto-Initialization: Verify or Create Real Session in PostgreSQL
   useEffect(() => {
@@ -268,17 +298,25 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
         );
         setLastWinners([]);
         setCelebratedDrawKey("");
+        setDrawError(null);
 
         // Auto-reveal after countdown window (5 seconds)
         if (activeCode && hostTokenState && data?.roundNumber) {
           const delayMs = data.durationSeconds
             ? data.durationSeconds * 1000 + 100
             : data.revealAt
-              ? Math.max(500, new Date(data.revealAt).getTime() - Date.now() + 100)
+              ? Math.max(
+                  500,
+                  new Date(data.revealAt).getTime() - Date.now() + 100,
+                )
               : 5100;
           setTimeout(async () => {
             try {
-              await raffleApi.reveal(activeCode, hostTokenState, data.roundNumber);
+              await raffleApi.reveal(
+                activeCode,
+                hostTokenState,
+                data.roundNumber,
+              );
             } catch {
               // Ignore if already revealed by backend auto-timer
             }
@@ -321,7 +359,19 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
         const drawKey = `${activeCode}:${data.roundNumber}:${nextWinners.map((w) => w.id).join(",")}`;
         if (drawKey !== celebratedDrawKey) {
           setCelebratedDrawKey(drawKey);
-          confetti({ particleCount: 180, spread: 80, origin: { y: 0.58 } });
+          if (typeof window !== "undefined") {
+            const prefersReduced = window.matchMedia(
+              "(prefers-reduced-motion: reduce)",
+            ).matches;
+            if (!prefersReduced) {
+              confetti({
+                particleCount: 80,
+                spread: 65,
+                origin: { y: 0.7 },
+                disableForReducedMotion: true,
+              });
+            }
+          }
         }
       },
     };
@@ -357,15 +407,16 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
     }));
   }, [historyRounds, participants.length]);
 
-  const winnerIds = useMemo(
-    () => new Set(winners.map((w) => w.id)),
-    [winners],
+  const winnerIds = useMemo(() => new Set(winners.map((w) => w.id)), [winners]);
+  const totalParticipantsCount = Math.max(
+    participants.length,
+    snapshot?.totalParticipants || 0,
   );
   const eligibleParticipantsCount = useMemo(() => {
     return excludePreviousWinners
-      ? participants.filter((p) => !winnerIds.has(p.id)).length
-      : participants.length;
-  }, [excludePreviousWinners, participants, winnerIds]);
+      ? Math.max(0, totalParticipantsCount - winnerIds.size)
+      : totalParticipantsCount;
+  }, [excludePreviousWinners, totalParticipantsCount, winnerIds.size]);
 
   // Handle draw action
   const handleDraw = async (options?: {
@@ -374,20 +425,24 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
   }) => {
     const nextCount = options?.winnersCount || winnersCount;
     if (!activeCode || !hostTokenState) {
-      showMessage(
-        "Ação não autorizada. Sessão criada em outro dispositivo.",
-        "error",
-      );
+      const msg = "Ação não autorizada. Sessão criada em outro dispositivo.";
+      setDrawError(msg);
+      showMessage(msg, "error");
       return;
     }
 
+    setDrawError(null);
     setLoadingAction("draw");
 
     try {
       const nextRoundNumber =
         (snapshot?.currentRound || historyRounds.length) + 1;
-      const drawRes = await raffleApi.draw(activeCode, hostTokenState, nextRoundNumber, nextCount);
-      showMessage("Sorteio iniciado!", "success");
+      const drawRes = await raffleApi.draw(
+        activeCode,
+        hostTokenState,
+        nextRoundNumber,
+        nextCount,
+      );
       setNewDrawModalOpen(false);
 
       // Client-side timer to trigger reveal once reveal window expires (5s)
@@ -402,10 +457,10 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
         }
       }, delayMs);
     } catch (err: unknown) {
-      showMessage(
-        err instanceof Error ? err.message : "Falha ao realizar sorteio",
-        "error",
-      );
+      const msg =
+        err instanceof Error ? err.message : "Falha ao realizar sorteio";
+      setDrawError(msg);
+      showMessage(msg, "error");
     } finally {
       setLoadingAction("");
     }
@@ -429,7 +484,7 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
   const handleCopyLink = async () => {
     if (navigator?.clipboard) {
       await navigator.clipboard.writeText(joinUrl);
-      showMessage("Link copiado para a área de transferência!", "success");
+      showMessage(t("raffle:linkCopied", "Link copiado"), "success");
     }
   };
 
@@ -437,6 +492,7 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
   const handleCreateNewSession = async () => {
     try {
       setLoadingAction("new_session");
+      setDrawError(null);
       const created = await raffleApi.createSession({
         title: "Novo Sorteio MeetStack",
       });
@@ -460,7 +516,10 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
         setCelebratedDrawKey("");
         const snap = await raffleApi.getPublicState(created.code);
         setSnapshot(snap);
-        showMessage(`Novo sorteio gerado: ${created.code}`, "success");
+        showMessage(
+          `${t("raffle:newCode", "Novo código")}: ${created.code}`,
+          "success",
+        );
       }
     } catch {
       showMessage("Erro ao gerar novo sorteio", "error");
@@ -480,42 +539,7 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
   };
 
   return (
-    <div className="relative w-full min-h-screen">
-      {/* Cloudflare Tunnel Status Bar */}
-      <div className="absolute top-3 left-4 z-30 flex items-center gap-2">
-        {tunnelInfo?.enabled && tunnelInfo.tunnelUrl ? (
-          <div
-            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-emerald-400 font-mono text-[11px] shadow-sm backdrop-blur"
-            title="Cloudflare Tunnel ativo: celulares fora da rede local podem escanear o QR Code"
-          >
-            <Cloud className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-            <span>{t("raffle:tunnelActive", "Túnel Cloudflare Ativo")}</span>
-          </div>
-        ) : (
-          <div
-            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1D2420]/70 border border-[#334139] text-[#A1AAA2] font-mono text-[11px] shadow-sm backdrop-blur"
-            title="Túnel Desativado (Modo Local). Para habilitar para a plateia via 4G/5G, execute 'make tunnel-up' no terminal."
-          >
-            <CloudOff className="w-3.5 h-3.5 text-[#A1AAA2]" />
-            <span>{t("raffle:localMode", "Túnel Desativado (Modo Local)")}</span>
-          </div>
-        )}
-
-        <button
-          onClick={handleCreateNewSession}
-          disabled={loadingAction === "new_session" || isDrawing}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1D2420]/80 hover:bg-[#28312B] border border-[#334139] text-[#F1F3EE] font-mono text-[11px] transition-colors"
-          title="Gerar uma nova sessão limpa de sorteio"
-        >
-          <RefreshCw
-            className={`w-3 h-3 text-[#A8C5AE] ${
-              loadingAction === "new_session" ? "animate-spin" : ""
-            }`}
-          />
-          <span>{t("raffle:newCode", "Novo Código")}</span>
-        </button>
-      </div>
-
+    <div className="relative w-full">
       <AnimatePresence>
         {message && <Toast message={message} />}
       </AnimatePresence>
@@ -543,6 +567,9 @@ export function StagePanel({ sessionCode: initialCode }: StagePanelProps) {
         onAdditionalDraw={handleAdditionalDraw}
         onCopy={handleCopyLink}
         onFinishDraw={handleCreateNewSession}
+        drawError={drawError}
+        tunnelInfo={tunnelInfo}
+        totalParticipantsCount={totalParticipantsCount}
       />
     </div>
   );

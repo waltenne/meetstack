@@ -11,6 +11,7 @@ import {
 import { cn } from "./cn.js";
 import { Button } from "./Button.js";
 import { Badge } from "./Badge.js";
+import { usePublicOrigin } from "./usePublicOrigin.js";
 
 export interface SessionQRCodeProps extends React.HTMLAttributes<HTMLDivElement> {
   sessionCode: string;
@@ -40,28 +41,56 @@ export function SessionQRCode({
   const [targetUrl, setTargetUrl] = useState<string>("");
   const [isLocalhost, setIsLocalhost] = useState(false);
   const [qrError, setQrError] = useState<string | null>(null);
+  const { origin: publicOrigin, tunnelUrl } = usePublicOrigin();
 
   useEffect(() => {
     try {
       const code = sessionCode.trim().toUpperCase();
-      let origin = window.location.origin;
+      let fullUrl: string;
 
       if (customUrl) {
-        origin = customUrl.replace(/\/+$/, "");
+        const trimmed = customUrl.trim();
+        // If customUrl already includes a path (like /session/CODE), upgrade localhost origin to tunnelUrl when active
+        if (
+          tunnelUrl &&
+          /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?(\/|$)/i.test(
+            trimmed,
+          )
+        ) {
+          const parsed = new URL(trimmed);
+          fullUrl = `${tunnelUrl}${parsed.pathname}${parsed.search}`;
+        } else if (
+          /\/(session|raffle|sorteio|interactions|mascot-racer)\//i.test(
+            trimmed,
+          )
+        ) {
+          fullUrl = trimmed;
+        } else {
+          fullUrl = `${trimmed.replace(/\/+$/, "")}/session/${code}`;
+        }
+      } else {
+        const base = (publicOrigin || window.location.origin).replace(
+          /\/+$/,
+          "",
+        );
+        fullUrl = `${base}/session/${code}`;
       }
 
-      const path = `/session/${code}`;
-      const fullUrl = `${origin}${path}`;
       setTargetUrl(fullUrl);
 
-      // Check if host is localhost or 127.0.0.1
-      const hostname = window.location.hostname;
+      // Check if resolved target is localhost or 127.0.0.1
+      let resolvedHost = window.location.hostname;
+      try {
+        resolvedHost = new URL(fullUrl).hostname;
+      } catch {
+        /* ignore */
+      }
       const local =
-        hostname === "localhost" ||
-        hostname === "127.0.0.1" ||
-        hostname === "0.0.0.0" ||
-        hostname.endsWith(".local");
-      setIsLocalhost(local && !customUrl);
+        resolvedHost === "localhost" ||
+        resolvedHost === "127.0.0.1" ||
+        resolvedHost === "0.0.0.0" ||
+        resolvedHost.endsWith(".local");
+      setIsLocalhost(local);
 
       // Generate QR Code with appropriate dark/light palette
       const darkColor =
@@ -98,7 +127,7 @@ export function SessionQRCode({
     } catch {
       setQrError("Código de sessão inválido");
     }
-  }, [sessionCode, customUrl, size, theme]);
+  }, [sessionCode, customUrl, publicOrigin, tunnelUrl, size, theme]);
 
   const handleCopy = async () => {
     if (!targetUrl) return;

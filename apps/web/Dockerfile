@@ -13,6 +13,7 @@ WORKDIR /app
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml turbo.json tsconfig.base.json ./
 COPY packages ./packages
 COPY modules ./modules
+COPY docs/published ./docs/published
 COPY apps/web ./apps/web
 
 # Install all workspace dependencies

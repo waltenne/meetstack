@@ -1,316 +1,198 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpen, Tv, Gift, Server, Layers } from "lucide-react";
+import { ChevronDown, ExternalLink, FileText, Globe } from "lucide-react";
+import { SlideMarkdownRenderer } from "@meetstack/ui";
 import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsContent,
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@meetstack/ui";
+  DOC_CATEGORIES,
+  PUBLISHED_DOCS,
+  getDocContent,
+  type DocEntry,
+} from "../docs/registry.js";
 
 export function DocsView() {
-  const { t, i18n } = useTranslation(["docs", "common"]);
-  const [activeTab, setActiveTab] = useState("guide");
-  const isEnglish = i18n.language === "en";
+  const { i18n } = useTranslation(["docs", "common"]);
+  const lang: "pt-BR" | "en" = i18n.language?.startsWith("en") ? "en" : "pt-BR";
+
+  const [selectedDocId, setSelectedDocId] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const docParam = params.get("doc");
+      if (docParam && PUBLISHED_DOCS.some((d: DocEntry) => d.id === docParam)) {
+        return docParam;
+      }
+    }
+    return PUBLISHED_DOCS[0]!.id;
+  });
+
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("doc", selectedDocId);
+      window.history.replaceState({}, "", url.toString());
+    }
+  }, [selectedDocId]);
+
+  const activeDoc =
+    PUBLISHED_DOCS.find((d: DocEntry) => d.id === selectedDocId) ||
+    PUBLISHED_DOCS[0]!;
+  const overviewDoc = PUBLISHED_DOCS.find(
+    (d: DocEntry) => d.category === "overview",
+  );
+  const { content, actualLang, isFallback } = getDocContent(activeDoc.id, lang);
+
+  const handleSelectDoc = (id: string) => {
+    setSelectedDocId(id);
+    setMobileNavOpen(false);
+  };
+
+  const renderNavItem = (doc: DocEntry) => {
+    const isActive = doc.id === activeDoc.id;
+    return (
+      <button
+        key={doc.id}
+        type="button"
+        aria-current={isActive ? "page" : undefined}
+        onClick={() => handleSelectDoc(doc.id)}
+        className={`w-full text-left px-2.5 py-1.5 rounded-lg text-sm flex items-start gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+          isActive
+            ? "bg-primary/15 text-primary font-semibold border border-primary/30"
+            : "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
+        }`}
+      >
+        <FileText className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+        <span className="leading-snug">{doc.title[lang]}</span>
+      </button>
+    );
+  };
 
   return (
-    <div className="max-w-4xl space-y-8 animate-in fade-in-0 duration-200">
-      {/* Intro */}
-      <div className="space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-semibold">
-          <BookOpen className="w-3.5 h-3.5" />
-          <span>{t("docs:badge", "MeetStack Event OS")}</span>
-        </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
-          {t("docs:title", "Documentação & Guias de Operação")}
+    <div className="w-full px-4 py-4 sm:px-6 sm:py-5 lg:px-8 space-y-4">
+      {/* Compact Header */}
+      <div className="pb-3 border-b border-border/70">
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+          {lang === "en" ? "Documentation & Guides" : "Documentação & Guias"}
         </h1>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          {t(
-            "docs:subtitle",
-            "Instruções práticas de uso para organizadores de eventos e especificações arquiteturais para desenvolvimento e extensão de novos módulos.",
-          )}
-        </p>
       </div>
 
-      {/* Tabs */}
-      <Tabs
-        value={activeTab}
-        onValueChange={setActiveTab}
-        className="space-y-6"
-      >
-        <TabsList className="grid grid-cols-3 w-full max-w-lg">
-          <TabsTrigger value="guide" className="text-xs">
-            {t("docs:tabs.guide", "Guia do Organizador")}
-          </TabsTrigger>
-          <TabsTrigger value="architecture" className="text-xs">
-            {t("docs:tabs.architecture", "Arquitetura Técnica")}
-          </TabsTrigger>
-          <TabsTrigger value="infra" className="text-xs">
-            {t("docs:tabs.infra", "Infraestrutura & DR")}
-          </TabsTrigger>
-        </TabsList>
+      {/* Mobile / Tablet Collapsible Index Trigger */}
+      <div className="lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen((prev) => !prev)}
+          aria-expanded={mobileNavOpen}
+          className="w-full px-3.5 py-2.5 rounded-xl bg-card border border-border flex items-center justify-between gap-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <span className="flex items-center gap-2 min-w-0">
+            <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground shrink-0">
+              {lang === "en"
+                ? "Browse documentation:"
+                : "Navegar na documentação:"}
+            </span>
+            <span className="font-semibold truncate">
+              {activeDoc.title[lang]}
+            </span>
+          </span>
+          <ChevronDown
+            className={`w-4 h-4 text-muted-foreground shrink-0 transition-transform ${
+              mobileNavOpen ? "rotate-180" : ""
+            }`}
+          />
+        </button>
 
-        {/* Tab 1: Guia do Organizador */}
-        <TabsContent value="guide" className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Live Presentations Guide */}
-            <Card className="border border-border">
-              <CardHeader>
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                    <Tv className="w-5 h-5" />
+        {mobileNavOpen && (
+          <nav
+            aria-label={
+              lang === "en" ? "Documentation index" : "Índice da documentação"
+            }
+            className="mt-2 p-3 rounded-xl bg-card border border-border space-y-3"
+          >
+            {DOC_CATEGORIES.map((cat: (typeof DOC_CATEGORIES)[number]) => {
+              const docsInCat = PUBLISHED_DOCS.filter(
+                (d: DocEntry) => d.category === cat.id,
+              );
+              if (docsInCat.length === 0) return null;
+              return (
+                <div key={cat.id} className="space-y-1">
+                  <div className="px-2 text-[11px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
+                    {cat.label[lang]}
                   </div>
-                  <div>
-                    <CardTitle className="text-base">
-                      Live Presentations
-                    </CardTitle>
-                    <CardDescription className="text-xs">
-                      {isEnglish
-                        ? "Stage, Slides and Remote Control"
-                        : "Palco, Slides e Controle Remoto"}
-                    </CardDescription>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3 text-xs text-muted-foreground leading-relaxed">
-                <p>
-                  <strong>{isEnglish ? "1. Create or Load Deck:" : "1. Criar ou Carregar Deck:"}</strong>{" "}
-                  {isEnglish
-                    ? "Use the manager to load the demo deck or compose slides with images, titles and speaker notes."
-                    : "Use o gerenciador para carregar o deck de demonstração ou compor seus próprios slides com suporte a imagens, títulos e notas do orador."}
-                </p>
-                <p>
-                  <strong>{isEnglish ? "2. Start Session:" : "2. Iniciar Sessão:"}</strong>{" "}
-                  {isEnglish
-                    ? "Starting generates a 6-character code with isolated administrative tokens."
-                    : "Ao iniciar, um código de 6 caracteres é gerado com tokens administrativos independentes."}
-                </p>
-                <p>
-                  <strong>{isEnglish ? "3. Open Stage:" : "3. Abrir o Telão:"}</strong>{" "}
-                  {isEnglish ? "Open " : "Abra a rota "}
-                  <code className="text-cyan-400 font-mono">/stage/:code</code>{" "}
-                  {isEnglish
-                    ? "in fullscreen on the projector. Images preload to work offline during Wi-Fi drops."
-                    : "em tela cheia no projetor. As imagens são pré-carregadas para funcionar offline se houver queda de Wi-Fi."}
-                </p>
-                <p>
-                  <strong>{isEnglish ? "4. Mobile Remote:" : "4. Controle pelo Celular:"}</strong>{" "}
-                  {isEnglish ? "Open " : "Abra a rota "}
-                  <code className="text-cyan-400 font-mono">/remote/:code</code>{" "}
-                  {isEnglish
-                    ? "on your phone to navigate slides, read private speaker notes and track the timer."
-                    : "no smartphone para navegar os slides, ler notas privadas de orador e monitorar o cronômetro."}
-                </p>
-                <p>
-                  <strong>{isEnglish ? "5. Audience Engagement:" : "5. Interação da Plateia:"}</strong>{" "}
-                  {isEnglish ? "Show the QR code so attendees join " : "Mostre o QR code na tela para que os participantes acessem "}
-                  <code className="text-cyan-400 font-mono">
-                    /session/:code
-                  </code>{" "}
-                  {isEnglish
-                    ? "to vote in live polls and send instant reactions."
-                    : "e enviem reações ao vivo e participem de enquetes."}
-                </p>
-              </CardContent>
-            </Card>
-
-            {/* Live Raffle Guide */}
-            <Card className="border border-border">
-              <CardHeader>
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20">
-                    <Gift className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <CardTitle className="text-base">Live Raffle</CardTitle>
-                    <CardDescription className="text-xs">
-                      {isEnglish
-                        ? "Real-time Raffles on Stage"
-                        : "Sorteios ao Vivo e Aleatoriedade Segura"}
-                    </CardDescription>
+                  <div className="space-y-0.5">
+                    {docsInCat.map((doc: DocEntry) => renderNavItem(doc))}
                   </div>
                 </div>
-              </CardHeader>
-              <CardContent className="space-y-3 text-xs text-muted-foreground leading-relaxed">
-                <p>
-                  <strong>{isEnglish ? "1. Create Raffle:" : "1. Criar o Sorteio:"}</strong>{" "}
-                  {isEnglish
-                    ? "Set the prize title and quantity of winners in the organizer panel."
-                    : "Defina o título do prêmio e quantidade de ganhadores por rodada no painel do organizador."}
-                </p>
-                <p>
-                  <strong>{isEnglish ? "2. Show Check-in Stage:" : "2. Projetar Telão de Inscrições:"}</strong>{" "}
-                  {isEnglish
-                    ? "The stage displays the high-res QR code and animated wall where attendee names appear live."
-                    : "O telão exibe o QR code em alta resolução e o mural animado onde os nomes dos inscritos aparecem instantaneamente."}
-                </p>
-                <p>
-                  <strong>{isEnglish ? "3. Close Entries:" : "3. Fechar Inscrições:"}</strong>{" "}
-                  {isEnglish
-                    ? "Closing check-in confirms eligible participants and arms the suspense wheel."
-                    : "Ao encerrar as entradas, o painel confirma o número de elegíveis e prepara a roleta."}
-                </p>
-                <p>
-                  <strong>{isEnglish ? "4. Trigger Draw:" : "4. Disparar Sorteio:"}</strong>{" "}
-                  {isEnglish
-                    ? "The roulette animation slows down synchronized with the backend via cryptographic Fisher-Yates."
-                    : "A animação da roleta desacelera sincronizada com o backend. O servidor é a autoridade absoluta dos ganhadores."}
-                </p>
-                <p>
-                  <strong>{isEnglish ? "5. Reveal & Celebration:" : "5. Revelação e Pódio:"}</strong>{" "}
-                  {isEnglish
-                    ? "The stage celebrates winners with confetti and updates the winner's phone instantly."
-                    : "O telão celebra os vencedores com confetes e exibe o histórico de rodadas para auditoria."}
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
+              );
+            })}
+          </nav>
+        )}
+      </div>
 
-        {/* Tab 2: Arquitetura Técnica */}
-        <TabsContent value="architecture" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <Layers className="w-5 h-5 text-primary" />
-                {isEnglish ? "Modularity Principles" : "Princípios de Modularidade"}
-              </CardTitle>
-              <CardDescription className="text-xs">
-                {isEnglish
-                  ? "How modules communicate without direct tight coupling"
-                  : "Como os módulos se comunicam sem acoplamento direto"}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4 text-xs text-muted-foreground leading-relaxed">
-              <p>
-                {isEnglish
-                  ? "MeetStack adopts a layered architecture structured in a TypeScript monorepo managed with "
-                  : "O MeetStack adota uma arquitetura em camadas estruturada em um monorepo TypeScript gerenciado com "}
-                <strong>pnpm workspaces</strong> {isEnglish ? "and" : "e"} <strong>Turborepo</strong>:
-              </p>
-              <ul className="list-disc pl-5 space-y-1.5">
-                <li>
-                  <strong className="text-foreground">
-                    packages/contracts:
-                  </strong>{" "}
-                  {isEnglish
-                    ? "Universal Zod contracts, validation schemas and shared types between frontends and APIs."
-                    : "Contratos Zod universais, schemas de validação e tipos compartilhados entre frontends e APIs."}
-                </li>
-                <li>
-                  <strong className="text-foreground">packages/core:</strong>{" "}
-                  {isEnglish
-                    ? "Session services, PostgreSQL persistence via Drizzle ORM, Redis coordination and S3 adapters."
-                    : "Serviços de sessão, persistência PostgreSQL com Drizzle ORM, cache Redis e adaptadores S3."}
-                </li>
-                <li>
-                  <strong className="text-foreground">packages/ui:</strong>{" "}
-                  {isEnglish
-                    ? "Centralized shadcn/ui design system, semantic tokens and accessible components."
-                    : "Design system centralizado baseado em shadcn/ui, tokens semânticos e componentes acessíveis."}
-                </li>
-                <li>
-                  <strong className="text-foreground">modules/*:</strong>{" "}
-                  {isEnglish
-                    ? "Independent domain modules (live-presentations, live-raffle) containing business rules and realtime views."
-                    : "Módulos de domínio independentes (live-presentations, live-raffle), contendo regras de negócio, clientes realtime e views visuais."}
-                </li>
-              </ul>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Tab 3: Infraestrutura & DR */}
-        <TabsContent value="infra" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2">
-                <Server className="w-5 h-5 text-primary" />
-                {isEnglish
-                  ? "Local-First Operation & Disaster Recovery"
-                  : "Operação Local-First & Disaster Recovery"}
-              </CardTitle>
-              <CardDescription className="text-xs">
-                {isEnglish
-                  ? "Standard Docker environment and cryptographic backup routines"
-                  : "Ambiente Docker padrão e rotinas de backup criptográfico"}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4 text-xs text-muted-foreground leading-relaxed">
-              <p>
-                {isEnglish
-                  ? "The default environment runs 100% isolated in Docker without cloud service dependencies:"
-                  : "O ambiente padrão roda 100% isolado em Docker sem dependência de serviços em nuvem:"}
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3 rounded-lg bg-accent/40 border border-border">
-                  <span className="font-semibold text-foreground block">
-                    PostgreSQL 16
-                  </span>
-                  <span className="text-[11px] text-muted-foreground">
-                    {isEnglish ? "Relational persistence" : "Persistência relacional"}
-                  </span>
+      {/* Two-Column Desktop Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-6 items-start">
+        {/* Desktop Sidebar Index */}
+        <aside className="hidden lg:block space-y-4 sticky top-20">
+          {overviewDoc && (
+            <div className="pb-2 border-b border-border/60">
+              {renderNavItem(overviewDoc)}
+            </div>
+          )}
+          {DOC_CATEGORIES.map((cat: (typeof DOC_CATEGORIES)[number]) => {
+            const docsInCat = PUBLISHED_DOCS.filter(
+              (d: DocEntry) => d.category === cat.id,
+            );
+            if (docsInCat.length === 0) return null;
+            return (
+              <div key={cat.id} className="space-y-1">
+                <div className="px-2 text-[11px] font-mono uppercase tracking-wider text-muted-foreground font-semibold">
+                  {cat.label[lang]}
                 </div>
-                <div className="p-3 rounded-lg bg-accent/40 border border-border">
-                  <span className="font-semibold text-foreground block">
-                    Redis 7
-                  </span>
-                  <span className="text-[11px] text-muted-foreground">
-                    {isEnglish ? "Cache & Coordination" : "Cache & Coordenação"}
-                  </span>
-                </div>
-                <div className="p-3 rounded-lg bg-accent/40 border border-border">
-                  <span className="font-semibold text-foreground block">
-                    RustFS
-                  </span>
-                  <span className="text-[11px] text-muted-foreground">
-                    Object Storage S3
-                  </span>
+                <div className="space-y-0.5">
+                  {docsInCat.map((doc: DocEntry) => renderNavItem(doc))}
                 </div>
               </div>
+            );
+          })}
+        </aside>
 
-              <div className="pt-2 border-t border-border space-y-2">
-                <span className="font-semibold text-foreground block">
-                  {isEnglish
-                    ? "Disaster Recovery Commands (Makefile):"
-                    : "Comandos de Recuperação de Desastres (Makefile):"}
+        {/* Main Markdown Reading Column */}
+        <main className="min-w-0 rounded-2xl bg-card border border-border p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {isFallback ? (
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-mono">
+                <Globe className="w-3.5 h-3.5" />
+                <span>
+                  {lang === "en"
+                    ? "Translation unavailable — showing pt-BR"
+                    : "Tradução indisponível — exibindo em en"}
                 </span>
-                <div className="space-y-1 font-mono text-[11px] bg-muted/60 p-3 rounded-lg border border-border">
-                  <div>
-                    <strong className="text-emerald-400">make backup</strong> —{" "}
-                    {isEnglish
-                      ? "PostgreSQL dump and RustFS object archive with SHA-256 manifest."
-                      : "Dump do PostgreSQL e compactação de objetos do RustFS com manifesto SHA-256."}
-                  </div>
-                  <div>
-                    <strong className="text-emerald-400">
-                      make backup-verify
-                    </strong>{" "}
-                    —{" "}
-                    {isEnglish
-                      ? "Integrity validation of dump and individual checksums."
-                      : "Validação de integridade do dump e checksums individuais."}
-                  </div>
-                  <div>
-                    <strong className="text-emerald-400">
-                      make restore-test
-                    </strong>{" "}
-                    —{" "}
-                    {isEnglish
-                      ? "Non-destructive drill in isolated database with reconciliation."
-                      : "Drill não-destrutivo em banco de dados isolado com reconciliação."}
-                  </div>
-                </div>
               </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+            ) : (
+              <span />
+            )}
+
+            <a
+              href={activeDoc.repoPath[actualLang]}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+            >
+              <span>
+                {lang === "en" ? "View in repository" : "Ver no repositório"}
+              </span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+
+          <div className="prose prose-invert max-w-none overflow-x-auto [&_p]:max-w-[80ch] [&_li]:max-w-[80ch]">
+            <SlideMarkdownRenderer
+              content={content}
+              size="audience"
+              accentColor="blue"
+            />
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

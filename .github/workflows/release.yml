@@ -1,0 +1,108 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Optional explicit SemVer version (X.Y.Z). Must be strictly greater than latest stable tag."
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  verify-branch:
+    name: Verify Release Branch (main only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Enforce refs/heads/main
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "Release aborted: releases are strictly restricted to refs/heads/main (got ${GITHUB_REF})."
+            exit 1
+          fi
+          echo "Verified branch: ${GITHUB_REF} @ ${GITHUB_SHA}"
+
+  ci-gate:
+    name: Mandatory Release CI Gate
+    needs: [verify-branch]
+    uses: ./.github/workflows/ci-reusable.yml
+    permissions:
+      contents: read
+
+  publish-release:
+    name: Publish Semantic Release
+    needs: [verify-branch, ci-gate]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact validated commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Compute & validate Semantic Version
+        id: semver
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          RELEASE_NOTES_PATH: /tmp/release-notes.md
+        run: node scripts/release-semver.mjs
+
+      - name: Verify HEAD matches validated GITHUB_SHA
+        if: steps.semver.outputs.should_release == 'true'
+        env:
+          COMPUTED_SHA: ${{ steps.semver.outputs.head_sha }}
+        run: |
+          if [ "${COMPUTED_SHA}" != "${GITHUB_SHA}" ]; then
+            echo "SHA mismatch: expected ${GITHUB_SHA}, got ${COMPUTED_SHA}"
+            exit 1
+          fi
+
+      - name: Create GitHub Release for validated SHA
+        if: steps.semver.outputs.should_release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.semver.outputs.tag }}
+          HAS_NOTES: ${{ steps.semver.outputs.has_notes }}
+        run: |
+          REMOTE_LINE=$(git ls-remote --tags origin "refs/tags/${TAG}^{}" "refs/tags/${TAG}" | head -n 1 || true)
+          if [ -n "${REMOTE_LINE}" ]; then
+            EXISTING_SHA=$(echo "${REMOTE_LINE}" | awk '{print $1}')
+            if [ "${EXISTING_SHA}" = "${GITHUB_SHA}" ]; then
+              echo "Idempotent guard: remote tag ${TAG} already points to ${GITHUB_SHA}."
+              exit 0
+            fi
+            echo "Conflict: remote tag ${TAG} already exists on a different commit (${EXISTING_SHA})."
+            exit 1
+          fi
+
+          if [ "${HAS_NOTES}" = "true" ]; then
+            gh release create "${TAG}" \
+              --target "${GITHUB_SHA}" \
+              --title "MeetStack ${TAG}" \
+              --notes-file /tmp/release-notes.md
+          else
+            gh release create "${TAG}" \
+              --target "${GITHUB_SHA}" \
+              --title "MeetStack ${TAG}" \
+              --generate-notes
+          fi

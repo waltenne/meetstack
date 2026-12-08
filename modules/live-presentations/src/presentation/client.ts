@@ -1,5 +1,8 @@
 import { io, type Socket } from "socket.io-client";
 import type {
+  PresentationPlaybackCommand,
+  PresentationRuntimeCommand,
+  PresentationRuntimeReply,
   PresentationDeck,
   PresentationDeckCreateInput,
   PresentationDeckUpdateInput,
@@ -17,6 +20,14 @@ import type {
   PresentationPoll,
   PresentationShare,
   PresentationBot,
+  PresentationQuestion,
+  PresentationPublicQuestion,
+  PresentationQaRound,
+  PresentationQaOpenInput,
+  PresentationQaSubmissionsInput,
+  PresentationQaSubmitQuestionInput,
+  PresentationQaReactInput,
+  PresentationQaVisibilityInput,
 } from "@meetstack/contracts";
 import { PresentationEvents } from "@meetstack/contracts";
 
@@ -34,6 +45,9 @@ export interface CreatePresentationSessionResult {
 }
 
 export interface PresentationSocketCallbacks {
+  onRuntimeCommand?: (
+    command: PresentationRuntimeCommand,
+  ) => Promise<PresentationRuntimeReply>;
   onSlideChanged?: (data: {
     currentSlideIndex: number;
     currentStepIndex: number;
@@ -62,14 +76,127 @@ export interface PresentationSocketCallbacks {
   onShareUpdated?: (data: { share: PresentationShare }) => void;
   onBotToggled?: (data: { bot: PresentationBot }) => void;
   onAudienceCount?: (data: { connectedAudience: number }) => void;
+  onQaUpdated?: (data: {
+    qa: PresentationQaRound;
+    questions?: PresentationQuestion[];
+    publicQuestions?: PresentationPublicQuestion[];
+  }) => void;
+  onQaReaction?: (data: {
+    questionId: string;
+    emoji: string;
+    reactions: Record<string, number>;
+    burst?: Array<{ id: string; emoji: string }>;
+  }) => void;
   onState?: (data: PresentationPublicState | PresentationSessionState) => void;
+  onSessionEnded?: (data: { code: string; endedAt: string }) => void;
   onConnect?: () => void;
   onDisconnect?: () => void;
   onError?: (err: Error) => void;
 }
 
 export const presentationApi = {
-  // Deck CRUD
+  async playback(
+    code: string,
+    token: string,
+    command: PresentationPlaybackCommand,
+  ): Promise<PresentationSessionState> {
+    const response = await fetch(
+      `${getBaseUrl()}/api/presentations/${code}/playback`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(command),
+      },
+    );
+    if (!response.ok)
+      throw new Error(
+        (await response.json()).message || "Playback command failed",
+      );
+    return response.json();
+  },
+  // Deck CRUD & Import
+  async importExternal(data: {
+    url: string;
+    title?: string;
+    mode?: "auto" | "slides" | "embed";
+  }): Promise<{ id: string; deck: PresentationDeck; hostToken: string }> {
+    const res = await fetch(
+      `${getBaseUrl()}/api/presentations/import/external`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(
+        err.message ||
+          err.error ||
+          `Erro ao importar apresentação externa: ${res.statusText}`,
+      );
+    }
+    return res.json();
+  },
+
+  async importFile(
+    file: File,
+    title: string,
+  ): Promise<{ id: string; deck: PresentationDeck; hostToken: string }> {
+    const res = await fetch(
+      `${getBaseUrl()}/api/presentations/import?title=${encodeURIComponent(title)}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type":
+            file.type ||
+            (file.name.endsWith(".pptx")
+              ? "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+              : file.name.endsWith(".md") || file.name.endsWith(".markdown")
+                ? "text/markdown"
+                : "application/pdf"),
+        },
+        body: file,
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(
+        err.message || `Erro ao converter documento: ${res.statusText}`,
+      );
+    }
+    return res.json();
+  },
+
+  async importSlidevBundle(
+    file: File,
+    title: string,
+  ): Promise<{
+    deck: PresentationDeck;
+    slidev: { slidevVersion: string; hasBridge: boolean; slideCount: number };
+  }> {
+    const res = await fetch(
+      `${getBaseUrl()}/api/presentations/import/slidev?title=${encodeURIComponent(title)}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/zip",
+        },
+        body: file,
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(
+        err.message || `Erro ao importar pacote Slidev: ${res.statusText}`,
+      );
+    }
+    return res.json();
+  },
+
   async createDeck(
     deck: PresentationDeckCreateInput,
   ): Promise<{ id: string; deck: PresentationDeck; hostToken: string }> {
@@ -166,9 +293,11 @@ export const presentationApi = {
     }
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(
+      const error = new Error(
         err.message || `Sessão não encontrada: ${res.statusText}`,
-      );
+      ) as Error & { status?: number };
+      error.status = res.status;
+      throw error;
     }
     return res.json();
   },
@@ -201,9 +330,11 @@ export const presentationApi = {
     }
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(
+      const error = new Error(
         err.message || `Erro de autorização do orador: ${res.statusText}`,
-      );
+      ) as Error & { status?: number };
+      error.status = res.status;
+      throw error;
     }
     return res.json();
   },
@@ -295,6 +426,93 @@ export const presentationApi = {
     return res.json();
   },
 
+  async addLink(
+    code: string,
+    hostToken: string,
+    link: { title: string; url: string },
+  ): Promise<PresentationSessionState> {
+    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/links`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${hostToken}`,
+      },
+      body: JSON.stringify(link),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(
+        err.message || `Erro ao adicionar link: ${res.statusText}`,
+      );
+    }
+    return res.json();
+  },
+
+  async syncLinks(
+    code: string,
+    hostToken: string,
+    links: PresentationLink[],
+  ): Promise<PresentationSessionState> {
+    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/links`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${hostToken}`,
+      },
+      body: JSON.stringify({ action: "sync", links }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(
+        err.message || `Erro ao sincronizar links: ${res.statusText}`,
+      );
+    }
+    return res.json();
+  },
+
+  async updateLink(
+    code: string,
+    hostToken: string,
+    linkId: string,
+    link: { title: string; url: string },
+  ): Promise<PresentationSessionState> {
+    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/links`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${hostToken}`,
+      },
+      body: JSON.stringify({ action: "update", linkId, ...link }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(
+        err.message || `Erro ao atualizar link: ${res.statusText}`,
+      );
+    }
+    return res.json();
+  },
+
+  async deleteLink(
+    code: string,
+    hostToken: string,
+    linkId: string,
+  ): Promise<PresentationSessionState> {
+    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/links`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${hostToken}`,
+      },
+      body: JSON.stringify({ action: "delete", linkId }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `Erro ao excluir link: ${res.statusText}`);
+    }
+    return res.json();
+  },
+
   async sendReaction(
     code: string,
     reaction: PresentationReactionInput,
@@ -344,19 +562,27 @@ export const presentationApi = {
   async togglePoll(
     code: string,
     open: boolean,
-    hostToken: string,
+    hostToken?: string,
   ): Promise<{ poll: PresentationPoll }> {
-    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/poll/toggle`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${hostToken}`,
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    if (hostToken && hostToken !== "undefined" && hostToken !== "null") {
+      headers.Authorization = `Bearer ${hostToken}`;
+    }
+    const res = await fetch(
+      `${getBaseUrl()}/api/presentations/${code}/poll/toggle`,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ open }),
       },
-      body: JSON.stringify({ open }),
-    });
+    );
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || `Erro ao alterar enquete: ${res.statusText}`);
+      throw new Error(
+        err.message || `Erro ao alterar enquete: ${res.statusText}`,
+      );
     }
     return res.json();
   },
@@ -366,14 +592,19 @@ export const presentationApi = {
     choice: "up" | "down",
     cid?: string,
   ): Promise<{ poll: PresentationPoll }> {
-    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/poll/vote`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ choice, cid }),
-    });
+    const res = await fetch(
+      `${getBaseUrl()}/api/presentations/${code}/poll/vote`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ choice, cid }),
+      },
+    );
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || `Erro ao votar na enquete: ${res.statusText}`);
+      throw new Error(
+        err.message || `Erro ao votar na enquete: ${res.statusText}`,
+      );
     }
     return res.json();
   },
@@ -394,7 +625,10 @@ export const presentationApi = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || `Erro ao alternar compartilhamento de tela: ${res.statusText}`);
+      throw new Error(
+        err.message ||
+          `Erro ao alternar compartilhamento de tela: ${res.statusText}`,
+      );
     }
     return res.json();
   },
@@ -414,7 +648,9 @@ export const presentationApi = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || `Erro ao enviar screenshot do slide: ${res.statusText}`);
+      throw new Error(
+        err.message || `Erro ao enviar screenshot do slide: ${res.statusText}`,
+      );
     }
     return res.json();
   },
@@ -442,20 +678,254 @@ export const presentationApi = {
 
   // --- Talk in Loop Parity: Metrics ---
   async getMetrics(code: string): Promise<any> {
-    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/metrics`);
+    const res = await fetch(
+      `${getBaseUrl()}/api/presentations/${code}/metrics`,
+    );
     if (!res.ok) {
       throw new Error(`Erro ao obter métricas: ${res.statusText}`);
     }
     return res.json();
   },
 
-  async resetMetrics(code: string, hostToken: string): Promise<{ ok: boolean }> {
-    const res = await fetch(`${getBaseUrl()}/api/presentations/${code}/metrics/reset`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${hostToken}` },
-    });
+  async resetMetrics(
+    code: string,
+    hostToken: string,
+  ): Promise<{ ok: boolean }> {
+    const res = await fetch(
+      `${getBaseUrl()}/api/presentations/${code}/metrics/reset`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${hostToken}` },
+      },
+    );
     if (!res.ok) {
       throw new Error(`Erro ao zerar métricas: ${res.statusText}`);
+    }
+    return res.json();
+  },
+
+  // --- Live Q&A (Perguntas ao Vivo) API ---
+  async openQa(
+    code: string,
+    hostToken: string,
+    input: PresentationQaOpenInput,
+  ): Promise<PresentationSessionState> {
+    const res = await fetch(
+      `${getBaseUrl()}/api/presentations/${code}/qa/open`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${hostToken}`,
+        },
+        body: JSON.stringify(input),
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(
+        err.message || `Erro ao abrir perguntas: ${res.statusText}`,
+      );
+    }
+    return res.json();
+  },
+
+  async toggleQaSubmissions(
+    code: string,
+    hostToken: string,
+    input: PresentationQaSubmissionsInput,
+  ): Promise<PresentationSessionState> {
+    const res = await fetch(
+      `${getBaseUrl()}/api/presentations/${code}/qa/submissions`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${hostToken}`,
+        },
+        body: JSON.stringify(input),
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(
+        err.message || `Erro ao alterar envios: ${res.statusText}`,
+      );
+    }
+    return res.json();
+  },
+
+  async submitQuestion(
+    code: string,
+    input: PresentationQaSubmitQuestionInput,
+  ): Promise<PresentationPublicState> {
+    const res = await fetch(
+      `${getBaseUrl()}/api/presentations/${code}/qa/questions`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(
+        err.message || `Erro ao enviar pergunta: ${res.statusText}`,
+      );
+    }
+    return res.json();
+  },
+
+  async publishQuestion(
+    code: string,
+    questionId: string,
+    hostToken: string,
+  ): Promise<PresentationSessionState> {
+    const res = await fetch(
+      `${getBaseUrl()}/api/presentations/${code}/qa/questions/${questionId}/publish`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${hostToken}` },
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(
+        err.message || `Erro ao publicar pergunta: ${res.statusText}`,
+      );
+    }
+    return res.json();
+  },
+
+  async highlightQuestion(
+    code: string,
+    questionId: string,
+    hostToken: string,
+  ): Promise<PresentationSessionState> {
+    const res = await fetch(
+      `${getBaseUrl()}/api/presentations/${code}/qa/questions/${questionId}/highlight`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${hostToken}` },
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(
+        err.message || `Erro ao destacar pergunta: ${res.statusText}`,
+      );
+    }
+    return res.json();
+  },
+
+  async answerQuestion(
+    code: string,
+    questionId: string,
+    hostToken: string,
+  ): Promise<PresentationSessionState> {
+    const res = await fetch(
+      `${getBaseUrl()}/api/presentations/${code}/qa/questions/${questionId}/answer`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${hostToken}` },
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(
+        err.message || `Erro ao responder pergunta: ${res.statusText}`,
+      );
+    }
+    return res.json();
+  },
+
+  async dismissQuestion(
+    code: string,
+    questionId: string,
+    hostToken: string,
+  ): Promise<PresentationSessionState> {
+    const res = await fetch(
+      `${getBaseUrl()}/api/presentations/${code}/qa/questions/${questionId}/dismiss`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${hostToken}` },
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(
+        err.message || `Erro ao descartar pergunta: ${res.statusText}`,
+      );
+    }
+    return res.json();
+  },
+
+  async setQaVisibility(
+    code: string,
+    hostToken: string,
+    input: PresentationQaVisibilityInput,
+  ): Promise<PresentationSessionState> {
+    const res = await fetch(
+      `${getBaseUrl()}/api/presentations/${code}/qa/visibility`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${hostToken}`,
+        },
+        body: JSON.stringify(input),
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(
+        err.message || `Erro de visibilidade do telão: ${res.statusText}`,
+      );
+    }
+    return res.json();
+  },
+
+  async reactQa(
+    code: string,
+    input: PresentationQaReactInput,
+  ): Promise<{
+    questionId: string;
+    emoji: string;
+    reactions: Record<string, number>;
+  }> {
+    const res = await fetch(
+      `${getBaseUrl()}/api/presentations/${code}/qa/react`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(
+        err.message || `Erro ao reagir à pergunta: ${res.statusText}`,
+      );
+    }
+    return res.json();
+  },
+
+  async closeQa(
+    code: string,
+    hostToken: string,
+  ): Promise<PresentationSessionState> {
+    const res = await fetch(
+      `${getBaseUrl()}/api/presentations/${code}/qa/close`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${hostToken}` },
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(
+        err.message || `Erro ao encerrar rodada: ${res.statusText}`,
+      );
     }
     return res.json();
   },
@@ -472,6 +942,15 @@ export interface PresentationSocketController {
   sendPollVote?: (choice: "up" | "down", cid?: string) => void;
   sendShareToggle?: (on: boolean) => void;
   sendBotToggle?: (on: boolean) => void;
+  sendQaOpen?: (input: PresentationQaOpenInput) => void;
+  sendQaSubmissions?: (input: PresentationQaSubmissionsInput) => void;
+  sendQaQuestion?: (input: PresentationQaSubmitQuestionInput) => void;
+  sendQaAction?: (
+    action: "publish" | "highlight" | "answer" | "dismiss",
+    questionId: string,
+  ) => void;
+  sendQaVisibility?: (showOnStage: boolean) => void;
+  sendQaReact?: (input: PresentationQaReactInput) => void;
 }
 
 export function connectPresentationSocket(
@@ -492,6 +971,25 @@ export function connectPresentationSocket(
     reconnectionAttempts: 20,
     reconnectionDelay: 1000,
   });
+
+  socket.on(
+    "presentation:runtime_command",
+    async (
+      command: PresentationRuntimeCommand,
+      ack: (reply: PresentationRuntimeReply) => void,
+    ) => {
+      if (typeof ack !== "function") return;
+      try {
+        if (role !== "host" || !callbacks.onRuntimeCommand)
+          throw new Error("Playback runtime unavailable");
+        ack(await callbacks.onRuntimeCommand(command));
+      } catch (error) {
+        ack({
+          error: error instanceof Error ? error.message : "Playback failed",
+        });
+      }
+    },
+  );
 
   socket.on("connect", () => {
     callbacks.onConnect?.();
@@ -541,8 +1039,20 @@ export function connectPresentationSocket(
     callbacks.onAudienceCount?.(data);
   });
 
+  socket.on(PresentationEvents.QA_UPDATED, (data) => {
+    callbacks.onQaUpdated?.(data);
+  });
+
+  socket.on(PresentationEvents.QA_REACTION, (data) => {
+    callbacks.onQaReaction?.(data);
+  });
+
   socket.on(PresentationEvents.SNAPSHOT, (data) => {
     callbacks.onState?.(data);
+  });
+
+  socket.on(PresentationEvents.ENDED, (data) => {
+    callbacks.onSessionEnded?.(data);
   });
 
   socket.on(PresentationEvents.POINTER, (data) => {
@@ -586,6 +1096,27 @@ export function connectPresentationSocket(
   };
   teardown.sendBotToggle = (on: boolean) => {
     socket.emit("presentation:bot_toggle", { on });
+  };
+  teardown.sendQaOpen = (input: PresentationQaOpenInput) => {
+    socket.emit("presentation:qa_open", input);
+  };
+  teardown.sendQaSubmissions = (input: PresentationQaSubmissionsInput) => {
+    socket.emit("presentation:qa_submissions", input);
+  };
+  teardown.sendQaQuestion = (input: PresentationQaSubmitQuestionInput) => {
+    socket.emit("presentation:qa_question", input);
+  };
+  teardown.sendQaAction = (
+    action: "publish" | "highlight" | "answer" | "dismiss",
+    questionId: string,
+  ) => {
+    socket.emit("presentation:qa_action", { action, questionId });
+  };
+  teardown.sendQaVisibility = (showOnStage: boolean) => {
+    socket.emit("presentation:qa_visibility", { showOnStage });
+  };
+  teardown.sendQaReact = (input: PresentationQaReactInput) => {
+    socket.emit("presentation:qa_react", input);
   };
 
   return teardown;

@@ -1,3 +1,4 @@
+import { createInitialPlaybackState } from "./presentation-adapter.js";
 import {
   createHash,
   randomBytes,
@@ -13,6 +14,9 @@ import {
   type StoredPresentationSession,
 } from "@meetstack/core/server";
 import {
+  PresentationPlaybackCommandSchema,
+  SlidevRuntimeStateSchema,
+  type PresentationPlaybackCommand,
   PresentationDeckCreateSchema,
   PresentationDeckUpdateSchema,
   PresentationDeckSchema,
@@ -22,6 +26,7 @@ import {
   PresentationNavInputSchema,
   PresentationBlackoutInputSchema,
   PresentationTimerInputSchema,
+  PresentationLinkSchema,
   PresentationReleaseLinkInputSchema,
   PresentationReactionInputSchema,
   PresentationPollToggleInputSchema,
@@ -29,8 +34,18 @@ import {
   PresentationShareToggleInputSchema,
   PresentationShotInputSchema,
   PresentationBotToggleInputSchema,
+  PresentationQaOpenInputSchema,
+  PresentationQaSubmissionsInputSchema,
+  PresentationQaSubmitQuestionInputSchema,
+  PresentationQaReactInputSchema,
+  PresentationQaVisibilityInputSchema,
+  PresentationPublicQuestionSchema,
+  normalizePresentationDeck,
   type PresentationDeck,
   type PresentationSessionState,
+  type PresentationPublicState,
+  type PresentationQuestion,
+  type PresentationPublicQuestion,
 } from "@meetstack/contracts";
 
 export class PresentationAccessError extends Error {
@@ -135,11 +150,11 @@ export class LivePresentationService {
     }
   }
 
-  async createDeck(input: unknown) {
+  async createDeck(input: unknown, id = randomUUID()) {
     const now = new Date(this.now()).toISOString();
     const deck = PresentationDeckSchema.parse({
       ...PresentationDeckCreateSchema.parse(input),
-      id: randomUUID(),
+      id,
       createdAt: now,
       updatedAt: now,
     });
@@ -158,7 +173,21 @@ export class LivePresentationService {
     );
     if (!record) throw new PresentationNotFoundError("Deck não encontrado");
     this.verify(record.hostTokenHash, token);
-    return record.deck;
+    return normalizePresentationDeck(record.deck);
+  }
+
+  async publicSlideArtifact(id: string, slideId: string) {
+    const record = await this.repository.getDeck(
+      PresentationDeckSchema.shape.id.parse(id),
+    );
+    const url = `/api/presentations/decks/${id}/slides/${slideId}/image`;
+    if (
+      !record?.deck.slides.some(
+        (slide) => slide.id === slideId && slide.imageUrl === url,
+      )
+    )
+      throw new PresentationNotFoundError("Slide não encontrado");
+    return `presentations/${id}/${slideId}.png`;
   }
 
   async updateDeck(id: string, input: unknown, token?: string) {
@@ -173,11 +202,12 @@ export class LivePresentationService {
       });
       this.validateDeck(stored.deck);
     });
-    return record.deck;
+    return normalizePresentationDeck(record.deck);
   }
 
   async createSession(deckId: string, token?: string) {
-    const deck = await this.getDeck(deckId, token);
+    const rawDeck = await this.getDeck(deckId, token);
+    const deck = normalizePresentationDeck(rawDeck);
     for (let attempt = 0; attempt < 10; attempt++) {
       const code = generatePublicCode();
       const hostToken = randomBytes(32).toString("hex");
@@ -185,6 +215,16 @@ export class LivePresentationService {
       const state = PresentationSessionStateSchema.parse({
         code,
         deckId,
+        ...(deck.source === "slidev"
+          ? {
+              playback: createInitialPlaybackState({
+                presentationId: deck.id,
+                presentationVersionId: deck.updatedAt,
+                sessionId: id,
+                totalSlides: deck.slides.length,
+              }),
+            }
+          : {}),
         title: deck.title,
         author: deck.author,
         currentSlideIndex: 0,
@@ -221,6 +261,18 @@ export class LivePresentationService {
     const record = await this.repository.getSession(this.code(code));
     if (!record || record.session.toolId !== "live-presentations")
       throw new PresentationNotFoundError("Sessão não encontrada");
+    const hadEntranceSlide = record.deck.slides[0]?.id === "slide-0-qr";
+    record.deck = normalizePresentationDeck(record.deck);
+    const addedEntranceSlide =
+      !hadEntranceSlide && record.deck.slides[0]?.id === "slide-0-qr";
+    if (addedEntranceSlide) {
+      // Legacy active sessions may contain an unnormalized imported snapshot.
+      // Preserve the currently displayed source slide when projecting the
+      // virtual entrance slide at index zero during reads/reconnections.
+      record.state.currentSlideIndex += 1;
+    }
+    record.state.totalSlides = record.deck.slides.length;
+    record.state.slidesCount = record.deck.slides.length;
     return record;
   }
 
@@ -239,11 +291,64 @@ export class LivePresentationService {
     );
   }
 
+  private snapshot(
+    record: StoredPresentationSession,
+    host: true,
+  ): PresentationSessionState;
+  private snapshot(
+    record: StoredPresentationSession,
+    host?: false,
+  ): PresentationPublicState;
   private snapshot(record: StoredPresentationSession, host = false) {
     const slide = record.deck.slides[record.state.currentSlideIndex]!;
     const elapsedSeconds = this.elapsed(record);
+    const nowMs = this.now();
+    let qa = record.state.qa;
+    if (
+      qa &&
+      qa.open &&
+      qa.acceptingSubmissions &&
+      qa.closesAt &&
+      nowMs >= qa.closesAt
+    ) {
+      qa = { ...qa, acceptingSubmissions: false };
+      record.state.qa = qa;
+    }
+    const publicQuestions = (record.state.questions || [])
+      .filter((q) => ["approved", "highlighted", "answered"].includes(q.status))
+      .map((q) => PresentationPublicQuestionSchema.parse(q));
+
+    let highlightedQuestion: PresentationPublicQuestion | null = null;
+    if (qa?.highlightedQuestionId) {
+      const found = (record.state.questions || []).find(
+        (q) => q.id === qa.highlightedQuestionId,
+      );
+      if (found) {
+        highlightedQuestion = PresentationPublicQuestionSchema.parse(found);
+      }
+    }
+
+    const qaState = qa
+      ? { ...qa, highlightedQuestion }
+      : {
+          open: false,
+          acceptingSubmissions: false,
+          targetAnswers: null,
+          answeredCount: 0,
+          durationMinutes: null,
+          startedAt: null,
+          closesAt: null,
+          moderation: "manual" as const,
+          highlightedQuestionId: null,
+          highlightedQuestion: null,
+          showOnStage: false,
+        };
+
     const state = {
       ...record.state,
+      qa: qaState,
+      questions: record.state.questions || [],
+      publicQuestions,
       version: record.session.version,
       elapsedSeconds,
       pacingDeviationSeconds: Math.round(
@@ -272,8 +377,15 @@ export class LivePresentationService {
     this.verify(record.hostTokenHash, token);
     return this.snapshot(record, true);
   }
+  async hostState(code: string): Promise<PresentationSessionState> {
+    const record = await this.stored(code);
+    return this.snapshot(record, true);
+  }
   async publicDeck(code: string) {
     const record = await this.stored(code);
+    if (!record.state.isPresenting || record.session.status === "finished") {
+      throw new PresentationNotFoundError("Sessão encerrada");
+    }
     return {
       ...record.deck,
       slides: record.deck.slides.map(({ notes: _notes, ...slide }) => slide),
@@ -303,11 +415,163 @@ export class LivePresentationService {
     const { slideIndex, stepIndex = 0 } =
       PresentationNavInputSchema.parse(input);
     return this.command(code, token, (record) => {
+      if (record.deck.source === "slidev")
+        throw new PresentationConflictError(
+          "Slidev requires confirmed runtime navigation",
+        );
       const slide = record.deck.slides[slideIndex];
       if (!slide || stepIndex > slide.steps.length)
         throw new PresentationConflictError("Slide ou passo fora dos limites");
       record.state.currentSlideIndex = slideIndex;
       record.state.currentStepIndex = stepIndex;
+    });
+  }
+
+  private requireSlidev(record: StoredPresentationSession) {
+    if (
+      record.deck.source !== "slidev" ||
+      record.deck.slidevBridgeVersion !== "1.1.0"
+    )
+      throw new PresentationConflictError(
+        "Repackage this deck with bridge 1.1.0",
+      );
+    record.state.playback ??= createInitialPlaybackState({
+      presentationId: record.deck.id,
+      presentationVersionId: record.deck.updatedAt,
+      sessionId: record.session.id,
+      totalSlides: record.deck.slides.length,
+    });
+    return record.state.playback;
+  }
+
+  async claimPlaybackRuntime(code: string, runtimeId: string, token?: string) {
+    return this.command(code, token, (record) => {
+      this.requireSlidev(record);
+      const control = record.state.playbackControl;
+      if (
+        control &&
+        control.runtimeId !== runtimeId &&
+        control.expiresAt > this.now()
+      )
+        throw new PresentationConflictError(
+          "A playback runtime is already active",
+        );
+      record.state.playbackControl = {
+        runtimeId,
+        expiresAt: this.now() + 30000,
+        completed: [
+          ...(control?.completed ?? []),
+          ...(control?.pending && control.runtimeId !== runtimeId
+            ? [control.pending.commandId]
+            : []),
+        ].slice(-128),
+        ...(control?.runtimeId === runtimeId
+          ? { pending: control.pending }
+          : {}),
+      };
+    });
+  }
+
+  async renewPlaybackRuntime(code: string, runtimeId: string, token?: string) {
+    return this.command(code, token, (record) => {
+      const control = record.state.playbackControl;
+      if (
+        !control ||
+        control.runtimeId !== runtimeId ||
+        control.expiresAt <= this.now()
+      )
+        throw new PresentationConflictError("Runtime registration required");
+      control.expiresAt = this.now() + 30000;
+    });
+  }
+
+  async releasePlaybackRuntime(
+    code: string,
+    runtimeId: string,
+    token?: string,
+  ) {
+    return this.command(code, token, (record) => {
+      const control = record.state.playbackControl;
+      if (control?.runtimeId === runtimeId) {
+        control.expiresAt = 0;
+        if (control.pending)
+          control.completed = [
+            ...control.completed,
+            control.pending.commandId,
+          ].slice(-128);
+        delete control.pending;
+      }
+    });
+  }
+
+  async beginPlaybackCommand(code: string, input: unknown, token?: string) {
+    const command = PresentationPlaybackCommandSchema.parse(input);
+    const state = await this.command(code, token, (record) => {
+      const playback = this.requireSlidev(record);
+      const control = record.state.playbackControl;
+      if (!control || control.expiresAt <= this.now())
+        throw new PresentationConflictError("Playback runtime unavailable");
+      if (control.completed.includes(command.commandId))
+        throw new PresentationConflictError("Duplicate playback command");
+      if (control.pending) {
+        // Never retry an operation whose native outcome is unknown.
+        throw new PresentationConflictError(
+          "Playback command pending; reconnect runtime after timeout",
+        );
+      }
+      if (playback.revision !== command.expectedRevision)
+        throw new PresentationConflictError("Stale playback revision");
+      if (command.payload.slide && command.payload.slide > playback.totalSlides)
+        throw new PresentationConflictError("Slide outside deck");
+      control.pending = {
+        commandId: command.commandId,
+        revision: playback.revision,
+        expiresAt: this.now() + 10000,
+      };
+      control.expiresAt = this.now() + 30000;
+    });
+    return {
+      command,
+      playback: state.playback!,
+      runtimeId: state.playbackControl!.runtimeId,
+    };
+  }
+
+  async confirmPlaybackCommand(
+    code: string,
+    runtimeId: string,
+    command: PresentationPlaybackCommand,
+    input: unknown,
+    token?: string,
+  ) {
+    const native = SlidevRuntimeStateSchema.parse(input);
+    return this.command(code, token, (record) => {
+      const playback = this.requireSlidev(record);
+      const control = record.state.playbackControl;
+      if (
+        !control ||
+        control.runtimeId !== runtimeId ||
+        control.expiresAt <= this.now() ||
+        control.pending?.commandId !== command.commandId ||
+        control.pending.revision !== playback.revision ||
+        control.pending.expiresAt <= this.now()
+      )
+        throw new PresentationConflictError("Stale runtime confirmation");
+      if (native.totalSlides !== record.deck.slides.length)
+        throw new PresentationConflictError(
+          "Runtime does not match deck version",
+        );
+      record.state.playback = {
+        ...playback,
+        ...native,
+        revision: playback.revision + 1,
+        lastCommand: command.type,
+        updatedAt: new Date(this.now()).toISOString(),
+      };
+      record.state.currentSlideIndex = native.currentSlide - 1;
+      record.state.currentStepIndex = native.currentStep;
+      control.completed = [...control.completed, command.commandId].slice(-128);
+      delete control.pending;
     });
   }
 
@@ -329,6 +593,98 @@ export class LivePresentationService {
   }
 
   async releaseLink(code: string, input: unknown, token?: string) {
+    if (input && typeof input === "object" && "action" in input) {
+      const payload = input as {
+        action: "update" | "delete" | "sync";
+        linkId?: string;
+        title?: string;
+        url?: string;
+        links?: unknown;
+      };
+      if (payload.action === "sync") {
+        const rawLinks = Array.isArray(payload.links) ? payload.links : [];
+        if (rawLinks.length > 100) {
+          throw new PresentationConflictError("Deck excede o limite");
+        }
+        const parsedLinks = rawLinks.map((entry) =>
+          PresentationLinkSchema.parse(entry),
+        );
+        if (
+          new Set(parsedLinks.map((item) => item.id)).size !==
+          parsedLinks.length
+        ) {
+          throw new PresentationConflictError("Identificadores duplicados");
+        }
+        for (const link of parsedLinks) {
+          const url = new URL(link.url);
+          if (
+            !["http:", "https:"].includes(url.protocol) ||
+            url.username ||
+            url.password
+          ) {
+            throw new PresentationConflictError("URL inválida");
+          }
+        }
+        return this.command(code, token, (record) => {
+          record.deck.links = parsedLinks;
+        });
+      }
+      if (payload.action === "delete") {
+        return this.command(code, token, (record) => {
+          record.deck.links = (record.deck.links || []).filter(
+            (entry) => entry.id !== payload.linkId,
+          );
+        });
+      }
+      if (payload.action === "update") {
+        const cleanTitle = String(payload.title || "")
+          .trim()
+          .slice(0, 120);
+        const cleanUrl = String(payload.url || "")
+          .trim()
+          .slice(0, 500);
+        if (!cleanTitle || !cleanUrl) {
+          throw new PresentationConflictError("Título e URL são obrigatórios");
+        }
+        return this.command(code, token, (record) => {
+          const link = (record.deck.links || []).find(
+            (entry) => entry.id === payload.linkId,
+          );
+          if (!link) throw new PresentationConflictError("Link não encontrado");
+          link.title = cleanTitle;
+          link.url = cleanUrl;
+        });
+      }
+    }
+
+    if (
+      input &&
+      typeof input === "object" &&
+      "title" in input &&
+      "url" in input
+    ) {
+      const { title, url } = input as { title: string; url: string };
+      const cleanTitle = String(title || "")
+        .trim()
+        .slice(0, 120);
+      const cleanUrl = String(url || "")
+        .trim()
+        .slice(0, 500);
+      if (!cleanTitle || !cleanUrl) {
+        throw new PresentationConflictError("Título e URL são obrigatórios");
+      }
+      return this.command(code, token, (record) => {
+        if (!record.deck.links) record.deck.links = [];
+        record.deck.links.push({
+          id: randomUUID(),
+          title: cleanTitle,
+          url: cleanUrl,
+          released: true,
+          releasedAt: new Date(this.now()).toISOString(),
+        });
+      });
+    }
+
     const { linkId, released } =
       PresentationReleaseLinkInputSchema.parse(input);
     return this.command(code, token, (record) => {
@@ -366,30 +722,277 @@ export class LivePresentationService {
       record.state.isTimerRunning = false;
       record.state.isPresenting = false;
       record.session.status = "finished";
-    });
-  }
-
-  // --- Talk in Loop Parity: Poll State Machine ---
-  async togglePoll(code: string, input: unknown, token?: string) {
-    const { open } = PresentationPollToggleInputSchema.parse(input);
-    return this.command(code, token, (record) => {
-      if (open && !record.state.poll.open) {
-        record.state.poll = {
-          id: record.state.poll.id + 1,
-          open: true,
-          up: 0,
-          down: 0,
+      if (record.state.qa) {
+        record.state.qa = {
+          ...record.state.qa,
+          open: false,
+          acceptingSubmissions: false,
+          showOnStage: false,
+          highlightedQuestionId: null,
         };
-        this.votes.delete(code);
-        const m = this.metricsStore.get(code);
-        if (m) m.pollsCount++;
-      } else if (!open && record.state.poll.open) {
-        record.state.poll.open = false;
       }
     });
   }
 
-  async votePoll(code: string, input: unknown) {
+  // --- Live Q&A (Perguntas ao Vivo) State Machine ---
+  async openQa(code: string, input: unknown, token?: string) {
+    const { targetAnswers, durationMinutes, moderation } =
+      PresentationQaOpenInputSchema.parse(input);
+    const nowMs = this.now();
+    const closesAt = durationMinutes
+      ? nowMs + durationMinutes * 60 * 1000
+      : null;
+    return this.command(code, token, (record) => {
+      record.state.qa = {
+        open: true,
+        acceptingSubmissions: true,
+        targetAnswers: targetAnswers ?? null,
+        answeredCount: 0,
+        durationMinutes: durationMinutes ?? null,
+        startedAt: nowMs,
+        closesAt,
+        moderation: moderation ?? "manual",
+        highlightedQuestionId: null,
+        highlightedQuestion: null,
+        showOnStage: false,
+      };
+      record.state.questions = [];
+    });
+  }
+
+  async toggleQaSubmissions(code: string, input: unknown, token?: string) {
+    const { accept, targetAnswers, durationMinutes } =
+      PresentationQaSubmissionsInputSchema.parse(input);
+    const nowMs = this.now();
+    return this.command(code, token, (record) => {
+      const qa = record.state.qa;
+      let closesAt = qa.closesAt;
+      if (accept) {
+        if (durationMinutes !== undefined) {
+          closesAt = durationMinutes
+            ? nowMs + durationMinutes * 60 * 1000
+            : null;
+        } else if (qa.durationMinutes && (!closesAt || nowMs >= closesAt)) {
+          closesAt = nowMs + qa.durationMinutes * 60 * 1000;
+        }
+      }
+      record.state.qa = {
+        ...qa,
+        acceptingSubmissions: accept,
+        targetAnswers:
+          targetAnswers !== undefined ? targetAnswers : qa.targetAnswers,
+        durationMinutes:
+          durationMinutes !== undefined ? durationMinutes : qa.durationMinutes,
+        closesAt,
+      };
+    });
+  }
+
+  async submitQuestion(
+    code: string,
+    input: unknown,
+  ): Promise<PresentationSessionState> {
+    const { text, authorName, cid } =
+      PresentationQaSubmitQuestionInputSchema.parse(input);
+    const cleanText = text.trim();
+    if (!cleanText) throw new PresentationConflictError("Pergunta vazia");
+    const nowMs = this.now();
+    const record = await this.repository.mutateSession(
+      this.code(code),
+      (stored) => {
+        if (!stored.state.isPresenting)
+          throw new PresentationConflictError("Sessão encerrada");
+        const qa = stored.state.qa;
+        if (!qa || !qa.open)
+          throw new PresentationConflictError(
+            "Rodada de perguntas não está aberta",
+          );
+        if (!qa.acceptingSubmissions || (qa.closesAt && nowMs >= qa.closesAt)) {
+          stored.state.qa.acceptingSubmissions = false;
+          throw new PresentationConflictError("Envio de perguntas encerrado");
+        }
+        // Deduplication: prevent same cid from resending identical text within 10s
+        const isDup = (stored.state.questions || []).some(
+          (q) =>
+            q.senderCid === cid &&
+            q.text === cleanText &&
+            nowMs - q.createdAt < 10000,
+        );
+        if (isDup) return;
+
+        const newQuestion: PresentationQuestion = {
+          id: randomUUID(),
+          text: cleanText,
+          authorName: authorName?.trim() || undefined,
+          status: qa.moderation === "auto" ? "approved" : "pending",
+          createdAt: nowMs,
+          reactions: {},
+          senderCid: cid,
+        };
+        if (!stored.state.questions) stored.state.questions = [];
+        stored.state.questions.push(newQuestion);
+        if (qa.moderation === "auto" && !qa.highlightedQuestionId) {
+          qa.highlightedQuestionId = newQuestion.id;
+        }
+      },
+    );
+    return this.snapshot(record, true);
+  }
+
+  async publishQuestion(code: string, questionId: string, token?: string) {
+    return this.command(code, token, (record) => {
+      const q = (record.state.questions || []).find(
+        (item) => item.id === questionId,
+      );
+      if (!q) throw new PresentationConflictError("Pergunta não encontrada");
+      if (q.status === "pending") {
+        q.status = "approved";
+      }
+    });
+  }
+
+  async highlightQuestion(code: string, questionId: string, token?: string) {
+    return this.command(code, token, (record) => {
+      const q = (record.state.questions || []).find(
+        (item) => item.id === questionId,
+      );
+      if (!q) throw new PresentationConflictError("Pergunta não encontrada");
+      for (const item of record.state.questions) {
+        if (item.status === "highlighted" && item.id !== questionId) {
+          item.status = "approved";
+        }
+      }
+      q.status = "highlighted";
+      record.state.qa.highlightedQuestionId = questionId;
+      record.state.qa.showOnStage = true;
+    });
+  }
+
+  async answerQuestion(code: string, questionId: string, token?: string) {
+    return this.command(code, token, (record) => {
+      const q = (record.state.questions || []).find(
+        (item) => item.id === questionId,
+      );
+      if (!q) throw new PresentationConflictError("Pergunta não encontrada");
+      const wasAnswered = q.status === "answered";
+      q.status = "answered";
+      q.answeredAt = q.answeredAt ?? this.now();
+      if (!wasAnswered) {
+        record.state.qa.answeredCount += 1;
+        if (
+          record.state.qa.targetAnswers !== null &&
+          record.state.qa.answeredCount >= record.state.qa.targetAnswers
+        ) {
+          record.state.qa.acceptingSubmissions = false;
+        }
+      }
+    });
+  }
+
+  async dismissQuestion(code: string, questionId: string, token?: string) {
+    return this.command(code, token, (record) => {
+      const q = (record.state.questions || []).find(
+        (item) => item.id === questionId,
+      );
+      if (!q) throw new PresentationConflictError("Pergunta não encontrada");
+      q.status = "dismissed";
+      if (record.state.qa.highlightedQuestionId === questionId) {
+        record.state.qa.highlightedQuestionId = null;
+        record.state.qa.showOnStage = false;
+      }
+    });
+  }
+
+  async setQaVisibility(code: string, input: unknown, token?: string) {
+    const { showOnStage } = PresentationQaVisibilityInputSchema.parse(input);
+    return this.command(code, token, (record) => {
+      record.state.qa.showOnStage = showOnStage;
+    });
+  }
+
+  async reactQa(code: string, input: unknown) {
+    const { questionId, emoji } = PresentationQaReactInputSchema.parse(input);
+    const record = await this.repository.mutateSession(
+      this.code(code),
+      (stored) => {
+        if (!stored.state.isPresenting)
+          throw new PresentationConflictError("Sessão encerrada");
+        const qa = stored.state.qa;
+        if (!qa || !qa.open || qa.highlightedQuestionId !== questionId)
+          throw new PresentationConflictError("Pergunta não está em destaque");
+        const q = (stored.state.questions || []).find(
+          (item) => item.id === questionId,
+        );
+        if (!q || q.status === "answered" || q.status === "dismissed")
+          throw new PresentationConflictError("Pergunta não aceita reações");
+        if (!q.reactions) q.reactions = {};
+        q.reactions[emoji] = (q.reactions[emoji] ?? 0) + 1;
+      },
+    );
+    const question = (record.state.questions || []).find(
+      (q) => q.id === questionId,
+    );
+    return {
+      questionId,
+      emoji,
+      reactions: question?.reactions ?? {},
+    };
+  }
+
+  async closeQa(code: string, token?: string) {
+    return this.command(code, token, (record) => {
+      record.state.qa = {
+        ...record.state.qa,
+        open: false,
+        acceptingSubmissions: false,
+        showOnStage: false,
+        highlightedQuestionId: null,
+      };
+    });
+  }
+
+  // --- Talk in Loop Parity: Poll State Machine ---
+  async togglePoll(
+    code: string,
+    input: unknown,
+    token?: string,
+    allowRoomRole = false,
+  ): Promise<PresentationSessionState> {
+    const { open } = PresentationPollToggleInputSchema.parse(input);
+    const record = await this.repository.mutateSession(
+      this.code(code),
+      (stored) => {
+        if (!allowRoomRole || token) {
+          if (token && token !== "undefined") {
+            this.verify(stored.hostTokenHash, token);
+          } else if (!allowRoomRole) {
+            this.verify(stored.hostTokenHash, token);
+          }
+        }
+        if (!stored.state.isPresenting)
+          throw new PresentationConflictError("Sessão encerrada");
+        if (open && !stored.state.poll.open) {
+          stored.state.poll = {
+            id: stored.state.poll.id + 1,
+            open: true,
+            up: 0,
+            down: 0,
+          };
+          this.votes.delete(code);
+          const m = this.metricsStore.get(code);
+          if (m) m.pollsCount++;
+        } else if (!open && stored.state.poll.open) {
+          stored.state.poll.open = false;
+        }
+      },
+    );
+    return this.snapshot(record, true);
+  }
+
+  async votePoll(
+    code: string,
+    input: unknown,
+  ): Promise<PresentationSessionState> {
     const { choice, cid = `anon:${Math.random().toString(36).slice(2)}` } =
       PresentationPollVoteInputSchema.parse(input);
     const record = await this.repository.mutateSession(
@@ -419,7 +1022,7 @@ export class LivePresentationService {
         sessionVotes.set(cid, choice);
       },
     );
-    return this.snapshot(record);
+    return this.snapshot(record, true);
   }
 
   // --- Talk in Loop Parity: Slide Mirroring & Screen Share ---
@@ -508,7 +1111,11 @@ export class LivePresentationService {
     }
   }
 
-  recordMetricsTick(code: string, state: PresentationSessionState, audience: number) {
+  recordMetricsTick(
+    code: string,
+    state: PresentationSessionState,
+    audience: number,
+  ) {
     let m = this.metricsStore.get(code);
     if (!m) {
       m = {
@@ -571,7 +1178,9 @@ export class LivePresentationService {
       deckTitle: record.deck.title,
       author: record.deck.author,
       startedAt: m.startedAt,
-      endedAt: record.state.isPresenting ? null : new Date(this.now()).toISOString(),
+      endedAt: record.state.isPresenting
+        ? null
+        : new Date(this.now()).toISOString(),
       totalSlides: record.deck.slides.length,
       peakAudience: m.peakAudience,
       totalReactions,

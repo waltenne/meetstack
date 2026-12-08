@@ -1,15 +1,52 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { SlidevRenderer } from "./SlidevRenderer.js";
 import { useTranslation } from "react-i18next";
-import { Maximize2, Minimize2, Wifi, WifiOff, Sparkles } from "lucide-react";
+import {
+  Maximize2,
+  WifiOff,
+  Sparkles,
+  LayoutGrid,
+  Moon,
+  FileText,
+  HelpCircle,
+  BarChart2,
+  MessageSquare,
+  CheckCircle2,
+  EyeOff,
+} from "lucide-react";
+import QRCode from "qrcode";
 import type {
   PresentationDeck,
   SlideContent,
   PresentationPublicState,
   PresentationPointerData,
+  PresentationQaRound,
+  PresentationPublicQuestion,
 } from "@meetstack/contracts";
+import { normalizePresentationDeck } from "@meetstack/contracts";
 import { DEMO_PRESENTATION_DECK } from "./demo-deck.js";
 import { presentationApi, connectPresentationSocket } from "./client.js";
-import { SlideMarkdownRenderer } from "@meetstack/ui";
+import { SlideMarkdownRenderer, usePublicOrigin } from "@meetstack/ui";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const fmtTime = (seconds: number) => {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${pad(m)}:${pad(s)}`;
+};
+const minuteToMs = (m?: string) => {
+  if (!m) return 0;
+  const [a, b] = m.split(":").map(Number);
+  return ((a || 0) * 60 + (b || 0)) * 1000;
+};
+
+function initialChannelId(): string {
+  return `ms-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function initialNonce(): string {
+  return Math.random().toString(36).slice(2, 14);
+}
 
 interface StageViewProps {
   sessionCode: string;
@@ -30,6 +67,13 @@ type Pointer = {
 };
 
 export function StageView({ sessionCode }: StageViewProps) {
+  const { origin: publicOrigin } = usePublicOrigin();
+  const channelIdRef = useRef(initialChannelId());
+  const nonceRef = useRef(initialNonce());
+
+  const channelId = channelIdRef.current;
+  const nonce = nonceRef.current;
+
   const [deck, setDeck] = useState<PresentationDeck>(() => {
     if (typeof window !== "undefined") {
       const cached = localStorage.getItem(
@@ -37,7 +81,7 @@ export function StageView({ sessionCode }: StageViewProps) {
       );
       if (cached) {
         try {
-          return JSON.parse(cached);
+          return normalizePresentationDeck(JSON.parse(cached));
         } catch {
           /* ignore */
         }
@@ -45,23 +89,31 @@ export function StageView({ sessionCode }: StageViewProps) {
       const savedDeck = localStorage.getItem("meetstack_saved_deck");
       if (savedDeck) {
         try {
-          return JSON.parse(savedDeck);
+          return normalizePresentationDeck(JSON.parse(savedDeck));
         } catch {
           /* ignore */
         }
       }
     }
-    return DEMO_PRESENTATION_DECK;
+    return normalizePresentationDeck(DEMO_PRESENTATION_DECK);
   });
+
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   const { t } = useTranslation(["presentations", "common"]);
   const [slideIndex, setSlideIndex] = useState(0);
   const [stepIndex, setStepIndex] = useState(0);
   const [isBlackout, setIsBlackout] = useState(false);
   const [isConnected, setIsConnected] = useState(true);
+  const [sessionEndedReason, setSessionEndedReason] = useState<
+    "ended" | "not_found" | null
+  >(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fsArmed, setFsArmed] = useState(false);
   const [overview, setOverview] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   const [poll, setPoll] = useState<{
     id: number;
     open: boolean;
@@ -74,6 +126,7 @@ export function StageView({ sessionCode }: StageViewProps) {
   });
   const [bot, setBot] = useState<{ on: boolean }>({ on: false });
   const [qrSvg, setQrSvg] = useState<string | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [reactions, setReactions] = useState<ReactionBurst[]>([]);
   const [pointer, setPointer] = useState<Pointer | null>(null);
   const pointerOffTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -81,15 +134,65 @@ export function StageView({ sessionCode }: StageViewProps) {
   );
   const [scale, setScale] = useState(1);
   const [idle, setIdle] = useState(false);
+  const [connectedAudience, setConnectedAudience] = useState(0);
   const [totalSlides, setTotalSlides] = useState<number>(deck.slides.length);
   const stageRef = useRef<HTMLDivElement>(null);
   const socketRef = useRef<any>(null);
+
+  // Live Q&A State
+  const [qa, setQa] = useState<PresentationQaRound>({
+    open: false,
+    acceptingSubmissions: false,
+    targetAnswers: null,
+    answeredCount: 0,
+    durationMinutes: null,
+    startedAt: null,
+    closesAt: null,
+    moderation: "manual",
+    highlightedQuestionId: null,
+    highlightedQuestion: null,
+    showOnStage: false,
+  });
+  const [publicQuestions, setPublicQuestions] = useState<
+    PresentationPublicQuestion[]
+  >([]);
+  const [qaBursts, setQaBursts] = useState<ReactionBurst[]>([]);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.matchMedia) {
+      const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      setPrefersReducedMotion(mediaQuery.matches);
+      const handler = (e: MediaQueryListEvent) =>
+        setPrefersReducedMotion(e.matches);
+      mediaQuery.addEventListener?.("change", handler);
+      return () => {
+        mediaQuery.removeEventListener?.("change", handler);
+      };
+    }
+    return undefined;
+  }, [channelId, nonce]);
 
   useEffect(() => {
     if (deck?.slides?.length) {
       setTotalSlides(deck.slides.length);
     }
   }, [deck?.slides?.length]);
+
+  // Generate offline QR Code data URL (prefers active Cloudflare Tunnel URL)
+  useEffect(() => {
+    if (sessionCode && typeof window !== "undefined") {
+      const base = (publicOrigin || window.location.origin).replace(/\/+$/, "");
+      const audienceUrl = `${base}/session/${sessionCode}`;
+      QRCode.toDataURL(audienceUrl, {
+        width: 320,
+        margin: 1,
+        color: { dark: "#000000", light: "#ffffff" },
+      })
+        .then(setQrDataUrl)
+        .catch(() => {});
+    }
+  }, [sessionCode, publicOrigin]);
 
   // Refs for callbacks to prevent stale closures
   const slideIndexRef = useRef(slideIndex);
@@ -98,6 +201,9 @@ export function StageView({ sessionCode }: StageViewProps) {
   stepIndexRef.current = stepIndex;
   const deckRef = useRef(deck);
   deckRef.current = deck;
+  const handlePointerEventRef = useRef<
+    ((pData: PresentationPointerData) => void) | undefined
+  >(undefined);
 
   // BroadcastChannel for instant local multi-window sync (talkinloop behavior)
   const channel = useRef<BroadcastChannel | null>(null);
@@ -105,38 +211,128 @@ export function StageView({ sessionCode }: StageViewProps) {
     if (typeof BroadcastChannel === "undefined") return;
     const ch = new BroadcastChannel(`meetstack_deck_${sessionCode}`);
     channel.current = ch;
-    ch.onmessage = (
-      e: MessageEvent<{
-        type?: string;
-        index?: number;
-        step?: number;
-        on?: boolean;
-        pointer?: PresentationPointerData;
-      }>,
-    ) => {
-      if (e.data?.type === "go") {
+    ch.onmessage = (e: MessageEvent<any>) => {
+      if (e.data?.type === "ended") {
+        setSessionEndedReason("ended");
+        if (typeof window !== "undefined") {
+          try {
+            localStorage.removeItem(`meetstack_stage_cache_${sessionCode}`);
+          } catch {
+            /* ignore */
+          }
+        }
+        socketRef.current?.();
+      } else if (e.data?.type === "go") {
         setSlideIndex(e.data.index ?? 0);
         setStepIndex(e.data.step ?? 0);
       } else if (e.data?.type === "black") {
         setIsBlackout(Boolean(e.data.on));
       } else if (e.data?.type === "pointer" && e.data.pointer) {
-        handlePointerEvent(e.data.pointer);
+        handlePointerEventRef.current?.(e.data.pointer);
+      } else if (e.data?.type === "poll" && e.data.poll) {
+        setPoll(e.data.poll);
+      } else if (e.data?.type === "qa") {
+        if (e.data.qa) setQa(e.data.qa);
+        if (e.data.publicQuestions) {
+          setPublicQuestions(e.data.publicQuestions);
+        } else if (e.data.questions) {
+          setPublicQuestions(
+            e.data.questions.filter((q: any) =>
+              ["approved", "highlighted", "answered"].includes(q.status),
+            ),
+          );
+        }
       }
     };
     return () => ch.close();
   }, [sessionCode]);
 
-  // Mathematical 1600x900 viewport scaling (exact talkinloop algorithm with margin)
+  // Sync step index with Slidev runtime via postMessage bridge
+  useEffect(() => {
+    const handler = (event: MessageEvent) => {
+      if (event.source !== iframeRef.current?.contentWindow || !event.data) {
+        return;
+      }
+      const data = event.data as Record<string, unknown>;
+      if (!data || data.protocol !== "meetstack-slidev-bridge") return;
+
+      const payload = (data.payload ?? {}) as Record<string, unknown>;
+      let state:
+        | {
+            currentSlide: number;
+            currentStep: number;
+            totalSlides: number;
+            totalSteps: number | null;
+            revision: number;
+          }
+        | undefined;
+
+      if (
+        payload &&
+        "state" in payload &&
+        typeof payload.state === "object" &&
+        payload.state !== null
+      ) {
+        state = payload.state as {
+          currentSlide: number;
+          currentStep: number;
+          totalSlides: number;
+          totalSteps: number | null;
+          revision: number;
+        };
+      }
+
+      if (state && data.type === "STATE_CHANGED") {
+        // Synchronize stepIndex from the Slidev runtime
+        if (state.currentStep !== undefined) {
+          setStepIndex(state.currentStep);
+        }
+        if (state.currentSlide !== undefined) {
+          setSlideIndex(state.currentSlide - 1); // Slidev uses 1-indexed
+        }
+      }
+    };
+
+    window.addEventListener("message", handler);
+    return () => window.removeEventListener("message", handler);
+  }, [channelId, nonce]);
+
+  // Fullscreen state listener
+  useEffect(() => {
+    const handleFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener("fullscreenchange", handleFsChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", handleFsChange);
+  }, [channelId, nonce]);
+
+  // Mathematical 1600x900 viewport scaling (exact talkinloop algorithm with margin and notes width adjustment)
   useEffect(() => {
     const fit = () => {
-      const w = window.innerWidth;
+      const isNarrow = typeof window !== "undefined" && window.innerWidth < 768;
+      const leftSidebarWidth = isFullscreen || isNarrow ? 0 : 64;
+      const w = (window.innerWidth - leftSidebarWidth) * (showNotes ? 0.62 : 1);
       const h = window.innerHeight;
-      setScale(Math.min((w - 32) / 1600, (h - 32) / 900));
+      setScale(
+        Math.min(
+          (w - (isFullscreen ? 0 : 32)) / 1600,
+          (h - (isFullscreen ? 0 : 32)) / 900,
+        ),
+      );
     };
     fit();
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
-  }, []);
+  }, [showNotes, isFullscreen]);
+
+  // Notes clock ticker
+  useEffect(() => {
+    if (!showNotes) return;
+    setNow(Date.now());
+    const interval = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(interval);
+  }, [showNotes]);
 
   // Idle cursor hide (talkinloop behavior)
   useEffect(() => {
@@ -152,38 +348,42 @@ export function StageView({ sessionCode }: StageViewProps) {
       window.removeEventListener("mousemove", wake);
       clearTimeout(t);
     };
-  }, []);
+  }, [channelId, nonce]);
 
-  const handlePointerEvent = useCallback((pData: PresentationPointerData) => {
-    clearTimeout(pointerOffTimer.current);
-    if ("off" in pData && pData.off) {
-      setPointer((prev) => (prev ? { ...prev, off: true } : null));
-      pointerOffTimer.current = setTimeout(() => setPointer(null), 1000);
-    } else if ("x" in pData) {
-      setPointer((prev) => ({
-        x: pData.x,
-        y: pData.y,
-        mode: pData.mode || "laser",
-        off: false,
-        taps: (prev?.taps ?? 0) + (pData.tap ? 1 : 0),
-      }));
-      // Auto fade pointer after 4s without update
-      pointerOffTimer.current = setTimeout(() => {
+  const handlePointerEvent = useCallback(
+    (pData: PresentationPointerData) => {
+      clearTimeout(pointerOffTimer.current);
+      if ("off" in pData && pData.off) {
         setPointer((prev) => (prev ? { ...prev, off: true } : null));
-        setTimeout(() => setPointer(null), 1000);
-      }, 4000);
-    }
-  }, []);
+        pointerOffTimer.current = setTimeout(() => setPointer(null), 1000);
+      } else if ("x" in pData) {
+        setPointer((prev) => ({
+          x: pData.x,
+          y: pData.y,
+          mode: pData.mode || "laser",
+          off: false,
+          taps: (prev?.taps ?? 0) + (pData.tap ? 1 : 0),
+        }));
+        // Auto fade pointer after 4s without update
+        pointerOffTimer.current = setTimeout(() => {
+          setPointer((prev) => (prev ? { ...prev, off: true } : null));
+          setTimeout(() => setPointer(null), 1000);
+        }, 4000);
+      }
+    },
+    [channelId, nonce],
+  );
+  handlePointerEventRef.current = handlePointerEvent;
 
-  // Save to offline cache
+  // Save to offline cache (only while session is active)
   useEffect(() => {
-    if (typeof window !== "undefined" && deck) {
+    if (typeof window !== "undefined" && deck && !sessionEndedReason) {
       localStorage.setItem(
         `meetstack_stage_cache_${sessionCode}`,
         JSON.stringify(deck),
       );
     }
-  }, [sessionCode, deck]);
+  }, [sessionCode, deck, sessionEndedReason]);
 
   // Load session from server & connect socket
   useEffect(() => {
@@ -193,40 +393,69 @@ export function StageView({ sessionCode }: StageViewProps) {
       try {
         const publicState: PresentationPublicState =
           await presentationApi.getPublicSession(sessionCode);
-        if (isMounted) {
-          setSlideIndex(publicState.currentSlideIndex);
-          setStepIndex(publicState.currentStepIndex);
-          setIsBlackout(publicState.isBlackout);
-          if (publicState.totalSlides) {
-            setTotalSlides(publicState.totalSlides);
+        if (!isMounted) return;
+        if (publicState.isPresenting === false) {
+          setSessionEndedReason("ended");
+          setIsConnected(false);
+          try {
+            localStorage.removeItem(`meetstack_stage_cache_${sessionCode}`);
+          } catch {
+            /* ignore */
           }
-          if (publicState.currentSlide) {
-            setDeck((d) => {
-              const updatedSlides = [...d.slides];
-              const idx = publicState.currentSlideIndex ?? 0;
-              if (updatedSlides[idx]) {
-                updatedSlides[idx] = {
-                  ...updatedSlides[idx],
-                  ...publicState.currentSlide,
-                };
-              } else {
-                updatedSlides[idx] = publicState.currentSlide!;
-              }
-              return { ...d, slides: updatedSlides };
-            });
-          }
-          setIsConnected(true);
+          socketRef.current?.();
+          return;
         }
+        setSlideIndex(publicState.currentSlideIndex);
+        setStepIndex(publicState.currentStepIndex);
+        setIsBlackout(publicState.isBlackout);
+        if (publicState.totalSlides) {
+          setTotalSlides(publicState.totalSlides);
+        }
+        if (publicState.currentSlide) {
+          setDeck((d) => {
+            const updatedSlides = [...d.slides];
+            const idx = publicState.currentSlideIndex ?? 0;
+            if (updatedSlides[idx]) {
+              updatedSlides[idx] = {
+                ...updatedSlides[idx],
+                ...publicState.currentSlide,
+              };
+            } else {
+              updatedSlides[idx] = publicState.currentSlide!;
+            }
+            return { ...d, slides: updatedSlides };
+          });
+        }
+        if (publicState.qa) {
+          setQa(publicState.qa);
+        }
+        if (publicState.publicQuestions) {
+          setPublicQuestions(publicState.publicQuestions);
+        }
+        setIsConnected(true);
 
         try {
           const publicDeck = await presentationApi.getPublicDeck(sessionCode);
           if (isMounted && publicDeck && publicDeck.slides?.length > 0) {
-            setDeck(publicDeck);
+            setDeck(normalizePresentationDeck(publicDeck));
           }
         } catch {
           /* ignore */
         }
-      } catch {
+      } catch (err) {
+        if (!isMounted) return;
+        const status = (err as Error & { status?: number })?.status;
+        if (status === 404 || status === 410) {
+          setSessionEndedReason("not_found");
+          setIsConnected(false);
+          try {
+            localStorage.removeItem(`meetstack_stage_cache_${sessionCode}`);
+          } catch {
+            /* ignore */
+          }
+          socketRef.current?.();
+          return;
+        }
         setIsConnected(false);
       }
 
@@ -266,7 +495,16 @@ export function StageView({ sessionCode }: StageViewProps) {
           setIsBlackout(data.isBlackout);
         },
         onPollUpdated: (data) => {
-          if (data.poll) setPoll(data.poll);
+          if (data.poll) {
+            setPoll(data.poll);
+            channel.current?.postMessage({
+              type: "poll",
+              poll: data.poll,
+            });
+          }
+        },
+        onAudienceCount: (data) => {
+          setConnectedAudience(data.connectedAudience);
         },
         onShareUpdated: (data) => {
           if (data.share) setShare(data.share);
@@ -316,13 +554,86 @@ export function StageView({ sessionCode }: StageViewProps) {
             }, 4500);
           }
         },
+        onQaUpdated: (data) => {
+          if (data.qa) setQa(data.qa);
+          if (data.publicQuestions) {
+            setPublicQuestions(data.publicQuestions);
+          } else if (data.questions) {
+            setPublicQuestions(
+              data.questions.filter((q: any) =>
+                ["approved", "highlighted", "answered"].includes(q.status),
+              ),
+            );
+          }
+        },
+        onQaReaction: (data) => {
+          setPublicQuestions((prev) =>
+            prev.map((q) =>
+              q.id === data.questionId
+                ? { ...q, reactions: data.reactions }
+                : q,
+            ),
+          );
+          setQa((prev) =>
+            prev.highlightedQuestion?.id === data.questionId
+              ? {
+                  ...prev,
+                  highlightedQuestion: {
+                    ...prev.highlightedQuestion,
+                    reactions: data.reactions,
+                  },
+                }
+              : prev,
+          );
+          if (!prefersReducedMotion) {
+            const burstItem: ReactionBurst = {
+              id: "qa_" + Date.now() + "_" + Math.random(),
+              emoji: data.emoji,
+              x: 10 + Math.random() * 80,
+            };
+            setQaBursts((prev) => [...prev.slice(-25), burstItem]);
+            setTimeout(() => {
+              setQaBursts((prev) => prev.filter((b) => b.id !== burstItem.id));
+            }, 2500);
+          }
+        },
+        onSessionEnded: () => {
+          if (!isMounted) return;
+          setSessionEndedReason("ended");
+          setIsConnected(false);
+          try {
+            localStorage.removeItem(`meetstack_stage_cache_${sessionCode}`);
+          } catch {
+            /* ignore */
+          }
+          socketRef.current?.();
+        },
         onState: (state) => {
-          setSlideIndex(state.currentSlideIndex);
-          setStepIndex(state.currentStepIndex);
-          setIsBlackout(state.isBlackout);
-          if (state.poll) setPoll(state.poll);
-          if (state.share) setShare(state.share);
-          if (state.bot) setBot(state.bot);
+          const s = state as any;
+          if (s.isPresenting === false) {
+            setSessionEndedReason("ended");
+            setIsConnected(false);
+            try {
+              localStorage.removeItem(`meetstack_stage_cache_${sessionCode}`);
+            } catch {
+              /* ignore */
+            }
+            socketRef.current?.();
+            return;
+          }
+          setSlideIndex(s.currentSlideIndex);
+          setStepIndex(s.currentStepIndex);
+          setIsBlackout(s.isBlackout);
+          if (s.poll) setPoll(s.poll);
+          if (s.share) setShare(s.share);
+          if (s.bot) setBot(s.bot);
+          if (s.qa) setQa(s.qa);
+          if (s.publicQuestions) {
+            setPublicQuestions(s.publicQuestions);
+          }
+          if (s.connectedAudience !== undefined) {
+            setConnectedAudience(s.connectedAudience);
+          }
         },
       },
     );
@@ -344,7 +655,7 @@ export function StageView({ sessionCode }: StageViewProps) {
     let nextSlide = curSlide;
     let nextStep = curStep;
 
-    if (maxSteps > 0 && curStep < maxSteps - 1) {
+    if (maxSteps > 0 && curStep < maxSteps) {
       nextStep = curStep + 1;
     } else if (curSlide < curDeck.slides.length - 1) {
       nextSlide = curSlide + 1;
@@ -353,12 +664,33 @@ export function StageView({ sessionCode }: StageViewProps) {
 
     setSlideIndex(nextSlide);
     setStepIndex(nextStep);
+    setStartedAt((t) => t ?? Date.now());
     channel.current?.postMessage({
       type: "go",
       index: nextSlide,
       step: nextStep,
     });
-  }, []);
+
+    // Also advance the Slidev runtime via postMessage using NEXT_STEP command
+    // This advances one step at a time instead of GO_TO_STEP which sets clicks=step
+    // and reveals all steps at once
+    if (iframeRef.current?.contentWindow) {
+      const win = iframeRef.current.contentWindow;
+      win.postMessage(
+        {
+          protocol: "meetstack-slidev-bridge",
+          version: "1.0.0",
+          channelId,
+          nonce,
+          messageId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          kind: "command",
+          type: "NEXT_STEP",
+          timestamp: Date.now(),
+        },
+        "*",
+      );
+    }
+  }, [channelId, nonce]);
 
   const handlePrev = useCallback(() => {
     const curDeck = deckRef.current;
@@ -377,24 +709,49 @@ export function StageView({ sessionCode }: StageViewProps) {
 
     setSlideIndex(nextSlide);
     setStepIndex(nextStep);
+    setStartedAt((t) => t ?? Date.now());
     channel.current?.postMessage({
       type: "go",
       index: nextSlide,
       step: nextStep,
     });
-  }, []);
 
-  const jumpToSlide = useCallback((index: number) => {
-    const curDeck = deckRef.current;
-    const target = Math.min(Math.max(0, index), curDeck.slides.length - 1);
-    setSlideIndex(target);
-    setStepIndex(0);
-    channel.current?.postMessage({
-      type: "go",
-      index: target,
-      step: 0,
-    });
-  }, []);
+    // Also advance/retract the Slidev runtime via postMessage using PREVIOUS_STEP command
+    // This decrements one step at a time instead of GO_TO_STEP which sets clicks=step
+    // and reveals all steps at once
+    if (iframeRef.current?.contentWindow) {
+      const win = iframeRef.current.contentWindow;
+      win.postMessage(
+        {
+          protocol: "meetstack-slidev-bridge",
+          version: "1.0.0",
+          channelId,
+          nonce,
+          messageId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          kind: "command",
+          type: "PREVIOUS_STEP",
+          timestamp: Date.now(),
+        },
+        "*",
+      );
+    }
+  }, [channelId, nonce]);
+
+  const jumpToSlide = useCallback(
+    (index: number) => {
+      const curDeck = deckRef.current;
+      const target = Math.min(Math.max(0, index), curDeck.slides.length - 1);
+      setSlideIndex(target);
+      setStepIndex(0);
+      setStartedAt((t) => t ?? Date.now());
+      channel.current?.postMessage({
+        type: "go",
+        index: target,
+        step: 0,
+      });
+    },
+    [channelId, nonce],
+  );
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -409,6 +766,20 @@ export function StageView({ sessionCode }: StageViewProps) {
         .catch(() => {});
     }
   };
+
+  const togglePoll = useCallback(() => {
+    const next = !poll.open;
+    const nextPoll = { ...poll, open: next };
+    setPoll(nextPoll);
+    channel.current?.postMessage({
+      type: "poll",
+      poll: nextPoll,
+    });
+    if (socketRef.current?.sendPollToggle) {
+      socketRef.current.sendPollToggle(next);
+    }
+    presentationApi.togglePoll(sessionCode, next).catch(() => {});
+  }, [poll, sessionCode]);
 
   // Word-by-word reveal effect (talkinloop splitWords parity)
   useEffect(() => {
@@ -442,11 +813,36 @@ export function StageView({ sessionCode }: StageViewProps) {
     });
   }, [slideIndex, stepIndex]);
 
-  // Screen share capture loop when share.on is active (talkinloop /tela.jpg parity)
+  // Screen share capture loop when share.on is active (talkinloop /tela.jpg parity with html-to-image)
   useEffect(() => {
     if (!share.on || isBlackout) return;
+    let cancelled = false;
     const timer = setTimeout(async () => {
       try {
+        const stageEl = stageRef.current;
+        if (!stageEl) return;
+        const { toCanvas } = await import("html-to-image");
+        const fullCanvas = await toCanvas(stageEl, {
+          pixelRatio: Math.min(1.5, 1600 / (1600 * scale)),
+          backgroundColor: "#111513",
+          filter: (n) =>
+            !(
+              n instanceof Element &&
+              ["reactions", "poll", "pointer-layer"].some((c) =>
+                n.classList.contains(c),
+              )
+            ),
+        });
+        const dataUrl = fullCanvas.toDataURL("image/jpeg", 0.82);
+        if (!cancelled) {
+          fetch(`/api/presentations/${sessionCode}/shot`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ data: dataUrl }),
+          }).catch(() => {});
+        }
+      } catch {
+        // Fallback canvas drawing if toCanvas fails on embed/svg
         const canvas = document.createElement("canvas");
         canvas.width = 1600;
         canvas.height = 900;
@@ -472,18 +868,21 @@ export function StageView({ sessionCode }: StageViewProps) {
             });
           }
           const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
-          fetch(`/api/presentations/${sessionCode}/shot`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ data: dataUrl }),
-          }).catch(() => {});
+          if (!cancelled) {
+            fetch(`/api/presentations/${sessionCode}/shot`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ data: dataUrl }),
+            }).catch(() => {});
+          }
         }
-      } catch {
-        /* ignore */
       }
-    }, 1200);
-    return () => clearTimeout(timer);
-  }, [share.on, slideIndex, stepIndex, isBlackout, sessionCode]);
+    }, 1500);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [share.on, slideIndex, stepIndex, isBlackout, scale, sessionCode]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -555,7 +954,7 @@ export function StageView({ sessionCode }: StageViewProps) {
         case "p":
         case "P": {
           e.preventDefault();
-          socketRef.current?.sendPollToggle?.(!poll.open);
+          togglePoll();
           break;
         }
         case "l":
@@ -569,7 +968,7 @@ export function StageView({ sessionCode }: StageViewProps) {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleNext, handlePrev, jumpToSlide, poll.open, bot.on]);
+  }, [handleNext, handlePrev, jumpToSlide, togglePoll, bot.on]);
 
   const currentSlide: SlideContent = deck.slides[slideIndex] ||
     deck.slides[0] || {
@@ -581,13 +980,59 @@ export function StageView({ sessionCode }: StageViewProps) {
       steps: [],
     };
 
-  const publicAudienceUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/session/${sessionCode}`;
+  const publicAudienceUrl = `${(publicOrigin || (typeof window !== "undefined" ? window.location.origin : "")).replace(/\/+$/, "")}/session/${sessionCode}`;
+  const elapsedSeconds = startedAt ? Math.floor((now - startedAt) / 1000) : 0;
+  const targetMs = minuteToMs(currentSlide.minute || "0:00");
+  const drift = elapsedSeconds * 1000 - targetMs;
+
+  if (sessionEndedReason) {
+    return (
+      <div
+        data-testid="stage-session-ended"
+        className="min-h-screen bg-[#111513] text-[#F1F3EE] flex flex-col items-center justify-center p-6 text-center"
+        style={{
+          fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
+        }}
+      >
+        <div className="max-w-md w-full p-8 rounded-2xl bg-[#1D2420] border border-[#334139] shadow-2xl space-y-4">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-zinc-800/90 border border-zinc-700 text-zinc-300 flex items-center justify-center">
+            <EyeOff className="w-6 h-6" />
+          </div>
+          <div className="space-y-1.5">
+            <div className="text-xs font-mono uppercase tracking-wider text-[#A8C5AE] font-bold">
+              MeetStack Stage · #{sessionCode}
+            </div>
+            <h1 className="text-xl font-bold text-white">
+              {sessionEndedReason === "not_found"
+                ? t("sessionNotFoundTitle", "Sessão não encontrada")
+                : t("sessionEndedTitle", "Sessão encerrada")}
+            </h1>
+            <p className="text-sm text-[#A1AAA2] leading-relaxed">
+              {sessionEndedReason === "not_found"
+                ? t(
+                    "sessionNotFoundDescription",
+                    "Esta apresentação foi excluída ou o código informado não está mais disponível.",
+                  )
+                : t(
+                    "sessionEndedStageDescription",
+                    "Esta apresentação foi encerrada e o telão foi desativado.",
+                  )}
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
-      className={`absolute inset-0 overflow-hidden bg-[#111513] text-[#F1F3EE] select-none ${
-        idle ? "cursor-none" : ""
-      }`}
+      onClick={() => {
+        if (fsArmed) {
+          setFsArmed(false);
+          toggleFullscreen();
+        }
+      }}
+      className={`stage ${showNotes ? "with-notes" : ""} ${idle ? "idle" : ""}`}
       style={{
         fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
       }}
@@ -596,7 +1041,10 @@ export function StageView({ sessionCode }: StageViewProps) {
       {isBlackout && (
         <div className="fixed inset-0 z-50 bg-black flex items-center justify-center cursor-none">
           <div className="text-zinc-500 text-sm font-mono tracking-widest uppercase select-none">
-            {t("presentations:blackoutNotice", "Pausa / Blackout Ativo (Pressione B para restaurar)")}
+            {t(
+              "presentations:blackoutNotice",
+              "Pausa / Blackout Ativo (Pressione B para restaurar)",
+            )}
           </div>
         </div>
       )}
@@ -619,61 +1067,190 @@ export function StageView({ sessionCode }: StageViewProps) {
         ))}
       </div>
 
-      {/* Discrete Top Chrome Status */}
-      <header className="absolute top-4 left-6 right-6 flex items-center justify-between text-xs text-zinc-500 z-30 pointer-events-auto">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900/80 border border-zinc-800">
+      {/* Minimalist Left Sidebar (Normal mode only - removed in Fullscreen) */}
+      {!isFullscreen && (
+        <aside
+          aria-label="Controles da Apresentação"
+          className="fixed left-3 sm:left-4 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2.5 p-2 rounded-2xl bg-zinc-950/85 backdrop-blur-md border border-zinc-800/80 shadow-2xl text-zinc-400 select-none animate-in fade-in slide-in-from-left-4 duration-200 pointer-events-auto"
+        >
+          {/* Connection status indicator */}
+          <div
+            className="flex items-center justify-center w-8 h-8 rounded-xl bg-zinc-900/80 border border-zinc-800/80 transition-colors"
+            title={
+              isConnected
+                ? t("presentations:onlineStatus", "Online")
+                : t("presentations:offlineStatus", "Palco Local")
+            }
+          >
             {isConnected ? (
-              <>
-                <Wifi className="w-3 h-3 text-emerald-400" />
-                <span className="text-emerald-400 font-medium text-[11px]">
-                  Online
-                </span>
-              </>
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              </span>
             ) : (
-              <>
-                <WifiOff className="w-3 h-3 text-amber-400" />
-                <span className="text-amber-400 font-medium text-[11px]">
-                  Palco Local
-                </span>
-              </>
+              <WifiOff className="w-3.5 h-3.5 text-amber-400" />
             )}
           </div>
-        </div>
 
-        <div className="flex items-center gap-2">
-          <div className="hidden sm:block text-[11px] text-zinc-400 font-mono">
-            {t(
-              "presentations:controlsHelp",
-              "Controles: [→ / Espaço] Avançar · [←] Voltar · [B] Blackout · [F] Tela Cheia",
-            )}
-          </div>
-          <div className="px-3 py-1 rounded-full bg-zinc-900/80 border border-zinc-800 text-zinc-400 font-mono text-[11px]">
-            {t("presentations:slideCounter", {
+          <div className="w-5 h-px bg-zinc-800/80" />
+
+          {/* Slide counter */}
+          <div
+            className="flex flex-col items-center px-1.5 py-2 rounded-xl bg-zinc-900/60 border border-zinc-800/60 font-mono text-[11px] leading-tight"
+            title={t("presentations:slideCounter", {
               current: slideIndex + 1,
               total: totalSlides,
             })}
-          </div>
-          <button
-            onClick={toggleFullscreen}
-            className="p-1.5 rounded-lg bg-zinc-900/80 hover:bg-zinc-800 text-zinc-400 border border-zinc-800"
-            title="Tela Cheia (F)"
           >
-            {isFullscreen ? (
-              <Minimize2 className="w-3.5 h-3.5" />
-            ) : (
-              <Maximize2 className="w-3.5 h-3.5" />
+            <span className="font-bold text-zinc-100">
+              {String(slideIndex + 1).padStart(2, "0")}
+            </span>
+            <span className="text-[9px] text-zinc-500 my-0.5">/</span>
+            <span className="text-zinc-400 text-[10px]">
+              {String(totalSlides).padStart(2, "0")}
+            </span>
+          </div>
+
+          <div className="w-5 h-px bg-zinc-800/80" />
+
+          {/* Action buttons: Overview [O], Blackout [B], Notes [N] */}
+          <button
+            type="button"
+            onClick={() => setOverview(true)}
+            className="p-2 rounded-xl hover:bg-zinc-800/80 hover:text-zinc-100 transition-colors"
+            title="Visão Geral [O]"
+          >
+            <LayoutGrid className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setIsBlackout((b) => {
+                const next = !b;
+                channel.current?.postMessage({ type: "black", on: next });
+                return next;
+              });
+            }}
+            className={`p-2 rounded-xl transition-colors ${
+              isBlackout
+                ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
+                : "hover:bg-zinc-800/80 hover:text-zinc-100"
+            }`}
+            title="Blackout [B]"
+          >
+            <Moon className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowNotes((v) => !v)}
+            className={`p-2 rounded-xl transition-colors ${
+              showNotes
+                ? "bg-blue-500/20 text-blue-400 border border-blue-500/30"
+                : "hover:bg-zinc-800/80 hover:text-zinc-100"
+            }`}
+            title="Notas do Orador [N]"
+          >
+            <FileText className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={togglePoll}
+            className={`p-2 rounded-xl transition-all relative ${
+              poll.open
+                ? "bg-emerald-500/25 text-emerald-300 border border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.3)] ring-1 ring-emerald-500/40"
+                : "hover:bg-zinc-800/80 hover:text-zinc-100"
+            }`}
+            title={
+              poll.open
+                ? `Fechar Enquete [P] (👍 ${poll.up} · 👎 ${poll.down})`
+                : "Abrir Enquete Interativa [P]"
+            }
+          >
+            <BarChart2
+              className={`w-4 h-4 ${poll.open ? "text-emerald-400 animate-pulse" : ""}`}
+            />
+            {poll.open && (
+              <span className="absolute -top-1 -right-1 flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
             )}
           </button>
-        </div>
-      </header>
+
+          <div className="w-5 h-px bg-zinc-800/80" />
+
+          {/* Fullscreen Button */}
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            className="p-2 rounded-xl hover:bg-zinc-800/80 hover:text-zinc-100 transition-colors text-zinc-300"
+            title="Tela Cheia [F]"
+          >
+            <Maximize2 className="w-4 h-4" />
+          </button>
+
+          {/* Keyboard Shortcuts tooltip */}
+          <div className="relative group">
+            <button
+              type="button"
+              className="p-2 rounded-xl hover:bg-zinc-800/80 hover:text-zinc-200 transition-colors cursor-help text-zinc-500 hover:text-zinc-300"
+              title="Atalhos do teclado"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+            </button>
+
+            <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-full ml-3 top-1/2 -translate-y-1/2 w-60 p-3 rounded-xl bg-zinc-900 border border-zinc-800 shadow-xl text-[11px] font-mono text-zinc-300 space-y-1.5 z-50">
+              <div className="text-[10px] uppercase font-bold tracking-wider text-zinc-500 pb-1 border-b border-zinc-800">
+                Atalhos do Teclado
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Avançar</span>
+                <span className="text-zinc-200 font-semibold">
+                  [→] [Espaço]
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Voltar</span>
+                <span className="text-zinc-200 font-semibold">[←]</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Tela Cheia</span>
+                <span className="text-zinc-200 font-semibold">[F]</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Visão Geral</span>
+                <span className="text-zinc-200 font-semibold">[O]</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Blackout</span>
+                <span className="text-zinc-200 font-semibold">[B]</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Notas</span>
+                <span className="text-zinc-200 font-semibold">[N]</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Enquete</span>
+                <span className="text-zinc-200 font-semibold">[P]</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      )}
 
       {/* Main 1600x900 Math Scaled Viewport Container (exact talkinloop algorithm) */}
       <main
         ref={stageRef}
         style={{
           position: "absolute",
-          left: "50%",
+          left:
+            isFullscreen ||
+            (typeof window !== "undefined" && window.innerWidth < 768)
+              ? "50%"
+              : "calc(50% + 28px)",
           top: "50%",
           width: "1600px",
           height: "900px",
@@ -687,7 +1264,7 @@ export function StageView({ sessionCode }: StageViewProps) {
       >
         {/* Live Poll Overlay Bar (talkinloop style) */}
         {poll.open && (
-          <div className="absolute top-8 left-1/2 -translate-x-1/2 z-40 bg-[#1D2420]/95 backdrop-blur-md px-6 py-2.5 rounded-full border border-[#334139] shadow-2xl flex items-center gap-4 text-sm font-medium">
+          <div className="absolute top-8 left-1/2 -translate-x-1/2 z-40 bg-[#1D2420]/95 backdrop-blur-md px-6 py-2.5 rounded-full border border-[#334139] shadow-2xl flex items-center gap-4 text-sm font-medium animate-in fade-in slide-in-from-top-4 duration-300">
             <span className="text-xl">👍</span>
             <span className="font-bold text-[#A8C5AE]">{poll.up}</span>
             <div className="w-48 h-2.5 bg-[#111513] rounded-full overflow-hidden border border-[#334139]/50">
@@ -704,12 +1281,30 @@ export function StageView({ sessionCode }: StageViewProps) {
             </div>
             <span className="font-bold text-[#D4A18A]">{poll.down}</span>
             <span className="text-xl">👎</span>
+            <button
+              type="button"
+              onClick={togglePoll}
+              className="ml-1 text-[11px] font-mono px-2.5 py-1 rounded-full bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 border border-zinc-700/80 transition-colors"
+              title="Encerrar Enquete [P]"
+            >
+              Fechar [P]
+            </button>
           </div>
         )}
+        {/* Discrete floating badge when Q&A is open but not currently highlighted on stage */}
+        {qa.open && !qa.showOnStage && (
+          <div className="absolute top-8 left-8 z-40 bg-[#1D2420]/95 backdrop-blur-md px-5 py-2.5 rounded-full border border-emerald-500/40 shadow-2xl flex items-center gap-3 text-xs font-mono text-emerald-300 animate-in fade-in duration-300 select-none">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+            <MessageSquare className="w-4 h-4 text-emerald-400" />
+            <span className="font-bold">Perguntas abertas</span>
+            <span className="text-[#A1AAA2]">· Envie pelo celular</span>
+          </div>
+        )}
+
         {/* Laser Pointer / Spotlight Layer inside 1600x900 canvas (talkinloop style) */}
         {pointer && !pointer.off && (
           <div
-            className={`pointer-events-none absolute inset-0 z-40 ${
+            className={`pointer-events-none absolute inset-0 z-40 overflow-hidden ${
               pointer.off ? "opacity-0 transition-opacity duration-500" : ""
             }`}
           >
@@ -731,12 +1326,30 @@ export function StageView({ sessionCode }: StageViewProps) {
               />
             ) : (
               <div
+                className="absolute inset-0"
                 style={{
-                  position: "absolute",
-                  inset: "-2000px",
-                  background: `radial-gradient(circle 220px at calc(${pointer.x * 100}% + 2000px) calc(${pointer.y * 100}% + 2000px), transparent 0 160px, rgba(0,0,0,0.75) 100%)`,
+                  background: `radial-gradient(circle 260px at ${pointer.x * 100}% ${pointer.y * 100}%, transparent 0px, transparent 160px, rgba(0, 0, 0, 0.45) 210px, rgba(5, 8, 7, 0.88) 260px)`,
+                  transition: "background 70ms linear",
                 }}
-              />
+              >
+                {/* Flashlight beam soft glowing halo ring */}
+                <div
+                  style={{
+                    position: "absolute",
+                    left: `${pointer.x * 100}%`,
+                    top: `${pointer.y * 100}%`,
+                    width: "420px",
+                    height: "420px",
+                    marginLeft: "-210px",
+                    marginTop: "-210px",
+                    borderRadius: "50%",
+                    border: "1.5px solid rgba(255, 255, 255, 0.22)",
+                    boxShadow:
+                      "0 0 35px 8px rgba(255, 255, 255, 0.12), inset 0 0 25px rgba(255, 255, 255, 0.08)",
+                    transition: "left 70ms linear, top 70ms linear",
+                  }}
+                />
+              </div>
             )}
             {pointer.taps > 0 && (
               <div
@@ -756,81 +1369,231 @@ export function StageView({ sessionCode }: StageViewProps) {
             )}
           </div>
         )}
-        {slideIndex === 0 ? (
-          /* HERO LIVE SESSION ENTRANCE SLIDE (Slide 0) - Title + Giant QR Code side-by-side */
-          <div className="my-auto grid grid-cols-12 gap-12 items-center py-6">
-            {/* Left side: Presentation title and info */}
-            <div className="col-span-7 space-y-6 text-left">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 font-mono text-sm tracking-wider uppercase font-semibold">
-                <Sparkles className="w-4 h-4" />
-                <span>{deck.title || "MeetStack Live Presentation"}</span>
+        {qa.open &&
+        qa.showOnStage &&
+        (qa.highlightedQuestionId || qa.highlightedQuestion) ? (
+          (() => {
+            const highlightedQ =
+              publicQuestions.find((q) => q.id === qa.highlightedQuestionId) ||
+              qa.highlightedQuestion;
+            const isAnswered = highlightedQ?.status === "answered";
+            const questionText =
+              highlightedQ?.text || qa.highlightedQuestion?.text;
+            const author =
+              highlightedQ?.authorName || qa.highlightedQuestion?.authorName;
+
+            return (
+              <div className="my-auto flex flex-col justify-between h-full py-8 px-6 w-full max-w-5xl mx-auto space-y-6 relative animate-in fade-in duration-300">
+                {/* Header: Mode Badge + Progress / State */}
+                <div className="flex items-center justify-between">
+                  <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-sm tracking-wider uppercase font-bold">
+                    <Sparkles className="w-4 h-4 text-emerald-400 animate-pulse" />
+                    <span>Pergunta da Plateia</span>
+                  </div>
+
+                  {isAnswered ? (
+                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700 font-mono text-xs font-semibold">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                      <span>Pergunta respondida ✓</span>
+                    </div>
+                  ) : (
+                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 font-mono text-xs">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span>Em discussão ao vivo</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Question Body: High contrast, large typography, natural wrap */}
+                <div className="flex-1 flex flex-col justify-center my-auto space-y-6">
+                  <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight break-words select-text">
+                    "{questionText || "Pergunta em destaque"}"
+                  </h1>
+
+                  <div className="flex items-center gap-3 text-lg font-mono text-[#A1AAA2]">
+                    <span className="text-[#A8C5AE] font-semibold">
+                      {author
+                        ? `Pergunta enviada por ${author}`
+                        : "Pergunta de participante anônimo"}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Reserved Area for Reactions (bottom reserved area - never covers text!) */}
+                <div className="w-full pt-6 border-t border-[#334139]/60 flex flex-wrap items-center justify-center sm:justify-between gap-4 relative select-none">
+                  {/* Static reaction pills */}
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    {[
+                      { emoji: "👏", label: "Palmas" },
+                      { emoji: "❤️", label: "Amei" },
+                      { emoji: "💡", label: "Ideia" },
+                      { emoji: "🙌", label: "Celebração" },
+                    ].map((r) => {
+                      const count = highlightedQ?.reactions?.[r.emoji] || 0;
+                      return (
+                        <div
+                          key={r.emoji}
+                          className={`flex items-center gap-2.5 px-4 py-2 rounded-2xl border text-base font-mono transition-all duration-300 ${
+                            count > 0
+                              ? "bg-[#1D2420] border-emerald-500/40 text-emerald-200 shadow-md scale-105"
+                              : "bg-[#161B18]/70 border-zinc-800/80 text-zinc-500"
+                          }`}
+                        >
+                          <span className="text-2xl leading-none">
+                            {r.emoji}
+                          </span>
+                          <span className="font-bold tabular-nums">
+                            {count}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Reserved Floating Emoji Animation Container (Only within reserved dock, never over text) */}
+                  {!prefersReducedMotion && qaBursts.length > 0 && (
+                    <div className="absolute right-4 sm:right-10 bottom-16 w-56 h-36 pointer-events-none overflow-visible">
+                      {qaBursts.map((b) => (
+                        <div
+                          key={b.id}
+                          style={{
+                            left: `${b.x}%`,
+                            bottom: "0px",
+                            animation:
+                              "floatUpQa 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards",
+                          }}
+                          className="absolute text-5xl select-none drop-shadow-lg"
+                        >
+                          {b.emoji}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })()
+        ) : slideIndex === 0 ? (
+          /* HERO LIVE SESSION ENTRANCE SLIDE (Slide 0) - ONLY QR Code for Access */
+          <div className="my-auto flex flex-col items-center justify-center py-6 w-full max-w-xl mx-auto space-y-6 text-center animate-in fade-in duration-300 select-none">
+            {/* Presentation title and badge */}
+            <div className="space-y-3 flex flex-col items-center">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 font-mono text-xs tracking-wider uppercase font-semibold">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{deck.title || "MeetStack Live"}</span>
               </div>
 
-              <h1 className="text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight">
-                {currentSlide.title || "Participe da Sessão ao Vivo"}
+              <h1 className="text-3xl lg:text-4xl font-black tracking-tight text-white leading-tight">
+                Escaneie para Participar
               </h1>
-
-              {currentSlide.imageUrl && (
-                <div className="my-2 rounded-2xl overflow-hidden border border-zinc-800 shadow-xl max-w-md">
-                  <img
-                    src={currentSlide.imageUrl}
-                    alt={currentSlide.title}
-                    className="w-full aspect-video object-cover"
-                  />
-                </div>
-              )}
-
-              {currentSlide.content && (
-                <div className="text-xl text-zinc-300 leading-relaxed max-w-xl">
-                  <SlideMarkdownRenderer
-                    content={currentSlide.content}
-                    size="stage"
-                    accentColor="blue"
-                  />
-                </div>
-              )}
-
-              <div className="pt-2 flex items-center gap-3 text-sm font-mono text-zinc-400">
-                <span>{deck.author || "MeetStack Team"}</span>
-                <span>·</span>
-                <span>Sessão <b className="text-blue-400">{sessionCode}</b></span>
-              </div>
             </div>
 
-            {/* Right side: Giant QR Code + Session Code + Onboarding */}
-            <div className="col-span-5 flex flex-col items-center text-center space-y-4">
-              <div className="p-6 bg-white rounded-3xl shadow-[0_0_60px_rgba(59,130,246,0.3)] border-4 border-blue-500/40 flex flex-col items-center">
+            {/* Giant QR Code + Session Code + Onboarding */}
+            <div className="flex flex-col items-center space-y-4">
+              <div className="p-7 bg-white rounded-3xl shadow-[0_0_60px_rgba(59,130,246,0.3)] border-4 border-blue-500/40 flex flex-col items-center">
                 {qrSvg ? (
                   <div
-                    className="w-64 h-64 overflow-hidden flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
+                    className="w-72 h-72 sm:w-80 sm:h-80 overflow-hidden flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
                     dangerouslySetInnerHTML={{ __html: qrSvg }}
                   />
-                ) : (
+                ) : qrDataUrl ? (
                   <img
-                    src={`https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(
-                      publicAudienceUrl,
-                    )}`}
+                    src={qrDataUrl}
                     alt="QR Code Sessão"
-                    className="w-64 h-64 object-contain"
+                    className="w-72 h-72 sm:w-80 sm:h-80 object-contain"
                   />
+                ) : (
+                  <div className="w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center text-xs font-mono text-zinc-500">
+                    {sessionCode}
+                  </div>
                 )}
-                <div className="mt-3 pt-3 border-t border-zinc-200 w-full text-center">
+                <div className="mt-4 pt-3.5 border-t border-zinc-200 w-full text-center">
                   <span className="text-[11px] font-mono uppercase tracking-widest text-zinc-500 font-bold block">
                     Código da Sessão
                   </span>
-                  <span className="text-3xl font-mono font-black text-blue-600 tracking-wider">
+                  <span className="text-3xl sm:text-4xl font-mono font-black text-blue-600 tracking-wider">
                     {sessionCode}
                   </span>
                 </div>
               </div>
 
-              <div className="text-xs font-mono text-zinc-400 text-center">
+              <div className="text-sm font-mono text-zinc-400 text-center">
                 Aponte a câmera do celular para interagir ao vivo
               </div>
             </div>
+
+            {/* Session info footer */}
+            <div className="flex items-center gap-2 text-xs font-mono text-zinc-500">
+              <span>{deck.author || "Apresentador"}</span>
+              <span>·</span>
+              <span>
+                Sessão <b className="text-blue-400">{sessionCode}</b>
+              </span>
+              {connectedAudience > 0 && (
+                <>
+                  <span>·</span>
+                  <span>
+                    {connectedAudience}{" "}
+                    {connectedAudience === 1 ? "conectado" : "conectados"}
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+        ) : currentSlide.externalEmbedUrl ||
+          currentSlide.visualType === "embed" ? (
+          /* Slidev or External Embed Slide (Google Slides / Canva) */
+          <div className="absolute inset-0 w-full h-full bg-black rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center">
+            {deck.source === "slidev" ||
+            currentSlide.sourceType === "slidev" ? (
+              <SlidevRenderer
+                src={currentSlide.externalEmbedUrl || ""}
+                title={currentSlide.title || deck.title}
+                currentSlide={slideIndex + 1}
+                currentStep={stepIndex}
+                interactive={false}
+                className="w-full h-full rounded-2xl"
+                ref={iframeRef}
+                channelIdProp={channelId}
+                nonceProp={nonce}
+                onBridgeReady={(state) => {
+                  // Initialize slide/step from bridge ready state
+                  if (state) {
+                    setSlideIndex(state.currentSlide - 1); // Slidev uses 1-indexed
+                    setStepIndex(state.currentStep);
+                  }
+                }}
+                onStateChange={(state) => {
+                  // Synchronize step from Slidev runtime
+                  if (state) {
+                    setStepIndex(state.currentStep);
+                    setSlideIndex(state.currentSlide - 1); // Slidev uses 1-indexed
+                  }
+                }}
+              />
+            ) : (
+              <iframe
+                src={currentSlide.externalEmbedUrl}
+                title={currentSlide.title || deck.title}
+                className="w-full h-full border-0 rounded-2xl"
+                allow="fullscreen; autoplay; clipboard-write; encrypted-media"
+                allowFullScreen
+                sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-presentation"
+              />
+            )}
+          </div>
+        ) : currentSlide.visualType === "image" ||
+          (currentSlide.imageUrl && !currentSlide.content) ? (
+          /* High-Resolution Raster Slide (PDF / PPTX) */
+          <div className="absolute inset-0 w-full h-full bg-black rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center">
+            <img
+              src={currentSlide.imageUrl}
+              alt={currentSlide.title}
+              className="w-full h-full object-contain select-none"
+            />
           </div>
         ) : (
-          /* Normal Slide Content */
+          /* Normal Native Markdown Slide Content */
           <>
             <div className="space-y-4">
               <div className="flex items-center gap-2 text-blue-400 font-mono text-xl tracking-wider uppercase font-semibold">
@@ -894,7 +1657,9 @@ export function StageView({ sessionCode }: StageViewProps) {
             <div className="absolute left-16 bottom-6 z-20 text-[#A1AAA2] text-sm font-mono flex items-center gap-2">
               <span>{deck.author || "MeetStack Live"}</span>
               <span>·</span>
-              <span>Sessão <b className="text-[#A8C5AE]">{sessionCode}</b></span>
+              <span>
+                Sessão <b className="text-[#A8C5AE]">{sessionCode}</b>
+              </span>
             </div>
 
             <div className="absolute right-12 bottom-8 z-20 flex items-center gap-3 bg-[#1D2420]/95 backdrop-blur-md p-2.5 rounded-2xl border border-[#334139] shadow-2xl">
@@ -903,15 +1668,17 @@ export function StageView({ sessionCode }: StageViewProps) {
                   className="w-14 h-14 shrink-0 bg-white p-1 rounded-xl overflow-hidden flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
                   dangerouslySetInnerHTML={{ __html: qrSvg }}
                 />
-              ) : (
+              ) : qrDataUrl ? (
                 <div className="bg-white p-1 rounded-xl flex items-center justify-center w-14 h-14 shrink-0 overflow-hidden">
                   <img
-                    src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
-                      publicAudienceUrl,
-                    )}`}
+                    src={qrDataUrl}
                     alt="QR Code"
                     className="w-full h-full object-contain"
                   />
+                </div>
+              ) : (
+                <div className="bg-white p-1 rounded-xl flex items-center justify-center w-14 h-14 shrink-0 overflow-hidden text-[10px] font-mono text-zinc-700">
+                  {sessionCode}
                 </div>
               )}
               <div className="text-left space-y-0.5">
@@ -922,7 +1689,8 @@ export function StageView({ sessionCode }: StageViewProps) {
                   {publicAudienceUrl.replace(/^https?:\/\//, "")}
                 </div>
                 <div className="text-[10px] text-[#A1AAA2]">
-                  Slide {String(slideIndex + 1).padStart(2, "0")} / {String(totalSlides).padStart(2, "0")}
+                  Slide {String(slideIndex + 1).padStart(2, "0")} /{" "}
+                  {String(totalSlides).padStart(2, "0")}
                 </div>
               </div>
             </div>
@@ -937,7 +1705,10 @@ export function StageView({ sessionCode }: StageViewProps) {
             <div className="flex items-center justify-between pb-4 border-b border-[#334139]">
               <div>
                 <h2 className="text-2xl font-bold text-[#F1F3EE]">
-                  {t("presentations:overviewTitle", "Visão Geral da Apresentação")}
+                  {t(
+                    "presentations:overviewTitle",
+                    "Visão Geral da Apresentação",
+                  )}
                 </h2>
                 <p className="text-xs text-[#A1AAA2]">
                   {t(
@@ -969,7 +1740,8 @@ export function StageView({ sessionCode }: StageViewProps) {
                 >
                   <div className="flex items-center justify-between text-xs font-mono text-[#A1AAA2] mb-2">
                     <span className="font-bold text-[#A8C5AE]">
-                      {String(idx + 1).padStart(2, "0")} / {String(totalSlides).padStart(2, "0")}
+                      {String(idx + 1).padStart(2, "0")} /{" "}
+                      {String(totalSlides).padStart(2, "0")}
                     </span>
                     <span>
                       {s.block || "Slide"} · {s.minute || "0:00"}
@@ -988,13 +1760,33 @@ export function StageView({ sessionCode }: StageViewProps) {
         </div>
       )}
 
+      {/* Fullscreen Arming Hint (talkinloop parity) */}
+      {fsArmed && (
+        <div
+          className="fs-hint cursor-pointer"
+          onClick={() => {
+            setFsArmed(false);
+            toggleFullscreen();
+          }}
+        >
+          {t(
+            "presentations:clickForFullscreen",
+            "Clique em qualquer lugar para tela cheia [F]",
+          )}
+        </div>
+      )}
+
       {/* Speaker Notes Overlay Drawer (talkinloop 'N' shortcut parity) */}
       {showNotes && (
-        <div className="fixed right-6 bottom-6 w-96 max-h-[70vh] z-40 bg-[#1D2420]/95 backdrop-blur-md p-6 rounded-2xl border border-[#334139] shadow-2xl overflow-y-auto">
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#334139]">
-            <span className="text-xs font-mono uppercase tracking-wider text-[#A8C5AE] font-bold">
-              Notas do Orador [N]
-            </span>
+        <aside
+          className="notes"
+          role="complementary"
+          aria-label="Notas do orador"
+        >
+          <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#334139]">
+            <h4 className="m-0 font-mono text-xs uppercase tracking-wider text-[#A8C5AE] font-bold">
+              {t("presentations:speakerNotes", "Notas do Orador [N]")}
+            </h4>
             <button
               onClick={() => setShowNotes(false)}
               className="text-[#A1AAA2] hover:text-[#F1F3EE] text-xs font-mono"
@@ -1002,10 +1794,36 @@ export function StageView({ sessionCode }: StageViewProps) {
               ✕
             </button>
           </div>
-          <p className="text-sm text-[#F1F3EE] leading-relaxed whitespace-pre-wrap">
-            {currentSlide.notes || "Nenhuma nota inserida para este slide."}
-          </p>
-        </div>
+          <div className="clock">
+            <b>{fmtTime(elapsedSeconds)}</b>
+            <span
+              className={
+                drift > 30000 ? "late font-bold" : "early font-semibold"
+              }
+            >
+              {drift >= 0
+                ? `+${Math.floor(drift / 1000)}s`
+                : `${Math.floor(drift / 1000)}s`}
+            </span>
+          </div>
+          <div className="notes-body">
+            <p className="whitespace-pre-wrap text-sm text-[#F1F3EE] leading-relaxed">
+              {currentSlide.notes || "Nenhuma nota inserida para este slide."}
+            </p>
+          </div>
+          <div className="next text-sm text-[#A1AAA2] pt-3 mt-3 border-t border-[#334139]">
+            {t("presentations:nextSlideLabel", "Próximo:")}{" "}
+            <b className="text-[#F1F3EE]">
+              {deck.slides[slideIndex + 1]?.title || "—"}
+            </b>
+          </div>
+          <div className="keys text-xs font-mono text-[#A1AAA2]/70 pt-2">
+            {t(
+              "presentations:shortcutsGuide",
+              "[→ / Espaço] Avançar · [←] Voltar · [B] Blackout · [O] Visão Geral · [F] Tela Cheia",
+            )}
+          </div>
+        </aside>
       )}
 
       <style>{`
@@ -1030,6 +1848,20 @@ export function StageView({ sessionCode }: StageViewProps) {
           }
           100% {
             transform: translateY(-65vh) scale(1.3) rotate(8deg);
+            opacity: 0;
+          }
+        }
+        @keyframes floatUpQa {
+          0% {
+            transform: translateY(0) scale(0.7);
+            opacity: 0;
+          }
+          20% {
+            opacity: 1;
+            transform: translateY(-20px) scale(1);
+          }
+          100% {
+            transform: translateY(-100px) scale(1.2);
             opacity: 0;
           }
         }

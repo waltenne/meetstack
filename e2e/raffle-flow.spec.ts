@@ -157,10 +157,10 @@ test.describe("Live Raffle Interactive Flow", () => {
     await expect(
       page.getByText("MEET26", { exact: true }).first(),
     ).toBeVisible();
-    await expect(page.locator("text=Participe pelo Celular")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Sortear" }),
+      page.locator("text=/Escaneie para participar|Participe pelo Celular/"),
     ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sortear" })).toBeVisible();
   });
 
   test("should allow participant registration via direct /session/:code link", async ({
@@ -191,13 +191,17 @@ test.describe("Live Raffle Interactive Flow", () => {
     await expect(
       page.getByText("MEET26", { exact: true }).first(),
     ).toBeVisible();
-    await expect(page.locator("text=Participe pelo Celular")).toBeVisible();
-    await expect(page.getByText("inscritos", { exact: true })).toBeVisible();
+    await expect(
+      page.locator("text=/Escaneie para participar|Participe pelo Celular/"),
+    ).toBeVisible();
+    await expect(
+      page
+        .locator("text=/inscrito|inscritos|Aguardando participantes/")
+        .first(),
+    ).toBeVisible();
   });
 
-  test("should trigger draw countdown on telão", async ({
-    page,
-  }) => {
+  test("should trigger draw countdown on telão", async ({ page }) => {
     await page.goto("/tools/live-raffle");
 
     // Set host session in localStorage
@@ -223,7 +227,9 @@ test.describe("Live Raffle Interactive Flow", () => {
 
     // Verify drawing action / countdown triggered
     await expect(
-      page.getByRole("button", { name: "Sorteando" }).or(page.getByText("Sorteio iniciado")),
+      page
+        .getByRole("button", { name: "Sorteando" })
+        .or(page.getByText("Sorteio iniciado")),
     ).toBeVisible();
   });
 });

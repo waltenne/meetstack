@@ -2,31 +2,69 @@
 node_modules/
 .pnpm-store/
 
-# Build artifacts
+# Build artifacts & caches
 dist/
 build/
-.turbo/
 out/
+.turbo/
+.cache/
+*.tsbuildinfo
+
+# Backups & local data
 backups/
 !backups/.gitkeep
+*.bak
+*.orig
+*.tmp
+*.pid
+*.sqlite
+*.db
+tmp/
+temp/
 
-# Environment files
+# Environment & secrets
 .env
-.env.local
-.env.*.local
+.env.*
 !.env.example
+*.pem
+*.key
 
-# Test outputs
+# Test & evidence outputs
 coverage/
+reports/
 test-results/
 playwright-report/
 blob-report/
+playwright/.cache/
+artifacts/
 
 # Logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+
+# Python cache (brand asset scripts)
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local Slidev / debug scratch files
+/manifest.json
+/logo.png
+/generate-meetstack.sh
+*.meetstack.zip
+**/debug-test.mjs
+
+# AI / Agent local state & reports
+.orchestration/
+.agents/
+.claude/
+.codex/
+.cursor/
+.gemini/
+doctor-report.md
 
 # OS and Editor
 .DS_Store
@@ -35,5 +73,3 @@ Thumbs.db
 *.swo
 .idea/
 .vscode/
-*.tsbuildinfo
-.orchestration/

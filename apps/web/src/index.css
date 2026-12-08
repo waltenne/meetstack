@@ -1,3 +1,5 @@
+@import "../../../modules/live-presentations/src/presentation/live-presentation.css";
+@import "../../../modules/live-interactions/src/presentation/quiz-motion.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -5,15 +7,15 @@
 @layer base {
   /* Light Mode — Warm Minimal */
   :root {
-    --background: 80 18% 97%;       /* #F7F8F5 */
-    --foreground: 137 10% 14%;      /* #202722 */
-    --card: 0 0% 100%;              /* #FFFFFF */
+    --background: 80 18% 97%; /* #F7F8F5 */
+    --foreground: 137 10% 14%; /* #202722 */
+    --card: 0 0% 100%; /* #FFFFFF */
     --card-foreground: 137 10% 14%;
     --popover: 0 0% 100%;
     --popover-foreground: 137 10% 14%;
-    --primary: 159 34% 32%;         /* #356C58 - Sage Deep */
+    --primary: 159 34% 32%; /* #356C58 - Sage Deep */
     --primary-foreground: 80 18% 97%;
-    --secondary: 100 13% 93%;       /* #EDF1EB - Elevated Surface */
+    --secondary: 100 13% 93%; /* #EDF1EB - Elevated Surface */
     --secondary-foreground: 137 10% 14%;
     --muted: 100 13% 93%;
     --muted-foreground: 136 5% 43%; /* #68736B */
@@ -21,69 +23,69 @@
     --accent-foreground: 137 10% 14%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 105 12% 89%;          /* #E0E6DE */
+    --border: 105 12% 89%; /* #E0E6DE */
     --input: 105 12% 89%;
     --ring: 159 34% 32%;
     --radius: 0.75rem;
 
     /* Tool Semantic Accents */
-    --sage: 159 34% 32%;            /* #356C58 */
-    --teal: 164 39% 29%;            /* #2D6A5D */
-    --terracotta: 18 40% 54%;       /* #B9775B */
+    --sage: 159 34% 32%; /* #356C58 */
+    --teal: 164 39% 29%; /* #2D6A5D */
+    --terracotta: 18 40% 54%; /* #B9775B */
 
     /* PorteraTech Theme Variables */
-    --color-background: #F7F8F5;
-    --color-card-bg: #FFFFFF;
-    --color-border: #E0E6DE;
-    --color-badge-bg: #EDF1EB;
-    --color-accent: #B9775B;
-    --color-primary: #356C58;
+    --color-background: #f7f8f5;
+    --color-card-bg: #ffffff;
+    --color-border: #e0e6de;
+    --color-badge-bg: #edf1eb;
+    --color-accent: #b9775b;
+    --color-primary: #356c58;
     --color-primary-dark: #275341;
     --color-text: #202722;
-    --color-text-secondary: #68736B;
-    --color-button-text: #FFFFFF;
-    --color-card-hover: #EDF1EB;
+    --color-text-secondary: #68736b;
+    --color-button-text: #ffffff;
+    --color-card-hover: #edf1eb;
   }
 
   /* Dark Mode — Soft Graphite + Studio Sage */
   .dark {
-    --background: 140 11% 7%;       /* #111513 */
-    --foreground: 80 14% 94%;       /* #F1F3EE */
-    --card: 142 11% 13%;            /* #1D2420 - Surface */
+    --background: 140 11% 7%; /* #111513 */
+    --foreground: 80 14% 94%; /* #F1F3EE */
+    --card: 142 11% 13%; /* #1D2420 - Surface */
     --card-foreground: 80 14% 94%;
     --popover: 142 11% 13%;
     --popover-foreground: 80 14% 94%;
-    --primary: 132 20% 72%;         /* #A8C5AE - Sage Green */
+    --primary: 132 20% 72%; /* #A8C5AE - Sage Green */
     --primary-foreground: 140 11% 7%;
-    --secondary: 137 7% 18%;        /* #28312B - Elevated Surface */
+    --secondary: 137 7% 18%; /* #28312B - Elevated Surface */
     --secondary-foreground: 80 14% 94%;
     --muted: 137 7% 18%;
     --muted-foreground: 127 5% 65%; /* #A1AAA2 */
     --accent: 137 7% 18%;
     --accent-foreground: 80 14% 94%;
-    --destructive: 0 52% 68%;       /* #E07A7A */
+    --destructive: 0 52% 68%; /* #E07A7A */
     --destructive-foreground: 140 11% 7%;
-    --border: 143 11% 23%;          /* #334139 */
+    --border: 143 11% 23%; /* #334139 */
     --input: 143 11% 23%;
     --ring: 132 20% 72%;
 
     /* Tool Semantic Accents */
-    --sage: 132 20% 72%;            /* #A8C5AE */
-    --teal: 164 26% 49%;            /* #5E9E8D */
-    --terracotta: 19 47% 69%;       /* #D4A18A */
+    --sage: 132 20% 72%; /* #A8C5AE */
+    --teal: 164 26% 49%; /* #5E9E8D */
+    --terracotta: 19 47% 69%; /* #D4A18A */
 
     /* PorteraTech Theme Variables */
     --color-background: #111513;
-    --color-card-bg: #1D2420;
+    --color-card-bg: #1d2420;
     --color-border: #334139;
-    --color-badge-bg: #28312B;
-    --color-accent: #D4A18A;
-    --color-primary: #D4A18A;
-    --color-primary-dark: #B9775B;
-    --color-text: #F1F3EE;
-    --color-text-secondary: #A1AAA2;
+    --color-badge-bg: #28312b;
+    --color-accent: #d4a18a;
+    --color-primary: #d4a18a;
+    --color-primary-dark: #b9775b;
+    --color-text: #f1f3ee;
+    --color-text-secondary: #a1aaa2;
     --color-button-text: #111513;
-    --color-card-hover: #28312B;
+    --color-card-hover: #28312b;
   }
 
   /* PorteraTech Shared Components */
@@ -156,11 +158,16 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family:
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif;
   }
 
-  code, pre {
-    font-family: 'JetBrains Mono', monospace;
+  code,
+  pre {
+    font-family: "JetBrains Mono", monospace;
   }
 }
 
@@ -172,5 +179,72 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] ::before,
+html[data-motion="reduced"] ::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-text-scale="sm"] {
+  font-size: 14px;
+}
+
+html[data-text-scale="md"] {
+  font-size: 16px;
+}
+
+html[data-text-scale="lg"] {
+  font-size: 18px;
+}
+
+html[data-contrast="high"] {
+  --border: 140 12% 36%;
+  --muted-foreground: 140 8% 30%;
+  --ring: var(--primary);
+}
+
+.dark[data-contrast="high"] {
+  --border: 140 10% 68%;
+  --muted-foreground: 90 8% 78%;
+}
+
+html[data-contrast="high"] :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+html[data-density="compact"] {
+  --settings-row-py: 0.625rem;
+  --settings-gap: 0.75rem;
+  --density-item-height: 2rem;
+}
+
+html[data-density="comfortable"] {
+  --settings-row-py: 0.875rem;
+  --settings-gap: 1.25rem;
+  --density-item-height: 2.25rem;
+}
+
+html[data-density="spacious"] {
+  --settings-row-py: 1.25rem;
+  --settings-gap: 1.75rem;
+  --density-item-height: 2.75rem;
+}
+
+[data-density-surface] button,
+[data-density-surface] select {
+  min-height: var(--density-item-height, 2.25rem);
+}
+
+@media (max-width: 767px) {
+  [data-density-surface] button,
+  [data-density-surface] select {
+    min-height: 2.75rem;
   }
 }

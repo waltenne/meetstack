@@ -9,7 +9,7 @@ Agradecemos o interesse em contribuir com o **MeetStack**, o Event Operating Sys
 - **Linguagem:** TypeScript estrito (`strict: true`) em todos os pacotes.
 - **Estilo:** Prettier e ESLint (v10).
 - **Componentes:** React com acessibilidade (Radix UI / Tailwind). Suporte a leitor de telas, teclado e `prefers-reduced-motion`.
-- **Idioma:** Interfaces de usuário e mensagens padrão em Português do Brasil (PT-BR), preparadas para futura internacionalização (i18n). Código-fonte (variáveis, métodos, classes) em inglês.
+- **Idioma:** Interfaces de usuário internacionalizadas (`pt-BR` e `en`) via `react-i18next` com paridade de chaves. Código-fonte (variáveis, métodos, classes) em inglês.
 
 ---
 

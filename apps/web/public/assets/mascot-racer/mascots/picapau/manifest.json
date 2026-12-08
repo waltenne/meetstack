@@ -1,0 +1,22 @@
+{
+  "id": "picapau",
+  "name": {
+    "pt-BR": "Pica-pau",
+    "en": "Woodpecker"
+  },
+  "species": "picapau",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "columns": 8,
+  "rows": 4,
+  "anchor": [0.5, 0],
+  "scale": 1,
+  "defaultColors": {
+    "primary": "#334155",
+    "secondary": "#64748b",
+    "shadow": "#0f172a"
+  },
+  "version": "3.3.0",
+  "license": "MIT",
+  "author": "MeetStack Pixel Art Pipeline"
+}

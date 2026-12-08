@@ -36,16 +36,26 @@ function isPrivateLanIp(host: string): boolean {
 
 export class PublicUrlResolver {
   private readonly options: z.output<typeof optionsSchema>;
+  private discoveredTunnelUrl?: string;
 
   constructor(options: PublicUrlOptions = {}) {
     this.options = optionsSchema.parse(options);
+  }
+
+  getMode(): EndpointInfo["mode"] {
+    return this.options.mode;
+  }
+
+  setDiscoveredTunnelUrl(url: string | null): void {
+    this.discoveredTunnelUrl = url ?? undefined;
   }
 
   getEndpointInfo(code: string): EndpointInfo {
     const publicCode = SessionSchema.shape.publicCode.parse(
       code.trim().toUpperCase(),
     );
-    const { mode, publicUrl, tunnelUrl, lanUrl } = this.options;
+    const { mode, publicUrl, lanUrl } = this.options;
+    const tunnelUrl = this.options.tunnelUrl ?? this.discoveredTunnelUrl;
 
     // 1. Off mode
     if (mode === "off") {

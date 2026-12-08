@@ -7,7 +7,7 @@
 SHELL := /bin/bash
 .PHONY: help install dev lint format format-check typecheck test test-integration test-e2e build check \
         db-generate db-migrate docker-build docker-up docker-down docker-logs docker-smoke \
-        docker-clean-volumes infra-status infra-check storage-smoke \
+        docker-clean-volumes infra-up infra-down infra-restart infra-status infra-check storage-smoke \
         tunnel-up tunnel-down tunnel-restart tunnel-logs tunnel-status tunnel-url \
         agents-status agents-list agents-check agents-recover orchestration-test
 
@@ -107,21 +107,24 @@ restore-test: ## Run non-destructive restore drill into isolated test database
 DATABASE_MODE ?= local
 REDIS_MODE ?= local
 STORAGE_MODE ?= local
-TUNNEL_MODE ?= off
+TUNNEL_MODE ?= quick
 API_PORT ?= 3002
 WEB_PORT ?= 3000
 S3_PORT ?= 9000
 
 # Compose profiles based on connection modes
 COMPOSE_PROFILES :=
+COMPOSE_LOCAL_ENV :=
 ifeq ($(DATABASE_MODE),local)
 COMPOSE_PROFILES += --profile local-db
 endif
 ifeq ($(REDIS_MODE),local)
 COMPOSE_PROFILES += --profile local-redis
+COMPOSE_LOCAL_ENV += REDIS_URL=redis://redis:6379
 endif
 ifeq ($(STORAGE_MODE),local)
 COMPOSE_PROFILES += --profile local-storage
+COMPOSE_LOCAL_ENV += S3_ENDPOINT=http://rustfs:9000
 endif
 ifneq ($(filter quick named,$(TUNNEL_MODE)),)
 COMPOSE_PROFILES += --profile tunnel
@@ -135,6 +138,7 @@ docker-build: ## Build multi-stage Docker images for Web and API
 
 docker-up: ## Start containers with independent modes (DATABASE_MODE, REDIS_MODE, STORAGE_MODE, TUNNEL_MODE)
 	@echo -e "$(COLOR_INFO)[MeetStack] Starting Docker services: DATABASE_MODE=$(DATABASE_MODE), REDIS_MODE=$(REDIS_MODE), STORAGE_MODE=$(STORAGE_MODE), TUNNEL_MODE=$(TUNNEL_MODE)...$(COLOR_RESET)"
+	$(COMPOSE_LOCAL_ENV) \
 	DATABASE_MODE=$(DATABASE_MODE) \
 	REDIS_MODE=$(REDIS_MODE) \
 	STORAGE_MODE=$(STORAGE_MODE) \
@@ -147,6 +151,12 @@ docker-up: ## Start containers with independent modes (DATABASE_MODE, REDIS_MODE
 docker-down: ## Stop running containers without deleting persistent volumes
 	@echo -e "$(COLOR_INFO)[MeetStack] Stopping Docker compose services (preserving volumes)...$(COLOR_RESET)"
 	docker compose $(ALL_LOCAL_PROFILES) down
+
+infra-up: docker-up ## Alias for docker-up
+
+infra-down: docker-down ## Alias for docker-down
+
+infra-restart: docker-down docker-up ## Restart all Docker services
 
 docker-clean-volumes: ## Remove persistent Docker volumes (destructive operation, requires explicit confirmation)
 	@echo -e "$(COLOR_DANGER)[MeetStack] ATENÇÃO: Esta ação removerá os volumes persistentes postgres_data, redis_data e rustfs_data!$(COLOR_RESET)"
@@ -163,8 +173,9 @@ docker-logs: ## Follow logs of all running containers
 
 docker-smoke: ## Perform smoke tests against running API and Web containers
 	@echo -e "$(COLOR_INFO)[MeetStack] Running smoke checks...$(COLOR_RESET)"
-	@(curl -sf http://localhost:$(API_PORT)/health > /dev/null || curl -sf http://localhost:3000/health > /dev/null) && echo -e "$(COLOR_SUCCESS)✓ API /health is healthy$(COLOR_RESET)" || (echo -e "$(COLOR_DANGER)✗ API /health failed$(COLOR_RESET)" && exit 1)
-	@curl -sf http://localhost:3000/ > /dev/null && echo -e "$(COLOR_SUCCESS)✓ Web root is responding$(COLOR_RESET)" || (echo -e "$(COLOR_DANGER)✗ Web root failed$(COLOR_RESET)" && exit 1)
+	@curl -sf http://localhost:$(API_PORT)/health > /dev/null && echo -e "$(COLOR_SUCCESS)✓ API direct /health is healthy$(COLOR_RESET)" || (echo -e "$(COLOR_DANGER)✗ API direct /health failed$(COLOR_RESET)" && exit 1)
+	@curl -sf http://localhost:$(WEB_PORT)/health > /dev/null && echo -e "$(COLOR_SUCCESS)✓ Web reverse proxy /health is healthy$(COLOR_RESET)" || (echo -e "$(COLOR_DANGER)✗ Web reverse proxy /health failed$(COLOR_RESET)" && exit 1)
+	@curl -sf http://localhost:$(WEB_PORT)/ > /dev/null && echo -e "$(COLOR_SUCCESS)✓ Web root is responding$(COLOR_RESET)" || (echo -e "$(COLOR_DANGER)✗ Web root failed$(COLOR_RESET)" && exit 1)
 	@echo -e "$(COLOR_SUCCESS)[MeetStack] Docker smoke verification complete!$(COLOR_RESET)"
 
 infra-status: ## Display hybrid infrastructure status (connection modes, running containers, volumes)
