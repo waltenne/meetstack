@@ -1,0 +1,22 @@
+{
+  "id": "robot",
+  "name": {
+    "pt-BR": "Robô",
+    "en": "Robot"
+  },
+  "species": "robot",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "columns": 8,
+  "rows": 4,
+  "anchor": [0.5, 0],
+  "scale": 1,
+  "defaultColors": {
+    "primary": "#38bdf8",
+    "secondary": "#bae6fd",
+    "shadow": "#0369a1"
+  },
+  "version": "3.3.0",
+  "license": "MIT",
+  "author": "MeetStack Pixel Art Pipeline"
+}

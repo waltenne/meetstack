@@ -1,0 +1,32 @@
+{
+  "idle": {
+    "row": 0,
+    "frames": 4,
+    "fps": 4,
+    "loop": true
+  },
+  "ready": {
+    "row": 0,
+    "frames": 4,
+    "fps": 6,
+    "loop": true
+  },
+  "run": {
+    "row": 1,
+    "frames": 8,
+    "fps": 12,
+    "loop": true
+  },
+  "sprint": {
+    "row": 2,
+    "frames": 6,
+    "fps": 16,
+    "loop": true
+  },
+  "victory": {
+    "row": 3,
+    "frames": 8,
+    "fps": 10,
+    "loop": true
+  }
+}

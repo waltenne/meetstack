@@ -1,0 +1,320 @@
+import { Redis } from "ioredis";
+import type { ConnectionOptions } from "node:tls";
+import { isIP } from "node:net";
+
+export class RedisUnavailableError extends Error {
+  constructor() {
+    super("Redis unavailable; distributed operation refused");
+  }
+}
+
+export function validateRedisConnectionUrl(
+  value: string,
+  requireTls = false,
+): void {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error("Invalid Redis connection configuration");
+  }
+  if (
+    !["redis:", "rediss:"].includes(url.protocol) ||
+    !value.startsWith(url.protocol) ||
+    url.search ||
+    url.hash
+  )
+    throw new Error("Invalid Redis connection configuration");
+  if (requireTls && url.protocol !== "rediss:")
+    throw new Error("External Redis requires TLS");
+}
+
+const segment = (value: string) =>
+  encodeURIComponent(value).replace(/\*/g, "%2A");
+export const cacheKeys = {
+  session: (id: string) => `meetstack:session:${segment(id)}`,
+  rate: (ip: string) => `meetstack:rate:${segment(ip)}`,
+  presence: (sessionId: string, participantId: string) =>
+    `meetstack:presence:${segment(sessionId)}:${segment(participantId)}`,
+};
+const rateScript = `local count = redis.call('INCR', KEYS[1])
+if count == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
+return {count, redis.call('TTL', KEYS[1])}`;
+
+export interface CacheOptions {
+  url?: string;
+  client?: Redis;
+  maxMemoryEntries?: number;
+  now?: () => number;
+  strictMode?: boolean;
+  tls?: ConnectionOptions;
+  connectTimeout?: number;
+  commandTimeout?: number;
+}
+
+export class RedisCache {
+  private readonly client?: Redis;
+  private readonly memory = new Map<
+    string,
+    { value: string; expiresAt: number }
+  >();
+  private readonly dirtyPatterns = new Set<string>();
+  private readonly now: () => number;
+  private readonly maxMemoryEntries: number;
+  private recovery?: Promise<boolean>;
+  readonly strictMode: boolean;
+
+  constructor(options: CacheOptions = {}) {
+    this.strictMode = options.strictMode ?? false;
+    if (this.strictMode && !options.url && !options.client)
+      throw new Error("Strict Redis requires a connection");
+    if (options.tls?.rejectUnauthorized === false)
+      throw new Error("Redis requires verified TLS");
+    if (options.url) validateRedisConnectionUrl(options.url);
+    const hostname = options.url
+      ? new URL(options.url).hostname.replace(/^\[|\]$/g, "")
+      : undefined;
+    this.now = options.now ?? Date.now;
+    this.maxMemoryEntries = options.maxMemoryEntries ?? 10000;
+    if (!Number.isInteger(this.maxMemoryEntries) || this.maxMemoryEntries < 1)
+      throw new Error("Invalid memory cache limit");
+    this.client =
+      options.client ??
+      (options.url
+        ? new Redis(options.url, {
+            lazyConnect: true,
+            enableOfflineQueue: false,
+            maxRetriesPerRequest: 1,
+            connectTimeout: options.connectTimeout ?? 1000,
+            commandTimeout: options.commandTimeout ?? 1000,
+            ...(options.url.startsWith("rediss:") || options.tls
+              ? {
+                  tls: {
+                    ...(hostname && !isIP(hostname)
+                      ? { servername: hostname }
+                      : {}),
+                    ...options.tls,
+                    rejectUnauthorized: true,
+                  },
+                }
+              : {}),
+            retryStrategy: (attempt) => Math.min(attempt * 100, 3000),
+          })
+        : undefined);
+    this.client?.on("error", () => undefined);
+    if (this.client?.status === "wait")
+      void this.client.connect().catch(() => undefined);
+  }
+
+  private validateKey(key: string) {
+    if (!key.startsWith("meetstack:") || /[*?[\]\\]/.test(key))
+      throw new Error("Invalid MeetStack cache key");
+  }
+
+  private ttl(seconds: number) {
+    if (!Number.isInteger(seconds) || seconds <= 0)
+      throw new Error("TTL must be a positive integer");
+  }
+
+  private localGet(key: string): string | null {
+    const entry = this.memory.get(key);
+    if (!entry) return null;
+    if (entry.expiresAt <= this.now()) {
+      this.memory.delete(key);
+      return null;
+    }
+    return entry.value;
+  }
+
+  private localSet(key: string, value: string, ttlSeconds: number) {
+    for (const [storedKey, entry] of this.memory)
+      if (entry.expiresAt <= this.now()) this.memory.delete(storedKey);
+    if (!this.memory.has(key) && this.memory.size >= this.maxMemoryEntries)
+      this.memory.delete(this.memory.keys().next().value!);
+    this.memory.set(key, { value, expiresAt: this.now() + ttlSeconds * 1000 });
+  }
+
+  private async keys(pattern: string): Promise<string[]> {
+    const found = new Set<string>();
+    let cursor = "0";
+    do {
+      const result = await this.client!.scan(
+        cursor,
+        "MATCH",
+        pattern,
+        "COUNT",
+        100,
+      );
+      cursor = result[0];
+      for (const key of result[1]) found.add(key);
+    } while (cursor !== "0");
+    return [...found];
+  }
+
+  private async ready(): Promise<boolean> {
+    if (this.client?.status !== "ready") return false;
+    if (this.recovery) return this.recovery;
+    this.recovery = (async () => {
+      try {
+        for (const pattern of this.dirtyPatterns) {
+          const keys = await this.keys(pattern);
+          for (let offset = 0; offset < keys.length; offset += 100)
+            await this.client!.del(...keys.slice(offset, offset + 100));
+          this.dirtyPatterns.delete(pattern);
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    })();
+    try {
+      return await this.recovery;
+    } finally {
+      this.recovery = undefined;
+    }
+  }
+
+  private async remote<T>(operation: () => Promise<T>): Promise<T | undefined> {
+    if (!(await this.ready())) {
+      if (this.strictMode) throw new RedisUnavailableError();
+      return undefined;
+    }
+    try {
+      return await operation();
+    } catch {
+      if (this.strictMode) throw new RedisUnavailableError();
+      return undefined;
+    }
+  }
+
+  async get<T>(key: string): Promise<T | null> {
+    this.validateKey(key);
+    const value = await this.remote(() => this.client!.get(key));
+    if (value !== undefined)
+      return value === null ? null : (JSON.parse(value) as T);
+    const local = this.localGet(key);
+    return local === null ? null : (JSON.parse(local) as T);
+  }
+
+  async set<T>(key: string, value: T, ttlSeconds = 60): Promise<void> {
+    this.validateKey(key);
+    this.ttl(ttlSeconds);
+    const encoded = JSON.stringify(value);
+    if (encoded === undefined)
+      throw new Error("Cache value must be JSON serializable");
+    if (!this.strictMode) this.localSet(key, encoded, ttlSeconds);
+    if (
+      (await this.remote(() =>
+        this.client!.set(key, encoded, "EX", ttlSeconds),
+      )) !== undefined
+    )
+      return;
+    if (this.client) this.dirtyPatterns.add(key);
+  }
+
+  async del(key: string): Promise<void> {
+    this.validateKey(key);
+    this.memory.delete(key);
+    if ((await this.remote(() => this.client!.del(key))) !== undefined) return;
+    if (this.client) this.dirtyPatterns.add(key);
+  }
+
+  async invalidatePattern(pattern: string): Promise<void> {
+    const prefix = pattern.endsWith("*") ? pattern.slice(0, -1) : pattern;
+    this.validateKey(prefix);
+    for (const key of this.memory.keys())
+      if (pattern.endsWith("*") ? key.startsWith(prefix) : key === prefix)
+        this.memory.delete(key);
+    const deleted = await this.remote(async () => {
+      const keys = await this.keys(pattern);
+      for (let offset = 0; offset < keys.length; offset += 100)
+        await this.client!.del(...keys.slice(offset, offset + 100));
+      return true;
+    });
+    if (deleted) return;
+    if (this.client) this.dirtyPatterns.add(pattern);
+  }
+
+  async heartbeat(
+    sessionId: string,
+    participantId: string,
+    ttlSeconds = 30,
+  ): Promise<void> {
+    await this.set(
+      cacheKeys.presence(sessionId, participantId),
+      true,
+      ttlSeconds,
+    );
+  }
+
+  async activeCount(sessionId: string): Promise<number> {
+    const prefix = `meetstack:presence:${segment(sessionId)}:`;
+    const remoteCount = await this.remote(async () => {
+      const keys = await this.keys(`${prefix}*`);
+      let count = 0;
+      for (let offset = 0; offset < keys.length; offset += 100)
+        count += await this.client!.exists(...keys.slice(offset, offset + 100));
+      return count;
+    });
+    if (remoteCount !== undefined) return remoteCount;
+    let count = 0;
+    for (const key of this.memory.keys())
+      if (key.startsWith(prefix) && this.localGet(key) !== null) count++;
+    return count;
+  }
+
+  async rateLimit(ip: string, limit: number, windowSeconds: number) {
+    this.ttl(windowSeconds);
+    if (!Number.isInteger(limit) || limit < 1)
+      throw new Error("Rate limit must be positive");
+    const key = cacheKeys.rate(ip);
+    const remoteRate = await this.remote(
+      () =>
+        this.client!.eval(rateScript, 1, key, windowSeconds) as Promise<
+          [number, number]
+        >,
+    );
+    if (remoteRate) {
+      const [count, ttl] = remoteRate;
+      if (!this.strictMode) this.localSet(key, String(count), Math.max(1, ttl));
+      return {
+        allowed: count <= limit,
+        remaining: Math.max(0, limit - count),
+        retryAfterSeconds: Math.max(0, ttl),
+      };
+    }
+    const previous = this.localGet(key);
+    const count = Number(previous ?? 0) + 1;
+    const expiresAt =
+      this.memory.get(key)?.expiresAt ?? this.now() + windowSeconds * 1000;
+    const ttl = Math.max(1, Math.ceil((expiresAt - this.now()) / 1000));
+    this.localSet(key, String(count), ttl);
+    this.memory.get(key)!.expiresAt = expiresAt;
+    return {
+      allowed: count <= limit,
+      remaining: Math.max(0, limit - count),
+      retryAfterSeconds: ttl,
+    };
+  }
+
+  async checkHealth(timeoutMs = 3000): Promise<boolean> {
+    if (!this.client) return false;
+    const deadline = Date.now() + timeoutMs;
+    while (this.client.status !== "ready" && Date.now() < deadline) {
+      if (this.client.status === "end") return false;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    if (this.client.status !== "ready") return false;
+    try {
+      return (await this.client.ping()) === "PONG";
+    } catch {
+      return false;
+    }
+  }
+
+  close(): void {
+    this.client?.disconnect();
+    this.memory.clear();
+    this.dirtyPatterns.clear();
+  }
+}

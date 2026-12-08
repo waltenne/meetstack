@@ -1,0 +1,22 @@
+{
+  "id": "duck",
+  "name": {
+    "pt-BR": "Pato",
+    "en": "Duck"
+  },
+  "species": "duck",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "columns": 8,
+  "rows": 4,
+  "anchor": [0.5, 0],
+  "scale": 1,
+  "defaultColors": {
+    "primary": "#f8fafc",
+    "secondary": "#e2e8f0",
+    "shadow": "#cbd5e1"
+  },
+  "version": "3.3.0",
+  "license": "MIT",
+  "author": "MeetStack Pixel Art Pipeline"
+}

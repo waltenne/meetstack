@@ -1,0 +1,189 @@
+x-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: meetstack-postgres
+    restart: unless-stopped
+    logging: *default-logging
+    profiles:
+      - local-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-meetstack}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-meetstack}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-meetstack} -d ${POSTGRES_DB:-meetstack}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  redis:
+    image: redis:7-alpine
+    container_name: meetstack-redis
+    restart: unless-stopped
+    logging: *default-logging
+    profiles:
+      - local-redis
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory",
+        "256mb",
+        "--maxmemory-policy",
+        "volatile-lru",
+      ]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 3s
+
+  rustfs:
+    image: rustfs/rustfs:1.0.6
+    container_name: meetstack-rustfs
+    restart: unless-stopped
+    logging: *default-logging
+    profiles:
+      - local-storage
+    command: ["/usr/bin/rustfs", "server", "/data"]
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY_ID:-meetstack_storage}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_ACCESS_KEY:-${RUSTFS_SECRET_KEY}}
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: :9000
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CONSOLE_ADDRESS: :9001
+      RUSTFS_OBS_LOGGER_LEVEL: warn
+    ports:
+      - "127.0.0.1:${S3_PORT:-9000}:9000"
+      - "127.0.0.1:${RUSTFS_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - rustfs_data:/data
+    healthcheck:
+      test:
+        ["CMD-SHELL", "curl -fsS http://localhost:9000/health/ready || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 3s
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: meetstack-api
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      # Compose is the local-first development stack. Production deployments
+      # must opt in explicitly and configure MEETSTACK_ADMIN_TOKEN.
+      NODE_ENV: ${NODE_ENV:-development}
+      MEETSTACK_ADMIN_TOKEN: ${MEETSTACK_ADMIN_TOKEN:-}
+      PORT: 3001
+      HOST: "0.0.0.0"
+      DATABASE_MODE: ${DATABASE_MODE:-local}
+      REDIS_MODE: ${REDIS_MODE:-local}
+      STORAGE_MODE: ${STORAGE_MODE:-local}
+      DATABASE_URL: ${DATABASE_URL:-postgres://meetstack:meetstack_secret@postgres:5432/meetstack}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      S3_ENDPOINT: ${S3_ENDPOINT:-http://rustfs:9000}
+      S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-http://localhost:9000}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_BUCKET: ${S3_BUCKET:-meetstack}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-meetstack_storage}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      TUNNEL_MODE: ${TUNNEL_MODE:-quick}
+      TUNNEL_URL: ${TUNNEL_URL:-}
+      TUNNEL_METRICS_URL: ${TUNNEL_METRICS_URL:-http://tunnel:2000}
+      CORS_ORIGIN: "${CORS_ORIGIN:-*}"
+    ports:
+      - "${API_PORT:-3002}:3001"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3001/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+      redis:
+        condition: service_healthy
+        required: false
+      rustfs:
+        condition: service_healthy
+        required: false
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: meetstack-web
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "${WEB_PORT:-3000}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:80/ || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      api:
+        condition: service_healthy
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.10.2
+    container_name: meetstack-tunnel
+    restart: unless-stopped
+    logging: *default-logging
+    command: ${TUNNEL_COMMAND:-tunnel --no-autoupdate --metrics 0.0.0.0:2000 --url http://web:80}
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    profiles:
+      - tunnel
+    ports:
+      - "${TUNNEL_METRICS_PORT:-2000}:2000"
+    healthcheck:
+      test: ["CMD", "cloudflared", "version"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+    name: meetstack_postgres_data
+  redis_data:
+    name: meetstack_redis_data
+  rustfs_data:
+    name: meetstack_rustfs_data
