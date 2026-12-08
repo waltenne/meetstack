@@ -36,7 +36,7 @@
     "@meetstack/ui": "workspace:*",
     "canvas-confetti": "^1.9.4",
     "framer-motion": "^14.14.0",
-    "i18next": "^27.2.2",
+    "i18next": "^27.2.11",
     "lucide-react": "^1.16.0",
     "qrcode": "^1.5.4",
     "react": "^19.0.0",
