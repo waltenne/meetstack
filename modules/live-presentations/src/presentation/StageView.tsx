@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { SlidevRenderer } from "./SlidevRenderer.js";
+import { toSafeUrl } from "./safe-url.js";
 import { useTranslation } from "react-i18next";
 import {
   Maximize2,
@@ -1573,7 +1574,7 @@ export function StageView({ sessionCode }: StageViewProps) {
               />
             ) : (
               <iframe
-                src={currentSlide.externalEmbedUrl}
+                src={toSafeUrl(currentSlide.externalEmbedUrl)}
                 title={currentSlide.title || deck.title}
                 className="w-full h-full border-0 rounded-2xl"
                 allow="fullscreen; autoplay; clipboard-write; encrypted-media"
@@ -1587,7 +1588,7 @@ export function StageView({ sessionCode }: StageViewProps) {
           /* High-Resolution Raster Slide (PDF / PPTX) */
           <div className="absolute inset-0 w-full h-full bg-black rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center">
             <img
-              src={currentSlide.imageUrl}
+              src={toSafeUrl(currentSlide.imageUrl)}
               alt={currentSlide.title}
               className="w-full h-full object-contain select-none"
             />

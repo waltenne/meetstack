@@ -98,9 +98,16 @@ export async function resolveExternalPresentationUrl(rawUrl: string): Promise<{
   ) {
     let resolvedUrl = parsed;
 
-    if (hostname.includes("canva.link")) {
+    if (hostname === "canva.link" || hostname === "www.canva.link") {
+      const slugMatch = parsed.pathname.match(/^\/([a-zA-Z0-9_-]{1,64})$/);
+      if (!slugMatch || !slugMatch[1]) {
+        throw Object.assign(new Error("Link curto do Canva inválido"), {
+          statusCode: 400,
+        });
+      }
+      const safeCanvaShortUrl = `https://canva.link/${encodeURIComponent(slugMatch[1])}`;
       try {
-        const headRes = await fetch(parsed.toString(), {
+        const headRes = await fetch(safeCanvaShortUrl, {
           method: "HEAD",
           redirect: "follow",
           signal: AbortSignal.timeout(5000),
@@ -134,17 +141,20 @@ export async function resolveExternalPresentationUrl(rawUrl: string): Promise<{
         { statusCode: 400 },
       );
     }
-    const designId = match[1];
-    const viewKey = match[2];
+    const designId = encodeURIComponent(match[1]);
+    const viewKey = encodeURIComponent(match[2]);
     const embedUrl = `https://www.canva.com/design/${designId}/${viewKey}/view?embed`;
 
     // Verify accessibility of Canva Embed URL
     try {
-      const probeRes = await fetch(embedUrl, {
-        method: "GET",
-        redirect: "follow",
-        signal: AbortSignal.timeout(6000),
-      });
+      const probeRes = await fetch(
+        `https://www.canva.com/design/${designId}/${viewKey}/view?embed`,
+        {
+          method: "GET",
+          redirect: "follow",
+          signal: AbortSignal.timeout(6000),
+        },
+      );
       if (probeRes.status === 403 || probeRes.url.includes("/login")) {
         throw Object.assign(
           new Error(
@@ -417,62 +427,71 @@ export function registerPresentationImportRoutes(
           storage
         ) {
           let exportedPdfBuffer: Buffer | null = null;
-          try {
-            const headRes = await fetch(resolved.pdfExportUrl, {
-              method: "GET",
-              redirect: "follow",
-              signal: AbortSignal.timeout(15_000),
-            });
-            if (headRes.status === 200) {
-              const contentType = headRes.headers.get("content-type") || "";
-              if (
-                contentType.includes("pdf") ||
-                contentType.includes("octet-stream") ||
-                contentType.includes("binary")
+          const googleIdMatch = resolved.pdfExportUrl.match(
+            /^https:\/\/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]+)\/export\/pdf$/,
+          );
+          if (googleIdMatch && googleIdMatch[1]) {
+            const safeGoogleId = encodeURIComponent(googleIdMatch[1]);
+            try {
+              const headRes = await fetch(
+                `https://docs.google.com/presentation/d/${safeGoogleId}/export/pdf`,
+                {
+                  method: "GET",
+                  redirect: "follow",
+                  signal: AbortSignal.timeout(15_000),
+                },
+              );
+              if (headRes.status === 200) {
+                const contentType = headRes.headers.get("content-type") || "";
+                if (
+                  contentType.includes("pdf") ||
+                  contentType.includes("octet-stream") ||
+                  contentType.includes("binary")
+                ) {
+                  const arrayBuf = await headRes.arrayBuffer();
+                  const buf = Buffer.from(arrayBuf);
+                  if (buf.subarray(0, 5).toString() === "%PDF-") {
+                    exportedPdfBuffer = buf;
+                  }
+                }
+              } else if (
+                headRes.status === 401 ||
+                headRes.status === 403 ||
+                headRes.status === 404 ||
+                (() => {
+                  try {
+                    return (
+                      new URL(headRes.url).hostname === "accounts.google.com"
+                    );
+                  } catch {
+                    return false;
+                  }
+                })()
               ) {
-                const arrayBuf = await headRes.arrayBuffer();
-                const buf = Buffer.from(arrayBuf);
-                if (buf.subarray(0, 5).toString() === "%PDF-") {
-                  exportedPdfBuffer = buf;
-                }
+                throw Object.assign(
+                  new Error(
+                    "Acesso restrito: o documento do Google Slides não está público. Altere a permissão de compartilhamento para 'Qualquer pessoa com o link pode ver' ou use 'Arquivo → Fazer download → Documento PDF' e use a opção Enviar Arquivo.",
+                  ),
+                  { statusCode: 403 },
+                );
               }
-            } else if (
-              headRes.status === 401 ||
-              headRes.status === 403 ||
-              headRes.status === 404 ||
-              (() => {
-                try {
-                  return (
-                    new URL(headRes.url).hostname === "accounts.google.com"
-                  );
-                } catch {
-                  return false;
-                }
-              })()
-            ) {
-              throw Object.assign(
-                new Error(
-                  "Acesso restrito: o documento do Google Slides não está público. Altere a permissão de compartilhamento para 'Qualquer pessoa com o link pode ver' ou use 'Arquivo → Fazer download → Documento PDF' e use a opção Enviar Arquivo.",
-                ),
-                { statusCode: 403 },
-              );
-            }
-          } catch (err: unknown) {
-            if (
-              err &&
-              typeof err === "object" &&
-              "statusCode" in err &&
-              (err as any).statusCode === 403
-            ) {
-              throw err;
-            }
-            if (mode === "slides") {
-              throw Object.assign(
-                new Error(
-                  "Não foi possível exportar os slides do Google Slides. Verifique a conexão e permissões.",
-                ),
-                { statusCode: 422 },
-              );
+            } catch (err: unknown) {
+              if (
+                err &&
+                typeof err === "object" &&
+                "statusCode" in err &&
+                (err as any).statusCode === 403
+              ) {
+                throw err;
+              }
+              if (mode === "slides") {
+                throw Object.assign(
+                  new Error(
+                    "Não foi possível exportar os slides do Google Slides. Verifique a conexão e permissões.",
+                  ),
+                  { statusCode: 422 },
+                );
+              }
             }
           }
 

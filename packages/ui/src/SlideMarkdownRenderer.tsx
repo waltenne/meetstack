@@ -347,10 +347,15 @@ export function SlideMarkdownRenderer({
       continue;
     }
 
-    // Ordered list: e.g. "1. " or "2. "
-    const orderedMatch = line.match(/^\d+\.\s+(.+)$/);
-    if (orderedMatch && orderedMatch[1]) {
-      const itemText = orderedMatch[1].trim();
+    // Ordered list: e.g. "1. " or "2. " (linear-time parse, no backtracking)
+    const dotIdx = line.indexOf(". ");
+    if (
+      dotIdx > 0 &&
+      dotIdx <= 6 &&
+      /^\d+$/.test(line.slice(0, dotIdx)) &&
+      line.slice(dotIdx + 2).trim().length > 0
+    ) {
+      const itemText = line.slice(dotIdx + 2).trim();
       if (!listBuffer || listBuffer.type !== "ol") {
         flushList();
         listBuffer = { type: "ol", items: [] };

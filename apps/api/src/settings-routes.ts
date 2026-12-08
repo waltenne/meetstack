@@ -70,7 +70,9 @@ export function registerSettingsRoutes(
       });
     }
     const userId = readHeader(request.headers, "x-user-id") ?? "default-user";
-    return settingsService.updateUserPreferences(userId, parsed.data);
+    return reply
+      .type("application/json")
+      .send(settingsService.updateUserPreferences(userId, parsed.data));
   });
 
   app.post("/api/settings/preferences/reset", async (request) => {
@@ -96,10 +98,12 @@ export function registerSettingsRoutes(
     const workspaceId =
       readHeader(request.headers, "x-workspace-id") ?? "default";
     const actorId = readHeader(request.headers, "x-user-id") ?? "admin";
-    return settingsService.updateWorkspaceSettings(workspaceId, parsed.data, {
-      actorId,
-      actorRole: "admin",
-    });
+    return reply.type("application/json").send(
+      settingsService.updateWorkspaceSettings(workspaceId, parsed.data, {
+        actorId,
+        actorRole: "admin",
+      }),
+    );
   });
 
   app.get(

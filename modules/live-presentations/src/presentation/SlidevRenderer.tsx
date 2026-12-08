@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { toSafeUrl } from "./safe-url.js";
 import type {
   SlidevBridgeCommandType,
   SlidevColorMode,
@@ -140,7 +141,7 @@ export function SlidevRenderer({
     >
       <iframe
         ref={iframeRef}
-        src={iframeSrc}
+        src={toSafeUrl(iframeSrc)}
         title={title}
         sandbox="allow-scripts allow-same-origin"
         allow="fullscreen"

@@ -63,9 +63,11 @@ export function registerMascotRacerRoutes(
 
     routes.patch<{ Params: { id: string } }>(
       "/api/mascot-racer/races/:id",
-      async (request) => {
+      async (request, reply) => {
         const ws = readWorkspaceId(request);
-        return service.updateRace(request.params.id, request.body, ws);
+        return reply
+          .type("application/json")
+          .send(service.updateRace(request.params.id, request.body, ws));
       },
     );
 

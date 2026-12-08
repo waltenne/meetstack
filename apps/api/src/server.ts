@@ -1,6 +1,7 @@
 import fastify, { FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
+import rateLimit from "@fastify/rate-limit";
 import { CreateSessionInputSchema, SessionSchema } from "@meetstack/contracts";
 import {
   defaultModuleRegistry,
@@ -95,6 +96,10 @@ declare module "fastify" {
 export function buildServer(options: ServerOptions = {}): FastifyInstance {
   const app = fastify({
     logger: false,
+  });
+  app.register(rateLimit, {
+    max: Number(process.env.RATE_LIMIT_MAX || 1000),
+    timeWindow: "1 minute",
   });
   app.decorate("storage", options.storage);
 

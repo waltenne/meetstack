@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { SlidevRenderer } from "./SlidevRenderer.js";
+import { toSafeUrl } from "./safe-url.js";
 import {
   Tv,
   Smartphone,
@@ -532,7 +533,7 @@ export function DeckPreparationView({
                       .map((link) => (
                         <a
                           key={link.id}
-                          href={link.url}
+                          href={toSafeUrl(link.url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent"
@@ -818,7 +819,7 @@ export function DeckPreparationView({
                           <span>{link.released ? "Visível" : "Oculto"}</span>
                         </button>
                         <a
-                          href={link.url}
+                          href={toSafeUrl(link.url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"

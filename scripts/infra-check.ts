@@ -16,17 +16,13 @@ async function checkTcpOrHttp(
       const isHttps = u.protocol === "https:";
       const client = isHttps ? https : http;
 
-      const req = client.get(
-        u,
-        { timeout: timeoutMs, rejectUnauthorized: false },
-        (res) => {
-          if (res.statusCode && res.statusCode < 500) {
-            resolve({ ok: true, message: `HTTP ${res.statusCode} (Healthy)` });
-          } else {
-            resolve({ ok: false, message: `HTTP ${res.statusCode}` });
-          }
-        },
-      );
+      const req = client.get(u, { timeout: timeoutMs }, (res) => {
+        if (res.statusCode && res.statusCode < 500) {
+          resolve({ ok: true, message: `HTTP ${res.statusCode} (Healthy)` });
+        } else {
+          resolve({ ok: false, message: `HTTP ${res.statusCode}` });
+        }
+      });
       req.on("error", (err) => resolve({ ok: false, message: err.message }));
       req.on("timeout", () => {
         req.destroy();
