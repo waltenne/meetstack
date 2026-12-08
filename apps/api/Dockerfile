@@ -20,7 +20,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 # Build API application and all its workspace dependencies, then prune devDependencies
 RUN pnpm exec turbo run build --filter=@meetstack/api... && \
-    pnpm prune --prod
+    CI=true pnpm prune --prod
 
 # -------------------------------------------------------------
 # Stage 2: Runtime stage
