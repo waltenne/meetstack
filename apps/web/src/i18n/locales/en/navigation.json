@@ -1,0 +1,53 @@
+{
+  "brandName": "MeetStack",
+  "brandSubtitle": "Event OS · MVP",
+  "catalog": "Catalog",
+  "tools": "Live Engagement",
+  "livePresentations": "Live Presentations",
+  "liveRaffle": "Live Raffle",
+  "liveQuiz": "Live Quiz",
+  "wordCloud": "Word Cloud",
+  "liveInteractions": "Live Interactions",
+  "crm": "CRM",
+  "erp": "ERP",
+  "eventManagement": "Event Management",
+  "liveEngagement": "Live Engagement",
+  "docs": "Documentation",
+  "settings": "Settings",
+  "expandSidebar": "Expand sidebar",
+  "collapseSidebar": "Collapse sidebar",
+  "openMenu": "Open navigation menu",
+  "closeMenu": "Close menu",
+  "groups": {
+    "main": "Navigation",
+    "tools": "Tools",
+    "resources": "Resources"
+  },
+  "routeTitles": {
+    "catalog": {
+      "title": "Tools Catalog",
+      "subtitle": "Manage presentations, raffles and interactive experiences for your events",
+      "category": "MeetStack Core"
+    },
+    "livePresentations": {
+      "title": "Live Presentations",
+      "subtitle": "Interactive presentations with remote control and stage resilience",
+      "category": "Presentations"
+    },
+    "raffle": {
+      "title": "Live Raffle",
+      "subtitle": "Live raffles with animated stage, Fisher-Yates and real-time reveal",
+      "category": "Engagement"
+    },
+    "docs": {
+      "title": "Documentation & Architecture",
+      "subtitle": "Technical specifications and operational guides for organizers",
+      "category": "Documentation"
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "System preferences, diagnostics and infrastructure status",
+      "category": "System"
+    }
+  }
+}

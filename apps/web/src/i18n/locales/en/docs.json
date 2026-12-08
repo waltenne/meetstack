@@ -1,0 +1,30 @@
+{
+  "title": "Documentation & Operation Guides",
+  "subtitle": "Practical instructions for event organizers and architectural specifications for extending new modules.",
+  "badge": "MeetStack Event OS",
+  "tabs": {
+    "guide": "Organizer Guide",
+    "architecture": "Technical Architecture",
+    "infra": "Infrastructure & DR"
+  },
+  "guides": {
+    "livePresentations": {
+      "title": "Live Presentations",
+      "subtitle": "Stage, Slides and Remote Control",
+      "step1": "1. Create or Load Deck: Use the manager to load the demo deck or compose your slides with images, titles and speaker notes.",
+      "step2": "2. Start Session: Starting generates a 6-character code with isolated administrative tokens.",
+      "step3": "3. Open Stage: Open /stage/:code in fullscreen on the projector. Images preload to work offline during Wi-Fi drops.",
+      "step4": "4. Smartphone Remote: Open /remote/:code on your phone to navigate slides, read private speaker notes and track the timer.",
+      "step5": "5. Audience Interaction: Display the QR code on screen so attendees access /session/:code to send reactions and vote in polls."
+    },
+    "liveRaffle": {
+      "title": "Live Raffle",
+      "subtitle": "Real-time Raffles on Stage",
+      "step1": "1. Open Raffle Stage: Navigate to Live Raffle and position the stage on the main projector.",
+      "step2": "2. Attendee Entry: Attendees scan the QR code to access /session and submit their names in real-time.",
+      "step3": "3. Configure Winners: Choose the number of winners (1 to 10) using the quick selector.",
+      "step4": "4. Run the Draw: Click Draw. The backend executes cryptographic Fisher-Yates with 5-second deferred reveal.",
+      "step5": "5. Victory & Verification: The winning name appears on screen with confetti and the winner's phone screen updates instantly."
+    }
+  }
+}

@@ -1,0 +1,324 @@
+{
+  "title": "Settings",
+  "subtitle": "Manage personal preferences, workspace, modules, and infrastructure.",
+  "active": "Active",
+  "searchPlaceholder": "Search settings...",
+  "searchEmpty": "No matching settings found.",
+  "restoreDefaults": "Restore defaults",
+  "saveStatus": {
+    "saving": "Saving...",
+    "saved": "Saved",
+    "error": "Save failed"
+  },
+  "scopes": {
+    "USER": "Personal",
+    "WORKSPACE": "Workspace",
+    "SYSTEM": "System",
+    "RUNTIME": "Runtime"
+  },
+  "groups": {
+    "home": "Home",
+    "personal": "Personal preferences",
+    "workspace": "Workspace",
+    "system": "System administration",
+    "info": "Information"
+  },
+  "nav": {
+    "overview": "Overview",
+    "general": "General",
+    "appearance": "Appearance",
+    "language": "Language & region",
+    "accessibility": "Accessibility",
+    "workspace": "General information",
+    "modules": "Modules & features",
+    "infrastructure": "Infrastructure",
+    "security": "Security",
+    "audit": "Audit log",
+    "about": "About MeetStack"
+  },
+  "overview": {
+    "infraNote": "Local-First operation • Click for service details",
+    "viewInfra": "View infrastructure",
+    "shortcutsHeading": "Quick shortcuts",
+    "categoriesHeading": "All areas"
+  },
+  "shortcuts": {
+    "appearanceTitle": "Appearance & theme",
+    "appearanceDesc": "Light, dark, system theme, and visual density.",
+    "languageTitle": "Language & region",
+    "languageDesc": "Portuguese, English, timezone, and formats.",
+    "modulesTitle": "Manage modules",
+    "modulesDesc": "Toggle modules, internal testing, and feature flags.",
+    "infraTitle": "Check infrastructure",
+    "infraDesc": "Status of Fastify, PostgreSQL, Redis, and Storage."
+  },
+  "generalPrefs": {
+    "navigationTitle": "Navigation & productivity",
+    "navigationDesc": "Personal startup preferences and interface behavior.",
+    "defaultRouteTitle": "Preferred start page",
+    "defaultRouteDesc": "Choose which area opens when launching MeetStack.",
+    "sidebarTitle": "Sidebar behavior",
+    "sidebarDesc": "Controls the initial state of the left navigation menu.",
+    "confirmTitle": "Confirm destructive actions",
+    "confirmDesc": "Prompt for confirmation before ending sessions or deleting items.",
+    "routes": {
+      "catalog": "Catalog",
+      "interactions": "Live Interactions",
+      "presentations": "Live Presentations",
+      "raffle": "Live Draw"
+    },
+    "sidebarModes": {
+      "adaptive": "Adaptive",
+      "expanded": "Expanded",
+      "collapsed": "Collapsed"
+    },
+    "betaImportsTitle": "Beta import modes",
+    "betaImportsDesc": "Enables link imports (Google Slides/Canva) and Slidev. Features still being validated."
+  },
+  "appearance": {
+    "themeTitle": "Interface theme",
+    "themeDesc": "Choose a color scheme or follow your operating system.",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "layoutSection": "Density",
+    "motionShortcut": "Configure motion in Accessibility",
+    "densityTitle": "Visual density",
+    "densityDesc": "Adjust spacing and row height across lists and forms.",
+    "densities": {
+      "compact": "Compact",
+      "comfortable": "Comfortable",
+      "spacious": "Spacious"
+    },
+    "motionTitle": "Animations",
+    "motionDesc": "Synced with the reduced motion preference in Accessibility.",
+    "motions": {
+      "enabled": "Enabled",
+      "reduced": "Reduced motion",
+      "system": "Follow system"
+    }
+  },
+  "languageRegion": {
+    "title": "Language & localization",
+    "desc": "Language changes apply immediately without reloading the page.",
+    "interfaceLang": "Interface language",
+    "interfaceLangDesc": "Select the default language for menus, controls, and messages.",
+    "timezone": "Timezone (IANA)",
+    "preview": "Preview",
+    "formats": "Date & time format",
+    "dateFormat": "Date format",
+    "timeFormat": "Time format"
+  },
+  "accessibility": {
+    "title": "Accessibility",
+    "desc": "Personal motion, contrast, and reading preferences.",
+    "motionGroup": "Motion",
+    "visualGroup": "Visual",
+    "motionPreference": "Motion preference",
+    "reducedMotion": "Reduce motion",
+    "reducedMotionDesc": "Minimize animations and transitions. Automatically reflected in Appearance.",
+    "highContrast": "High contrast",
+    "highContrastDesc": "Strengthen borders and dividers for better legibility.",
+    "textScale": "Text scale",
+    "textScaleDesc": "Adjust base typography size across the interface.",
+    "soundEffects": "Sound effects",
+    "soundEffectsDesc": "Enable audio feedback in live transitions and interactions.",
+    "scales": {
+      "sm": "Small",
+      "md": "Default",
+      "lg": "Large"
+    }
+  },
+  "workspace": {
+    "title": "Workspace Information",
+    "desc": "Shared identity and defaults for the active workspace.",
+    "name": "Workspace name",
+    "description": "Description",
+    "defaultLanguage": "Default language",
+    "accentColor": "Accent color",
+    "pendingChanges": "Pending changes",
+    "discard": "Discard",
+    "save": "Save changes",
+    "saved": "Workspace settings saved.",
+    "saveError": "Failed to save changes."
+  },
+  "infra": {
+    "refresh": "Refresh",
+    "localFirst": "Local-First",
+    "localFirstDesc": "MeetStack runs on a Local-First architecture. Quizzes, Word Cloud, Draws, and Presentations operate on the local network without mandatory external internet.",
+    "autoRefresh": "Automatic refresh",
+    "colService": "Service",
+    "colCategory": "Category",
+    "colStatus": "Status",
+    "colLatency": "Latency",
+    "colMode": "Mode",
+    "states": {
+      "operational": "Operational",
+      "degraded": "Degraded",
+      "offline": "Unavailable",
+      "checking": "Checking",
+      "unknown": "Unknown"
+    },
+    "modes": {
+      "active": "Active",
+      "connected": "Connected",
+      "disconnected": "Disconnected",
+      "unavailable": "Unavailable",
+      "in-memory": "In memory",
+      "off": "Off"
+    }
+  },
+  "security": {
+    "title": "Security & governance",
+    "desc": "Active protection policies, workspace isolation, and administrative recovery.",
+    "rbacTitle": "Administrative access control (RBAC)",
+    "rbacDesc": "Administrative operations require privileges validated by the server.",
+    "criticalTitle": "Essential module protection",
+    "criticalDesc": "Modules settings, feature_flags, and auth are protected against accidental disablement.",
+    "workspaceIsolation": "Workspace Isolation",
+    "workspaceIsolationDesc": "Workspace overrides cannot bypass global blocks or Kill Switches.",
+    "enforced": "Enforced"
+  },
+  "audit": {
+    "search": "Filter by module, action, or user...",
+    "records": "records",
+    "recordCount_one": "{{count}} record",
+    "recordCount_other": "{{count}} records",
+    "category": "Category",
+    "allCategories": "All",
+    "modules": "Modules",
+    "actions": {
+      "WORKSPACE_SETTINGS_UPDATED": "Workspace settings updated",
+      "CREATED": "Configuration created",
+      "UPDATED": "Configuration updated",
+      "ENABLED": "Feature enabled",
+      "DISABLED": "Feature disabled",
+      "ROLLED_BACK": "Change rolled back"
+    },
+    "empty": "No audit events recorded."
+  },
+  "about": {
+    "title": "About MeetStack",
+    "desc": "Technical details of the current installation and sanitized diagnostics.",
+    "platform": "Platform",
+    "version": "Version",
+    "mode": "Architecture",
+    "runtime": "Runtime",
+    "licenses": "Licenses",
+    "copied": "Diagnostics copied",
+    "copyDiagnostics": "Copy sanitized diagnostics"
+  },
+  "sections": {
+    "infrastructure": "Infrastructure",
+    "general": "General & Appearance",
+    "systemAdmin": "System Administration",
+    "modulesTab": "Modules & Features"
+  },
+  "modules": {
+    "title": "Modules & Features",
+    "subtitle": "Control real-time availability, lifecycle stages, workspace overrides, and audit history.",
+    "critical": "Critical",
+    "criticalProtected": "System-critical modules cannot be disabled.",
+    "saved": "Module configuration updated.",
+    "rollbackDone": "Change rolled back successfully.",
+    "details": "Manage",
+    "all": "All",
+    "environment": "Environment",
+    "loading": "Loading module catalog...",
+    "empty": "No modules are registered in the catalog.",
+    "filteredEmpty": "No modules match the selected filters.",
+    "errors": {
+      "unauthorizedTitle": "Administrative session required",
+      "unauthorizedDescription": "Your administrative session is invalid or has expired. Sign in again to continue.",
+      "forbiddenTitle": "Restricted access",
+      "forbiddenDescription": "You do not have the permissions required to manage modules and features in this workspace. Ask an administrator for access.",
+      "unavailableTitle": "Modules could not be loaded",
+      "unavailableDescription": "The API is temporarily unavailable. Please try again shortly.",
+      "requestId": "Request ID",
+      "retry": "Try again",
+      "back": "Return to overview"
+    },
+    "environments": {
+      "development": "Development",
+      "staging": "Staging",
+      "production": "Production",
+      "test": "Test"
+    },
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "moduleColumn": "Module",
+    "protected": "Protected",
+    "effective": "Effective",
+    "activeSessions_one": "{{count}} active session",
+    "activeSessions_other": "{{count}} active sessions",
+    "tabs": {
+      "overview": "Overview",
+      "availability": "Availability",
+      "settings": "Settings",
+      "dependencies": "Dependencies",
+      "workspaces": "Workspaces",
+      "history": "History"
+    },
+    "searchPlaceholder": "Search module or feature...",
+    "availabilityMode": "Availability mode",
+    "maintenanceMessage": "Maintenance message",
+    "lifecycle": "Lifecycle stage",
+    "disablePolicy": "Disable policy",
+    "internalTesters": "Internal testers (comma-separated IDs)",
+    "reason": "Change reason (audit)",
+    "saveChanges": "Save changes",
+    "sourceSettingsLoadError": "Presentation sources could not be loaded.",
+    "sourceSettingsSaved": "Presentation sources updated.",
+    "presentationSources": {
+      "title": "Presentation sources",
+      "description": "Manage the file formats, external sources, and creation methods available in this module.",
+      "enabled": "enabled",
+      "enableAll": "Enable all",
+      "disableAll": "Disable all",
+      "existingPolicy": "Policy for existing presentations",
+      "preserve": "Preserve existing presentations",
+      "block": "Block new executions",
+      "reason": "Change reason (required)",
+      "pending": "Unsaved changes"
+    },
+    "impactTitle": "Operational impact",
+    "workspaceOverrides": "Workspace Overrides",
+    "auditHistory": "History & Rollback",
+    "rollback": "Rollback latest",
+    "unavailableTitle": "Module unavailable",
+    "unavailableDesc": "This feature is currently disabled by system administration.",
+    "maintenanceTitle": "Module under maintenance",
+    "maintenanceDesc": "This feature is undergoing scheduled maintenance. Please try again later.",
+    "internalTitle": "Restricted to internal testing",
+    "internalDesc": "This feature is enabled only for authorized internal testers.",
+    "killSwitchTitle": "Feature temporarily suspended",
+    "killSwitchDesc": "An emergency kill switch has been activated for this module.",
+    "blockedBy": "Blocked dependency",
+    "backToCatalog": "Back to Catalog",
+    "metrics": {
+      "total": "Total"
+    },
+    "modes": {
+      "ENABLED": "Enabled",
+      "INTERNAL": "Internal",
+      "MAINTENANCE": "Maintenance",
+      "DISABLED": "Disabled"
+    },
+    "shortModes": {
+      "ENABLED": "On",
+      "INTERNAL": "Int",
+      "MAINTENANCE": "Maint",
+      "DISABLED": "Off"
+    },
+    "lifecycleStatuses": {
+      "PLANNED": "Planned",
+      "DEVELOPMENT": "In development",
+      "ALPHA": "Alpha",
+      "BETA": "Beta",
+      "STABLE": "Stable",
+      "DEPRECATED": "Deprecated"
+    }
+  }
+}

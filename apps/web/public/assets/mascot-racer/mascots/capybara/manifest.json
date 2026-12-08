@@ -1,0 +1,22 @@
+{
+  "id": "capybara",
+  "name": {
+    "pt-BR": "Capivara",
+    "en": "Capybara"
+  },
+  "species": "capybara",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "columns": 8,
+  "rows": 4,
+  "anchor": [0.5, 0],
+  "scale": 1,
+  "defaultColors": {
+    "primary": "#b47b48",
+    "secondary": "#d69e66",
+    "shadow": "#7c4e29"
+  },
+  "version": "3.3.0",
+  "license": "MIT",
+  "author": "MeetStack Pixel Art Pipeline"
+}

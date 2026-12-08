@@ -1,0 +1,22 @@
+{
+  "id": "mouse",
+  "name": {
+    "pt-BR": "Ratinho",
+    "en": "Mouse"
+  },
+  "species": "mouse",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "columns": 8,
+  "rows": 4,
+  "anchor": [0.5, 0],
+  "scale": 1,
+  "defaultColors": {
+    "primary": "#94a3b8",
+    "secondary": "#e2e8f0",
+    "shadow": "#475569"
+  },
+  "version": "3.3.0",
+  "license": "MIT",
+  "author": "MeetStack Pixel Art Pipeline"
+}

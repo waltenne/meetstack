@@ -1,0 +1,56 @@
+{
+  "name": "@meetstack/module-mascot-racer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mascot Racer gamified draw module for MeetStack Event OS",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "module": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js",
+      "default": "./dist/src/index.js"
+    },
+    "./server": {
+      "types": "./dist/src/server.d.ts",
+      "import": "./dist/src/server.js",
+      "default": "./dist/src/server.js"
+    },
+    "./manifest": {
+      "types": "./dist/manifest.d.ts",
+      "import": "./dist/manifest.js",
+      "default": "./dist/manifest.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@meetstack/contracts": "workspace:*",
+    "@meetstack/core": "workspace:*",
+    "@meetstack/ui": "workspace:*",
+    "@react-three/fiber": "^9.8.2",
+    "canvas-confetti": "^1.9.4",
+    "lucide-react": "^1.16.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-i18next": "^18.0.3",
+    "socket.io-client": "^4.8.4",
+    "three": "^0.187.0",
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^22.13.4",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "@types/three": "^0.187.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}

@@ -1,0 +1,1 @@
+ALTER TABLE "raffle_sessions" ADD COLUMN "prize_image_url" text;

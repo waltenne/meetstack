@@ -1,0 +1,22 @@
+{
+  "id": "ghost",
+  "name": {
+    "pt-BR": "Fantasma",
+    "en": "Ghost"
+  },
+  "species": "ghost",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "columns": 8,
+  "rows": 4,
+  "anchor": [0.5, 0],
+  "scale": 1,
+  "defaultColors": {
+    "primary": "#c4b5fd",
+    "secondary": "#ede9fe",
+    "shadow": "#7c3aed"
+  },
+  "version": "3.3.0",
+  "license": "MIT",
+  "author": "MeetStack Pixel Art Pipeline"
+}

@@ -1,0 +1,169 @@
+/* ==========================================================================
+   MeetStack Live Quiz 2.0 — Motion Design System
+   Supports 3 intensity levels: reduced | standard | enhanced
+   GPU-only (opacity & transform) + strict prefers-reduced-motion compliance
+   ========================================================================== */
+
+@keyframes quizFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes quizSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes quizCountdownPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes quizOptionEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes quizPulseWarning {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes quizCheckPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes quizCorrectHighlight {
+  0% {
+    transform: scale(0.98);
+  }
+  50% {
+    transform: scale(1.025);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes quizPodiumRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 36px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.quiz-animate-fade {
+  animation: quizFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.quiz-animate-slide-up {
+  animation: quizSlideUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.quiz-animate-countdown {
+  animation: quizCountdownPop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.quiz-animate-option {
+  animation: quizOptionEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.quiz-animate-pulse-warning {
+  animation: quizPulseWarning 850ms ease-in-out infinite;
+}
+
+.quiz-animate-check {
+  animation: quizCheckPop 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.quiz-animate-correct {
+  animation: quizCorrectHighlight 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.quiz-animate-podium {
+  animation: quizPodiumRise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Enhanced motion mode: slightly more expressive timing */
+[data-motion="enhanced"] .quiz-animate-slide-up {
+  animation-duration: 420ms;
+}
+[data-motion="enhanced"] .quiz-animate-option {
+  animation-duration: 360ms;
+}
+[data-motion="enhanced"] .quiz-animate-podium {
+  animation-duration: 640ms;
+}
+
+/* Reduced motion mode & OS preference */
+[data-motion="reduced"] .quiz-animate-fade,
+[data-motion="reduced"] .quiz-animate-slide-up,
+[data-motion="reduced"] .quiz-animate-countdown,
+[data-motion="reduced"] .quiz-animate-option,
+[data-motion="reduced"] .quiz-animate-pulse-warning,
+[data-motion="reduced"] .quiz-animate-check,
+[data-motion="reduced"] .quiz-animate-correct,
+[data-motion="reduced"] .quiz-animate-podium {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-animate-fade,
+  .quiz-animate-slide-up,
+  .quiz-animate-countdown,
+  .quiz-animate-option,
+  .quiz-animate-pulse-warning,
+  .quiz-animate-check,
+  .quiz-animate-correct,
+  .quiz-animate-podium {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
