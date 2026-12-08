@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import type {
   InteractionPublicState,
   InteractionQuestionStatus,
@@ -53,10 +53,9 @@ export class LiveInteractionService {
 
   private generateCode(): string {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    const bytes = randomBytes(6);
     let code = "";
     for (let i = 0; i < 6; i++) {
-      code += chars[bytes[i]! % chars.length];
+      code += chars[randomInt(0, chars.length)];
     }
     return code;
   }

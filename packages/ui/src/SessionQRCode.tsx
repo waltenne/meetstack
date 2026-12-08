@@ -66,13 +66,13 @@ export function SessionQRCode({
         ) {
           fullUrl = trimmed;
         } else {
-          fullUrl = `${trimmed.replace(/\/+$/, "")}/session/${code}`;
+          let base = trimmed;
+          while (base.endsWith("/")) base = base.slice(0, -1);
+          fullUrl = `${base}/session/${code}`;
         }
       } else {
-        const base = (publicOrigin || window.location.origin).replace(
-          /\/+$/,
-          "",
-        );
+        let base = publicOrigin || window.location.origin;
+        while (base.endsWith("/")) base = base.slice(0, -1);
         fullUrl = `${base}/session/${code}`;
       }
 

@@ -18,8 +18,9 @@ COPY apps/api ./apps/api
 # Install workspace dependencies with cache mount
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
-# Build API application and all its workspace dependencies
-RUN pnpm exec turbo run build --filter=@meetstack/api...
+# Build API application and all its workspace dependencies, then prune devDependencies
+RUN pnpm exec turbo run build --filter=@meetstack/api... && \
+    pnpm prune --prod
 
 # -------------------------------------------------------------
 # Stage 2: Runtime stage
@@ -33,7 +34,8 @@ ENV PORT=3001
 ENV HOST=0.0.0.0
 
 # Install runtime utilities, health check and document conversion dependencies
-RUN apk add --no-cache curl poppler-utils unzip util-linux font-dejavu ca-certificates libreoffice
+RUN apk upgrade --no-cache && \
+    apk add --no-cache curl poppler-utils unzip util-linux font-dejavu ca-certificates libreoffice
 
 # Create unprivileged runtime user
 RUN addgroup --system --gid 1001 nodejs && \

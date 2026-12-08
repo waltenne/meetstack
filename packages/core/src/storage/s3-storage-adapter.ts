@@ -63,7 +63,11 @@ export class S3StorageAdapter {
           "S3 URLs must not contain credentials or query parameters",
         );
     }
-    this.publicUrl = options.publicUrl?.replace(/\/+$/, "");
+    let normalizedPublicUrl = options.publicUrl;
+    while (normalizedPublicUrl && normalizedPublicUrl.endsWith("/")) {
+      normalizedPublicUrl = normalizedPublicUrl.slice(0, -1);
+    }
+    this.publicUrl = normalizedPublicUrl;
     this.client =
       options.client ??
       new S3Client({

@@ -440,7 +440,15 @@ export function registerPresentationImportRoutes(
               headRes.status === 401 ||
               headRes.status === 403 ||
               headRes.status === 404 ||
-              headRes.url.includes("accounts.google.com")
+              (() => {
+                try {
+                  return (
+                    new URL(headRes.url).hostname === "accounts.google.com"
+                  );
+                } catch {
+                  return false;
+                }
+              })()
             ) {
               throw Object.assign(
                 new Error(
@@ -874,9 +882,13 @@ export function registerPresentationImportRoutes(
               }
               rawHtml = Buffer.concat(chunks).toString("utf8");
             }
+            if (!/^[a-zA-Z0-9_-]{1,64}$/.test(id)) {
+              return reply.code(400).send({ message: "Invalid deck ID" });
+            }
+            const safeDeckId = encodeURIComponent(id);
             const html = rawHtml.replace(
               "<head>",
-              `<head><base href="/api/presentations/decks/${id}/runtime/">`,
+              `<head><base href="/api/presentations/decks/${safeDeckId}/runtime/">`,
             );
             return reply.send(html);
           }

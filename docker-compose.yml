@@ -105,7 +105,7 @@ services:
       DATABASE_MODE: ${DATABASE_MODE:-local}
       REDIS_MODE: ${REDIS_MODE:-local}
       STORAGE_MODE: ${STORAGE_MODE:-local}
-      DATABASE_URL: ${DATABASE_URL:-postgres://meetstack:meetstack_secret@postgres:5432/meetstack}
+      DATABASE_URL: ${DATABASE_URL:-postgres://${POSTGRES_USER:-meetstack}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-meetstack}}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379}
       S3_ENDPOINT: ${S3_ENDPOINT:-http://rustfs:9000}
       S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-http://localhost:9000}
