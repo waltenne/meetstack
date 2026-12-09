@@ -74,11 +74,11 @@ jobs:
           while IFS= read -r file; do
             [ -z "$file" ] && continue
             case "$file" in
-              apps/*|modules/*|packages/*|e2e/*|docker-compose.yml|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|tsconfig.base.json|turbo.json|eslint.config.js)
+              *.md|LICENSE|docs/*|demo-pipeline/*|.github/ISSUE_TEMPLATE/*|.github/PULL_REQUEST_TEMPLATE.md|scripts/validate-docs.mjs|scripts/validate-readme-parity.mjs)
+                ;;
+              apps/*|modules/*|packages/*|e2e/*|.github/*|scripts/*|Makefile|playwright.config.ts|vitest.config.*|docker-compose.yml|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|tsconfig.base.json|turbo.json|eslint.config.js)
                 TOUCHES_RUNTIME="true"
                 DOCS_PATHS_ONLY="false"
-                ;;
-              *.md|LICENSE|docs/*|demo-pipeline/*|.github/ISSUE_TEMPLATE/*|.github/PULL_REQUEST_TEMPLATE.md|scripts/validate-docs.mjs|scripts/validate-readme-parity.mjs)
                 ;;
               *)
                 DOCS_PATHS_ONLY="false"
@@ -86,7 +86,7 @@ jobs:
             esac
           done <<< "$CHANGED_FILES"
 
-          if [ "$TOUCHES_RUNTIME" = "false" ] && { [ "$DOCS_PATHS_ONLY" = "true" ] || [ "$LIGHTWEIGHT_COMMIT" = "true" ]; }; then
+          if [ "$TOUCHES_RUNTIME" = "false" ] && [ "$DOCS_PATHS_ONLY" = "true" ]; then
             echo "docs_only=true" >> "$GITHUB_OUTPUT"
             echo "Fast-path enabled (lightweight_commit=$LIGHTWEIGHT_COMMIT, docs_paths_only=$DOCS_PATHS_ONLY, touches_runtime=false)."
           else
@@ -112,7 +112,7 @@ jobs:
           version: 10.34.9
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 
@@ -201,7 +201,7 @@ jobs:
 
       - name: Build API container image
         if: needs.detect-changes.outputs.docs_only != 'true'
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: apps/api/Dockerfile
@@ -210,7 +210,7 @@ jobs:
 
       - name: Build Web container image
         if: needs.detect-changes.outputs.docs_only != 'true'
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: apps/web/Dockerfile
