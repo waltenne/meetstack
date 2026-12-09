@@ -9,7 +9,7 @@ updates:
       timezone: "America/Sao_Paulo"
     open-pull-requests-limit: 5
     commit-message:
-      prefix: "chore(deps)"
+      prefix: "fix(deps)"
     labels:
       - "dependencies"
       - "security"
@@ -25,7 +25,7 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-      day: "monday"
+      day: "tuesday"
       time: "07:00"
       timezone: "America/Sao_Paulo"
     open-pull-requests-limit: 5
@@ -34,31 +34,48 @@ updates:
     labels:
       - "dependencies"
       - "ci"
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
+      docker-actions:
+        patterns:
+          - "docker/*"
+      github-core-actions:
+        patterns:
+          - "actions/*"
+          - "pnpm/*"
 
   - package-ecosystem: "docker"
     directory: "/apps/api"
     schedule:
       interval: "weekly"
-      day: "monday"
+      day: "wednesday"
       time: "07:00"
       timezone: "America/Sao_Paulo"
     open-pull-requests-limit: 3
     commit-message:
-      prefix: "chore(docker)"
+      prefix: "fix(docker)"
     labels:
       - "dependencies"
       - "docker"
+    ignore:
+      - dependency-name: "node"
+        versions: [">=27.0.0, <28.0.0", ">=29.0.0, <30.0.0"]
 
   - package-ecosystem: "docker"
     directory: "/apps/web"
     schedule:
       interval: "weekly"
-      day: "monday"
+      day: "wednesday"
       time: "07:00"
       timezone: "America/Sao_Paulo"
     open-pull-requests-limit: 3
     commit-message:
-      prefix: "chore(docker)"
+      prefix: "fix(docker)"
     labels:
       - "dependencies"
       - "docker"
+    ignore:
+      - dependency-name: "node"
+        versions: [">=27.0.0, <28.0.0", ">=29.0.0, <30.0.0"]
