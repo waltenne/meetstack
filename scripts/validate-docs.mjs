@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { validateReadmeParity } from "./validate-readme-parity.mjs";
 
 const ROOT = process.cwd();
 const PUBLISHED_DIR = path.join(ROOT, "docs", "published");
@@ -40,11 +41,19 @@ for (const lang of LANGS) {
   }
 }
 
+const parity = validateReadmeParity();
+if (!parity.ok) {
+  for (const err of parity.errors) {
+    console.error(`[readme-parity] ${err}`);
+    errors++;
+  }
+}
+
 if (errors > 0) {
   console.error(`Documentation validation failed with ${errors} error(s).`);
   process.exit(1);
 }
 
 console.log(
-  `Documentation validation passed: ${EXPECTED_DOCS.length} docs verified across ${LANGS.join(", ")}.`,
+  `Documentation validation passed: ${EXPECTED_DOCS.length} docs verified across ${LANGS.join(", ")} + README bilingual parity OK.`,
 );

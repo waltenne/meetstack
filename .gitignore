@@ -38,6 +38,13 @@ blob-report/
 playwright/.cache/
 artifacts/
 
+# Automated Demo Pipeline temporary recordings & isolated caches
+demo-pipeline/node_modules/
+demo-pipeline/.venv/
+demo-pipeline/tmp/
+demo-pipeline/public/
+demo-pipeline/out/
+
 # Logs
 *.log
 npm-debug.log*
