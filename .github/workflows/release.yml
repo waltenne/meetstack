@@ -19,11 +19,13 @@ concurrency:
 
 jobs:
   verify-branch:
-    name: Verify Release Branch (main only)
+    name: Verify Release Branch & SemVer Eligibility
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
+    outputs:
+      should_release: ${{ steps.semver.outputs.should_release }}
     steps:
       - name: Enforce refs/heads/main
         run: |
@@ -33,9 +35,28 @@ jobs:
           fi
           echo "Verified branch: ${GITHUB_REF} @ ${GITHUB_SHA}"
 
+      - name: Checkout repository for SemVer check
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Check Conventional Commit release eligibility
+        id: semver
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          RELEASE_NOTES_PATH: /tmp/release-notes.md
+        run: node scripts/release-semver.mjs
+
   ci-gate:
     name: Mandatory Release CI Gate
     needs: [verify-branch]
+    if: needs.verify-branch.outputs.should_release == 'true'
     uses: ./.github/workflows/ci-reusable.yml
     permissions:
       contents: read
@@ -43,7 +64,7 @@ jobs:
   publish-release:
     name: Publish Semantic Release
     needs: [verify-branch, ci-gate]
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.verify-branch.outputs.should_release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

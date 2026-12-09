@@ -30,8 +30,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Classify changed files
+      - name: Classify changed files & Conventional Commit type
         id: scope
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             BASE_SHA="${{ github.event.pull_request.base.sha }}"
@@ -42,27 +44,59 @@ jobs:
             exit 0
           fi
 
+          LIGHTWEIGHT_COMMIT="false"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            if echo "$PR_TITLE" | grep -Eq '^(docs|style)(\([^)!]+\))?:' && ! echo "$PR_TITLE" | grep -Eq '^[a-z]+(\([^)]*\))?!:'; then
+              LIGHTWEIGHT_COMMIT="true"
+            elif echo "$PR_TITLE" | grep -Eq '^chore(\([^)!]+\))?:' && ! echo "$PR_TITLE" | grep -Eq '^chore\((deps|docker|release|ci)\)'; then
+              LIGHTWEIGHT_COMMIT="true"
+            fi
+          else
+            SUBJECTS=$(git log --format=%s "$BASE_SHA..HEAD" || true)
+            if [ -n "$SUBJECTS" ]; then
+              LIGHTWEIGHT_COMMIT="true"
+              while IFS= read -r subj; do
+                [ -z "$subj" ] && continue
+                if echo "$subj" | grep -Eq '^(docs|style)(\([^)!]+\))?:' && ! echo "$subj" | grep -Eq '^[a-z]+(\([^)]*\))?!:'; then
+                  continue
+                elif echo "$subj" | grep -Eq '^chore(\([^)!]+\))?:' && ! echo "$subj" | grep -Eq '^chore\((deps|docker|release|ci)\)'; then
+                  continue
+                else
+                  LIGHTWEIGHT_COMMIT="false"
+                  break
+                fi
+              done <<< "$SUBJECTS"
+            fi
+          fi
+
           CHANGED_FILES=$(git diff --name-only "$BASE_SHA" HEAD || true)
           if [ -z "$CHANGED_FILES" ]; then
             echo "docs_only=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          DOCS_ONLY="true"
+          DOCS_PATHS_ONLY="true"
+          TOUCHES_RUNTIME="false"
           while IFS= read -r file; do
             [ -z "$file" ] && continue
             case "$file" in
+              apps/*|modules/*|packages/*|e2e/*|docker-compose.yml|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|tsconfig.base.json|turbo.json|eslint.config.js)
+                TOUCHES_RUNTIME="true"
+                DOCS_PATHS_ONLY="false"
+                ;;
               *.md|LICENSE|docs/*|demo-pipeline/*|.github/ISSUE_TEMPLATE/*|.github/PULL_REQUEST_TEMPLATE.md|scripts/validate-docs.mjs|scripts/validate-readme-parity.mjs)
                 ;;
               *)
-                DOCS_ONLY="false"
-                break
+                DOCS_PATHS_ONLY="false"
                 ;;
             esac
           done <<< "$CHANGED_FILES"
 
-          echo "docs_only=$DOCS_ONLY" >> "$GITHUB_OUTPUT"
-          echo "Detected change scope: docs_only=$DOCS_ONLY"
+          if [ "$TOUCHES_RUNTIME" = "false" ] && { [ "$DOCS_PATHS_ONLY" = "true" ] || [ "$LIGHTWEIGHT_COMMIT" = "true" ]; }; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+          fi
 
   dependency-audit:
     name: Dependency Audit (Production High/Critical)

@@ -156,7 +156,10 @@ export function generateSubtitlesForLocale(
         outDir,
         `meetstack-explainer-${locale}-subtitled.mp4`,
       );
-      const escapedSrt = srtPath.replace(/\\/g, "/").replace(/:/g, "\\:");
+      const escapedSrt = srtPath
+        .replace(/\\/g, "\\\\")
+        .replace(/:/g, "\\:")
+        .replace(/'/g, "\\'");
       const forceStyle =
         "FontName=DejaVu Sans,FontSize=20,PrimaryColour=&H00EEF3F1,OutlineColour=&H00111513,BackColour=&H99111513,BorderStyle=4,Outline=1,Shadow=0,MarginV=34,Alignment=2";
 
