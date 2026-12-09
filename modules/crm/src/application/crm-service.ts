@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import {
   normalizeSearchText,
   type ActivityStatus,
@@ -47,7 +46,7 @@ export class CrmService {
       throw new CrmError("Nome do evento e edição são obrigatórios");
     }
     const ev: CrmEventEdition = {
-      id: `ev-${randomUUID().slice(0, 8)}`,
+      id: `ev-${globalThis.crypto.randomUUID().slice(0, 8)}`,
       workspaceId,
       eventName,
       edition,
@@ -94,7 +93,7 @@ export class CrmService {
     const name = input.name.trim();
     if (!name) throw new CrmError("Nome da organização é obrigatório");
     const org: CrmOrganization = {
-      id: `org-${randomUUID().slice(0, 8)}`,
+      id: `org-${globalThis.crypto.randomUUID().slice(0, 8)}`,
       workspaceId,
       name,
       website: input.website?.trim(),
@@ -195,7 +194,7 @@ export class CrmService {
     const name = input.name.trim();
     if (!name) throw new CrmError("Nome do contato é obrigatório");
     const contact: CrmContact = {
-      id: `cnt-${randomUUID().slice(0, 8)}`,
+      id: `cnt-${globalThis.crypto.randomUUID().slice(0, 8)}`,
       workspaceId,
       name,
       email: input.email?.trim(),
@@ -277,7 +276,7 @@ export class CrmService {
     workspaceId = "default",
   ): CrmRelationship {
     const rel: CrmRelationship = {
-      id: `rel-${randomUUID().slice(0, 8)}`,
+      id: `rel-${globalThis.crypto.randomUUID().slice(0, 8)}`,
       workspaceId,
       contactId: input.contactId,
       eventEditionId: input.eventEditionId,
@@ -321,7 +320,7 @@ export class CrmService {
     workspaceId = "default",
   ): CrmSponsorship {
     const sp: CrmSponsorship = {
-      id: `sp-${randomUUID().slice(0, 8)}`,
+      id: `sp-${globalThis.crypto.randomUUID().slice(0, 8)}`,
       workspaceId,
       organizationId: input.organizationId,
       eventEditionId: input.eventEditionId,
@@ -388,7 +387,7 @@ export class CrmService {
     );
     if (!sp) throw new CrmError("Oportunidade não encontrada", 404);
     const del: CrmDeliverable = {
-      id: `del-${randomUUID().slice(0, 8)}`,
+      id: `del-${globalThis.crypto.randomUUID().slice(0, 8)}`,
       description: input.description.trim(),
       owner: input.owner.trim() || sp.owner,
       dueDate: input.dueDate,
@@ -448,7 +447,7 @@ export class CrmService {
     workspaceId = "default",
   ): CrmActivity {
     const act: CrmActivity = {
-      id: `act-${randomUUID().slice(0, 8)}`,
+      id: `act-${globalThis.crypto.randomUUID().slice(0, 8)}`,
       workspaceId,
       type: input.type,
       status: input.status || (input.type === "task" ? "pending" : "logged"),
