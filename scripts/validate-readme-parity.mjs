@@ -106,13 +106,15 @@ export function validateReadmeParity() {
     );
   }
 
-  // 3. Official Layer 1 module names & key commands parity
+  // 3. Official Layer 1 module names, YouTube URLs & key commands parity
   const requiredTokens = [
     "Live Presentations",
     "Live Quiz",
     "Word Cloud",
     "Live Draw",
     "Mascot Racer",
+    "https://www.youtube.com/watch?v=PtEsJKUSke8",
+    "https://www.youtube.com/watch?v=OcRcmEVMpMM",
     "make docker-up",
     "pnpm dev",
     "make check",
@@ -121,6 +123,16 @@ export function validateReadmeParity() {
     if (!en.includes(token)) errors.push(`README.md missing token: ${token}`);
     if (!pt.includes(token))
       errors.push(`README.pt-BR.md missing token: ${token}`);
+  }
+
+  // Ensure no references to untracked local MP4 files remain in READMEs
+  for (const [name, content] of [
+    ["README.md", en],
+    ["README.pt-BR.md", pt],
+  ]) {
+    if (/docs\/assets\/[^\s")]+\.mp4/i.test(content)) {
+      errors.push(`${name}: contains link to untracked local MP4 asset`);
+    }
   }
 
   // 4. Per-file link, anchor, image, Mermaid, and secret checks

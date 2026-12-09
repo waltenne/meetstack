@@ -45,6 +45,10 @@ demo-pipeline/tmp/
 demo-pipeline/public/
 demo-pipeline/out/
 
+# Generated audiovisual MP4 renders (keep local copies, publish externally on YouTube/Releases)
+/docs/assets/demo/*.mp4
+/docs/assets/explainer/*.mp4
+
 # Logs
 *.log
 npm-debug.log*

@@ -38,15 +38,27 @@
 
 ## Conheça o MeetStack
 
-O MeetStack reúne palestrantes, organizadores e plateia em uma única experiência ao vivo coesa — sem dependência de fornecedores, contas obrigatórias na nuvem ou ferramentas de eventos fragmentadas.
+Descubra como o MeetStack transforma eventos, meetups, workshops e apresentações em experiências interativas — sem dependência de fornecedores ou ferramentas fragmentadas.
 
-Assista ao **Product Explainer** oficial narrado em Português do Brasil ou Inglês (com trilha sonora original, sound design e legendas sincronizadas em `SRT` / `WebVTT`):
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=OcRcmEVMpMM">
+    <img src="docs/assets/explainer/meetstack-explainer-thumbnail-pt-BR.webp" alt="MeetStack — Apresentação oficial em português brasileiro" width="800" />
+  </a>
+</p>
 
-|                                                                                                                                                                                                                                                                                                               Português do Brasil (`pt-BR`)                                                                                                                                                                                                                                                                                                               |                                                                                                                                                                                                                                                                                                             English (`en-US`)                                                                                                                                                                                                                                                                                                              |
-| :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
-| <a href="docs/assets/explainer/meetstack-explainer-pt-BR.mp4"><img src="docs/assets/explainer/meetstack-explainer-thumbnail-pt-BR.webp" alt="Product Explainer do MeetStack em Português do Brasil — Conecte pessoas. Crie experiências." width="100%" /></a><br />**Português (`pt-BR`)** · `1m 20s` · Narrado<br /><sub><a href="docs/assets/explainer/meetstack-explainer-pt-BR.mp4">Assistir MP4</a> · <a href="docs/assets/explainer/meetstack-explainer-pt-BR-subtitled.mp4">Com Legendas</a> · <a href="docs/assets/explainer/meetstack-explainer-pt-BR.srt">SRT</a> · <a href="docs/assets/explainer/meetstack-explainer-pt-BR.vtt">VTT</a></sub> | <a href="docs/assets/explainer/meetstack-explainer-en-US.mp4"><img src="docs/assets/explainer/meetstack-explainer-thumbnail-en-US.webp" alt="Product Explainer do MeetStack em Inglês — Connect people. Create experiences." width="100%" /></a><br />**English (`en-US`)** · `1m 14s` · Narrado<br /><sub><a href="docs/assets/explainer/meetstack-explainer-en-US.mp4">Assistir MP4</a> · <a href="docs/assets/explainer/meetstack-explainer-en-US-subtitled.mp4">Com Legendas</a> · <a href="docs/assets/explainer/meetstack-explainer-en-US.srt">SRT</a> · <a href="docs/assets/explainer/meetstack-explainer-en-US.vtt">VTT</a></sub> |
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=OcRcmEVMpMM"><strong>▶ Assistir no YouTube</strong></a>
+  ·
+  <a href="https://www.youtube.com/watch?v=PtEsJKUSke8">🇺🇸 Watch in English</a>
+</p>
 
-<sub>Quer personalizar vozes ou renderizar localmente? Veja a [Pipeline do Explainer Bilíngue](docs/explainer-pipeline.md) (`make explainer`).</sub>
+<p align="center">
+  <sub>
+    Narrado (`1m 20s` pt-BR · `1m 14s` en-US) ·
+    Legendas: <a href="docs/assets/explainer/meetstack-explainer-pt-BR.srt">SRT</a> / <a href="docs/assets/explainer/meetstack-explainer-pt-BR.vtt">VTT</a> ·
+    <a href="docs/explainer-pipeline.md">Reproduzir localmente (<code>make explainer</code>)</a>
+  </sub>
+</p>
 
 ---
 
@@ -59,9 +71,8 @@ Cada quadro abaixo foi capturado diretamente da interface real do MeetStack com 
   <p>
     <sub>
       Montagem de 16 segundos ·
-      <a href="docs/assets/demo/meetstack-demo.mp4">Assistir ao Product Showcase Completo em 1080p (70s · MP4)</a> ·
       <a href="docs/assets/demo/meetstack-preview.webp">Prévia Estática</a> ·
-      <a href="docs/demo-pipeline.md">Reproduzir Localmente (<code>make demo</code>)</a>
+      <a href="docs/demo-pipeline.md">Gerar Product Showcase Completo em 1080p Localmente (<code>make demo</code>)</a>
     </sub>
   </p>
 </div>

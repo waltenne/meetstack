@@ -1,0 +1,45 @@
+{
+  "$schema": "./media-manifest.schema.json",
+  "version": "1.0.0",
+  "productExplainer": {
+    "en-US": {
+      "provider": "youtube",
+      "videoId": "PtEsJKUSke8",
+      "url": "https://www.youtube.com/watch?v=PtEsJKUSke8",
+      "youtubeThumbnail": "https://img.youtube.com/vi/PtEsJKUSke8/maxresdefault.jpg",
+      "localThumbnail": "docs/assets/explainer/meetstack-explainer-thumbnail-en-US.webp",
+      "subtitles": {
+        "srt": "docs/assets/explainer/meetstack-explainer-en-US.srt",
+        "vtt": "docs/assets/explainer/meetstack-explainer-en-US.vtt"
+      },
+      "duration": "1m 14s",
+      "narrated": true
+    },
+    "pt-BR": {
+      "provider": "youtube",
+      "videoId": "OcRcmEVMpMM",
+      "url": "https://www.youtube.com/watch?v=OcRcmEVMpMM",
+      "youtubeThumbnail": "https://img.youtube.com/vi/OcRcmEVMpMM/maxresdefault.jpg",
+      "localThumbnail": "docs/assets/explainer/meetstack-explainer-thumbnail-pt-BR.webp",
+      "subtitles": {
+        "srt": "docs/assets/explainer/meetstack-explainer-pt-BR.srt",
+        "vtt": "docs/assets/explainer/meetstack-explainer-pt-BR.vtt"
+      },
+      "duration": "1m 20s",
+      "narrated": true
+    }
+  },
+  "productShowcase": {
+    "highlightGif": "docs/assets/demo/meetstack-demo.gif",
+    "previewThumbnail": "docs/assets/demo/meetstack-preview.webp",
+    "localRenderPath": "artifacts/demo/meetstack-demo.mp4",
+    "screenshots": {
+      "dashboard": "docs/assets/demo/dashboard.webp",
+      "live-presentations": "docs/assets/demo/live-presentations.webp",
+      "live-quiz": "docs/assets/demo/live-quiz.webp",
+      "word-cloud": "docs/assets/demo/word-cloud.webp",
+      "live-draw": "docs/assets/demo/live-draw.webp",
+      "mascot-racer": "docs/assets/demo/mascot-racer.webp"
+    }
+  }
+}
