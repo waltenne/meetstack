@@ -50,12 +50,24 @@ make explainer-clean
 
 ## Generated Artifacts
 
-| Artifact                           | Path                                                                     | Versioned in Git?  |
-| ---------------------------------- | ------------------------------------------------------------------------ | ------------------ |
-| Explainer Video (`pt-BR`, `en-US`) | `artifacts/explainer/meetstack-explainer-{pt-BR,en-US}.mp4`              | No (Release asset) |
-| Subtitled Video (`pt-BR`, `en-US`) | `artifacts/explainer/meetstack-explainer-{pt-BR,en-US}-subtitled.mp4`    | No (Release asset) |
-| Subtitles (SRT & WebVTT)           | `artifacts/explainer/meetstack-explainer-{pt-BR,en-US}.{srt,vtt}`        | No (Release asset) |
-| Localized Thumbnails (`1280×720`)  | `docs/assets/explainer/meetstack-explainer-thumbnail-{pt-BR,en-US}.webp` | Yes                |
+| Artifact                           | Path                                                                     | Versioned in Git?         |
+| ---------------------------------- | ------------------------------------------------------------------------ | ------------------------- |
+| Explainer Video (`pt-BR`, `en-US`) | `artifacts/explainer/meetstack-explainer-{pt-BR,en-US}.mp4`              | No (published on YouTube) |
+| Subtitled Video (`pt-BR`, `en-US`) | `artifacts/explainer/meetstack-explainer-{pt-BR,en-US}-subtitled.mp4`    | No (generated locally)    |
+| Subtitles (SRT & WebVTT)           | `docs/assets/explainer/meetstack-explainer-{pt-BR,en-US}.{srt,vtt}`      | Yes                       |
+| Localized Thumbnails (`1280×720`)  | `docs/assets/explainer/meetstack-explainer-thumbnail-{pt-BR,en-US}.webp` | Yes                       |
+| Media Manifest                     | `demo-pipeline/config/media-manifest.json`                               | Yes                       |
+
+## Publication Workflow (YouTube & Repository Media Policy)
+
+Generated `.mp4` videos remain available locally under `artifacts/` (and `/docs/assets/{demo,explainer}/*.mp4` are excluded via `.gitignore`) to keep the Git repository lightweight.
+
+1. Generate videos locally (`make explainer` / `make demo`).
+2. Validate artifacts (`make explainer-validate`).
+3. Publish final videos manually to YouTube.
+4. Update official video IDs and URLs in `demo-pipeline/config/media-manifest.json`.
+5. Update links in `README.md` and `README.pt-BR.md` if needed.
+6. Version only lightweight documentation assets (WebP thumbnails, GIFs, screenshots, SRT/VTT captions, and manifest).
 
 ## Troubleshooting
 
