@@ -796,7 +796,6 @@ export function PresentationCreateModal({
                     </span>
                     <input
                       type="file"
-                      // @ts-expect-error webkitdirectory is supported in Chromium/Firefox/Safari
                       webkitdirectory=""
                       multiple
                       className="hidden"
