@@ -1,11 +1,11 @@
 # -------------------------------------------------------------
 # Stage 1: Build stage
 # -------------------------------------------------------------
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-RUN corepack enable
+RUN npm install -g pnpm@10.34.9
 
 WORKDIR /app
 
