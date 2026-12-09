@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import {
   RealtimeEnvelope,
   RealtimeEnvelopeSchema,
@@ -18,7 +17,7 @@ export function createRealtimeEnvelope(
   options: CreateEnvelopeOptions,
 ): RealtimeEnvelope {
   const envelope: RealtimeEnvelope = {
-    id: randomUUID(),
+    id: globalThis.crypto.randomUUID(),
     sessionId: options.sessionId,
     toolId: options.toolId,
     event: options.event,
