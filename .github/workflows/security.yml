@@ -80,11 +80,11 @@ jobs:
           while IFS= read -r file; do
             [ -z "$file" ] && continue
             case "$file" in
-              apps/*|modules/*|packages/*|e2e/*|docker-compose.yml|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|tsconfig.base.json|turbo.json|eslint.config.js)
+              *.md|LICENSE|docs/*|demo-pipeline/*|.github/ISSUE_TEMPLATE/*|.github/PULL_REQUEST_TEMPLATE.md|scripts/validate-docs.mjs|scripts/validate-readme-parity.mjs)
+                ;;
+              apps/*|modules/*|packages/*|e2e/*|.github/*|scripts/*|Makefile|playwright.config.ts|vitest.config.*|docker-compose.yml|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|tsconfig.base.json|turbo.json|eslint.config.js)
                 TOUCHES_RUNTIME="true"
                 DOCS_PATHS_ONLY="false"
-                ;;
-              *.md|LICENSE|docs/*|demo-pipeline/*|.github/ISSUE_TEMPLATE/*|.github/PULL_REQUEST_TEMPLATE.md|scripts/validate-docs.mjs|scripts/validate-readme-parity.mjs)
                 ;;
               *)
                 DOCS_PATHS_ONLY="false"
@@ -92,7 +92,7 @@ jobs:
             esac
           done <<< "$CHANGED_FILES"
 
-          if [ "$TOUCHES_RUNTIME" = "false" ] && { [ "$DOCS_PATHS_ONLY" = "true" ] || [ "$LIGHTWEIGHT_COMMIT" = "true" ]; }; then
+          if [ "$TOUCHES_RUNTIME" = "false" ] && [ "$DOCS_PATHS_ONLY" = "true" ]; then
             echo "docs_only=true" >> "$GITHUB_OUTPUT"
           else
             echo "docs_only=false" >> "$GITHUB_OUTPUT"
@@ -122,7 +122,7 @@ jobs:
 
       - name: Setup Node.js
         if: needs.detect-changes.outputs.docs_only != 'true'
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 
@@ -166,13 +166,13 @@ jobs:
 
       - name: Initialize CodeQL
         if: needs.detect-changes.outputs.docs_only != 'true'
-        uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: javascript-typescript
 
       - name: Perform CodeQL Analysis
         if: needs.detect-changes.outputs.docs_only != 'true'
-        uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
 
   container-scan:
     name: Container Image Scan (Trivy - ${{ matrix.target }})
@@ -205,7 +205,7 @@ jobs:
 
       - name: Build ${{ matrix.target }} image for scan
         if: needs.detect-changes.outputs.docs_only != 'true'
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: ${{ matrix.dockerfile }}
@@ -214,7 +214,7 @@ jobs:
 
       - name: Scan ${{ matrix.target }} image (CRITICAL/HIGH)
         if: needs.detect-changes.outputs.docs_only != 'true'
-        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
         with:
           image-ref: meetstack-${{ matrix.target }}:scan
           format: sarif
@@ -223,9 +223,20 @@ jobs:
           ignore-unfixed: true
           exit-code: "1"
 
-      - name: Upload Trivy SARIF report (${{ matrix.target }})
+      - name: Check Trivy SARIF report (${{ matrix.target }})
+        id: sarif-check
         if: always() && needs.detect-changes.outputs.docs_only != 'true'
-        uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3
+        run: |
+          if [ -f "trivy-${{ matrix.target }}.sarif" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping SARIF upload: trivy-${{ matrix.target }}.sarif not generated (image build likely failed)."
+          fi
+
+      - name: Upload Trivy SARIF report (${{ matrix.target }})
+        if: always() && needs.detect-changes.outputs.docs_only != 'true' && steps.sarif-check.outputs.exists == 'true'
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: trivy-${{ matrix.target }}.sarif
           category: trivy-${{ matrix.target }}
