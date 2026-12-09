@@ -9,7 +9,10 @@ SHELL := /bin/bash
         db-generate db-migrate docker-build docker-up docker-down docker-logs docker-smoke \
         docker-clean-volumes infra-up infra-down infra-restart infra-status infra-check storage-smoke \
         tunnel-up tunnel-down tunnel-restart tunnel-logs tunnel-status tunnel-url \
-        agents-status agents-list agents-check agents-recover orchestration-test
+        agents-status agents-list agents-check agents-recover orchestration-test \
+        demo demo-install demo-record demo-render demo-gif demo-screenshots demo-clean \
+        explainer explainer-pt explainer-en explainer-voice explainer-audio explainer-render \
+        explainer-subtitles explainer-preview explainer-validate explainer-clean
 
 # Colors for terminal output
 COLOR_RESET   := \033[0m
@@ -266,3 +269,108 @@ opencode-suspend: ## Suspend OpenCode models to test WAITING_FOR_FREE_CAPACITY s
 orchestration-test: ## Run multi-agent and OpenCode orchestration test scenarios
 	@echo -e "$(COLOR_INFO)[MeetStack] Running multi-agent orchestration test scenarios...$(COLOR_RESET)"
 	pnpm --filter @meetstack/core test test/orchestration.test.ts test/opencode-orchestration.test.ts
+
+# ------------------------------------------------------------------------------
+# Automated Product Showcase & Demo Pipeline (Isolated from Production Runtime)
+# ------------------------------------------------------------------------------
+
+MODULE ?= all
+LOCALE ?= en
+DEMO_FPS ?= 30
+
+demo-install: ## Install isolated audiovisual dependencies inside demo-pipeline/
+	@if [ ! -d demo-pipeline/node_modules ]; then \
+		echo -e "$(COLOR_INFO)[MeetStack Demo] Installing isolated demo-pipeline dependencies...$(COLOR_RESET)"; \
+		cd demo-pipeline && pnpm install --ignore-workspace --config.strict-dep-builds=false --config.ignore-scripts=false; \
+	fi
+
+demo-record: demo-install ## Record live product scenes with Playwright (MODULE=all|dashboard|live-presentations|live-quiz|word-cloud|live-draw|mascot-racer, LOCALE=en|pt-BR)
+	@echo -e "$(COLOR_INFO)[MeetStack Demo] Recording scenes (MODULE=$(MODULE), LOCALE=$(LOCALE))...$(COLOR_RESET)"
+	cd demo-pipeline && pnpm run record -- --module=$(MODULE) --locale=$(LOCALE)
+
+demo-render: demo-install ## Render 1080p MP4 showcase video and preview thumbnail via Remotion (LOCALE=en|pt-BR, DEMO_FPS=30|60)
+	@echo -e "$(COLOR_INFO)[MeetStack Demo] Rendering showcase video (LOCALE=$(LOCALE), FPS=$(DEMO_FPS))...$(COLOR_RESET)"
+	cd demo-pipeline && pnpm run render -- --locale=$(LOCALE) --fps=$(DEMO_FPS)
+
+demo-gif: demo-install ## Build optimized looping highlight montage GIF for GitHub README
+	@echo -e "$(COLOR_INFO)[MeetStack Demo] Building highlight montage GIF...$(COLOR_RESET)"
+	cd demo-pipeline && pnpm run gif
+
+demo-screenshots: demo-install ## Convert captured module screenshots to optimized WebP assets (MODULE=all|<id>)
+	@echo -e "$(COLOR_INFO)[MeetStack Demo] Optimizing module screenshots (MODULE=$(MODULE))...$(COLOR_RESET)"
+	cd demo-pipeline && pnpm run screenshots -- --module=$(MODULE)
+
+demo-clean: ## Clean temporary recordings, Remotion public cache, and demo state
+	@echo -e "$(COLOR_INFO)[MeetStack Demo] Cleaning temporary demo pipeline artifacts...$(COLOR_RESET)"
+	@if [ -d demo-pipeline/node_modules ]; then \
+		cd demo-pipeline && pnpm run clean; \
+	else \
+		rm -rf demo-pipeline/tmp demo-pipeline/public /tmp/meetstack-demo-state; \
+	fi
+
+demo: demo-record demo-screenshots demo-render demo-gif ## Run the full automated product showcase pipeline (record, screenshots, render MP4, build GIF)
+	@echo -e "$(COLOR_SUCCESS)[MeetStack Demo] Full showcase pipeline completed!$(COLOR_RESET)"
+
+# ------------------------------------------------------------------------------
+# Bilingual Product Explainer & Brand Experience (pt-BR & en-US)
+# ------------------------------------------------------------------------------
+
+EXPLAINER_LOCALE ?= all
+EXPLAINER_SCENE ?= all
+EXPLAINER_PROVIDER ?= edge-tts
+EXPLAINER_FPS ?= 30
+
+explainer-venv: ## Ensure isolated Python venv with edge-tts exists inside demo-pipeline/.venv
+	@if [ ! -x demo-pipeline/.venv/bin/edge-tts ]; then \
+		echo -e "$(COLOR_INFO)[MeetStack Explainer] Bootstrapping isolated edge-tts venv...$(COLOR_RESET)"; \
+		python3 -m venv demo-pipeline/.venv && demo-pipeline/.venv/bin/pip install -q edge-tts; \
+	fi
+
+explainer-voice: demo-install explainer-venv ## Generate per-scene voice-overs (EXPLAINER_LOCALE=all|pt-BR|en-US, EXPLAINER_SCENE=all|<id>, EXPLAINER_PROVIDER=edge-tts|manual|local-piper|external-openai)
+	@echo -e "$(COLOR_INFO)[MeetStack Explainer] Generating voice-over (LOCALE=$(EXPLAINER_LOCALE), SCENE=$(EXPLAINER_SCENE), PROVIDER=$(EXPLAINER_PROVIDER))...$(COLOR_RESET)"
+	cd demo-pipeline && pnpm run explainer:voice --locale=$(EXPLAINER_LOCALE) --scene=$(EXPLAINER_SCENE) --provider=$(EXPLAINER_PROVIDER)
+
+explainer-audio: demo-install ## Synthesize original BGM/SFX and master 3-layer audio to -16 LUFS / -1 dBTP
+	@echo -e "$(COLOR_INFO)[MeetStack Explainer] Producing and mastering 3-layer audio (LOCALE=$(EXPLAINER_LOCALE))...$(COLOR_RESET)"
+	cd demo-pipeline && pnpm run explainer:audio --locale=$(EXPLAINER_LOCALE)
+
+explainer-render: demo-install ## Render 1080p H.264 + AAC 48kHz Explainer MP4 and localized WebP thumbnails
+	@echo -e "$(COLOR_INFO)[MeetStack Explainer] Rendering explainer video & thumbnail (LOCALE=$(EXPLAINER_LOCALE), FPS=$(EXPLAINER_FPS))...$(COLOR_RESET)"
+	cd demo-pipeline && pnpm run explainer:render --locale=$(EXPLAINER_LOCALE) --fps=$(EXPLAINER_FPS)
+
+explainer-subtitles: demo-install ## Generate synced SRT/VTT captions and subtitled MP4 versions
+	@echo -e "$(COLOR_INFO)[MeetStack Explainer] Generating SRT/VTT subtitles and burning subtitled MP4s (LOCALE=$(EXPLAINER_LOCALE))...$(COLOR_RESET)"
+	cd demo-pipeline && pnpm run explainer:subtitles --locale=$(EXPLAINER_LOCALE)
+
+explainer-preview: demo-install ## Open Remotion Studio to preview Explainer compositions interactively
+	@echo -e "$(COLOR_INFO)[MeetStack Explainer] Launching Remotion Studio...$(COLOR_RESET)"
+	cd demo-pipeline && pnpm run studio
+
+explainer-validate: demo-install ## Validate all Explainer MP4s, audio loudness, subtitles, thumbnails, and Showcase preservation
+	@echo -e "$(COLOR_INFO)[MeetStack Explainer] Running audiovisual validation checks (LOCALE=$(EXPLAINER_LOCALE))...$(COLOR_RESET)"
+	cd demo-pipeline && pnpm run explainer:validate --locale=$(EXPLAINER_LOCALE)
+
+explainer-clean: ## Clean temporary explainer voice/audio/render caches (preserves Product Showcase)
+	@echo -e "$(COLOR_INFO)[MeetStack Explainer] Cleaning temporary explainer caches...$(COLOR_RESET)"
+	@if [ -d demo-pipeline/node_modules ]; then \
+		cd demo-pipeline && pnpm run explainer:clean; \
+	else \
+		rm -rf demo-pipeline/tmp/explainer demo-pipeline/public/explainer-*; \
+	fi
+
+explainer-pt: ## Build complete pt-BR Product Explainer (voice -> audio -> render -> subtitles -> validate)
+	$(MAKE) explainer-voice EXPLAINER_LOCALE=pt-BR
+	$(MAKE) explainer-audio EXPLAINER_LOCALE=pt-BR
+	$(MAKE) explainer-render EXPLAINER_LOCALE=pt-BR EXPLAINER_FPS=$(EXPLAINER_FPS)
+	$(MAKE) explainer-subtitles EXPLAINER_LOCALE=pt-BR
+	$(MAKE) explainer-validate EXPLAINER_LOCALE=pt-BR
+
+explainer-en: ## Build complete en-US Product Explainer (voice -> audio -> render -> subtitles -> validate)
+	$(MAKE) explainer-voice EXPLAINER_LOCALE=en-US
+	$(MAKE) explainer-audio EXPLAINER_LOCALE=en-US
+	$(MAKE) explainer-render EXPLAINER_LOCALE=en-US EXPLAINER_FPS=$(EXPLAINER_FPS)
+	$(MAKE) explainer-subtitles EXPLAINER_LOCALE=en-US
+	$(MAKE) explainer-validate EXPLAINER_LOCALE=en-US
+
+explainer: explainer-pt explainer-en ## Build both pt-BR and en-US Product Explainer videos, subtitles, and thumbnails
+	@echo -e "$(COLOR_SUCCESS)[MeetStack Explainer] Bilingual Product Explainer pipeline completed!$(COLOR_RESET)"

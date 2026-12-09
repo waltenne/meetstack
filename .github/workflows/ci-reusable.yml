@@ -7,8 +7,96 @@ permissions:
   contents: read
 
 jobs:
+  detect-changes:
+    name: Detect Change Scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      docs_only: ${{ steps.scope.outputs.docs_only }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Classify changed files & Conventional Commit type
+        id: scope
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            BASE_SHA="${{ github.event.before }}"
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            echo "Non-diff trigger (${{ github.event_name }}) — running full CI suite."
+            exit 0
+          fi
+
+          # 1. Check Conventional Commit type (docs, style, or non-runtime chore -> eligible for fast path)
+          LIGHTWEIGHT_COMMIT="false"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            if echo "$PR_TITLE" | grep -Eq '^(docs|style)(\([^)!]+\))?:' && ! echo "$PR_TITLE" | grep -Eq '^[a-z]+(\([^)]*\))?!:'; then
+              LIGHTWEIGHT_COMMIT="true"
+            elif echo "$PR_TITLE" | grep -Eq '^chore(\([^)!]+\))?:' && ! echo "$PR_TITLE" | grep -Eq '^chore\((deps|docker|release|ci)\)'; then
+              LIGHTWEIGHT_COMMIT="true"
+            fi
+          else
+            SUBJECTS=$(git log --format=%s "$BASE_SHA..HEAD" || true)
+            if [ -n "$SUBJECTS" ]; then
+              LIGHTWEIGHT_COMMIT="true"
+              while IFS= read -r subj; do
+                [ -z "$subj" ] && continue
+                if echo "$subj" | grep -Eq '^(docs|style)(\([^)!]+\))?:' && ! echo "$subj" | grep -Eq '^[a-z]+(\([^)]*\))?!:'; then
+                  continue
+                elif echo "$subj" | grep -Eq '^chore(\([^)!]+\))?:' && ! echo "$subj" | grep -Eq '^chore\((deps|docker|release|ci)\)'; then
+                  continue
+                else
+                  LIGHTWEIGHT_COMMIT="false"
+                  break
+                fi
+              done <<< "$SUBJECTS"
+            fi
+          fi
+
+          # 2. Safety net: ensure no runtime code, dependencies, or Dockerfiles were modified
+          CHANGED_FILES=$(git diff --name-only "$BASE_SHA" HEAD || true)
+          if [ -z "$CHANGED_FILES" ]; then
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          DOCS_PATHS_ONLY="true"
+          TOUCHES_RUNTIME="false"
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            case "$file" in
+              apps/*|modules/*|packages/*|e2e/*|docker-compose.yml|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|tsconfig.base.json|turbo.json|eslint.config.js)
+                TOUCHES_RUNTIME="true"
+                DOCS_PATHS_ONLY="false"
+                ;;
+              *.md|LICENSE|docs/*|demo-pipeline/*|.github/ISSUE_TEMPLATE/*|.github/PULL_REQUEST_TEMPLATE.md|scripts/validate-docs.mjs|scripts/validate-readme-parity.mjs)
+                ;;
+              *)
+                DOCS_PATHS_ONLY="false"
+                ;;
+            esac
+          done <<< "$CHANGED_FILES"
+
+          if [ "$TOUCHES_RUNTIME" = "false" ] && { [ "$DOCS_PATHS_ONLY" = "true" ] || [ "$LIGHTWEIGHT_COMMIT" = "true" ]; }; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+            echo "Fast-path enabled (lightweight_commit=$LIGHTWEIGHT_COMMIT, docs_paths_only=$DOCS_PATHS_ONLY, touches_runtime=false)."
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            echo "Full CI required (lightweight_commit=$LIGHTWEIGHT_COMMIT, docs_paths_only=$DOCS_PATHS_ONLY, touches_runtime=$TOUCHES_RUNTIME)."
+          fi
+
   quality-and-tests:
     name: Format, Lint, Docs, i18n, Typecheck, Tests & Build
+    needs: [detect-changes]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -18,6 +106,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Install pnpm
+        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
           version: 10.34.9
@@ -26,39 +115,50 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-          cache: "pnpm"
 
       - name: Install dependencies
+        if: needs.detect-changes.outputs.docs_only != 'true'
         run: pnpm install --frozen-lockfile
 
       - name: Format check
+        if: needs.detect-changes.outputs.docs_only != 'true'
         run: pnpm format:check
 
       - name: Lint
+        if: needs.detect-changes.outputs.docs_only != 'true'
         run: pnpm lint
 
-      - name: Validate published docs
+      - name: Validate published docs & README parity
         run: node scripts/validate-docs.mjs
 
       - name: Validate i18n parity (pt-BR / en)
+        if: needs.detect-changes.outputs.docs_only != 'true'
         run: node scripts/validate-i18n.mjs
 
       - name: Typecheck
+        if: needs.detect-changes.outputs.docs_only != 'true'
         run: pnpm typecheck
 
       - name: Unit & Integration Tests (including SemVer & Realtime)
+        if: needs.detect-changes.outputs.docs_only != 'true'
         run: |
           mkdir -p reports
           pnpm test 2>&1 | tee reports/unit-tests.log
 
       - name: Multi-Agent Orchestration Tests
+        if: needs.detect-changes.outputs.docs_only != 'true'
         run: make orchestration-test 2>&1 | tee reports/orchestration-tests.log
 
       - name: Production Build
+        if: needs.detect-changes.outputs.docs_only != 'true'
         run: pnpm build
 
+      - name: Docs-only fast-path summary
+        if: needs.detect-changes.outputs.docs_only == 'true'
+        run: echo "Docs-only change detected — ran documentation & README parity checks and skipped code lint/typecheck/tests/build."
+
       - name: Upload test reports
-        if: always()
+        if: always() && needs.detect-changes.outputs.docs_only != 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ci-test-reports-${{ github.run_id }}-${{ github.run_attempt }}
@@ -68,16 +168,22 @@ jobs:
 
   infra-and-containers:
     name: Docker Compose, Image Build & Smoke Tests
-    needs: [quality-and-tests]
+    needs: [detect-changes, quality-and-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
     steps:
+      - name: Skip container builds for docs-only changes
+        if: needs.detect-changes.outputs.docs_only == 'true'
+        run: echo "Docs-only change detected — skipping Docker Compose validation, image builds, and container smoke tests."
+
       - name: Checkout repository
+        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Validate Docker Compose configuration
+        if: needs.detect-changes.outputs.docs_only != 'true'
         env:
           POSTGRES_PASSWORD: ci_ephemeral_pg_password
           S3_SECRET_ACCESS_KEY: ci_ephemeral_s3_secret
@@ -90,9 +196,11 @@ jobs:
             config --quiet
 
       - name: Setup Docker Buildx
+        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
       - name: Build API container image
+        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
@@ -101,6 +209,7 @@ jobs:
           tags: meetstack-api:ci
 
       - name: Build Web container image
+        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
@@ -109,6 +218,7 @@ jobs:
           tags: meetstack-web:ci
 
       - name: Smoke test essential stack (PostgreSQL, Redis, RustFS, API, Web)
+        if: needs.detect-changes.outputs.docs_only != 'true'
         env:
           POSTGRES_PASSWORD: ci_ephemeral_pg_password
           S3_SECRET_ACCESS_KEY: ci_ephemeral_s3_secret
@@ -141,7 +251,7 @@ jobs:
           curl -fsS http://127.0.0.1:3000/health
 
       - name: Cleanup Docker services and volumes
-        if: always()
+        if: always() && needs.detect-changes.outputs.docs_only != 'true'
         env:
           POSTGRES_PASSWORD: ci_ephemeral_pg_password
           S3_SECRET_ACCESS_KEY: ci_ephemeral_s3_secret

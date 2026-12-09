@@ -1,0 +1,35 @@
+{
+  "name": "meetstack-demo-pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated automated product showcase capture, Remotion composition, and FFmpeg optimization pipeline for MeetStack",
+  "scripts": {
+    "record": "tsx scripts/record.ts",
+    "render": "tsx scripts/render.ts",
+    "gif": "tsx scripts/build-gif.ts",
+    "screenshots": "tsx scripts/screenshots.ts",
+    "studio": "remotion studio studio/index.ts",
+    "clean": "tsx scripts/clean.ts",
+    "explainer:voice": "tsx explainer/scripts/voice-engine.ts",
+    "explainer:audio": "tsx explainer/scripts/audio-engine.ts",
+    "explainer:render": "tsx explainer/scripts/render-explainer.ts",
+    "explainer:subtitles": "tsx explainer/scripts/subtitles.ts",
+    "explainer:validate": "tsx explainer/scripts/validate-explainer.ts",
+    "explainer:clean": "tsx explainer/scripts/clean-explainer.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.250",
+    "@remotion/renderer": "^4.0.250",
+    "@remotion/transitions": "^4.0.250",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.250"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "@types/react": "^18.3.12",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

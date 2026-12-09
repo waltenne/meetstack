@@ -1,0 +1,82 @@
+name: Product Demo Showcase
+
+on:
+  workflow_dispatch:
+    inputs:
+      locale:
+        description: "Showcase language"
+        required: true
+        default: "en"
+        type: choice
+        options:
+          - en
+          - pt-BR
+      module:
+        description: "Module to record (all or single module ID)"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - dashboard
+          - live-presentations
+          - live-quiz
+          - word-cloud
+          - live-draw
+          - mascot-racer
+      fps:
+        description: "Render frame rate"
+        required: true
+        default: "30"
+        type: choice
+        options:
+          - "30"
+          - "60"
+
+jobs:
+  generate-demo:
+    name: Capture & Render MeetStack Showcase
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install workspace dependencies and build
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run automated demo pipeline
+        run: |
+          make demo-install
+          make demo-record MODULE=${{ inputs.module }} LOCALE=${{ inputs.locale }}
+          make demo-screenshots MODULE=${{ inputs.module }}
+          make demo-render LOCALE=${{ inputs.locale }} DEMO_FPS=${{ inputs.fps }}
+          make demo-gif
+
+      - name: Upload showcase artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: meetstack-demo-${{ inputs.locale }}-${{ inputs.fps }}fps
+          path: |
+            artifacts/demo/meetstack-demo.mp4
+            docs/assets/demo/meetstack-demo.gif
+            docs/assets/demo/meetstack-preview.webp
+            docs/assets/demo/*.webp
+          retention-days: 14
