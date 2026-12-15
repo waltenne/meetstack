@@ -166,13 +166,13 @@ jobs:
 
       - name: Initialize CodeQL
         if: needs.detect-changes.outputs.docs_only != 'true'
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           languages: javascript-typescript
 
       - name: Perform CodeQL Analysis
         if: needs.detect-changes.outputs.docs_only != 'true'
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
 
   container-scan:
     name: Container Image Scan (Trivy - ${{ matrix.target }})
@@ -236,7 +236,7 @@ jobs:
 
       - name: Upload Trivy SARIF report (${{ matrix.target }})
         if: always() && needs.detect-changes.outputs.docs_only != 'true' && steps.sarif-check.outputs.exists == 'true'
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: trivy-${{ matrix.target }}.sarif
           category: trivy-${{ matrix.target }}
