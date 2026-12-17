@@ -658,7 +658,27 @@ describe("Per-PR classification and planning", () => {
     git(["commit", "-qm", "fix(api): later runtime change"]);
     const laterRuntime = git(["rev-parse", "HEAD"]);
     expect(resolveReleaseTargetSha(root, integrated, laterRuntime)).toBe(
-      integrated,
+      releaseCommit,
+    );
+    fs.writeFileSync(
+      path.join(root, "apps/api/src/app.js"),
+      "export const a = 3;\n",
+    );
+    git(["add", "."]);
+    git(["commit", "-qm", "fix(api): another runtime change"]);
+    const secondIntegrated = git(["rev-parse", "HEAD"]);
+    fs.writeFileSync(path.join(root, "docs/releases/note.md"), "unformatted\n");
+    git(["add", "."]);
+    git(["commit", "-qm", "chore(release): sync metadata"]);
+    fs.writeFileSync(
+      path.join(root, "apps/api/src/app.js"),
+      "export const a = 4;\n",
+    );
+    git(["add", "."]);
+    git(["commit", "-qm", "fix(api): final runtime change"]);
+    const finalRuntime = git(["rev-parse", "HEAD"]);
+    expect(resolveReleaseTargetSha(root, secondIntegrated, finalRuntime)).toBe(
+      secondIntegrated,
     );
   });
 

@@ -168,6 +168,8 @@ export function resolveReleaseTargetSha(root, integratedSha, mainHeadSha) {
     file.startsWith(".github/workflows/") ||
     file.startsWith("scripts/release/") ||
     file.startsWith("packages/core/test/");
+  let lastAllowed = null;
+  let hasFormattingFix = false;
   for (const sha of commits
     .split("\n")
     .map((line) => line.trim())
@@ -177,23 +179,23 @@ export function resolveReleaseTargetSha(root, integratedSha, mainHeadSha) {
         cwd: root,
         allowFailure: true,
       }) || "";
-    if (!/^(ci|chore|docs)\(release\):/.test(subject)) {
-      return integratedSha;
-    }
+    if (!/^(ci|chore|docs)\(release\):/.test(subject)) break;
     const files = run(
       "git",
       ["diff-tree", "--no-commit-id", "--name-only", "-r", sha],
       { cwd: root, allowFailure: true },
     );
-    if (!files) return integratedSha;
-    for (const file of files
+    if (!files) break;
+    const allowed = files
       .split("\n")
       .map((line) => line.trim())
-      .filter(Boolean)) {
-      if (!isAllowedFile(file)) return integratedSha;
-    }
+      .filter(Boolean)
+      .every(isAllowedFile);
+    if (!allowed) break;
+    lastAllowed = sha;
+    if (/^ci\(release\):.*\bformat/i.test(subject)) hasFormattingFix = true;
   }
-  return mainHeadSha;
+  return lastAllowed && hasFormattingFix ? lastAllowed : integratedSha;
 }
 
 function findCommitByPullRequest(root, number) {
