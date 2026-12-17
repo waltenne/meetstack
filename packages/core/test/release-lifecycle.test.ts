@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -30,6 +31,7 @@ import {
   findOpenSyncPrBranch,
   findReleaseMetadataRepairs,
   preparePlannedReleases,
+  resolveReleaseTargetSha,
 } from "../../../scripts/release/release-cli.mjs";
 import {
   MANIFEST_PATH,
@@ -615,6 +617,49 @@ describe("Per-PR classification and planning", () => {
       version: "0.3.0",
       recovery: true,
     });
+  });
+
+  it("advances release target only across metadata/release test commits and never across runtime code", () => {
+    const root = fs.mkdtempSync(
+      path.join(os.tmpdir(), "meetstack-release-target-sha-"),
+    );
+    tempRoots.push(root);
+    const git = (args: string[]) =>
+      execFileSync("git", args, {
+        cwd: root,
+        encoding: "utf8",
+      }).trim();
+    git(["init", "-q"]);
+    git(["config", "user.name", "Test"]);
+    git(["config", "user.email", "test@example.com"]);
+    fs.mkdirSync(path.join(root, "apps/api/src"), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, "apps/api/src/app.js"),
+      "export const a = 1;\n",
+    );
+    git(["add", "."]);
+    git(["commit", "-qm", "fix(api): runtime change"]);
+    const integrated = git(["rev-parse", "HEAD"]);
+    fs.mkdirSync(path.join(root, "docs/releases"), { recursive: true });
+    fs.writeFileSync(path.join(root, "docs/releases/note.md"), "formatted\n");
+    fs.mkdirSync(path.join(root, "packages/core/test"), { recursive: true });
+    fs.writeFileSync(path.join(root, "packages/core/test/note.test.ts"), "");
+    git(["add", "."]);
+    git(["commit", "-qm", "ci(release): format generated metadata"]);
+    const releaseCommit = git(["rev-parse", "HEAD"]);
+    expect(resolveReleaseTargetSha(root, integrated, releaseCommit)).toBe(
+      releaseCommit,
+    );
+    fs.writeFileSync(
+      path.join(root, "apps/api/src/app.js"),
+      "export const a = 2;\n",
+    );
+    git(["add", "."]);
+    git(["commit", "-qm", "fix(api): later runtime change"]);
+    const laterRuntime = git(["rev-parse", "HEAD"]);
+    expect(resolveReleaseTargetSha(root, integrated, laterRuntime)).toBe(
+      integrated,
+    );
   });
 
   it("uses a later metadata-only release target SHA while preserving the PR integrated SHA", () => {

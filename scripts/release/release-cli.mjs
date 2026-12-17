@@ -166,7 +166,8 @@ export function resolveReleaseTargetSha(root, integratedSha, mainHeadSha) {
     allowedFiles.has(file) ||
     file.startsWith("docs/") ||
     file.startsWith(".github/workflows/") ||
-    file.startsWith("scripts/release/");
+    file.startsWith("scripts/release/") ||
+    file.startsWith("packages/core/test/");
   for (const sha of commits
     .split("\n")
     .map((line) => line.trim())
