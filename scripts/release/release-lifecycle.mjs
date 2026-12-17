@@ -28,7 +28,10 @@ export function createReleaseMarker(state) {
       impact: pr.impact || "none",
     })),
   };
-  return `${RELEASE_MARKER_PREFIX} ${JSON.stringify(payload).replace(/-->/g, "")} ${RELEASE_MARKER_SUFFIX}`;
+  const serialized = JSON.stringify(payload)
+    .split(RELEASE_MARKER_SUFFIX)
+    .join("");
+  return `${RELEASE_MARKER_PREFIX} ${serialized} ${RELEASE_MARKER_SUFFIX}`;
 }
 
 export function parseReleaseMarker(body) {

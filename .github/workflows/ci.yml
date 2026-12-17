@@ -37,10 +37,14 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      - name: Checkout base repository (never PR head code)
+      - name: Checkout PR merge commit (unprivileged read-only job)
+        # pull_request jobs from forks receive a read-only GITHUB_TOKEN and no
+        # repository secrets; the privileged release workflow never checks out
+        # PR/fork code. This checkout makes new release scripts available to
+        # the preview step on the PR that introduces them.
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
           fetch-tags: true
 

@@ -30,11 +30,37 @@ export class CommitPolicyError extends Error {
   }
 }
 
+export function stripHtmlComments(value) {
+  const input = String(value ?? "");
+  let output = "";
+  let cursor = 0;
+  for (;;) {
+    const start = input.indexOf("<!--", cursor);
+    if (start === -1) {
+      output += input.slice(cursor);
+      break;
+    }
+    const normalEnd = input.indexOf("-->", start + 4);
+    const bangEnd = input.indexOf("--!>", start + 4);
+    let end = -1;
+    let endLength = 0;
+    if (normalEnd !== -1 && (bangEnd === -1 || normalEnd < bangEnd)) {
+      end = normalEnd;
+      endLength = 3;
+    } else if (bangEnd !== -1) {
+      end = bangEnd;
+      endLength = 4;
+    }
+    output += input.slice(cursor, start) + " ";
+    if (end === -1) break;
+    cursor = end + endLength;
+  }
+  return output;
+}
+
 export function sanitizeUntrustedText(value, maxLength = 500) {
-  return String(value ?? "")
-    .replace(/<!--[\s\S]*?-->/g, " ")
+  return stripHtmlComments(value)
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, " ")
-    .replace(/<\/?(?:script|style|iframe|object|embed)[^>]*>/gi, " ")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/\s+/g, " ")

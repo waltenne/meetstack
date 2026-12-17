@@ -9,7 +9,7 @@ import {
   findLatestStableTag,
   parseSemver,
 } from "../release-semver.mjs";
-import { sanitizeUntrustedText } from "./commit-policy.mjs";
+import { sanitizeUntrustedText, stripHtmlComments } from "./commit-policy.mjs";
 
 export const GENERATOR_VERSION = "1.0.0";
 export const MANIFEST_SCHEMA_VERSION = "1.0.0";
@@ -132,8 +132,7 @@ function text(value) {
 }
 
 export function normalizeWhitespace(value) {
-  return text(value)
-    .replace(/<!--[\s\S]*?-->/g, " ")
+  return stripHtmlComments(value)
     .replace(/\r\n?/g, "\n")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
