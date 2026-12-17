@@ -58,7 +58,7 @@ O CLI lê `GITHUB_TOKEN`/`GH_TOKEN` (ou `gh auth token` localmente, sem imprimir
 
 ### Relação entre SHA publicado e metadados
 
-- **Código publicado:** tag `vX.Y.Z` e GitHub Release apontam para o `integratedSha` (SHA do PR mergeado na `main`).
+- **Código publicado:** tag `vX.Y.Z` e GitHub Release apontam para o SHA validado — o `integratedSha` do PR mergeado na `main`, ou o HEAD atual da `main` quando os únicos commits posteriores são commits de release/metadata permitidos (`ci(release):`, `chore(release):`, `docs(release):` em docs/workflows/scripts de release). A decisão e o manifesto preservam ambos (`integratedSha` do PR e `publishedSha`/`sourceRevision`).
 - **Notas da release:** o corpo da GitHub Release é o conteúdo de `docs/published/en/release-notes-vX.Y.Z.md` gerado a partir dos commits daquele PR, com marcador de estado no rodapé.
 - **Metadados versionados:** `sourceRevision`/`integratedSha` no manifesto, `docs/releases/vX.Y.Z/release-metadata.json` e `docs/releases/release-state.json` registram o mesmo SHA. O merge do PR `release-sync` persiste esses arquivos na `main`; o conteúdo publicado na tag não depende desse merge.
 - **Versão exibida:** builds de release podem injetar `MEETSTACK_BUILD_VERSION` (variável de build/web e build arg Docker/compose) para que web (`__APP_VERSION__`) e API (`/health`) exibam a versão publicada; após o merge do PR de sync, `package.json`/apps também ficam alinhados.

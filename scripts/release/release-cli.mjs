@@ -142,6 +142,59 @@ function isAncestorOfMain(root, sha) {
   return isAncestorOf(root, sha, "HEAD");
 }
 
+export function resolveReleaseTargetSha(root, integratedSha, mainHeadSha) {
+  if (!integratedSha || !mainHeadSha || integratedSha === mainHeadSha) {
+    return integratedSha;
+  }
+  if (!isAncestorOf(root, integratedSha, mainHeadSha)) return integratedSha;
+  const commits = run(
+    "git",
+    ["rev-list", "--reverse", `${integratedSha}..${mainHeadSha}`],
+    { cwd: root, allowFailure: true },
+  );
+  if (!commits) return integratedSha;
+  const allowedFiles = new Set([
+    "README.md",
+    "README.pt-BR.md",
+    "CHANGELOG.md",
+    "package.json",
+    "apps/api/package.json",
+    "apps/web/package.json",
+    "scripts/release-semver.mjs",
+  ]);
+  const isAllowedFile = (file) =>
+    allowedFiles.has(file) ||
+    file.startsWith("docs/") ||
+    file.startsWith(".github/workflows/") ||
+    file.startsWith("scripts/release/");
+  for (const sha of commits
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)) {
+    const subject =
+      run("git", ["show", "-s", "--format=%s", sha], {
+        cwd: root,
+        allowFailure: true,
+      }) || "";
+    if (!/^(ci|chore|docs)\(release\):/.test(subject)) {
+      return integratedSha;
+    }
+    const files = run(
+      "git",
+      ["diff-tree", "--no-commit-id", "--name-only", "-r", sha],
+      { cwd: root, allowFailure: true },
+    );
+    if (!files) return integratedSha;
+    for (const file of files
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean)) {
+      if (!isAllowedFile(file)) return integratedSha;
+    }
+  }
+  return mainHeadSha;
+}
+
 function findCommitByPullRequest(root, number) {
   return run(
     "git",
@@ -355,6 +408,7 @@ async function createPlan(args) {
   });
   const manifestVersions = manifest.releases.map((entry) => entry.version);
 
+  const mainHeadSha = run("git", ["rev-parse", "HEAD"], { cwd: root });
   const processed = collectProcessedPullRequests({ releases, manifest, state });
   const merged = await fetchMergedPullRequests(client, { base: "main" });
   const prefiltered = [];
@@ -452,6 +506,11 @@ async function createPlan(args) {
       });
       continue;
     }
+    result.releaseTargetSha = resolveReleaseTargetSha(
+      root,
+      result.integratedSha,
+      mainHeadSha,
+    );
     classified.push(result);
   }
   const repairClassified = [];

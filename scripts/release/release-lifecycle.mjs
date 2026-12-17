@@ -715,8 +715,13 @@ export function planReleaseSequence({
     // A tag already pointing at this exact integrated commit means the PR was
     // released earlier (or interrupted between tag and GitHub Release). Never
     // move the tag and never issue a second increment.
+    const prIntegratedSha = pr.integratedSha || null;
+    const releaseTargetSha = pr.releaseTargetSha || prIntegratedSha;
     const existingStableTag = stableTags.find(
-      (tag) => tag.sha && pr.integratedSha && tag.sha === pr.integratedSha,
+      (tag) =>
+        tag.sha &&
+        ((prIntegratedSha && tag.sha === prIntegratedSha) ||
+          (releaseTargetSha && tag.sha === releaseTargetSha)),
     );
     if (existingStableTag) {
       const release = releaseByTag.get(existingStableTag.name);
@@ -747,7 +752,7 @@ export function planReleaseSequence({
           : previousStableVersionFor(existingStableTag.version);
       decisions.push({
         number,
-        integratedSha: pr.integratedSha,
+        integratedSha: prIntegratedSha,
         impact: pr.impact,
         decision: "recover-release",
         releaseVersion: existingStableTag.version,
@@ -759,12 +764,12 @@ export function planReleaseSequence({
         tag: existingStableTag.name,
         previousVersion: recoveryPrevious,
         impact: pr.impact,
-        integratedSha: pr.integratedSha,
+        integratedSha: existingStableTag.sha || releaseTargetSha,
         pullRequests: [pr],
         decisions: [
           {
             number,
-            integratedSha: pr.integratedSha,
+            integratedSha: prIntegratedSha,
             impact: pr.impact,
             decision: "recover-release",
           },
@@ -807,14 +812,18 @@ export function planReleaseSequence({
     const tag = `v${nextVersion}`;
     if (tagMap.has(tag)) {
       const existingSha = tagMap.get(tag);
-      if (existingSha && pr.integratedSha && existingSha === pr.integratedSha) {
+      if (
+        existingSha &&
+        (existingSha === prIntegratedSha || existingSha === releaseTargetSha)
+      ) {
         decisions.push({
           number,
-          integratedSha: pr.integratedSha,
+          integratedSha: prIntegratedSha,
+          publishedSha: existingSha,
           impact: pr.impact,
           decision: "recover-release",
           releaseVersion: nextVersion,
-          reason: `Tag ${tag} already points to ${pr.integratedSha}.`,
+          reason: `Tag ${tag} already points to ${existingSha}.`,
         });
         releasesToPublish.push({
           recovery: true,
@@ -822,12 +831,13 @@ export function planReleaseSequence({
           tag,
           previousVersion: versionCursor,
           impact: pr.impact,
-          integratedSha: pr.integratedSha,
+          integratedSha: existingSha,
           pullRequests: [pr],
           decisions: [
             {
               number,
-              integratedSha: pr.integratedSha,
+              integratedSha: prIntegratedSha,
+              publishedSha: existingSha,
               impact: pr.impact,
               decision: "recover-release",
             },
@@ -838,7 +848,7 @@ export function planReleaseSequence({
       }
       throw new ReleaseLifecycleError(
         "TAG_CONFLICT",
-        `Planned tag ${tag} for PR #${number} already exists on ${existingSha || "unknown SHA"} (expected ${pr.integratedSha || "unknown"}). Never move or overwrite tags.`,
+        `Planned tag ${tag} for PR #${number} already exists on ${existingSha || "unknown SHA"} (expected ${releaseTargetSha || "unknown"}). Never move or overwrite tags.`,
       );
     }
     if (releaseByTag.has(tag)) {
@@ -856,12 +866,13 @@ export function planReleaseSequence({
       tag,
       previousVersion,
       impact: pr.impact,
-      integratedSha: pr.integratedSha,
+      integratedSha: releaseTargetSha,
       pullRequests: [pr],
       decisions: [
         {
           number,
-          integratedSha: pr.integratedSha,
+          integratedSha: prIntegratedSha,
+          publishedSha: releaseTargetSha,
           impact: pr.impact,
           decision: "release",
           releaseVersion: nextVersion,
@@ -871,11 +882,12 @@ export function planReleaseSequence({
     releasesToPublish.push(releaseRecord);
     decisions.push({
       number,
-      integratedSha: pr.integratedSha || null,
+      integratedSha: prIntegratedSha || null,
+      publishedSha: releaseTargetSha,
       impact: pr.impact,
       decision: "release",
       releaseVersion: nextVersion,
-      reason: `${pr.impact.toUpperCase()} impact from PR #${number} commits: ${(pr.commitTypes || []).join(", ") || "breaking"}.`,
+      reason: `${pr.impact.toUpperCase()} impact from PR #${number} commits: ${(pr.commitTypes || []).join(", ") || "breaking"}.${releaseTargetSha !== prIntegratedSha ? ` Published SHA includes later metadata-only release commit(s): ${releaseTargetSha}.` : ""}`,
     });
   }
 

@@ -617,6 +617,34 @@ describe("Per-PR classification and planning", () => {
     });
   });
 
+  it("uses a later metadata-only release target SHA while preserving the PR integrated SHA", () => {
+    const pr = {
+      ...classifiedPr(36),
+      number: 43,
+      integratedSha: "810ad6d".padEnd(40, "0"),
+      releaseTargetSha: "619923c".padEnd(40, "0"),
+    };
+    const plan = planReleaseSequence({
+      pullRequests: [pr],
+      currentVersion: "0.2.3",
+      tags: [{ name: "v0.2.3", sha: "sha-published" }],
+      releases: [{ tag_name: "v0.2.3", draft: false, prerelease: false }],
+    });
+    expect(plan.releases).toHaveLength(1);
+    expect(plan.releases[0]).toMatchObject({
+      version: "0.2.4",
+      tag: "v0.2.4",
+      integratedSha: "619923c".padEnd(40, "0"),
+    });
+    const decision = plan.decisions.find((item: any) => item.number === 43);
+    expect(decision).toMatchObject({
+      integratedSha: "810ad6d".padEnd(40, "0"),
+      publishedSha: "619923c".padEnd(40, "0"),
+      decision: "release",
+      releaseVersion: "0.2.4",
+    });
+  });
+
   it("filters open sync PR branches to the base repository", async () => {
     const client = {
       owner: "waltenne",
