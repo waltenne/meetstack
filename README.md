@@ -25,7 +25,7 @@
   </p>
 
   <!-- release-current:start -->
-<p><strong>Current version:</strong> <a href="docs/published/en/release-notes-v0.2.1.md"><code>v0.2.1</code></a> — Published. See the <a href="CHANGELOG.md">Changelog</a> and <a href="docs/releases/README.md">release history</a>.</p>
+<p><strong>Current version:</strong> <a href="docs/published/en/release-notes-v0.2.5.md"><code>v0.2.5</code></a> — Published. See the <a href="CHANGELOG.md">Changelog</a> and <a href="docs/releases/README.md">release history</a>.</p>
 <!-- release-current:end -->
 
   <p>

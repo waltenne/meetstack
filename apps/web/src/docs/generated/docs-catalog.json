@@ -763,7 +763,7 @@
     "title": "Release Notes — v0.1.0",
     "description": "Notas de lançamento da v0.1.0 — Live Engagement Foundation (Publicado).",
     "category": "whats-new",
-    "order": "3",
+    "order": "7",
     "locale": "pt-BR",
     "slug": "release-notes-v0.1.0",
     "keywords": "[\"release-notes-v0.1.0\", \"meetstack\", \"v0.1.0\"]",
@@ -814,7 +814,7 @@
     "title": "Release Notes — v0.2.0",
     "description": "Notas de lançamento da v0.2.0 — Foundation & Hardening (GO WITH RESERVATIONS)",
     "category": "whats-new",
-    "order": "2",
+    "order": "6",
     "locale": "pt-BR",
     "slug": "release-notes-v0.2.0",
     "keywords": "[\"release-notes-v0.2.0\", \"meetstack\", \"v0.2.0\"]",
@@ -920,7 +920,7 @@
     "title": "Release Notes — v0.2.1",
     "description": "Notas de versão da v0.2.1 — release estável.",
     "category": "whats-new",
-    "order": "1",
+    "order": "5",
     "locale": "pt-BR",
     "slug": "release-notes-v0.2.1",
     "keywords": "[\"release-notes-v0.2.1\", \"meetstack\", \"v0.2.1\"]",
@@ -965,6 +965,272 @@
       "sourceRevision": "585766e2d1fba1f7d71103c36a055a8e9dc39f8f",
       "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.0...v0.2.1",
       "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.1",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.2",
+    "title": "Release Notes — v0.2.2",
+    "description": "Notas de versão da v0.2.2 — release estável.",
+    "category": "whats-new",
+    "order": "4",
+    "locale": "pt-BR",
+    "slug": "release-notes-v0.2.2",
+    "keywords": "[\"release-notes-v0.2.2\", \"meetstack\", \"v0.2.2\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.2",
+    "lastUpdated": "2026-12-17",
+    "sourcePath": "docs/published/pt-BR/release-notes-v0.2.2.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.2",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "visao-geral",
+        "text": "Visão geral",
+        "level": 2
+      },
+      {
+        "id": "correcoes-de-seguranca",
+        "text": "Correções de segurança",
+        "level": 2
+      },
+      {
+        "id": "contribuidores",
+        "text": "Contribuidores",
+        "level": 2
+      },
+      {
+        "id": "changelog-completo",
+        "text": "Changelog completo",
+        "level": 2
+      }
+    ],
+    "release": {
+      "version": "0.2.2",
+      "previousVersion": "0.2.1",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "sourceRevision": "702699df48d9b74f6197cb7fc05df3390728586a",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.1...v0.2.2",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.2",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.3",
+    "title": "Release Notes — v0.2.3",
+    "description": "Notas de versão da v0.2.3 — release estável.",
+    "category": "whats-new",
+    "order": "3",
+    "locale": "pt-BR",
+    "slug": "release-notes-v0.2.3",
+    "keywords": "[\"release-notes-v0.2.3\", \"meetstack\", \"v0.2.3\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.3",
+    "lastUpdated": "2026-12-17",
+    "sourcePath": "docs/published/pt-BR/release-notes-v0.2.3.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.3",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "visao-geral",
+        "text": "Visão geral",
+        "level": 2
+      },
+      {
+        "id": "mudancas-incompativeis",
+        "text": "Mudanças incompatíveis",
+        "level": 2
+      },
+      {
+        "id": "correcoes-de-bugs",
+        "text": "Correções de bugs",
+        "level": 2
+      },
+      {
+        "id": "migracoes",
+        "text": "Migrações",
+        "level": 2
+      },
+      {
+        "id": "limitacoes-conhecidas",
+        "text": "Limitações conhecidas",
+        "level": 2
+      },
+      {
+        "id": "contribuidores",
+        "text": "Contribuidores",
+        "level": 2
+      },
+      {
+        "id": "changelog-completo",
+        "text": "Changelog completo",
+        "level": 2
+      }
+    ],
+    "release": {
+      "version": "0.2.3",
+      "previousVersion": "0.2.2",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "sourceRevision": "9ed0791dc30383b13082ba4259da145ac4804a0a",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.2...v0.2.3",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.3",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [
+        "O token de host da sessão do Mascot Racer continua persistido em texto puro (necessário para o protocolo do sorteio). Votos de enquete por socket continuam deduplicados pelo `cid` do cliente, agora com limite de taxa. A tela de palco do quiz continua conectando como `screen` anônimo."
+      ],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.4",
+    "title": "Release Notes — v0.2.4",
+    "description": "Notas de versão da v0.2.4 — release estável.",
+    "category": "whats-new",
+    "order": "2",
+    "locale": "pt-BR",
+    "slug": "release-notes-v0.2.4",
+    "keywords": "[\"release-notes-v0.2.4\", \"meetstack\", \"v0.2.4\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.4",
+    "lastUpdated": "2026-12-17",
+    "sourcePath": "docs/published/pt-BR/release-notes-v0.2.4.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.4",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "visao-geral",
+        "text": "Visão geral",
+        "level": 2
+      },
+      {
+        "id": "mudancas-incompativeis",
+        "text": "Mudanças incompatíveis",
+        "level": 2
+      },
+      {
+        "id": "correcoes-de-bugs",
+        "text": "Correções de bugs",
+        "level": 2
+      },
+      {
+        "id": "migracoes",
+        "text": "Migrações",
+        "level": 2
+      },
+      {
+        "id": "limitacoes-conhecidas",
+        "text": "Limitações conhecidas",
+        "level": 2
+      },
+      {
+        "id": "contribuidores",
+        "text": "Contribuidores",
+        "level": 2
+      },
+      {
+        "id": "changelog-completo",
+        "text": "Changelog completo",
+        "level": 2
+      }
+    ],
+    "release": {
+      "version": "0.2.4",
+      "previousVersion": "0.2.3",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "sourceRevision": "14aec19148c04c30d781d97923ab5e11fa73bc84",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.3...v0.2.4",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.4",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [
+        "A capability não expira (revogação = apagar e reimportar o deck) e aparece em logs de acesso HTTP."
+      ],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.5",
+    "title": "Release Notes — v0.2.5",
+    "description": "Notas de versão da v0.2.5 — release estável.",
+    "category": "whats-new",
+    "order": "1",
+    "locale": "pt-BR",
+    "slug": "release-notes-v0.2.5",
+    "keywords": "[\"release-notes-v0.2.5\", \"meetstack\", \"v0.2.5\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.5",
+    "lastUpdated": "2026-12-17",
+    "sourcePath": "docs/published/pt-BR/release-notes-v0.2.5.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.5",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "visao-geral",
+        "text": "Visão geral",
+        "level": 2
+      },
+      {
+        "id": "melhorias-de-desempenho",
+        "text": "Melhorias de desempenho",
+        "level": 2
+      },
+      {
+        "id": "contribuidores",
+        "text": "Contribuidores",
+        "level": 2
+      },
+      {
+        "id": "changelog-completo",
+        "text": "Changelog completo",
+        "level": 2
+      }
+    ],
+    "release": {
+      "version": "0.2.5",
+      "previousVersion": "0.2.4",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "sourceRevision": "081a1861cef1a34758626783a48dcdeaab67f097",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.4...v0.2.5",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.5",
       "availableLanguages": [
         "pt-BR",
         "en"
@@ -2114,7 +2380,7 @@
     "title": "Release Notes — v0.1.0",
     "description": "Release notes for v0.1.0 — Live Engagement Foundation (Published).",
     "category": "whats-new",
-    "order": "3",
+    "order": "7",
     "locale": "en",
     "slug": "release-notes-v0.1.0",
     "keywords": "[\"release-notes-v0.1.0\", \"meetstack\", \"v0.1.0\"]",
@@ -2165,7 +2431,7 @@
     "title": "Release Notes — v0.2.0",
     "description": "Release notes for v0.2.0 — Foundation & Hardening (GO WITH RESERVATIONS).",
     "category": "whats-new",
-    "order": "2",
+    "order": "6",
     "locale": "en",
     "slug": "release-notes-v0.2.0",
     "keywords": "[\"release-notes-v0.2.0\", \"meetstack\", \"v0.2.0\"]",
@@ -2271,7 +2537,7 @@
     "title": "Release Notes — v0.2.1",
     "description": "Release notes for v0.2.1 — stable release.",
     "category": "whats-new",
-    "order": "1",
+    "order": "5",
     "locale": "en",
     "slug": "release-notes-v0.2.1",
     "keywords": "[\"release-notes-v0.2.1\", \"meetstack\", \"v0.2.1\"]",
@@ -2316,6 +2582,272 @@
       "sourceRevision": "585766e2d1fba1f7d71103c36a055a8e9dc39f8f",
       "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.0...v0.2.1",
       "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.1",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.2",
+    "title": "Release Notes — v0.2.2",
+    "description": "Release notes for v0.2.2 — stable release.",
+    "category": "whats-new",
+    "order": "4",
+    "locale": "en",
+    "slug": "release-notes-v0.2.2",
+    "keywords": "[\"release-notes-v0.2.2\", \"meetstack\", \"v0.2.2\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.2",
+    "lastUpdated": "2026-12-17",
+    "sourcePath": "docs/published/en/release-notes-v0.2.2.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.2",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "overview",
+        "text": "Overview",
+        "level": 2
+      },
+      {
+        "id": "security-fixes",
+        "text": "Security Fixes",
+        "level": 2
+      },
+      {
+        "id": "contributors",
+        "text": "Contributors",
+        "level": 2
+      },
+      {
+        "id": "full-changelog",
+        "text": "Full Changelog",
+        "level": 2
+      }
+    ],
+    "release": {
+      "version": "0.2.2",
+      "previousVersion": "0.2.1",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "sourceRevision": "702699df48d9b74f6197cb7fc05df3390728586a",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.1...v0.2.2",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.2",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.3",
+    "title": "Release Notes — v0.2.3",
+    "description": "Release notes for v0.2.3 — stable release.",
+    "category": "whats-new",
+    "order": "3",
+    "locale": "en",
+    "slug": "release-notes-v0.2.3",
+    "keywords": "[\"release-notes-v0.2.3\", \"meetstack\", \"v0.2.3\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.3",
+    "lastUpdated": "2026-12-17",
+    "sourcePath": "docs/published/en/release-notes-v0.2.3.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.3",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "overview",
+        "text": "Overview",
+        "level": 2
+      },
+      {
+        "id": "breaking-changes",
+        "text": "Breaking Changes",
+        "level": 2
+      },
+      {
+        "id": "bug-fixes",
+        "text": "Bug Fixes",
+        "level": 2
+      },
+      {
+        "id": "migrations",
+        "text": "Migrations",
+        "level": 2
+      },
+      {
+        "id": "known-limitations",
+        "text": "Known Limitations",
+        "level": 2
+      },
+      {
+        "id": "contributors",
+        "text": "Contributors",
+        "level": 2
+      },
+      {
+        "id": "full-changelog",
+        "text": "Full Changelog",
+        "level": 2
+      }
+    ],
+    "release": {
+      "version": "0.2.3",
+      "previousVersion": "0.2.2",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "sourceRevision": "9ed0791dc30383b13082ba4259da145ac4804a0a",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.2...v0.2.3",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.3",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [
+        "The Mascot Racer session host token is still persisted in clear (the raffle protocol needs it). Socket poll votes are still deduplicated by the client `cid`, now rate limited. The quiz stage screen still connects as an anonymous `screen`."
+      ],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.4",
+    "title": "Release Notes — v0.2.4",
+    "description": "Release notes for v0.2.4 — stable release.",
+    "category": "whats-new",
+    "order": "2",
+    "locale": "en",
+    "slug": "release-notes-v0.2.4",
+    "keywords": "[\"release-notes-v0.2.4\", \"meetstack\", \"v0.2.4\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.4",
+    "lastUpdated": "2026-12-17",
+    "sourcePath": "docs/published/en/release-notes-v0.2.4.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.4",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "overview",
+        "text": "Overview",
+        "level": 2
+      },
+      {
+        "id": "breaking-changes",
+        "text": "Breaking Changes",
+        "level": 2
+      },
+      {
+        "id": "bug-fixes",
+        "text": "Bug Fixes",
+        "level": 2
+      },
+      {
+        "id": "migrations",
+        "text": "Migrations",
+        "level": 2
+      },
+      {
+        "id": "known-limitations",
+        "text": "Known Limitations",
+        "level": 2
+      },
+      {
+        "id": "contributors",
+        "text": "Contributors",
+        "level": 2
+      },
+      {
+        "id": "full-changelog",
+        "text": "Full Changelog",
+        "level": 2
+      }
+    ],
+    "release": {
+      "version": "0.2.4",
+      "previousVersion": "0.2.3",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "sourceRevision": "14aec19148c04c30d781d97923ab5e11fa73bc84",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.3...v0.2.4",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.4",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [
+        "The capability does not expire (revoke by deleting and re-importing the deck) and appears in HTTP access logs."
+      ],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.5",
+    "title": "Release Notes — v0.2.5",
+    "description": "Release notes for v0.2.5 — stable release.",
+    "category": "whats-new",
+    "order": "1",
+    "locale": "en",
+    "slug": "release-notes-v0.2.5",
+    "keywords": "[\"release-notes-v0.2.5\", \"meetstack\", \"v0.2.5\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.5",
+    "lastUpdated": "2026-12-17",
+    "sourcePath": "docs/published/en/release-notes-v0.2.5.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.5",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "overview",
+        "text": "Overview",
+        "level": 2
+      },
+      {
+        "id": "performance-improvements",
+        "text": "Performance Improvements",
+        "level": 2
+      },
+      {
+        "id": "contributors",
+        "text": "Contributors",
+        "level": 2
+      },
+      {
+        "id": "full-changelog",
+        "text": "Full Changelog",
+        "level": 2
+      }
+    ],
+    "release": {
+      "version": "0.2.5",
+      "previousVersion": "0.2.4",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "sourceRevision": "081a1861cef1a34758626783a48dcdeaab67f097",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.4...v0.2.5",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.5",
       "availableLanguages": [
         "pt-BR",
         "en"

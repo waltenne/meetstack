@@ -1,6 +1,6 @@
 {
   "name": "@meetstack/web",
-  "version": "0.2.1",
+  "version": "0.2.5",
   "private": true,
   "description": "Frontend Web Application for MeetStack Event OS",
   "type": "module",

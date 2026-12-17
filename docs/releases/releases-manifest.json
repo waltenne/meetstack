@@ -3,6 +3,186 @@
   "generatorVersion": "1.0.0",
   "releases": [
     {
+      "version": "0.2.5",
+      "previousVersion": "0.2.4",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "sourceRevision": "081a1861cef1a34758626783a48dcdeaab67f097",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.4...v0.2.5",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.5",
+      "availableLanguages": ["pt-BR", "en"],
+      "documents": {
+        "pt-BR": {
+          "canonical": "docs/releases/v0.2.5/release-notes.pt-BR.md",
+          "published": "docs/published/pt-BR/release-notes-v0.2.5.md",
+          "canonicalChecksum": "1d7261630dc0581511ec3860729fc488f462e20c3a62533af4724d167832ca21",
+          "checksum": "1d7261630dc0581511ec3860729fc488f462e20c3a62533af4724d167832ca21"
+        },
+        "en": {
+          "canonical": "docs/releases/v0.2.5/release-notes.en.md",
+          "published": "docs/published/en/release-notes-v0.2.5.md",
+          "canonicalChecksum": "f0cad214dd97a803327952d286a88ac5296302b626f2b7110e2b20c4cb2ca239",
+          "checksum": "f0cad214dd97a803327952d286a88ac5296302b626f2b7110e2b20c4cb2ca239"
+        }
+      },
+      "knownLimitations": {
+        "pt-BR": [],
+        "en": []
+      },
+      "translationPending": [],
+      "changeCount": 1,
+      "notesStatus": "versioned",
+      "integratedSha": "081a1861cef1a34758626783a48dcdeaab67f097",
+      "pullRequests": [
+        {
+          "number": 44,
+          "mergedSha": "081a1861cef1a34758626783a48dcdeaab67f097",
+          "impact": "patch",
+          "contributors": ["rdenadai"]
+        }
+      ]
+    },
+    {
+      "version": "0.2.4",
+      "previousVersion": "0.2.3",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "sourceRevision": "14aec19148c04c30d781d97923ab5e11fa73bc84",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.3...v0.2.4",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.4",
+      "availableLanguages": ["pt-BR", "en"],
+      "documents": {
+        "pt-BR": {
+          "canonical": "docs/releases/v0.2.4/release-notes.pt-BR.md",
+          "published": "docs/published/pt-BR/release-notes-v0.2.4.md",
+          "canonicalChecksum": "711c13a99808e4775e7326cce0616ae5cc077ce5c4cdbf0880edd4539145bd65",
+          "checksum": "711c13a99808e4775e7326cce0616ae5cc077ce5c4cdbf0880edd4539145bd65"
+        },
+        "en": {
+          "canonical": "docs/releases/v0.2.4/release-notes.en.md",
+          "published": "docs/published/en/release-notes-v0.2.4.md",
+          "canonicalChecksum": "9c31698b6c5e444182e0522808fce71c0075ae6e9597f0cfa2401fe8db3dc515",
+          "checksum": "9c31698b6c5e444182e0522808fce71c0075ae6e9597f0cfa2401fe8db3dc515"
+        }
+      },
+      "knownLimitations": {
+        "pt-BR": [
+          "A capability não expira (revogação = apagar e reimportar o deck) e aparece em logs de acesso HTTP."
+        ],
+        "en": [
+          "The capability does not expire (revoke by deleting and re-importing the deck) and appears in HTTP access logs."
+        ]
+      },
+      "translationPending": [],
+      "changeCount": 3,
+      "notesStatus": "versioned",
+      "integratedSha": "14aec19148c04c30d781d97923ab5e11fa73bc84",
+      "pullRequests": [
+        {
+          "number": 43,
+          "mergedSha": "810ad6d4e6a708b6da19de60c833ec77b5f7e3dd",
+          "impact": "patch",
+          "contributors": ["rdenadai"]
+        }
+      ]
+    },
+    {
+      "version": "0.2.3",
+      "previousVersion": "0.2.2",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "sourceRevision": "9ed0791dc30383b13082ba4259da145ac4804a0a",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.2...v0.2.3",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.3",
+      "availableLanguages": ["pt-BR", "en"],
+      "documents": {
+        "pt-BR": {
+          "canonical": "docs/releases/v0.2.3/release-notes.pt-BR.md",
+          "published": "docs/published/pt-BR/release-notes-v0.2.3.md",
+          "canonicalChecksum": "d59666dbc20a05f4498cf50f85eab68a675c0c8e347a32d37421813ee81193f7",
+          "checksum": "d59666dbc20a05f4498cf50f85eab68a675c0c8e347a32d37421813ee81193f7"
+        },
+        "en": {
+          "canonical": "docs/releases/v0.2.3/release-notes.en.md",
+          "published": "docs/published/en/release-notes-v0.2.3.md",
+          "canonicalChecksum": "47ed9ebe77dcb833d9a896695f4892797d7948c0548c01e2ba79855b7efe7da2",
+          "checksum": "47ed9ebe77dcb833d9a896695f4892797d7948c0548c01e2ba79855b7efe7da2"
+        }
+      },
+      "knownLimitations": {
+        "pt-BR": [
+          "O token de host da sessão do Mascot Racer continua persistido em texto puro (necessário para o protocolo do sorteio). Votos de enquete por socket continuam deduplicados pelo `cid` do cliente, agora com limite de taxa. A tela de palco do quiz continua conectando como `screen` anônimo."
+        ],
+        "en": [
+          "The Mascot Racer session host token is still persisted in clear (the raffle protocol needs it). Socket poll votes are still deduplicated by the client `cid`, now rate limited. The quiz stage screen still connects as an anonymous `screen`."
+        ]
+      },
+      "translationPending": [],
+      "changeCount": 3,
+      "notesStatus": "versioned",
+      "integratedSha": "9ed0791dc30383b13082ba4259da145ac4804a0a",
+      "pullRequests": [
+        {
+          "number": 42,
+          "mergedSha": "9ed0791dc30383b13082ba4259da145ac4804a0a",
+          "impact": "patch",
+          "contributors": ["rdenadai"]
+        }
+      ]
+    },
+    {
+      "version": "0.2.2",
+      "previousVersion": "0.2.1",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "sourceRevision": "702699df48d9b74f6197cb7fc05df3390728586a",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.1...v0.2.2",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.2",
+      "availableLanguages": ["pt-BR", "en"],
+      "documents": {
+        "pt-BR": {
+          "canonical": "docs/releases/v0.2.2/release-notes.pt-BR.md",
+          "published": "docs/published/pt-BR/release-notes-v0.2.2.md",
+          "canonicalChecksum": "824072c0672f152a3e06cb8bcff9d6eb8536661807ff773ba4d5906f651cb326",
+          "checksum": "824072c0672f152a3e06cb8bcff9d6eb8536661807ff773ba4d5906f651cb326"
+        },
+        "en": {
+          "canonical": "docs/releases/v0.2.2/release-notes.en.md",
+          "published": "docs/published/en/release-notes-v0.2.2.md",
+          "canonicalChecksum": "a55cd12a0f30670092e9305c282cb7f112a74a602b200f9c1018431ae93e80e9",
+          "checksum": "a55cd12a0f30670092e9305c282cb7f112a74a602b200f9c1018431ae93e80e9"
+        }
+      },
+      "knownLimitations": {
+        "pt-BR": [],
+        "en": []
+      },
+      "translationPending": [],
+      "changeCount": 1,
+      "notesStatus": "versioned",
+      "integratedSha": "702699df48d9b74f6197cb7fc05df3390728586a",
+      "pullRequests": [
+        {
+          "number": 41,
+          "mergedSha": "702699df48d9b74f6197cb7fc05df3390728586a",
+          "impact": "patch",
+          "contributors": ["rdenadai"]
+        }
+      ]
+    },
+    {
       "version": "0.2.1",
       "previousVersion": "0.2.0",
       "releaseType": "stable",

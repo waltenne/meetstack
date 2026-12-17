@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "version": "0.2.2",
+  "tag": "v0.2.2",
+  "integratedSha": "702699df48d9b74f6197cb7fc05df3390728586a",
+  "publishedCodeSha": "702699df48d9b74f6197cb7fc05df3390728586a",
+  "metadataCommit": "release-sync branch (generated from the published tag SHA)",
+  "previousVersion": "0.2.1",
+  "releaseType": "stable",
+  "generatedAt": "2026-12-17T00:00:00.000Z",
+  "pullRequests": [
+    {
+      "number": 41,
+      "mergedSha": "702699df48d9b74f6197cb7fc05df3390728586a",
+      "impact": "patch",
+      "contributors": ["rdenadai"]
+    }
+  ]
+}

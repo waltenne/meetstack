@@ -13,7 +13,7 @@
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [],
-      "processedAt": "2026-12-17T17:38:29.515Z"
+      "processedAt": "2026-12-17T19:44:06.640Z"
     },
     {
       "number": 15,
@@ -27,7 +27,7 @@
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [],
-      "processedAt": "2026-12-17T17:38:29.515Z"
+      "processedAt": "2026-12-17T19:44:06.640Z"
     },
     {
       "number": 16,
@@ -41,7 +41,7 @@
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [],
-      "processedAt": "2026-12-17T17:38:29.515Z"
+      "processedAt": "2026-12-17T19:44:06.640Z"
     },
     {
       "number": 17,
@@ -55,7 +55,7 @@
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [],
-      "processedAt": "2026-12-17T17:38:29.515Z"
+      "processedAt": "2026-12-17T19:44:06.640Z"
     },
     {
       "number": 18,
@@ -69,7 +69,7 @@
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [],
-      "processedAt": "2026-12-17T17:38:29.515Z"
+      "processedAt": "2026-12-17T19:44:06.640Z"
     },
     {
       "number": 19,
@@ -83,7 +83,7 @@
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [],
-      "processedAt": "2026-12-17T17:38:29.515Z"
+      "processedAt": "2026-12-17T19:44:06.640Z"
     },
     {
       "number": 20,
@@ -97,7 +97,7 @@
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [],
-      "processedAt": "2026-12-17T17:38:29.515Z"
+      "processedAt": "2026-12-17T19:44:06.640Z"
     },
     {
       "number": 21,
@@ -111,7 +111,7 @@
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [],
-      "processedAt": "2026-12-17T17:38:29.515Z"
+      "processedAt": "2026-12-17T19:44:06.640Z"
     },
     {
       "number": 26,
@@ -125,7 +125,7 @@
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [],
-      "processedAt": "2026-12-17T17:38:29.515Z"
+      "processedAt": "2026-12-17T19:44:06.640Z"
     },
     {
       "number": 33,
@@ -139,7 +139,7 @@
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [],
-      "processedAt": "2026-12-17T17:38:29.515Z"
+      "processedAt": "2026-12-17T19:44:06.640Z"
     },
     {
       "number": 34,
@@ -153,7 +153,7 @@
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [],
-      "processedAt": "2026-12-17T17:38:29.515Z"
+      "processedAt": "2026-12-17T19:44:06.640Z"
     },
     {
       "number": 35,
@@ -167,60 +167,292 @@
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [],
-      "processedAt": "2026-12-17T17:38:29.515Z"
+      "processedAt": "2026-12-17T19:44:06.640Z"
+    },
+    {
+      "number": 36,
+      "integratedSha": "f0e4b40de42a60fc8b002c24e170121ebdd5b300",
+      "impact": "unknown",
+      "decision": "already-processed",
+      "releaseVersion": null,
+      "reason": "PR identity or integrated commit is already covered by release state/tags/markers.",
+      "commitCount": null,
+      "commitTypes": [],
+      "breaking": false,
+      "nonConventionalCount": 0,
+      "commits": [],
+      "processedAt": "2026-12-17T19:44:06.640Z"
+    },
+    {
+      "number": 37,
+      "integratedSha": "b8873b7c2e7464f8d89fc061b202d3bffa6c058a",
+      "impact": "unknown",
+      "decision": "already-processed",
+      "releaseVersion": null,
+      "reason": "PR identity or integrated commit is already covered by release state/tags/markers.",
+      "commitCount": null,
+      "commitTypes": [],
+      "breaking": false,
+      "nonConventionalCount": 0,
+      "commits": [],
+      "processedAt": "2026-12-17T19:44:06.640Z"
+    },
+    {
+      "number": 38,
+      "integratedSha": "73d9770a4120c4e12021db4db17a1111ca64cc29",
+      "impact": "unknown",
+      "decision": "already-processed",
+      "releaseVersion": null,
+      "reason": "PR identity or integrated commit is already covered by release state/tags/markers.",
+      "commitCount": null,
+      "commitTypes": [],
+      "breaking": false,
+      "nonConventionalCount": 0,
+      "commits": [],
+      "processedAt": "2026-12-17T19:44:06.640Z"
     },
     {
       "number": 39,
       "integratedSha": "585766e2d1fba1f7d71103c36a055a8e9dc39f8f",
+      "impact": "unknown",
+      "decision": "already-processed",
+      "releaseVersion": null,
+      "reason": "PR identity or integrated commit is already covered by release state/tags/markers.",
+      "commitCount": null,
+      "commitTypes": [],
+      "breaking": false,
+      "nonConventionalCount": 0,
+      "commits": [],
+      "processedAt": "2026-12-17T19:44:06.640Z"
+    },
+    {
+      "number": 40,
+      "integratedSha": "b47221381e84233e79111d9bfb3a94bc1efc20fb",
+      "impact": "unknown",
+      "decision": "already-processed",
+      "releaseVersion": null,
+      "reason": "PR identity or integrated commit is already covered by release state/tags/markers.",
+      "commitCount": null,
+      "commitTypes": [],
+      "breaking": false,
+      "nonConventionalCount": 0,
+      "commits": [],
+      "processedAt": "2026-12-17T19:44:06.640Z"
+    },
+    {
+      "number": 41,
+      "integratedSha": "702699df48d9b74f6197cb7fc05df3390728586a",
       "impact": "patch",
       "decision": "release",
-      "releaseVersion": "0.2.1",
-      "reason": "PATCH impact from PR #39 commits: fix.",
+      "releaseVersion": "0.2.2",
+      "reason": "PATCH impact from PR #41 commits: fix.",
       "commitCount": 1,
       "commitTypes": ["fix"],
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [
         {
-          "sha": "82bde46732d87a906fe561325d185ec639bbf2b5",
-          "subject": "fix: keep partial updates, next-round joins and CSV round-trip intact",
+          "sha": "66bea8c58bbb3c7f93188591a2db45e50ec01d2e",
+          "subject": "fix(security): CRM CSRF, scoped error handlers, prod ports, proxy trust and rate limiter",
           "type": "fix",
           "impact": "patch"
         }
       ],
-      "processedAt": "2026-12-17T17:38:29.515Z"
+      "processedAt": "2026-12-17T19:44:06.640Z"
     },
     {
-      "number": 40,
-      "integratedSha": "b47221381e84233e79111d9bfb3a94bc1efc20fb",
+      "number": 42,
+      "integratedSha": "9ed0791dc30383b13082ba4259da145ac4804a0a",
+      "impact": "patch",
+      "decision": "release",
+      "releaseVersion": "0.2.3",
+      "reason": "PATCH impact from PR #42 commits: fix.",
+      "commitCount": 1,
+      "commitTypes": ["fix"],
+      "breaking": false,
+      "nonConventionalCount": 0,
+      "commits": [
+        {
+          "sha": "a0fa41eef3f0db978a489761ef227c0ba2119f84",
+          "subject": "fix(realtime): harden Mascot Racer selection, presentation and quiz sockets",
+          "type": "fix",
+          "impact": "patch"
+        }
+      ],
+      "processedAt": "2026-12-17T19:44:06.640Z"
+    },
+    {
+      "number": 43,
+      "integratedSha": "810ad6d4e6a708b6da19de60c833ec77b5f7e3dd",
+      "impact": "patch",
+      "decision": "release",
+      "releaseVersion": "0.2.4",
+      "reason": "PATCH impact from PR #43 commits: fix. Published SHA includes later metadata-only release commit(s): 14aec19148c04c30d781d97923ab5e11fa73bc84.",
+      "commitCount": 1,
+      "commitTypes": ["fix"],
+      "breaking": false,
+      "nonConventionalCount": 0,
+      "commits": [
+        {
+          "sha": "29dc8e6337c8dc475a0eaeca220567644ee11ff1",
+          "subject": "fix(presentations): isolate the Slidev runtime and gate it behind a deck capability",
+          "type": "fix",
+          "impact": "patch"
+        }
+      ],
+      "processedAt": "2026-12-17T19:44:06.640Z"
+    },
+    {
+      "number": 44,
+      "integratedSha": "081a1861cef1a34758626783a48dcdeaab67f097",
+      "impact": "patch",
+      "decision": "release",
+      "releaseVersion": "0.2.5",
+      "reason": "PATCH impact from PR #44 commits: perf.",
+      "commitCount": 1,
+      "commitTypes": ["perf"],
+      "breaking": false,
+      "nonConventionalCount": 0,
+      "commits": [
+        {
+          "sha": "f4185a25f1eaa7236d5e9ce14bfddbabda113374",
+          "subject": "perf(web): lazy-load module shells, the three.js canvas and mermaid",
+          "type": "perf",
+          "impact": "patch"
+        }
+      ],
+      "processedAt": "2026-12-17T19:44:06.640Z"
+    },
+    {
+      "number": 45,
+      "integratedSha": "2193215fff7fd25a4c4c0648a5581406d35a9d54",
       "impact": "none",
       "decision": "no-release",
       "releaseVersion": null,
       "reason": "All commits are non-releasable Conventional Commit types (NONE) or non-conventional; no version bump.",
-      "commitCount": 2,
+      "commitCount": 1,
       "commitTypes": ["ci"],
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [
         {
-          "sha": "9c3cb5812ad905dd9e475f98582e82377a03d05d",
-          "subject": "ci(release): automate PR-based semantic release lifecycle",
-          "type": "ci",
-          "impact": "none"
-        },
-        {
-          "sha": "8a25e6454606c31df316e34efdf2804ebe0a1c47",
-          "subject": "ci(release): fix preview checkout and CodeQL regexp",
+          "sha": "6df7065e8f5ef0003cf8c23e372563ff9fdbd7eb",
+          "subject": "ci(release): configure bot identity for pending sync branch merge",
           "type": "ci",
           "impact": "none"
         }
       ],
-      "processedAt": "2026-12-17T17:38:29.515Z"
+      "processedAt": "2026-12-17T19:44:06.640Z"
+    },
+    {
+      "number": 46,
+      "integratedSha": "da5020e7cbd323cae20480d2849fa93f2ebc128f",
+      "impact": "none",
+      "decision": "no-release",
+      "releaseVersion": null,
+      "reason": "All commits are non-releasable Conventional Commit types (NONE) or non-conventional; no version bump.",
+      "commitCount": 1,
+      "commitTypes": ["chore"],
+      "breaking": false,
+      "nonConventionalCount": 0,
+      "commits": [
+        {
+          "sha": "0f4d1663b9757e62a716f9f43aaf49de0b4929a0",
+          "subject": "chore(release): sync v0.2.1 release metadata and documentation",
+          "type": "chore",
+          "impact": "none"
+        }
+      ],
+      "processedAt": "2026-12-17T19:44:06.640Z"
+    },
+    {
+      "number": 47,
+      "integratedSha": "619923c88f769a4414f5cb9caa75f25768e7f8e8",
+      "impact": "none",
+      "decision": "no-release",
+      "releaseVersion": null,
+      "reason": "All commits are non-releasable Conventional Commit types (NONE) or non-conventional; no version bump.",
+      "commitCount": 1,
+      "commitTypes": ["ci"],
+      "breaking": false,
+      "nonConventionalCount": 0,
+      "commits": [
+        {
+          "sha": "561f0469ad5959b571855dc58bec3669b1232e83",
+          "subject": "ci(release): format generated metadata before publication",
+          "type": "ci",
+          "impact": "none"
+        }
+      ],
+      "processedAt": "2026-12-17T19:44:06.640Z"
+    },
+    {
+      "number": 48,
+      "integratedSha": "14aec19148c04c30d781d97923ab5e11fa73bc84",
+      "impact": "none",
+      "decision": "no-release",
+      "releaseVersion": null,
+      "reason": "All commits are non-releasable Conventional Commit types (NONE) or non-conventional; no version bump.",
+      "commitCount": 1,
+      "commitTypes": ["ci"],
+      "breaking": false,
+      "nonConventionalCount": 0,
+      "commits": [
+        {
+          "sha": "a034c12d79c1bc8dd5213eda5ef9cf7a2a1b0377",
+          "subject": "ci(release): target metadata-only release commits for gates",
+          "type": "ci",
+          "impact": "none"
+        }
+      ],
+      "processedAt": "2026-12-17T19:44:06.640Z"
+    },
+    {
+      "number": 49,
+      "integratedSha": "f1524882dbcaa801a16d57b79cf029e3a05d4f9b",
+      "impact": "none",
+      "decision": "no-release",
+      "releaseVersion": null,
+      "reason": "All commits are non-releasable Conventional Commit types (NONE) or non-conventional; no version bump.",
+      "commitCount": 1,
+      "commitTypes": ["ci"],
+      "breaking": false,
+      "nonConventionalCount": 0,
+      "commits": [
+        {
+          "sha": "53750c892da51a3f66c0c3abb7cdbc181bb5de85",
+          "subject": "ci(release): allow release test commits in metadata target",
+          "type": "ci",
+          "impact": "none"
+        }
+      ],
+      "processedAt": "2026-12-17T19:44:06.640Z"
+    },
+    {
+      "number": 50,
+      "integratedSha": "8706d39805613e3b2e87b9a09ac74046f659c9c6",
+      "impact": "none",
+      "decision": "no-release",
+      "releaseVersion": null,
+      "reason": "All commits are non-releasable Conventional Commit types (NONE) or non-conventional; no version bump.",
+      "commitCount": 1,
+      "commitTypes": ["ci"],
+      "breaking": false,
+      "nonConventionalCount": 0,
+      "commits": [
+        {
+          "sha": "d64aa7b2dbe6c62c29db4fdcbfb5758e317c41b7",
+          "subject": "ci(release): advance target across leading release metadata commits",
+          "type": "ci",
+          "impact": "none"
+        }
+      ],
+      "processedAt": "2026-12-17T19:44:06.640Z"
     }
   ],
   "manualReconciliation": {
-    "pullRequests": [36, 37, 38],
+    "pullRequests": [],
     "reason": "Merged before the PR-based release automation baseline. Process only through the controlled reconcile workflow after dry-run review; reconcile before merging new feat/fix/perf PRs so expected versions remain v0.2.1 (#36) and v0.3.0 (#38)."
   },
-  "lastUpdated": "2026-12-17T17:38:29.515Z"
+  "lastUpdated": "2026-12-17T19:44:06.640Z"
 }

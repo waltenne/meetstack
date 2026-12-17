@@ -16,6 +16,62 @@ All notable changes to MeetStack are documented in this file following Semantic 
 
 - **Documentation governance**: root-level temporary reports moved to `docs/archive/` or removed; canonical documentation index updated; Makefile added `infra-status`, `infra-check`, and `storage-smoke` targets that were already referenced by documentation.
 
+## [0.2.5] - 2026-12-17
+
+### Performance
+
+- Shrinks the initial web bundle from 3.9 MB to 980 KB by loading modules, three.js and mermaid on demand. ([#44](https://github.com/waltenne/meetstack/pull/44)) — by [@rdenadai](https://github.com/rdenadai)
+
+[Full release notes](docs/releases/v0.2.5/release-notes.en.md) · [Compare v0.2.4...v0.2.5](https://github.com/waltenne/meetstack/compare/v0.2.4...v0.2.5) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.2.4...v0.2.5)
+
+## [0.2.4] - 2026-12-17
+
+### Fixed
+
+- Isolates the Slidev runtime: allowed file types on import, sandbox CSP on every served file, and runtime access only through a capability URL, so the audience cannot see future slides. ([#43](https://github.com/waltenne/meetstack/pull/43)) — by [@rdenadai](https://github.com/rdenadai)
+
+### Breaking Changes
+
+- The Slidev runtime now uses `/runtime/&lt;capability&gt;/...`. Slidev decks imported before this change must be re-imported. Bundles with files outside the allowlist are rejected (`SLIDEV_FILE_TYPE_NOT_ALLOWED`). ([#43](https://github.com/waltenne/meetstack/pull/43)) — by [@rdenadai](https://github.com/rdenadai)
+
+### Migrations
+
+- None (re-import existing Slidev decks). ([#43](https://github.com/waltenne/meetstack/pull/43)) — by [@rdenadai](https://github.com/rdenadai)
+
+### Known Limitations
+
+- The capability does not expire (revoke by deleting and re-importing the deck) and appears in HTTP access logs. ([#43](https://github.com/waltenne/meetstack/pull/43)) — by [@rdenadai](https://github.com/rdenadai)
+
+[Full release notes](docs/releases/v0.2.4/release-notes.en.md) · [Compare v0.2.3...v0.2.4](https://github.com/waltenne/meetstack/compare/v0.2.3...v0.2.4) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.2.3...v0.2.4)
+
+## [0.2.3] - 2026-12-17
+
+### Fixed
+
+- Hardens realtime security: Mascot Racer selection requires the participant token, host socket actions are verified, audience socket events are rate limited, the next slide title is no longer sent to the audience, and the icebreaker bot works again. ([#42](https://github.com/waltenne/meetstack/pull/42)) — by [@rdenadai](https://github.com/rdenadai)
+
+### Breaking Changes
+
+- The Mascot Racer selection route now requires `Authorization: Bearer &lt;participantToken&gt;` (returned by join). Tabs opened before the upgrade must rejoin; in sessions with registration already closed, those participants get the timeout auto-selection. `PresentationPublicState` no longer has `nextSlideTitle`. ([#42](https://github.com/waltenne/meetstack/pull/42)) — by [@rdenadai](https://github.com/rdenadai)
+
+### Migrations
+
+- None. Persisted participants without a token hash get 403 on selection instead of crashing. ([#42](https://github.com/waltenne/meetstack/pull/42)) — by [@rdenadai](https://github.com/rdenadai)
+
+### Known Limitations
+
+- The Mascot Racer session host token is still persisted in clear (the raffle protocol needs it). Socket poll votes are still deduplicated by the client `cid`, now rate limited. The quiz stage screen still connects as an anonymous `screen`. ([#42](https://github.com/waltenne/meetstack/pull/42)) — by [@rdenadai](https://github.com/rdenadai)
+
+[Full release notes](docs/releases/v0.2.3/release-notes.en.md) · [Compare v0.2.2...v0.2.3](https://github.com/waltenne/meetstack/compare/v0.2.2...v0.2.3) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.2.2...v0.2.3)
+
+## [0.2.2] - 2026-12-17
+
+### Security
+
+- Fixes CRM mutations blocked by CSRF, API errors returned as 500, ports published by the production Compose override, login rate limit shared by every client behind the proxy, and the rate limiter denying all new keys when full. ([#41](https://github.com/waltenne/meetstack/pull/41)) — by [@rdenadai](https://github.com/rdenadai)
+
+[Full release notes](docs/releases/v0.2.2/release-notes.en.md) · [Compare v0.2.1...v0.2.2](https://github.com/waltenne/meetstack/compare/v0.2.1...v0.2.2) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.2.1...v0.2.2)
+
 ## [0.2.1] - 2026-12-17
 
 ### Fixed

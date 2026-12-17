@@ -789,7 +789,7 @@
     "title": "Release Notes — v0.1.0",
     "description": "Release notes for v0.1.0 — Live Engagement Foundation (Published).",
     "category": "whats-new",
-    "order": "3",
+    "order": "7",
     "locale": "en",
     "slug": "release-notes-v0.1.0",
     "keywords": "[\"release-notes-v0.1.0\", \"meetstack\", \"v0.1.0\"]",
@@ -842,7 +842,7 @@
     "title": "Release Notes — v0.2.0",
     "description": "Release notes for v0.2.0 — Foundation & Hardening (GO WITH RESERVATIONS).",
     "category": "whats-new",
-    "order": "2",
+    "order": "6",
     "locale": "en",
     "slug": "release-notes-v0.2.0",
     "keywords": "[\"release-notes-v0.2.0\", \"meetstack\", \"v0.2.0\"]",
@@ -950,7 +950,7 @@
     "title": "Release Notes — v0.2.1",
     "description": "Release notes for v0.2.1 — stable release.",
     "category": "whats-new",
-    "order": "1",
+    "order": "5",
     "locale": "en",
     "slug": "release-notes-v0.2.1",
     "keywords": "[\"release-notes-v0.2.1\", \"meetstack\", \"v0.2.1\"]",
@@ -997,6 +997,280 @@
       "sourceRevision": "585766e2d1fba1f7d71103c36a055a8e9dc39f8f",
       "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.0...v0.2.1",
       "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.1",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.2",
+    "title": "Release Notes — v0.2.2",
+    "description": "Release notes for v0.2.2 — stable release.",
+    "category": "whats-new",
+    "order": "4",
+    "locale": "en",
+    "slug": "release-notes-v0.2.2",
+    "keywords": "[\"release-notes-v0.2.2\", \"meetstack\", \"v0.2.2\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.2",
+    "lastUpdated": "2026-12-17",
+    "sourcePath": "docs/published/en/release-notes-v0.2.2.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.2",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "overview",
+        "text": "Overview",
+        "level": 2
+      },
+      {
+        "id": "security-fixes",
+        "text": "Security Fixes",
+        "level": 2
+      },
+      {
+        "id": "contributors",
+        "text": "Contributors",
+        "level": 2
+      },
+      {
+        "id": "full-changelog",
+        "text": "Full Changelog",
+        "level": 2
+      }
+    ],
+    "content": "\n# Release Notes — v0.2.2\n\n- **Version:** `v0.2.2`\n- **Date:** 2026-12-17\n- **Type:** stable release\n- **Previous version:** `v0.2.1`\n- **Compare:** [v0.2.1...v0.2.2](https://github.com/waltenne/meetstack/compare/v0.2.1...v0.2.2)\n- **GitHub Release:** [v0.2.2](https://github.com/waltenne/meetstack/releases/tag/v0.2.2)\n\n## Overview\n\nThis stable release includes compatibility and migration notes.\n\n## Security Fixes\n\n- Fixes CRM mutations blocked by CSRF, API errors returned as 500, ports published by the production Compose override, login rate limit shared by every client behind the proxy, and the rate limiter denying all new keys when full. ([#41](https://github.com/waltenne/meetstack/pull/41)) — by [@rdenadai](https://github.com/rdenadai)\n\n## Contributors\n\n- [@rdenadai](https://github.com/rdenadai) — PR [#41](https://github.com/waltenne/meetstack/pull/41) · commits: `66bea8c`\n\n## Full Changelog\n\n- [Changelog](https://github.com/waltenne/meetstack/blob/main/CHANGELOG.md)\n- [Compare changes](https://github.com/waltenne/meetstack/compare/v0.2.1...v0.2.2)\n- [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.2)\n",
+    "tokens": "release notes v0 2 2 release notes for v0 2 2 stable release release notes v0 2 2 meetstack v0 2 2 release notes v0 2 2 version v0 2 2 date 2026 12 17 type stable release previous version v0 2 1 compare v0 2 1 v0 2 2 https github com waltenne meetstack compare v0 2 1 v0 2 2 github release v0 2 2 https github com waltenne meetstack releases tag v0 2 2 overview this stable release includes compatibility and migration notes security fixes fixes crm mutations blocked by csrf api errors returned as 500 ports published by the production compose override login rate limit shared by every client behind the proxy and the rate limiter denying all new keys when full 41 https github com waltenne meetstack pull 41 by rdenadai https github com rdenadai contributors rdenadai https github com rdenadai pr 41 https github com waltenne meetstack pull 41 commits 66bea8c full changelog changelog https github com waltenne meetstack blob main changelog md compare changes https github com waltenne meetstack compare v0 2 1 v0 2 2 github release https github com waltenne meetstack releases tag v0 2 2",
+    "release": {
+      "version": "0.2.2",
+      "previousVersion": "0.2.1",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "sourceRevision": "702699df48d9b74f6197cb7fc05df3390728586a",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.1...v0.2.2",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.2",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.3",
+    "title": "Release Notes — v0.2.3",
+    "description": "Release notes for v0.2.3 — stable release.",
+    "category": "whats-new",
+    "order": "3",
+    "locale": "en",
+    "slug": "release-notes-v0.2.3",
+    "keywords": "[\"release-notes-v0.2.3\", \"meetstack\", \"v0.2.3\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.3",
+    "lastUpdated": "2026-12-17",
+    "sourcePath": "docs/published/en/release-notes-v0.2.3.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.3",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "overview",
+        "text": "Overview",
+        "level": 2
+      },
+      {
+        "id": "breaking-changes",
+        "text": "Breaking Changes",
+        "level": 2
+      },
+      {
+        "id": "bug-fixes",
+        "text": "Bug Fixes",
+        "level": 2
+      },
+      {
+        "id": "migrations",
+        "text": "Migrations",
+        "level": 2
+      },
+      {
+        "id": "known-limitations",
+        "text": "Known Limitations",
+        "level": 2
+      },
+      {
+        "id": "contributors",
+        "text": "Contributors",
+        "level": 2
+      },
+      {
+        "id": "full-changelog",
+        "text": "Full Changelog",
+        "level": 2
+      }
+    ],
+    "content": "\n# Release Notes — v0.2.3\n\n- **Version:** `v0.2.3`\n- **Date:** 2026-12-17\n- **Type:** stable release\n- **Previous version:** `v0.2.2`\n- **Compare:** [v0.2.2...v0.2.3](https://github.com/waltenne/meetstack/compare/v0.2.2...v0.2.3)\n- **GitHub Release:** [v0.2.3](https://github.com/waltenne/meetstack/releases/tag/v0.2.3)\n\n## Overview\n\nThis stable release includes 1 fix, 2 compatibility or migration notes.\n\n## Breaking Changes\n\n- The Mascot Racer selection route now requires `Authorization: Bearer &lt;participantToken&gt;` (returned by join). Tabs opened before the upgrade must rejoin; in sessions with registration already closed, those participants get the timeout auto-selection. `PresentationPublicState` no longer has `nextSlideTitle`. ([#42](https://github.com/waltenne/meetstack/pull/42)) — by [@rdenadai](https://github.com/rdenadai)\n\n## Bug Fixes\n\n- Hardens realtime security: Mascot Racer selection requires the participant token, host socket actions are verified, audience socket events are rate limited, the next slide title is no longer sent to the audience, and the icebreaker bot works again. ([#42](https://github.com/waltenne/meetstack/pull/42)) — by [@rdenadai](https://github.com/rdenadai)\n\n## Migrations\n\n- None. Persisted participants without a token hash get 403 on selection instead of crashing. ([#42](https://github.com/waltenne/meetstack/pull/42)) — by [@rdenadai](https://github.com/rdenadai)\n\n## Known Limitations\n\n- The Mascot Racer session host token is still persisted in clear (the raffle protocol needs it). Socket poll votes are still deduplicated by the client `cid`, now rate limited. The quiz stage screen still connects as an anonymous `screen`. ([#42](https://github.com/waltenne/meetstack/pull/42)) — by [@rdenadai](https://github.com/rdenadai)\n\n## Contributors\n\n- [@rdenadai](https://github.com/rdenadai) — PR [#42](https://github.com/waltenne/meetstack/pull/42) · commits: `a0fa41e`\n\n## Full Changelog\n\n- [Changelog](https://github.com/waltenne/meetstack/blob/main/CHANGELOG.md)\n- [Compare changes](https://github.com/waltenne/meetstack/compare/v0.2.2...v0.2.3)\n- [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.3)\n",
+    "tokens": "release notes v0 2 3 release notes for v0 2 3 stable release release notes v0 2 3 meetstack v0 2 3 release notes v0 2 3 version v0 2 3 date 2026 12 17 type stable release previous version v0 2 2 compare v0 2 2 v0 2 3 https github com waltenne meetstack compare v0 2 2 v0 2 3 github release v0 2 3 https github com waltenne meetstack releases tag v0 2 3 overview this stable release includes 1 fix 2 compatibility or migration notes breaking changes the mascot racer selection route now requires authorization bearer lt participanttoken gt returned by join tabs opened before the upgrade must rejoin in sessions with registration already closed those participants get the timeout auto selection presentationpublicstate no longer has nextslidetitle 42 https github com waltenne meetstack pull 42 by rdenadai https github com rdenadai bug fixes hardens realtime security mascot racer selection requires the participant token host socket actions are verified audience socket events are rate limited the next slide title is no longer sent to the audience and the icebreaker bot works again 42 https github com waltenne meetstack pull 42 by rdenadai https github com rdenadai migrations none persisted participants without a token hash get 403 on selection instead of crashing 42 https github com waltenne meetstack pull 42 by rdenadai https github com rdenadai known limitations the mascot racer session host token is still persisted in clear the raffle protocol needs it socket poll votes are still deduplicated by the client cid now rate limited the quiz stage screen still connects as an anonymous screen 42 https github com waltenne meetstack pull 42 by rdenadai https github com rdenadai contributors rdenadai https github com rdenadai pr 42 https github com waltenne meetstack pull 42 commits a0fa41e full changelog changelog https github com waltenne meetstack blob main changelog md compare changes https github com waltenne meetstack compare v0 2 2 v0 2 3 github release https github com waltenne meetstack releases tag v0 2 3",
+    "release": {
+      "version": "0.2.3",
+      "previousVersion": "0.2.2",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "sourceRevision": "9ed0791dc30383b13082ba4259da145ac4804a0a",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.2...v0.2.3",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.3",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [
+        "The Mascot Racer session host token is still persisted in clear (the raffle protocol needs it). Socket poll votes are still deduplicated by the client `cid`, now rate limited. The quiz stage screen still connects as an anonymous `screen`."
+      ],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.4",
+    "title": "Release Notes — v0.2.4",
+    "description": "Release notes for v0.2.4 — stable release.",
+    "category": "whats-new",
+    "order": "2",
+    "locale": "en",
+    "slug": "release-notes-v0.2.4",
+    "keywords": "[\"release-notes-v0.2.4\", \"meetstack\", \"v0.2.4\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.4",
+    "lastUpdated": "2026-12-17",
+    "sourcePath": "docs/published/en/release-notes-v0.2.4.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.4",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "overview",
+        "text": "Overview",
+        "level": 2
+      },
+      {
+        "id": "breaking-changes",
+        "text": "Breaking Changes",
+        "level": 2
+      },
+      {
+        "id": "bug-fixes",
+        "text": "Bug Fixes",
+        "level": 2
+      },
+      {
+        "id": "migrations",
+        "text": "Migrations",
+        "level": 2
+      },
+      {
+        "id": "known-limitations",
+        "text": "Known Limitations",
+        "level": 2
+      },
+      {
+        "id": "contributors",
+        "text": "Contributors",
+        "level": 2
+      },
+      {
+        "id": "full-changelog",
+        "text": "Full Changelog",
+        "level": 2
+      }
+    ],
+    "content": "\n# Release Notes — v0.2.4\n\n- **Version:** `v0.2.4`\n- **Date:** 2026-12-17\n- **Type:** stable release\n- **Previous version:** `v0.2.3`\n- **Compare:** [v0.2.3...v0.2.4](https://github.com/waltenne/meetstack/compare/v0.2.3...v0.2.4)\n- **GitHub Release:** [v0.2.4](https://github.com/waltenne/meetstack/releases/tag/v0.2.4)\n\n## Overview\n\nThis stable release includes 1 fix, 2 compatibility or migration notes.\n\n## Breaking Changes\n\n- The Slidev runtime now uses `/runtime/&lt;capability&gt;/...`. Slidev decks imported before this change must be re-imported. Bundles with files outside the allowlist are rejected (`SLIDEV_FILE_TYPE_NOT_ALLOWED`). ([#43](https://github.com/waltenne/meetstack/pull/43)) — by [@rdenadai](https://github.com/rdenadai)\n\n## Bug Fixes\n\n- Isolates the Slidev runtime: allowed file types on import, sandbox CSP on every served file, and runtime access only through a capability URL, so the audience cannot see future slides. ([#43](https://github.com/waltenne/meetstack/pull/43)) — by [@rdenadai](https://github.com/rdenadai)\n\n## Migrations\n\n- None (re-import existing Slidev decks). ([#43](https://github.com/waltenne/meetstack/pull/43)) — by [@rdenadai](https://github.com/rdenadai)\n\n## Known Limitations\n\n- The capability does not expire (revoke by deleting and re-importing the deck) and appears in HTTP access logs. ([#43](https://github.com/waltenne/meetstack/pull/43)) — by [@rdenadai](https://github.com/rdenadai)\n\n## Contributors\n\n- [@rdenadai](https://github.com/rdenadai) — PR [#43](https://github.com/waltenne/meetstack/pull/43) · commits: `29dc8e6`\n\n## Full Changelog\n\n- [Changelog](https://github.com/waltenne/meetstack/blob/main/CHANGELOG.md)\n- [Compare changes](https://github.com/waltenne/meetstack/compare/v0.2.3...v0.2.4)\n- [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.4)\n",
+    "tokens": "release notes v0 2 4 release notes for v0 2 4 stable release release notes v0 2 4 meetstack v0 2 4 release notes v0 2 4 version v0 2 4 date 2026 12 17 type stable release previous version v0 2 3 compare v0 2 3 v0 2 4 https github com waltenne meetstack compare v0 2 3 v0 2 4 github release v0 2 4 https github com waltenne meetstack releases tag v0 2 4 overview this stable release includes 1 fix 2 compatibility or migration notes breaking changes the slidev runtime now uses runtime lt capability gt slidev decks imported before this change must be re imported bundles with files outside the allowlist are rejected slidev file type not allowed 43 https github com waltenne meetstack pull 43 by rdenadai https github com rdenadai bug fixes isolates the slidev runtime allowed file types on import sandbox csp on every served file and runtime access only through a capability url so the audience cannot see future slides 43 https github com waltenne meetstack pull 43 by rdenadai https github com rdenadai migrations none re import existing slidev decks 43 https github com waltenne meetstack pull 43 by rdenadai https github com rdenadai known limitations the capability does not expire revoke by deleting and re importing the deck and appears in http access logs 43 https github com waltenne meetstack pull 43 by rdenadai https github com rdenadai contributors rdenadai https github com rdenadai pr 43 https github com waltenne meetstack pull 43 commits 29dc8e6 full changelog changelog https github com waltenne meetstack blob main changelog md compare changes https github com waltenne meetstack compare v0 2 3 v0 2 4 github release https github com waltenne meetstack releases tag v0 2 4",
+    "release": {
+      "version": "0.2.4",
+      "previousVersion": "0.2.3",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "sourceRevision": "14aec19148c04c30d781d97923ab5e11fa73bc84",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.3...v0.2.4",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.4",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [
+        "The capability does not expire (revoke by deleting and re-importing the deck) and appears in HTTP access logs."
+      ],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.5",
+    "title": "Release Notes — v0.2.5",
+    "description": "Release notes for v0.2.5 — stable release.",
+    "category": "whats-new",
+    "order": "1",
+    "locale": "en",
+    "slug": "release-notes-v0.2.5",
+    "keywords": "[\"release-notes-v0.2.5\", \"meetstack\", \"v0.2.5\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.5",
+    "lastUpdated": "2026-12-17",
+    "sourcePath": "docs/published/en/release-notes-v0.2.5.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.5",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "overview",
+        "text": "Overview",
+        "level": 2
+      },
+      {
+        "id": "performance-improvements",
+        "text": "Performance Improvements",
+        "level": 2
+      },
+      {
+        "id": "contributors",
+        "text": "Contributors",
+        "level": 2
+      },
+      {
+        "id": "full-changelog",
+        "text": "Full Changelog",
+        "level": 2
+      }
+    ],
+    "content": "\n# Release Notes — v0.2.5\n\n- **Version:** `v0.2.5`\n- **Date:** 2026-12-17\n- **Type:** stable release\n- **Previous version:** `v0.2.4`\n- **Compare:** [v0.2.4...v0.2.5](https://github.com/waltenne/meetstack/compare/v0.2.4...v0.2.5)\n- **GitHub Release:** [v0.2.5](https://github.com/waltenne/meetstack/releases/tag/v0.2.5)\n\n## Overview\n\nThis stable release includes 1 improvement.\n\n## Performance Improvements\n\n- Shrinks the initial web bundle from 3.9 MB to 980 KB by loading modules, three.js and mermaid on demand. ([#44](https://github.com/waltenne/meetstack/pull/44)) — by [@rdenadai](https://github.com/rdenadai)\n\n## Contributors\n\n- [@rdenadai](https://github.com/rdenadai) — PR [#44](https://github.com/waltenne/meetstack/pull/44) · commits: `f4185a2`\n\n## Full Changelog\n\n- [Changelog](https://github.com/waltenne/meetstack/blob/main/CHANGELOG.md)\n- [Compare changes](https://github.com/waltenne/meetstack/compare/v0.2.4...v0.2.5)\n- [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.5)\n",
+    "tokens": "release notes v0 2 5 release notes for v0 2 5 stable release release notes v0 2 5 meetstack v0 2 5 release notes v0 2 5 version v0 2 5 date 2026 12 17 type stable release previous version v0 2 4 compare v0 2 4 v0 2 5 https github com waltenne meetstack compare v0 2 4 v0 2 5 github release v0 2 5 https github com waltenne meetstack releases tag v0 2 5 overview this stable release includes 1 improvement performance improvements shrinks the initial web bundle from 3 9 mb to 980 kb by loading modules three js and mermaid on demand 44 https github com waltenne meetstack pull 44 by rdenadai https github com rdenadai contributors rdenadai https github com rdenadai pr 44 https github com waltenne meetstack pull 44 commits f4185a2 full changelog changelog https github com waltenne meetstack blob main changelog md compare changes https github com waltenne meetstack compare v0 2 4 v0 2 5 github release https github com waltenne meetstack releases tag v0 2 5",
+    "release": {
+      "version": "0.2.5",
+      "previousVersion": "0.2.4",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "sourceRevision": "081a1861cef1a34758626783a48dcdeaab67f097",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.4...v0.2.5",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.5",
       "availableLanguages": [
         "pt-BR",
         "en"
