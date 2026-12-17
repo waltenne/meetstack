@@ -16,6 +16,14 @@ All notable changes to MeetStack are documented in this file following Semantic 
 
 - **Documentation governance**: root-level temporary reports moved to `docs/archive/` or removed; canonical documentation index updated; Makefile added `infra-status`, `infra-check`, and `storage-smoke` targets that were already referenced by documentation.
 
+## [0.2.1] - 2026-12-17
+
+### Fixed
+
+- Fixes partial race and presentation edits resetting settings to defaults, joining a new Mascot Racer round, importing CSV files exported by the CRM, and validation of session codes with surrounding spaces. ([#39](https://github.com/waltenne/meetstack/pull/39)) — by [@rdenadai](https://github.com/rdenadai)
+
+[Full release notes](docs/releases/v0.2.1/release-notes.en.md) · [Compare v0.2.0...v0.2.1](https://github.com/waltenne/meetstack/compare/v0.2.0...v0.2.1) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.2.0...v0.2.1)
+
 ## [0.2.0] - 2026-12-15 — Foundation & Hardening
 
 ### Added

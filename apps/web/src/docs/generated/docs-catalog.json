@@ -763,7 +763,7 @@
     "title": "Release Notes — v0.1.0",
     "description": "Notas de lançamento da v0.1.0 — Live Engagement Foundation (Publicado).",
     "category": "whats-new",
-    "order": "2",
+    "order": "3",
     "locale": "pt-BR",
     "slug": "release-notes-v0.1.0",
     "keywords": "[\"release-notes-v0.1.0\", \"meetstack\", \"v0.1.0\"]",
@@ -814,7 +814,7 @@
     "title": "Release Notes — v0.2.0",
     "description": "Notas de lançamento da v0.2.0 — Foundation & Hardening (GO WITH RESERVATIONS)",
     "category": "whats-new",
-    "order": "1",
+    "order": "2",
     "locale": "pt-BR",
     "slug": "release-notes-v0.2.0",
     "keywords": "[\"release-notes-v0.2.0\", \"meetstack\", \"v0.2.0\"]",
@@ -912,6 +912,64 @@
         "Capacidade: o teste de estresse de 500 participantes (500-VU) não foi homologado; não declarar capacidade garantida de 500 participantes. Consulte [Capacidade e Limitações](?doc=capacity-and-limitations).",
         "CI remoto: validação remota do GitHub Actions (`ci.yml` e `security.yml`) executada no PR #33 em `release/v0.2.0`."
       ],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.1",
+    "title": "Release Notes — v0.2.1",
+    "description": "Notas de versão da v0.2.1 — release estável.",
+    "category": "whats-new",
+    "order": "1",
+    "locale": "pt-BR",
+    "slug": "release-notes-v0.2.1",
+    "keywords": "[\"release-notes-v0.2.1\", \"meetstack\", \"v0.2.1\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.1",
+    "lastUpdated": "2026-12-17",
+    "sourcePath": "docs/published/pt-BR/release-notes-v0.2.1.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.1",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "visao-geral",
+        "text": "Visão geral",
+        "level": 2
+      },
+      {
+        "id": "correcoes-de-bugs",
+        "text": "Correções de bugs",
+        "level": 2
+      },
+      {
+        "id": "contribuidores",
+        "text": "Contribuidores",
+        "level": 2
+      },
+      {
+        "id": "changelog-completo",
+        "text": "Changelog completo",
+        "level": 2
+      }
+    ],
+    "release": {
+      "version": "0.2.1",
+      "previousVersion": "0.2.0",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "sourceRevision": "585766e2d1fba1f7d71103c36a055a8e9dc39f8f",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.0...v0.2.1",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.1",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [],
       "translationPending": 0
     }
   },
@@ -2056,7 +2114,7 @@
     "title": "Release Notes — v0.1.0",
     "description": "Release notes for v0.1.0 — Live Engagement Foundation (Published).",
     "category": "whats-new",
-    "order": "2",
+    "order": "3",
     "locale": "en",
     "slug": "release-notes-v0.1.0",
     "keywords": "[\"release-notes-v0.1.0\", \"meetstack\", \"v0.1.0\"]",
@@ -2107,7 +2165,7 @@
     "title": "Release Notes — v0.2.0",
     "description": "Release notes for v0.2.0 — Foundation & Hardening (GO WITH RESERVATIONS).",
     "category": "whats-new",
-    "order": "1",
+    "order": "2",
     "locale": "en",
     "slug": "release-notes-v0.2.0",
     "keywords": "[\"release-notes-v0.2.0\", \"meetstack\", \"v0.2.0\"]",
@@ -2205,6 +2263,64 @@
         "Capacity: the 500-participant (500-VU) stress test has NOT been homologated; do not declare guaranteed 500-participant capacity. See [Capacity & Limitations](?doc=capacity-and-limitations).",
         "Remote CI: remote GitHub Actions validation (`ci.yml` and `security.yml`) executed against PR #33 on `release/v0.2.0`."
       ],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.1",
+    "title": "Release Notes — v0.2.1",
+    "description": "Release notes for v0.2.1 — stable release.",
+    "category": "whats-new",
+    "order": "1",
+    "locale": "en",
+    "slug": "release-notes-v0.2.1",
+    "keywords": "[\"release-notes-v0.2.1\", \"meetstack\", \"v0.2.1\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.1",
+    "lastUpdated": "2026-12-17",
+    "sourcePath": "docs/published/en/release-notes-v0.2.1.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.1",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "overview",
+        "text": "Overview",
+        "level": 2
+      },
+      {
+        "id": "bug-fixes",
+        "text": "Bug Fixes",
+        "level": 2
+      },
+      {
+        "id": "contributors",
+        "text": "Contributors",
+        "level": 2
+      },
+      {
+        "id": "full-changelog",
+        "text": "Full Changelog",
+        "level": 2
+      }
+    ],
+    "release": {
+      "version": "0.2.1",
+      "previousVersion": "0.2.0",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "sourceRevision": "585766e2d1fba1f7d71103c36a055a8e9dc39f8f",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.0...v0.2.1",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.1",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [],
       "translationPending": 0
     }
   },

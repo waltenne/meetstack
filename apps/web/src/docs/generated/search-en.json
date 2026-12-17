@@ -789,7 +789,7 @@
     "title": "Release Notes — v0.1.0",
     "description": "Release notes for v0.1.0 — Live Engagement Foundation (Published).",
     "category": "whats-new",
-    "order": "2",
+    "order": "3",
     "locale": "en",
     "slug": "release-notes-v0.1.0",
     "keywords": "[\"release-notes-v0.1.0\", \"meetstack\", \"v0.1.0\"]",
@@ -842,7 +842,7 @@
     "title": "Release Notes — v0.2.0",
     "description": "Release notes for v0.2.0 — Foundation & Hardening (GO WITH RESERVATIONS).",
     "category": "whats-new",
-    "order": "1",
+    "order": "2",
     "locale": "en",
     "slug": "release-notes-v0.2.0",
     "keywords": "[\"release-notes-v0.2.0\", \"meetstack\", \"v0.2.0\"]",
@@ -942,6 +942,66 @@
         "Capacity: the 500-participant (500-VU) stress test has NOT been homologated; do not declare guaranteed 500-participant capacity. See [Capacity & Limitations](?doc=capacity-and-limitations).",
         "Remote CI: remote GitHub Actions validation (`ci.yml` and `security.yml`) executed against PR #33 on `release/v0.2.0`."
       ],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.1",
+    "title": "Release Notes — v0.2.1",
+    "description": "Release notes for v0.2.1 — stable release.",
+    "category": "whats-new",
+    "order": "1",
+    "locale": "en",
+    "slug": "release-notes-v0.2.1",
+    "keywords": "[\"release-notes-v0.2.1\", \"meetstack\", \"v0.2.1\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.1",
+    "lastUpdated": "2026-12-17",
+    "sourcePath": "docs/published/en/release-notes-v0.2.1.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.1",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "overview",
+        "text": "Overview",
+        "level": 2
+      },
+      {
+        "id": "bug-fixes",
+        "text": "Bug Fixes",
+        "level": 2
+      },
+      {
+        "id": "contributors",
+        "text": "Contributors",
+        "level": 2
+      },
+      {
+        "id": "full-changelog",
+        "text": "Full Changelog",
+        "level": 2
+      }
+    ],
+    "content": "\n# Release Notes — v0.2.1\n\n- **Version:** `v0.2.1`\n- **Date:** 2026-12-17\n- **Type:** stable release\n- **Previous version:** `v0.2.0`\n- **Compare:** [v0.2.0...v0.2.1](https://github.com/waltenne/meetstack/compare/v0.2.0...v0.2.1)\n- **GitHub Release:** [v0.2.1](https://github.com/waltenne/meetstack/releases/tag/v0.2.1)\n\n## Overview\n\nThis stable release includes 1 fix.\n\n## Bug Fixes\n\n- Fixes partial race and presentation edits resetting settings to defaults, joining a new Mascot Racer round, importing CSV files exported by the CRM, and validation of session codes with surrounding spaces. ([#39](https://github.com/waltenne/meetstack/pull/39)) — by [@rdenadai](https://github.com/rdenadai)\n\n## Contributors\n\n- [@rdenadai](https://github.com/rdenadai) — PR [#39](https://github.com/waltenne/meetstack/pull/39) · commits: `82bde46`\n\n## Full Changelog\n\n- [Changelog](https://github.com/waltenne/meetstack/blob/main/CHANGELOG.md)\n- [Compare changes](https://github.com/waltenne/meetstack/compare/v0.2.0...v0.2.1)\n- [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.1)\n",
+    "tokens": "release notes v0 2 1 release notes for v0 2 1 stable release release notes v0 2 1 meetstack v0 2 1 release notes v0 2 1 version v0 2 1 date 2026 12 17 type stable release previous version v0 2 0 compare v0 2 0 v0 2 1 https github com waltenne meetstack compare v0 2 0 v0 2 1 github release v0 2 1 https github com waltenne meetstack releases tag v0 2 1 overview this stable release includes 1 fix bug fixes fixes partial race and presentation edits resetting settings to defaults joining a new mascot racer round importing csv files exported by the crm and validation of session codes with surrounding spaces 39 https github com waltenne meetstack pull 39 by rdenadai https github com rdenadai contributors rdenadai https github com rdenadai pr 39 https github com waltenne meetstack pull 39 commits 82bde46 full changelog changelog https github com waltenne meetstack blob main changelog md compare changes https github com waltenne meetstack compare v0 2 0 v0 2 1 github release https github com waltenne meetstack releases tag v0 2 1",
+    "release": {
+      "version": "0.2.1",
+      "previousVersion": "0.2.0",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "sourceRevision": "585766e2d1fba1f7d71103c36a055a8e9dc39f8f",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.0...v0.2.1",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.1",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [],
       "translationPending": 0
     }
   },

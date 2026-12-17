@@ -789,7 +789,7 @@
     "title": "Release Notes — v0.1.0",
     "description": "Notas de lançamento da v0.1.0 — Live Engagement Foundation (Publicado).",
     "category": "whats-new",
-    "order": "2",
+    "order": "3",
     "locale": "pt-BR",
     "slug": "release-notes-v0.1.0",
     "keywords": "[\"release-notes-v0.1.0\", \"meetstack\", \"v0.1.0\"]",
@@ -842,7 +842,7 @@
     "title": "Release Notes — v0.2.0",
     "description": "Notas de lançamento da v0.2.0 — Foundation & Hardening (GO WITH RESERVATIONS)",
     "category": "whats-new",
-    "order": "1",
+    "order": "2",
     "locale": "pt-BR",
     "slug": "release-notes-v0.2.0",
     "keywords": "[\"release-notes-v0.2.0\", \"meetstack\", \"v0.2.0\"]",
@@ -942,6 +942,66 @@
         "Capacidade: o teste de estresse de 500 participantes (500-VU) não foi homologado; não declarar capacidade garantida de 500 participantes. Consulte [Capacidade e Limitações](?doc=capacity-and-limitations).",
         "CI remoto: validação remota do GitHub Actions (`ci.yml` e `security.yml`) executada no PR #33 em `release/v0.2.0`."
       ],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.1",
+    "title": "Release Notes — v0.2.1",
+    "description": "Notas de versão da v0.2.1 — release estável.",
+    "category": "whats-new",
+    "order": "1",
+    "locale": "pt-BR",
+    "slug": "release-notes-v0.2.1",
+    "keywords": "[\"release-notes-v0.2.1\", \"meetstack\", \"v0.2.1\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.1",
+    "lastUpdated": "2026-12-17",
+    "sourcePath": "docs/published/pt-BR/release-notes-v0.2.1.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.1",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "visao-geral",
+        "text": "Visão geral",
+        "level": 2
+      },
+      {
+        "id": "correcoes-de-bugs",
+        "text": "Correções de bugs",
+        "level": 2
+      },
+      {
+        "id": "contribuidores",
+        "text": "Contribuidores",
+        "level": 2
+      },
+      {
+        "id": "changelog-completo",
+        "text": "Changelog completo",
+        "level": 2
+      }
+    ],
+    "content": "\n# Notas de Versão — v0.2.1\n\n- **Versão:** `v0.2.1`\n- **Data:** 2026-12-17\n- **Tipo:** release estável\n- **Versão anterior:** `v0.2.0`\n- **Comparação:** [v0.2.0...v0.2.1](https://github.com/waltenne/meetstack/compare/v0.2.0...v0.2.1)\n- **GitHub Release:** [v0.2.1](https://github.com/waltenne/meetstack/releases/tag/v0.2.1)\n\n## Visão geral\n\nEsta release estável inclui 1 correção.\n\n## Correções de bugs\n\n- Corrige edições parciais de corridas e apresentações que restauravam valores padrão, a entrada de participantes na nova rodada do Mascot Racer, a importação de CSV exportado pelo CRM e a validação de códigos de sessão com espaços. ([#39](https://github.com/waltenne/meetstack/pull/39)) — por [@rdenadai](https://github.com/rdenadai)\n\n## Contribuidores\n\n- [@rdenadai](https://github.com/rdenadai) — PR [#39](https://github.com/waltenne/meetstack/pull/39) · commits: `82bde46`\n\n## Changelog completo\n\n- [Changelog](https://github.com/waltenne/meetstack/blob/main/CHANGELOG.md)\n- [Comparar alterações](https://github.com/waltenne/meetstack/compare/v0.2.0...v0.2.1)\n- [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.1)\n",
+    "tokens": "release notes v0 2 1 notas de versao da v0 2 1 release estavel release notes v0 2 1 meetstack v0 2 1 notas de versao v0 2 1 versao v0 2 1 data 2026 12 17 tipo release estavel versao anterior v0 2 0 comparacao v0 2 0 v0 2 1 https github com waltenne meetstack compare v0 2 0 v0 2 1 github release v0 2 1 https github com waltenne meetstack releases tag v0 2 1 visao geral esta release estavel inclui 1 correcao correcoes de bugs corrige edicoes parciais de corridas e apresentacoes que restauravam valores padrao a entrada de participantes na nova rodada do mascot racer a importacao de csv exportado pelo crm e a validacao de codigos de sessao com espacos 39 https github com waltenne meetstack pull 39 por rdenadai https github com rdenadai contribuidores rdenadai https github com rdenadai pr 39 https github com waltenne meetstack pull 39 commits 82bde46 changelog completo changelog https github com waltenne meetstack blob main changelog md comparar alteracoes https github com waltenne meetstack compare v0 2 0 v0 2 1 github release https github com waltenne meetstack releases tag v0 2 1",
+    "release": {
+      "version": "0.2.1",
+      "previousVersion": "0.2.0",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-17",
+      "generatedAt": "2026-12-17T00:00:00.000Z",
+      "sourceRevision": "585766e2d1fba1f7d71103c36a055a8e9dc39f8f",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.0...v0.2.1",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.1",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [],
       "translationPending": 0
     }
   },

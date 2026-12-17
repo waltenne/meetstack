@@ -1,8 +1,8 @@
 {
   "name": "meetstack-monorepo",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
-  "description": "MeetStack \u2014 Event Operating System: Modular Event Tool Platform",
+  "description": "MeetStack — Event Operating System: Modular Event Tool Platform",
   "type": "module",
   "packageManager": "pnpm@10.34.9",
   "scripts": {

@@ -1,6 +1,6 @@
 {
   "name": "@meetstack/api",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Backend API server for MeetStack Event OS",
   "type": "module",
