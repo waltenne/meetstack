@@ -177,9 +177,7 @@
       "releaseVersion": "0.2.1",
       "reason": "PATCH impact from PR #39 commits: fix.",
       "commitCount": 1,
-      "commitTypes": [
-        "fix"
-      ],
+      "commitTypes": ["fix"],
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [
@@ -200,9 +198,7 @@
       "releaseVersion": null,
       "reason": "All commits are non-releasable Conventional Commit types (NONE) or non-conventional; no version bump.",
       "commitCount": 2,
-      "commitTypes": [
-        "ci"
-      ],
+      "commitTypes": ["ci"],
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [
@@ -223,11 +219,7 @@
     }
   ],
   "manualReconciliation": {
-    "pullRequests": [
-      36,
-      37,
-      38
-    ],
+    "pullRequests": [36, 37, 38],
     "reason": "Merged before the PR-based release automation baseline. Process only through the controlled reconcile workflow after dry-run review; reconcile before merging new feat/fix/perf PRs so expected versions remain v0.2.1 (#36) and v0.3.0 (#38)."
   },
   "lastUpdated": "2026-12-17T17:38:29.515Z"

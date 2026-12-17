@@ -13,9 +13,7 @@
       "number": 39,
       "mergedSha": "585766e2d1fba1f7d71103c36a055a8e9dc39f8f",
       "impact": "patch",
-      "contributors": [
-        "rdenadai"
-      ]
+      "contributors": ["rdenadai"]
     }
   ]
 }

@@ -1008,14 +1008,21 @@ export function preparePlannedReleases({
 
 function maybeFormat(root, files) {
   const prettier = path.join(root, "node_modules", ".bin", "prettier");
-  if (!fs.existsSync(prettier)) return;
   const existing = files.filter((file) => fs.existsSync(path.join(root, file)));
   if (!existing.length) return;
+  if (!fs.existsSync(prettier)) {
+    throw new ReleaseCliError(
+      "PRETTIER_UNAVAILABLE",
+      "Prettier is required to format generated release metadata before publication. Run pnpm install --frozen-lockfile.",
+    );
+  }
   try {
     run(prettier, ["--write", ...existing], { cwd: root });
-  } catch {
-    // Formatting is validated separately by the quality gate; never mask
-    // generation errors here.
+  } catch (error) {
+    throw new ReleaseCliError(
+      "PRETTIER_FAILED",
+      `Failed to format generated release metadata: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
 }
 

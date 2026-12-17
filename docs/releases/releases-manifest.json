@@ -13,10 +13,7 @@
       "generatedAt": "2026-12-17T00:00:00.000Z",
       "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.0...v0.2.1",
       "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.1",
-      "availableLanguages": [
-        "pt-BR",
-        "en"
-      ],
+      "availableLanguages": ["pt-BR", "en"],
       "documents": {
         "pt-BR": {
           "canonical": "docs/releases/v0.2.1/release-notes.pt-BR.md",
@@ -44,9 +41,7 @@
           "number": 39,
           "mergedSha": "585766e2d1fba1f7d71103c36a055a8e9dc39f8f",
           "impact": "patch",
-          "contributors": [
-            "rdenadai"
-          ]
+          "contributors": ["rdenadai"]
         }
       ]
     },
@@ -61,10 +56,7 @@
       "generatedAt": "2026-12-15T00:00:00.000Z",
       "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.1.2...v0.2.0",
       "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.0",
-      "availableLanguages": [
-        "pt-BR",
-        "en"
-      ],
+      "availableLanguages": ["pt-BR", "en"],
       "documents": {
         "pt-BR": {
           "canonical": "docs/releases/v0.2.0/RELEASE_NOTES.pt-BR.md",
@@ -150,10 +142,7 @@
       "generatedAt": "2026-12-08T00:00:00.000Z",
       "compareUrl": null,
       "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.1.0",
-      "availableLanguages": [
-        "pt-BR",
-        "en"
-      ],
+      "availableLanguages": ["pt-BR", "en"],
       "documents": {
         "pt-BR": {
           "canonical": "docs/published/pt-BR/release-notes-v0.1.0.md",
