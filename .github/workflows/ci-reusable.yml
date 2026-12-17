@@ -2,6 +2,22 @@ name: MeetStack Reusable Quality Gates
 
 on:
   workflow_call:
+    inputs:
+      ref:
+        description: "Exact full commit SHA to validate"
+        required: false
+        type: string
+        default: ""
+      force_full:
+        description: "Run the full gate set without docs-only fast path"
+        required: false
+        type: boolean
+        default: false
+      build_version:
+        description: "Version injected into application builds and Docker image metadata"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -19,13 +35,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref || github.sha }}
           fetch-depth: 0
 
       - name: Classify changed files & Conventional Commit type
         id: scope
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
+          FORCE_FULL: ${{ inputs.force_full }}
+          REQUESTED_REF: ${{ inputs.ref }}
         run: |
+          if [ "${REQUESTED_REF}" != "" ]; then
+            HEAD_SHA=$(git rev-parse HEAD)
+            if [ "${HEAD_SHA}" != "${REQUESTED_REF}" ]; then
+              echo "Checked out SHA ${HEAD_SHA} does not match requested release SHA ${REQUESTED_REF}." >&2
+              exit 1
+            fi
+          fi
+          if [ "${FORCE_FULL}" = "true" ]; then
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            echo "Full CI suite forced for release SHA ${REQUESTED_REF:-$GITHUB_SHA}."
+            exit 0
+          fi
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             BASE_SHA="${{ github.event.pull_request.base.sha }}"
           elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
@@ -103,6 +134,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -145,6 +178,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Install pnpm
         if: needs.detect-changes.outputs.docs_only != 'true'
@@ -201,6 +236,8 @@ jobs:
 
       - name: Production Build
         if: needs.detect-changes.outputs.docs_only != 'true'
+        env:
+          MEETSTACK_BUILD_VERSION: ${{ inputs.build_version }}
         run: pnpm build
 
       - name: Docs-only fast-path summary
@@ -231,6 +268,8 @@ jobs:
       - name: Checkout repository
         if: needs.detect-changes.outputs.docs_only != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Validate Docker Compose configuration
         if: needs.detect-changes.outputs.docs_only != 'true'
@@ -266,6 +305,8 @@ jobs:
           file: apps/api/Dockerfile
           load: true
           tags: meetstack-api:ci
+          build-args: |
+            MEETSTACK_BUILD_VERSION=${{ inputs.build_version }}
 
       - name: Build Web container image
         if: needs.detect-changes.outputs.docs_only != 'true'
@@ -275,6 +316,8 @@ jobs:
           file: apps/web/Dockerfile
           load: true
           tags: meetstack-web:ci
+          build-args: |
+            MEETSTACK_BUILD_VERSION=${{ inputs.build_version }}
 
       - name: Smoke test essential stack (PostgreSQL, Redis, RustFS, API, Web)
         if: needs.detect-changes.outputs.docs_only != 'true'
@@ -335,6 +378,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Install pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1

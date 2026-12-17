@@ -9,11 +9,13 @@ import {
   findLatestStableTag,
   parseSemver,
 } from "../release-semver.mjs";
+import { sanitizeUntrustedText } from "./commit-policy.mjs";
 
 export const GENERATOR_VERSION = "1.0.0";
 export const MANIFEST_SCHEMA_VERSION = "1.0.0";
 export const REPO_URL = "https://github.com/waltenne/meetstack";
 export const MANIFEST_PATH = "docs/releases/releases-manifest.json";
+export const RELEASE_STATE_PATH = "docs/releases/release-state.json";
 export const RELEASE_INDEX_PATH = "docs/releases/README.md";
 export const CHANGELOG_PATH = "CHANGELOG.md";
 export const RELEASE_INDEX_START = "<!-- release-index:start -->";
@@ -38,7 +40,7 @@ export const CATEGORY_DEFINITIONS = [
   {
     key: "features",
     labels: ["feature", "features", "enhancement"],
-    heading: { en: "Features", "pt-BR": "Funcionalidades" },
+    heading: { en: "New Features", "pt-BR": "Novas funcionalidades" },
     changelog: "Added",
   },
   {
@@ -56,25 +58,28 @@ export const CATEGORY_DEFINITIONS = [
   {
     key: "fixes",
     labels: ["bug", "bugfix", "fix"],
-    heading: { en: "Fixes", "pt-BR": "Correções" },
+    heading: { en: "Bug Fixes", "pt-BR": "Correções de bugs" },
     changelog: "Fixed",
   },
   {
     key: "security",
     labels: ["security"],
-    heading: { en: "Security", "pt-BR": "Segurança" },
+    heading: { en: "Security Fixes", "pt-BR": "Correções de segurança" },
     changelog: "Security",
   },
   {
     key: "infrastructure",
     labels: ["infrastructure", "docker", "ci", "deployment"],
-    heading: { en: "Infrastructure", "pt-BR": "Infraestrutura" },
-    changelog: "Infrastructure",
+    heading: { en: "Maintenance", "pt-BR": "Manutenção" },
+    changelog: "Maintenance",
   },
   {
     key: "performance",
     labels: ["performance", "perf"],
-    heading: { en: "Performance", "pt-BR": "Desempenho" },
+    heading: {
+      en: "Performance Improvements",
+      "pt-BR": "Melhorias de desempenho",
+    },
     changelog: "Performance",
   },
   {
@@ -82,6 +87,12 @@ export const CATEGORY_DEFINITIONS = [
     labels: ["documentation", "docs"],
     heading: { en: "Documentation", "pt-BR": "Documentação" },
     changelog: "Documentation",
+  },
+  {
+    key: "testing",
+    labels: ["test", "tests", "testing", "quality"],
+    heading: { en: "Testing & Quality", "pt-BR": "Testes e qualidade" },
+    changelog: "Testing & Quality",
   },
   {
     key: "dependencies",
@@ -124,6 +135,8 @@ export function normalizeWhitespace(value) {
   return text(value)
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/\r\n?/g, "\n")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
     .split("\n")
     .map((line) => line.replace(/^\s*(?:[-*+]|\d+\.)\s+/, "").trim())
     .filter(Boolean)
@@ -362,7 +375,7 @@ export function classifyCommitType({
   if (
     labels.includes("dependencies") ||
     labels.includes("deps") ||
-    /^(?:chore|build)\((?:deps|dependencies)\):/.test(subject) ||
+    /^(?:chore|build|fix|perf)\((?:deps|dependencies)\):/.test(subject) ||
     /dependabot|bump\s+.+\s+from\s+.+\s+to/i.test(subject)
   ) {
     return "dependencies";
@@ -394,7 +407,9 @@ export function classifyCommitType({
   if (normalizedType === "fix") return "fixes";
   if (normalizedType === "perf") return "performance";
   if (normalizedType === "docs") return "documentation";
-  if (["refactor", "style"].includes(normalizedType)) return "improvements";
+  if (normalizedType === "test") return "testing";
+  if (["refactor", "style", "revert"].includes(normalizedType))
+    return "improvements";
   if (["build", "ci", "chore"].includes(normalizedType)) {
     if (normalizedType === "chore" && !normalizedScope) return "improvements";
     return normalizedScope ? "infrastructure" : null;
@@ -407,16 +422,20 @@ export function classifyCommitType({
 
 export function classifyCommit(commit) {
   const subject = text(commit.subject).trim();
-  const conventional = /^([a-zA-Z]+)(?:\(([^)]+)\))?(!)?:\s+(.+)$/.exec(
-    subject,
+  const conventional =
+    /^([a-zA-Z]+)(?:(!)?\(([^)]+)\)|\(([^)]+)\)(!)?)?(!)?:\s+(.+)$/.exec(
+      subject,
+    );
+  const description = normalizeWhitespace(
+    conventional ? conventional[7] : subject,
   );
-  const description = conventional ? conventional[4] : subject;
   const type = conventional ? conventional[1].toLowerCase() : "";
-  const scope = conventional ? conventional[2] || "" : "";
+  const scope = conventional ? conventional[3] || conventional[4] || "" : "";
   const body = text(commit.body);
   const breaking =
-    Boolean(conventional?.[3]) ||
-    /(?:^|\n)BREAKING[- ]CHANGE:\s*\S/i.test(body);
+    Boolean(
+      conventional && (conventional[2] || conventional[5] || conventional[6]),
+    ) || /(?:^|\n)BREAKING[- ]CHANGE:\s*\S/i.test(body);
   return {
     type,
     scope,
@@ -514,6 +533,16 @@ export function classifyVersionChange(previousVersion, version) {
 
 function normalizePr(pr) {
   const meta = parsePullRequestMetadata(pr.body);
+  const author =
+    pr.author && typeof pr.author === "object"
+      ? pr.author
+      : typeof pr.author === "string"
+        ? { login: pr.author.replace(/^@/, "") }
+        : null;
+  const authorLogin =
+    pr.authorLogin ||
+    author?.login ||
+    (typeof pr.author === "string" ? pr.author.replace(/^@/, "") : "");
   return {
     number: pr.number ?? null,
     title: text(pr.title).trim(),
@@ -525,6 +554,13 @@ function normalizePr(pr) {
         ? pr.mergeCommit
         : text(pr.mergeCommit?.oid) || text(pr.mergeCommit?.sha),
     commits: Array.isArray(pr.commits) ? pr.commits : [],
+    authorLogin,
+    authorUrl:
+      pr.authorUrl ||
+      author?.html_url ||
+      (authorLogin ? `https://github.com/${authorLogin}` : null),
+    authorName: pr.authorName || author?.name || authorLogin || "",
+    mergedAt: pr.mergedAt || pr.merged_at || null,
     ...meta,
   };
 }
@@ -556,9 +592,16 @@ export function findPullRequestForCommit(commit, pulls) {
   return null;
 }
 
-function localizedOrPending(localized, fallback, kind, id, pending) {
+function localizedOrPending(
+  localized,
+  fallback,
+  kind,
+  id,
+  pending,
+  bilingualFallback = false,
+) {
   const en = localized?.en || fallback || "";
-  const pt = localized?.["pt-BR"] || null;
+  const pt = localized?.["pt-BR"] || (bilingualFallback && en ? en : null);
   if (!pt && en) {
     pending.push({ kind, id, sourceLocale: "en", text: en });
   }
@@ -587,6 +630,8 @@ export function buildStructuredChanges({
   commits = [],
   pullRequests = [],
   fixtureLimitations = null,
+  bilingualFallback = false,
+  contributorDetails = null,
 } = {}) {
   const pulls = (pullRequests || []).map(normalizePr);
   const categories = Object.fromEntries(
@@ -602,6 +647,50 @@ export function buildStructuredChanges({
   const usedPrNotes = new Set();
   const usedPrExtras = new Set();
   const contributorNames = new Set();
+  const usedPrAuthors = new Set();
+  const contributorMap = new Map();
+  const addContributor = ({
+    login,
+    name,
+    url,
+    prNumber,
+    prUrl,
+    sha,
+    subject,
+  }) => {
+    const safeLogin = login
+      ? sanitizeUntrustedText(String(login).replace(/^@/, ""), 100)
+      : null;
+    const safeName = sanitizeUntrustedText(
+      String(name || safeLogin || ""),
+      160,
+    );
+    const safeUrl =
+      typeof url === "string" &&
+      /^https:\/\/github\.com\/[A-Za-z0-9_.-]+$/.test(url)
+        ? url
+        : safeLogin
+          ? `https://github.com/${safeLogin}`
+          : null;
+    const key = safeLogin || safeName;
+    if (!key) return;
+    if (!contributorMap.has(key)) {
+      contributorMap.set(key, {
+        login: safeLogin || null,
+        name: safeName || safeLogin || null,
+        url: safeUrl,
+        pullRequests: [],
+        commits: [],
+      });
+    }
+    const record = contributorMap.get(key);
+    if (prNumber && !record.pullRequests.some((p) => p.number === prNumber)) {
+      record.pullRequests.push({ number: prNumber, url: prUrl || null });
+    }
+    if (sha && !record.commits.some((c) => c.sha === sha)) {
+      record.commits.push({ sha, subject: subject || "" });
+    }
+  };
 
   const sortedCommits = [...commits].sort((a, b) => {
     const shaA = text(a.sha);
@@ -616,10 +705,35 @@ export function buildStructuredChanges({
       subject: text(rawCommit.subject).trim(),
       body: text(rawCommit.body),
       author: text(rawCommit.author).trim(),
+      authorLogin: text(rawCommit.authorLogin).trim().replace(/^@/, ""),
+      authorUrl: text(rawCommit.authorUrl).trim() || null,
     };
     if (!commit.subject || /^Merge\s+/i.test(commit.subject)) continue;
     const pr = findPullRequestForCommit(commit, pulls);
     if (commit.author) contributorNames.add(commit.author);
+    if (commit.authorLogin || commit.author) {
+      addContributor({
+        login:
+          commit.authorLogin ||
+          (pr?.authorLogin === commit.author ? pr.authorLogin : ""),
+        name: commit.author,
+        url: commit.authorUrl,
+        prNumber: pr?.number,
+        prUrl: pr?.url,
+        sha: commit.sha,
+        subject: commit.subject,
+      });
+    }
+    if (pr?.authorLogin && !usedPrAuthors.has(pr.number)) {
+      usedPrAuthors.add(pr.number);
+      addContributor({
+        login: pr.authorLogin,
+        name: pr.authorName || pr.authorLogin,
+        url: pr.authorUrl,
+        prNumber: pr.number,
+        prUrl: pr.url,
+      });
+    }
     if (pr?.internalOnly || pr?.labels.includes("skip-changelog")) continue;
     const labels = pr?.labels || normalizeLabels(rawCommit.labels);
     const parsed = classifyCommit(commit);
@@ -652,6 +766,7 @@ export function buildStructuredChanges({
         "release-note",
         id,
         pending,
+        bilingualFallback,
       );
     } else if (
       pr &&
@@ -666,6 +781,7 @@ export function buildStructuredChanges({
         "release-note",
         id,
         pending,
+        bilingualFallback,
       );
     }
     if (!description.en) continue;
@@ -680,6 +796,8 @@ export function buildStructuredChanges({
         sha: commit.sha,
         prNumber: pr?.number ?? null,
         prUrl: pr?.url || null,
+        prAuthor: pr?.authorLogin || null,
+        prAuthorUrl: pr?.authorUrl || null,
         labels,
         scope: parsed.scope || null,
         description,
@@ -700,9 +818,12 @@ export function buildStructuredChanges({
           "breaking-change",
           id,
           pending,
+          bilingualFallback,
         ),
         prNumber: pr?.number ?? null,
         prUrl: pr?.url || null,
+        prAuthor: pr?.authorLogin || null,
+        prAuthorUrl: pr?.authorUrl || null,
       });
     }
 
@@ -712,9 +833,18 @@ export function buildStructuredChanges({
     ])) {
       extras.migrations.push({
         id,
-        ...localizedOrPending(null, value, "migration", id, pending),
+        ...localizedOrPending(
+          null,
+          value,
+          "migration",
+          id,
+          pending,
+          bilingualFallback,
+        ),
         prNumber: pr?.number ?? null,
         prUrl: pr?.url || null,
+        prAuthor: pr?.authorLogin || null,
+        prAuthorUrl: pr?.authorUrl || null,
       });
     }
     for (const value of extractCommitLabelValue(commit.body, [
@@ -723,9 +853,18 @@ export function buildStructuredChanges({
     ])) {
       extras.deprecations.push({
         id,
-        ...localizedOrPending(null, value, "deprecation", id, pending),
+        ...localizedOrPending(
+          null,
+          value,
+          "deprecation",
+          id,
+          pending,
+          bilingualFallback,
+        ),
         prNumber: pr?.number ?? null,
         prUrl: pr?.url || null,
+        prAuthor: pr?.authorLogin || null,
+        prAuthorUrl: pr?.authorUrl || null,
       });
     }
 
@@ -752,9 +891,12 @@ export function buildStructuredChanges({
               kind,
               `${id}-${index + 1}`,
               pending,
+              bilingualFallback,
             ),
             prNumber: pr.number,
             prUrl: pr.url,
+            prAuthor: pr.authorLogin || null,
+            prAuthorUrl: pr.authorUrl || null,
           });
         }
       };
@@ -788,6 +930,37 @@ export function buildStructuredChanges({
           id: `manifest-limitation-${index + 1}`,
           sourceLocale: "en",
           text: enValue,
+        });
+      }
+    }
+  }
+
+  if (Array.isArray(contributorDetails)) {
+    for (const contributor of contributorDetails) {
+      if (!contributor) continue;
+      const login = text(contributor.login).replace(/^@/, "");
+      const name = text(contributor.name) || login;
+      for (const pr of contributor.pullRequests || []) {
+        if (pr?.number) {
+          addContributor({
+            login,
+            name,
+            url: contributor.url,
+            prNumber: pr.number,
+            prUrl: pr.url,
+          });
+        }
+      }
+      if (!(contributor.pullRequests || []).length) {
+        addContributor({ login, name, url: contributor.url });
+      }
+      for (const commit of contributor.commits || []) {
+        addContributor({
+          login,
+          name,
+          url: contributor.url,
+          sha: commit.sha,
+          subject: commit.subject,
         });
       }
     }
@@ -828,6 +1001,23 @@ export function buildStructuredChanges({
     extras.migrations.length +
     extras.deprecations.length;
 
+  const contributorList = [...contributorMap.values()]
+    .map((item) => ({
+      ...item,
+      pullRequests: item.pullRequests.sort(
+        (a, b) => Number(a.number) - Number(b.number),
+      ),
+      commits: item.commits.sort((a, b) =>
+        String(a.sha).localeCompare(String(b.sha), "en"),
+      ),
+    }))
+    .sort((a, b) =>
+      String(a.login || a.name).localeCompare(String(b.login || b.name), "en"),
+    );
+  for (const contributor of contributorList) {
+    if (contributor.login) contributorNames.add(contributor.login);
+  }
+
   return {
     categories,
     breakingChanges: extras.breakingChanges,
@@ -837,6 +1027,7 @@ export function buildStructuredChanges({
     contributors: [...contributorNames].sort((a, b) =>
       a.localeCompare(b, "en"),
     ),
+    contributorDetails: contributorList,
     translationPending: dedupedPending,
     changeCount,
   };
@@ -846,6 +1037,15 @@ function sortByLocalized(selector, list) {
   return [...list].sort((a, b) =>
     selector(a.en).localeCompare(selector(b.en), "en"),
   );
+}
+
+function formatAuthorSuffix(entry, locale) {
+  if (!entry.prAuthor) return "";
+  const label = locale === "pt-BR" ? "por" : "by";
+  const author = entry.prAuthorUrl
+    ? `[@${entry.prAuthor}](${entry.prAuthorUrl})`
+    : `@${entry.prAuthor}`;
+  return ` — ${label} ${author}`;
 }
 
 function formatEntryItem(entry, locale, includePr = true) {
@@ -861,7 +1061,7 @@ function formatEntryItem(entry, locale, includePr = true) {
     includePr && entry.prNumber && entry.prUrl
       ? ` ([#${entry.prNumber}](${entry.prUrl}))`
       : "";
-  return `- ${content}${prLink}`;
+  return `- ${content}${prLink}${formatAuthorSuffix(entry, locale)}`;
 }
 
 function formatExtraItem(item, locale, includePr = true) {
@@ -876,7 +1076,39 @@ function formatExtraItem(item, locale, includePr = true) {
     includePr && item.prNumber && item.prUrl
       ? ` ([#${item.prNumber}](${item.prUrl}))`
       : "";
-  return `- ${content}${prLink}`;
+  return `- ${content}${prLink}${formatAuthorSuffix(item, locale)}`;
+}
+
+function formatContributorDetail(contributor, locale) {
+  const label = contributor.login
+    ? contributor.url
+      ? `[@${contributor.login}](${contributor.url})`
+      : `@${contributor.login}`
+    : contributor.name;
+  const prLinks = (contributor.pullRequests || [])
+    .filter((pr) => pr.number)
+    .map((pr) =>
+      pr.url
+        ? `[#${pr.number}](${pr.url})`
+        : locale === "pt-BR"
+          ? `PR #${pr.number}`
+          : `PR #${pr.number}`,
+    );
+  const commitShas = (contributor.commits || [])
+    .map((commit) => commit.sha)
+    .filter(Boolean)
+    .slice(0, 5)
+    .map((sha) => `\`${String(sha).slice(0, 7)}\``);
+  const details = [];
+  if (prLinks.length) {
+    details.push(`${locale === "pt-BR" ? "PR" : "PR"} ${prLinks.join(", ")}`);
+  }
+  if (commitShas.length) {
+    details.push(
+      `${locale === "pt-BR" ? "commits" : "commits"}: ${commitShas.join(", ")}`,
+    );
+  }
+  return details.length ? `- ${label} — ${details.join(" · ")}` : `- ${label}`;
 }
 
 function localizedSummary(structured, releaseType) {
@@ -999,10 +1231,17 @@ export function renderReleaseNotesDocument({
   if (githubReleaseUrl) {
     lines.push(`- **GitHub Release:** [v${version}](${githubReleaseUrl})`);
   }
-  lines.push("", `## ${isPt ? "Resumo" : "Summary"}`, "");
+  lines.push("", `## ${isPt ? "Visão geral" : "Overview"}`, "");
   const summary = localizedSummary(structured, releaseType);
   lines.push(summary[locale], "");
 
+  if (structured.breakingChanges.length) {
+    lines.push(`## ${EXTRA_SECTIONS.breakingChanges.heading[locale]}`, "");
+    for (const item of structured.breakingChanges) {
+      lines.push(formatExtraItem(item, locale));
+    }
+    lines.push("");
+  }
   for (const category of CATEGORY_DEFINITIONS) {
     const items = structured.categories[category.key];
     if (!items.length) continue;
@@ -1012,7 +1251,7 @@ export function renderReleaseNotesDocument({
     }
     lines.push("");
   }
-  for (const key of ["breakingChanges", "migrations", "deprecations"]) {
+  for (const key of ["migrations", "deprecations"]) {
     const items = structured[key];
     if (!items.length) continue;
     lines.push(`## ${EXTRA_SECTIONS[key].heading[locale]}`, "");
@@ -1037,7 +1276,13 @@ export function renderReleaseNotesDocument({
     for (const item of knownLimitations[locale]) lines.push(`- ${item}`);
     lines.push("");
   }
-  if (structured.contributors.length) {
+  if (structured.contributorDetails?.length) {
+    lines.push(`## ${isPt ? "Contribuidores" : "Contributors"}`, "");
+    for (const contributor of structured.contributorDetails) {
+      lines.push(formatContributorDetail(contributor, locale));
+    }
+    lines.push("");
+  } else if (structured.contributors.length) {
     lines.push(
       `## ${isPt ? "Contribuidores" : "Contributors"}`,
       "",
@@ -1046,7 +1291,7 @@ export function renderReleaseNotesDocument({
     );
   }
   lines.push(
-    `## ${isPt ? "Links" : "Links"}`,
+    `## ${isPt ? "Changelog completo" : "Full Changelog"}`,
     "",
     `- [Changelog](${REPO_URL}/blob/main/${CHANGELOG_PATH})`,
   );
@@ -1483,6 +1728,7 @@ export function planReleaseDocs({
   releaseType = "stable",
   date: explicitDate = "",
   fixture = null,
+  prPlan = null,
   useGithub = false,
   generatorVersion = GENERATOR_VERSION,
 }) {
@@ -1493,10 +1739,16 @@ export function planReleaseDocs({
       `Fixture version ${fixture.version} differs from requested version ${version}.`,
     );
   }
+  if (prPlan?.version && prPlan.version !== version) {
+    throw new ReleaseDocsError(
+      "PR_PLAN_VERSION_MISMATCH",
+      `PR plan version ${prPlan.version} differs from requested version ${version}.`,
+    );
+  }
   const manifest = loadManifest(root);
   const existingEntry =
     manifest.releases.find((entry) => entry.version === version) || null;
-  if (!fixture) {
+  if (!fixture && !prPlan) {
     try {
       execFileSync("git", ["rev-parse", "--verify", `refs/tags/v${version}`], {
         cwd: root,
@@ -1529,6 +1781,7 @@ export function planReleaseDocs({
   );
   const date =
     explicitDate ||
+    prPlan?.date ||
     fixture?.date ||
     existingEntry?.date ||
     existingChangelogDate ||
@@ -1539,13 +1792,21 @@ export function planReleaseDocs({
       `Release date "${date}" must use YYYY-MM-DD.`,
     );
   }
-  const previous = fixture
+  const previous = prPlan
     ? {
-        previousVersion: fixture.previousVersion || null,
-        previousTag: fixture.previousTag || null,
-        baseRevision: fixture.baseRevision || null,
+        previousVersion: prPlan.previousVersion || null,
+        previousTag:
+          prPlan.previousTag ||
+          (prPlan.previousVersion ? `v${prPlan.previousVersion}` : null),
+        baseRevision: prPlan.integratedSha || null,
       }
-    : findPreviousRelease({ root, version, fixture: null });
+    : fixture
+      ? {
+          previousVersion: fixture.previousVersion || null,
+          previousTag: fixture.previousTag || null,
+          baseRevision: fixture.baseRevision || null,
+        }
+      : findPreviousRelease({ root, version, fixture: null });
   if (previous.previousVersion) {
     const prevParsed = parseSemver(previous.previousVersion);
     if (!prevParsed) {
@@ -1562,15 +1823,20 @@ export function planReleaseDocs({
     }
   }
   const commits =
+    prPlan?.commits ||
     fixture?.commits ||
     (fixture ? [] : collectCommitsFromGit(root, previous.previousTag));
   const pullRequests =
+    prPlan?.pullRequests ||
     fixture?.pullRequests ||
     (fixture ? [] : useGithub ? collectPullRequestsFromGithub(root) : []);
   const structured = buildStructuredChanges({
     commits,
     pullRequests,
-    fixtureLimitations: fixture?.knownLimitations || null,
+    fixtureLimitations:
+      prPlan?.knownLimitations || fixture?.knownLimitations || null,
+    bilingualFallback: Boolean(prPlan),
+    contributorDetails: prPlan?.contributorDetails || null,
   });
   // Allow fixture to provide fully localized extras when needed.
   if (fixture?.migrations && Array.isArray(fixture.migrations)) {
@@ -1623,7 +1889,7 @@ export function planReleaseDocs({
       ? `${REPO_URL}/compare/${previousTag}...v${version}`
       : null;
   const githubReleaseUrl = `${REPO_URL}/releases/tag/v${version}`;
-  const status = "prepared";
+  const status = prPlan?.status || "prepared";
   const knownLimitations = {
     "pt-BR": structured.knownLimitations
       .map((item) => item["pt-BR"])
@@ -1671,6 +1937,15 @@ export function planReleaseDocs({
     changeCount: structured.changeCount,
     notesStatus: "versioned",
   };
+  if (prPlan?.integratedSha) {
+    entry.integratedSha = prPlan.integratedSha;
+    entry.pullRequests = (prPlan.pullRequests || []).map((pr) => ({
+      number: pr.number,
+      mergedSha: pr.mergeCommit || prPlan.integratedSha,
+      impact: pr.impact || "none",
+      contributors: (pr.contributorLogins || []).filter(Boolean),
+    }));
+  }
   const nextManifest = {
     schemaVersion: MANIFEST_SCHEMA_VERSION,
     generatorVersion,
@@ -1746,6 +2021,29 @@ export function planReleaseDocs({
     "README.pt-BR.md": nextReadmePt,
     ...packageFiles,
   };
+  if (prPlan?.state) {
+    files[RELEASE_STATE_PATH] = JSON.stringify(prPlan.state, null, 2) + "\n";
+  }
+  if (prPlan?.integratedSha) {
+    files[`docs/releases/v${version}/release-metadata.json`] =
+      JSON.stringify(
+        {
+          schemaVersion: "1.0.0",
+          version,
+          tag: `v${version}`,
+          integratedSha: prPlan.integratedSha,
+          publishedCodeSha: prPlan.integratedSha,
+          metadataCommit:
+            "release-sync branch (generated from the published tag SHA)",
+          previousVersion: previous.previousVersion,
+          releaseType,
+          generatedAt: entry.generatedAt,
+          pullRequests: entry.pullRequests || [],
+        },
+        null,
+        2,
+      ) + "\n";
+  }
   return {
     version,
     releaseType,
@@ -1841,6 +2139,7 @@ export function generateReleaseDocs(options) {
     releaseType: options.releaseType || fixture?.releaseType || "stable",
     date: options.date || "",
     fixture,
+    prPlan: options.prPlan || null,
     useGithub: Boolean(options.useGithub),
   });
   const changedFiles = writePlannedFiles(options.root, plan, {

@@ -1,14 +1,22 @@
 ## Summary
 
 <!--
-PR title MUST follow Conventional Commits (enforced by CI for SemVer & release automation):
-  feat(scope): ...   -> minor bump
-  fix(scope): ...    -> patch bump
-  feat!(scope): ...  -> minor in 0.x / major in 1.x+
-  docs|chore|ci|test -> no release bump unless labeled or release-scoped
+PR title MUST follow Conventional Commits. CI validates the title and also
+classifies every original PR commit via the GitHub API. Contributors do not
+choose or edit the next version manually.
+
+Official impact priority: MAJOR > MINOR > PATCH > NONE
+  feat!: / fix!: / any valid type with ! or BREAKING CHANGE: footer -> MAJOR (also in 0.x)
+  feat(scope): ...                                                   -> MINOR
+  fix(scope): ... / perf(scope): ...                                 -> PATCH
+  docs / ci / chore / test / style / build / refactor / revert      -> NONE unless breaking
+
+Release Preview in CI shows the estimated version; the version is recalculated
+from the merged PR commits on main. Docs/test-only PRs do not create a release.
+See CONTRIBUTING.md and docs/engineering/ci-cd/03-release-versioning-policy.md.
+-->
 
 Describe what changed, why, and the expected outcome.
--->
 
 ## Modules Affected
 
@@ -22,59 +30,48 @@ Describe what changed, why, and the expected outcome.
 - [ ] Shared packages
 - [ ] Infrastructure / Docker / CI
 - [ ] Documentation only
+- [ ] Tests only
 
 ## User Impact
 
 <!-- Describe the user-visible impact and affected flows. Write "Internal only" if none. -->
 
-## Release Notes
+## Optional Release Note Context
 
 <!--
-Contribute concise bilingual release notes. The release generator consumes these sections
-and keeps PT-BR and EN changes aligned. Do not leave a translation pending for stable releases.
-Mark internal-only changes below; never use that to hide breaking or security changes.
+Optional. Release notes, CHANGELOG entries, versioned docs, README version blocks,
+manifests, and portal indexes are generated automatically after the PR is merged.
+Do not edit package.json versions, create tags, or prepare docs/releases/vX.Y.Z
+directories manually.
+
+Use the fields below only when you want to clarify user-facing wording, breaking
+changes, migrations, configuration changes, deprecations, or known limitations.
+Never omit or hide breaking or security changes.
 -->
 
-**PT-BR:** <!-- e.g. Adiciona ... -->
-
-**EN:** <!-- e.g. Adds ... -->
-
-- [ ] Internal-only change (no user-facing release note required)
-
 ### Breaking Changes
-
-<!-- Use **PT-BR:** and **EN:** fields when applicable, or write None. -->
 
 None.
 
 ### Migrations
 
-<!-- Schema, data, configuration, or persistence migration steps. Use None when not applicable. -->
-
 None.
 
 ### Configuration Changes
-
-<!-- New or changed environment variables, defaults, or deployment settings. Use None when not applicable. -->
 
 None.
 
 ### Deprecations
 
-<!-- Deprecated features, APIs, or configurations. Use None when not applicable. -->
-
 None.
 
 ### Known Limitations
-
-<!-- **PT-BR:** and **EN:** limitation notes, or write None. -->
 
 None.
 
 ## Documentation Updated
 
-- [ ] Published docs updated in PT-BR and EN (`docs/published/`)
-- [ ] Release notes / changelog fragment not required (included in PR release notes above)
+- [ ] Published docs updated in PT-BR and EN (`docs/published/`) when behavior/user guidance changed
 - [ ] ADR added/updated when architecture changed (`docs/decisions/`)
 - [ ] Documentation checks pass (`pnpm docs:index`, validators)
 
@@ -86,7 +83,7 @@ None.
 - [ ] `pnpm test` passes
 - [ ] `pnpm build` passes
 - [ ] Relevant regression tests added or updated
-- [ ] i18n parity (`pt-BR` and `en`) verified when applicable
+- [ ] i18n parity (`pt-BR`, `en`, and additional catalogs such as `es`) verified when applicable
 - [ ] Database migrations / Docker / Local-First / realtime validated when applicable
 
 ## Security

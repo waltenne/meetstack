@@ -73,7 +73,7 @@ status, migrations, Docker actions, blockers, and the next step.
 - Update links, the generated docs index, and validators when moving files:
   `pnpm docs:index`, `node scripts/validate-docs.mjs`, `node scripts/validate-i18n.mjs`, `node scripts/validate-readme-parity.mjs`, `node scripts/agents/validate-workflow.mjs`.
 - Preserve historical release evidence and verdicts; do not rewrite tags, commits, published checksums, or homologation results.
-- Release documentation is generated: use `pnpm release:docs:dry-run`, `pnpm release:docs:generate`, and `pnpm release:docs:validate`; do not hand-edit historical CHANGELOG sections or published release notes. Release preparation must create a Release PR and pass documentation validation before publication.
+- Release automation is PR-based on `main`: `scripts/release/commit-policy.mjs` (Conventional Commits/SemVer), `scripts/release/release-lifecycle.mjs` (discovery, PR classification, idempotency), and `scripts/release/release-cli.mjs` (`plan`, `preview`, `prepare`, `execute`, `reconcile`, `validate`). Use `pnpm release:plan`, `pnpm release:preview -- --pr <n>`, `pnpm release:dry-run`, `pnpm release:validate`, and `make release-reconcile`; do not hand-edit historical CHANGELOG sections or published release notes. Contributors do not set versions, create tags, or prepare release directories. Release preparation and metadata sync happen automatically through the release workflow and a normal sync PR compatible with `main` Rulesets (no bypass, no force push). Historical manual reconciliation is controlled by `docs/releases/release-state.json` and the `reconcile` workflow mode.
 
 ## Canonical project documents
 

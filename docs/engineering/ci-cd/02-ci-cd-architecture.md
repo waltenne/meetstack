@@ -4,32 +4,45 @@
 
 ```mermaid
 flowchart LR
-    PREP["release-prepare.yml (workflow_dispatch)"] --> GEN["generate-release-docs.mjs"]
-    GEN --> DOCS["CHANGELOG + release notes PT-BR/EN + manifesto + portal"]
-    DOCS --> RPR["Release PR (release/vX.Y.Z)"]
-    RPR --> CI["ci.yml / ci-reusable.yml (documentation-validation + gates)"]
-    CI -->|Aprovado + revisão| M["Squash Merge em main"]
-    M --> TAG["Tag autorizada vX.Y.Z / -pre"]
-    TAG --> REL["release.yml"]
-    REL --> GATE["ci-reusable.yml (mesmo GITHUB_SHA)"]
-    GATE -->|Aprovado| VAL["validate-release-docs.mjs (tag/versão/manifesto/notas)"]
-    VAL --> GH["GitHub Release com release notes versionadas"]
+    PR["Pull Request"] --> CPI["ci.yml: semantic-pr + release-preview + ci-reusable"]
+    CPI --> SUM["Release Preview no Job Summary (estimativa, sem publicar)"]
+    PR -->|merge na main| PUSH["push main"]
+    PUSH --> PLAN["release.yml / plan: descobre PRs mergeados via API, pagina commits, classifica por PR"]
+    PLAN --> DEC{"Impacto"}
+    DEC -->|NONE| NONE["Decisão registrada; sem tag/release"]
+    DEC -->|PATCH/MINOR/MAJOR| GATES["Matrix por release SHA: ci-reusable.yml + security.yml (force_full, ref=integratedSha)"]
+    GATES --> PREP["prepare: gera CHANGELOG, release notes PT-BR/EN, manifesto, índices, READMEs, versão, metadados, release-state"]
+    PREP --> VAL["validate-release-docs + validadores docs/i18n/README + versão semântica"]
+    VAL --> PUB["publish idempotente: tag no integratedSha + GitHub Release com marcador"]
+    PUB --> SYNC["Branch/PR release-sync/vX.Y.Z (compatível com Rulesets; sem bypass)"]
+    SCHED["schedule / workflow_dispatch"] --> PLAN
 ```
 
 ## 2. Separação de Responsabilidades dos Workflows
 
-| Workflow                                | Trigger                                                                    | Responsabilidade                                                                                                                                                                                                                                                                                            |
-| --------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.github/workflows/ci-reusable.yml`     | `workflow_call`                                                            | Fonte única da verdade dos quality gates: job dedicado `documentation-validation` (índice/catálogo, docs, release notes, manifestos, README), formatação, lint, i18n, typecheck, testes unitários/integração, orquestração, build, Docker Compose config, build de imagens Docker e smoke test com cleanup. |
-| `.github/workflows/ci.yml`              | `pull_request` (`main`), `push` (`main`, `release/*`), `workflow_dispatch` | Valida título SemVer do PR (`semantic-pr`) e invoca `ci-reusable.yml`.                                                                                                                                                                                                                                      |
-| `.github/workflows/release-prepare.yml` | `workflow_dispatch` (version, release_type, base_ref, dry_run)             | Gera documentação versionada e PR de release (`release/vX.Y.Z`) sem publicar; valida documentos, manifesto, índice e formatação antes do commit.                                                                                                                                                            |
-| `.github/workflows/release.yml`         | `push` (`tags v*.*.*`), `workflow_dispatch` (restrito a `refs/heads/main`) | Valida tag/versão/manifesto/release notes, invoca `ci-reusable.yml` no mesmo `GITHUB_SHA` e publica a GitHub Release usando as release notes versionadas como conteúdo.                                                                                                                                     |
-| `.github/workflows/security.yml`        | `push` (`main`), `pull_request` (`main`), `schedule` semanal               | Executa Secret Scanning (`gitleaks`), SAST (`CodeQL`), auditoria de dependências (`pnpm audit`) e scanning de imagens Docker (`Trivy`).                                                                                                                                                                     |
+| Workflow                             | Trigger                                                                                                              | Responsabilidade                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| :----------------------------------- | :------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.github/workflows/ci.yml`           | `pull_request` (`main`), `push` (`main`, `release/*`), `workflow_dispatch`                                           | Valida título do PR (`semantic-pr`), executa **Release Preview** read-only (commits originais paginados, tipos, impacto, versão estimada, elegibilidade, breaking changes, orientação de Conventional Commits) no Job Summary e chama `ci-reusable.yml`. Nunca publica.                                                                                                                                                               |
+| `.github/workflows/ci-reusable.yml`  | `workflow_call` (`ref`, `force_full`, `build_version`)                                                               | Fonte única dos quality gates: `documentation-validation` (índice/catálogo, docs, release docs, README), formatação, lint, i18n, typecheck, testes unitários/integração/orquestração, build, Docker Compose config, build de imagens e smoke test com cleanup. Usa `ref` para validar o SHA exato do release, `force_full` para desabilitar o fast-path docs-only e `build_version` para injetar a versão exibida e metadados Docker. |
+| `.github/workflows/security.yml`     | `push` (`main`), `pull_request` (`main`), `schedule`, `workflow_call` (`ref`, `force_full`)                          | Dependency audit (`pnpm audit --prod --audit-level=high`), Secret Scanning (Gitleaks), SAST (CodeQL) e Container Scan (Trivy), reutilizado pelo pipeline de release no SHA exato.                                                                                                                                                                                                                                                     |
+| `.github/workflows/release.yml`      | `push` (`main`), `schedule`, `workflow_dispatch` (`main` apenas; `mode=auto\|reconcile`, `dry_run`, `pull_requests`) | Orquestra o lifecycle `PR merged → Discovery → Classification → Version Planning → Preparation → Validation → Publication → Verification`. Planeja todos os PRs pendentes em ordem de merge, valida em matrix no SHA de cada release, gera e valida documentação, publica tag/GitHub Release de forma idempotente e abre PR de sincronização documental.                                                                              |
+| `.github/workflows/release-plan.yml` | `workflow_dispatch` (`main`, `mode`, `pull_requests`)                                                                | Dry-run read-only de planejamento/preparação e reconciliação controlada; não escreve no repositório nem publica.                                                                                                                                                                                                                                                                                                                      |
+
+O antigo `release-prepare.yml` (preparação manual de versão/PR de release) foi removido para consolidar uma única estratégia de release.
 
 ## 3. Garantias Estruturais
 
-- **Impossibilidade de release não homologada ou divergente:** `release.yml` chama `ci-reusable.yml` no mesmo commit `GITHUB_SHA`, valida `tag == v<versão do manifesto> == package.json.version`, checksums documentais, changelog e ausência de traduções pendentes; qualquer falha impede a publicação. O conteúdo da GitHub Release é extraído da mesma release note versionada do commit.
-- **Restrição estrita à `main`:** o job `verify-branch` e a condição `if: github.ref == 'refs/heads/main'` impedem publicação manual a partir de qualquer outra branch.
-- **Proteção contra concorrência:** `concurrency: { group: release-main, cancel-in-progress: false }` serializa execuções na `main` para evitar corrida na criação de tags.
-- **Imutabilidade de Actions:** 100% das Actions são fixadas por commit SHA de 40 caracteres verificado via `git ls-remote`.
-- **Menor privilégio e timeouts:** `permissions` mínimas por workflow/job e `timeout-minutes` explícito em todos os jobs.
+- **Classificação por PR:** `scripts/release/release-lifecycle.mjs` recupera todos os commits originais de cada PR com paginação e falha explicitamente se a API truncar a listagem; `scripts/release/commit-policy.mjs` aplica `MAJOR > MINOR > PATCH > NONE` (breaking sempre MAJOR, inclusive `0.x`).
+- **Ordem e eventos perdidos:** os PRs elegíveis são descobertos por estado durável (`release-state.json`, manifesto, marcadores de GitHub Release, ancestralidade de tags), ordenados por `mergedAt`/número e processados sequencialmente. `concurrency: release-main` com `cancel-in-progress: false` serializa execuções; como uma execução reconfigura todo o backlog pendente a partir do estado durável, eventos perdidos, execuções substituídas ou interrompidas são reconciliados na próxima execução (`push`, `schedule` ou `workflow_dispatch`).
+- **SHA exato:** cada release planejado carrega `integratedSha` do PR; os gates `ci-gate` e `security-gate` usam matrix e checkout desse SHA (`ref` input) com validação de `HEAD == ref` e `force_full: true`. A publicação verifica ancestralidade na `main` e correspondência de tag/release.
+- **Preparação automática:** `scripts/release/release-cli.mjs` (`prepare`/`execute`) evolui `generate-release-docs.mjs` para gerar release notes bilíngues a partir dos commits do PR (fallback determinístico de idioma quando não há nota manual, sem Pendências de tradução inventadas), `CHANGELOG.md`, manifesto, índice, READMEs, catálogo do portal, versão de `package.json`/apps, `release-state.json` e `release-metadata.json`. Contribuidores não precisam preparar versão, tag ou diretório de release.
+- **Proteção da `main`:** tags e releases são criados via API com `contents: write`; a persistência documental na `main` ocorre por PR `release-sync/vX.Y.Z` (Ruleset existente exige PR/aprovação), sem bypass, force push ou permissões administrativas.
+- **Imutabilidade e menor privilégio:** 100% das Actions externas fixadas por SHA de 40 caracteres; permissões mínimas por job/workflow; timeouts explícitos; `GITHUB_TOKEN` apenas (sem PAT); código de forks nunca é executado em workflow privilegiado.
+- **Idempotência:** tag existente no mesmo SHA recupera release ausente; tag em SHA diferente falha; release existente sem marcador correspondente falha; reexecução do mesmo PR não gera novo incremento; decisões NONE não criam tag/release.
+
+## 4. Recuperação e reconciliação
+
+- Reexecutar o workflow ou `workflow_dispatch` com `mode=reconcile` (e opcionalmente `pull_requests`) para reconciliação histórica controlada listada em `docs/releases/release-state.json`.
+- Tags estáveis sem GitHub Release são reportadas em `orphanReconciliations` e recuperadas a partir do manifesto no SHA da tag, sem movê-la.
+- Falha entre criação da tag e publicação da release: reexecução encontra a tag no SHA esperado e cria a release pendente.
+- Falha de Quality Gate: nenhuma tag/release é criada; o estado não avança e a reexecução recalcula o mesmo plano.

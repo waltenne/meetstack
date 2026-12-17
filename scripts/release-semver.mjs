@@ -1,8 +1,14 @@
 #!/usr/bin/env node
-import { execSync } from "node:child_process";
-import fs from "node:fs";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  classifyCommits,
+  classifyCommitMessage,
+  nextVersionFromImpact,
+} from "./release/commit-policy.mjs";
+
+export { classifyCommits, classifyCommitMessage, nextVersionFromImpact };
 
 const SEMVER_REGEX =
   /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
@@ -111,43 +117,16 @@ export function findLatestStableTag(tags) {
 }
 
 /**
- * Classify conventional commits into a SemVer bump level.
- * During 0.x series, breaking changes bump minor (not 1.0.0) per SemVer 2.0.0 §4.
- * @param {string[]} commits
- * @param {number} currentMajor
+ * Classify commit messages into a SemVer bump level.
+ * Official policy: MAJOR > MINOR > PATCH > NONE. Breaking changes always bump
+ * MAJOR, including during the 0.x series. Only feat bumps MINOR and only
+ * fix/perf bump PATCH.
+ * @param {Array<string | object>} commits
  * @returns {"major" | "minor" | "patch" | null}
  */
-export function detectBumpFromCommits(commits, currentMajor = 0) {
-  let hasBreaking = false;
-  let hasFeat = false;
-  let hasPatch = false;
-
-  for (const raw of commits) {
-    const msg = String(raw || "").trim();
-    if (!msg) continue;
-    const firstLine = msg.split("\n")[0] || "";
-
-    if (
-      /(?:^|\n)BREAKING[- ]CHANGE:/i.test(msg) ||
-      /^[a-z]+(?:\([^)]+\))?!:/.test(firstLine)
-    ) {
-      hasBreaking = true;
-    }
-    if (/^feat(?:\([^)]+\))?!?:/.test(firstLine)) {
-      hasFeat = true;
-    } else if (
-      /^(?:fix|perf|refactor|revert)(?:\([^)]+\))?!?:/.test(firstLine)
-    ) {
-      hasPatch = true;
-    }
-  }
-
-  if (hasBreaking) {
-    return currentMajor === 0 ? "minor" : "major";
-  }
-  if (hasFeat) return "minor";
-  if (hasPatch) return "patch";
-  return null;
+export function detectBumpFromCommits(commits) {
+  const { impact } = classifyCommits(commits || []);
+  return impact === "none" ? null : impact;
 }
 
 /**
@@ -265,10 +244,7 @@ export function computeReleasePlan(params) {
     targetVersion = parsedPkg.version;
     reason = `explicit version bump in package.json above ${lastStableTag}`;
   } else {
-    const bump = detectBumpFromCommits(
-      commitsSinceLastTag,
-      lastStableParsed.major,
-    );
+    const bump = detectBumpFromCommits(commitsSinceLastTag);
     if (!bump) {
       return {
         shouldRelease: false,
@@ -281,14 +257,8 @@ export function computeReleasePlan(params) {
       };
     }
 
-    const { major, minor, patch } = lastStableParsed;
-    if (bump === "major") targetVersion = `${major + 1}.0.0`;
-    else if (bump === "minor") targetVersion = `${major}.${minor + 1}.0`;
-    else targetVersion = `${major}.${minor}.${patch + 1}`;
-
-    reason = `${bump} bump from conventional commits since ${lastStableTag}${
-      major === 0 ? " (0.x policy)" : ""
-    }`;
+    targetVersion = nextVersionFromImpact(lastStableParsed.version, bump);
+    reason = `${bump} bump from conventional commits since ${lastStableTag}`;
   }
 
   const tag = `v${targetVersion}`;
@@ -323,90 +293,22 @@ export function computeReleasePlan(params) {
   };
 }
 
+/**
+ * Backwards-compatible CLI entrypoint. The canonical release strategy is the
+ * PR-based lifecycle in scripts/release/release-cli.mjs; this CLI delegates to
+ * it instead of maintaining a second commit-range based release planner.
+ */
 function runCli() {
-  const pkgPath = path.resolve(process.cwd(), "package.json");
-  const changelogPath = path.resolve(process.cwd(), "CHANGELOG.md");
-  const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
-  const changelogContent = fs.existsSync(changelogPath)
-    ? fs.readFileSync(changelogPath, "utf8")
-    : "";
-
-  const headSha = execSync("git rev-parse HEAD", { encoding: "utf8" }).trim();
-  const tagsRaw = execSync("git tag --list 'v*'", { encoding: "utf8" }).trim();
-  const tags = tagsRaw
-    ? tagsRaw
-        .split("\n")
-        .map((t) => t.trim())
-        .filter(Boolean)
-    : [];
-
-  /** @type {Record<string, string>} */
-  const tagCommitMap = {};
-  for (const tag of tags) {
-    try {
-      tagCommitMap[tag] = execSync(`git rev-list -n 1 "${tag}"`, {
-        encoding: "utf8",
-      }).trim();
-    } catch {
-      // ignore unresolvable tags
-    }
-  }
-
-  const lastStableTag = findLatestStableTag(tags);
-  let commitsSinceLastTag = [];
-  if (lastStableTag) {
-    const log = execSync(
-      `git log "${lastStableTag}..HEAD" --pretty=format:%s%n%b%n---MEETSTACK_COMMIT_END---`,
-      { encoding: "utf8" },
-    );
-    commitsSinceLastTag = log
-      .split("---MEETSTACK_COMMIT_END---")
-      .map((c) => c.trim())
-      .filter(Boolean);
-  }
-
-  const plan = computeReleasePlan({
-    packageVersion: String(pkg.version || ""),
-    tags,
-    tagCommitMap,
-    headSha,
-    commitsSinceLastTag,
-    explicitVersion: process.env.INPUT_VERSION || "",
-    changelogContent,
-  });
-
-  if (plan.hasNotes) {
-    const notesPath = process.env.RELEASE_NOTES_PATH || "/tmp/release-notes.md";
-    fs.writeFileSync(notesPath, `${plan.notes}\n`, "utf8");
-  }
-
-  if (process.env.GITHUB_OUTPUT) {
-    const out = [
-      `should_release=${plan.shouldRelease}`,
-      `idempotent=${plan.idempotent}`,
-      `version=${plan.version}`,
-      `tag=${plan.tag}`,
-      `has_notes=${plan.hasNotes}`,
-      `head_sha=${headSha}`,
-    ].join("\n");
-    fs.appendFileSync(process.env.GITHUB_OUTPUT, `${out}\n`, "utf8");
-  }
-
-  console.log(
-    JSON.stringify(
-      {
-        shouldRelease: plan.shouldRelease,
-        idempotent: plan.idempotent,
-        version: plan.version,
-        tag: plan.tag,
-        reason: plan.reason,
-        hasNotes: plan.hasNotes,
-        headSha,
-      },
-      null,
-      2,
-    ),
+  const planner = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "release/release-cli.mjs",
   );
+  const result = spawnSync(
+    process.execPath,
+    [planner, "plan", "--mode", "auto"],
+    { stdio: "inherit" },
+  );
+  process.exit(result.status ?? 1);
 }
 
 const isMain =

@@ -7,10 +7,16 @@ const rootPkg = JSON.parse(
   readFileSync(resolve(__dirname, "../../package.json"), "utf8"),
 ) as { version?: string };
 
+const buildVersion =
+  process.env.MEETSTACK_BUILD_VERSION ||
+  process.env.MEETSTACK_VERSION ||
+  rootPkg.version ||
+  "0.0.0";
+
 export default defineConfig({
   plugins: [react()],
   define: {
-    __APP_VERSION__: JSON.stringify(rootPkg.version || "0.2.0"),
+    __APP_VERSION__: JSON.stringify(buildVersion),
   },
   resolve: {
     dedupe: ["react", "react-dom", "react-i18next", "i18next"],

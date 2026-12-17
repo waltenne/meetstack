@@ -1,0 +1,88 @@
+name: Release Plan & Reconciliation Dry-Run
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "auto (skip historical manual reconciliation) or reconcile (include it)"
+        required: true
+        default: auto
+        type: choice
+        options:
+          - auto
+          - reconcile
+      pull_requests:
+        description: "Optional comma-separated PR numbers to scope the plan"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+concurrency:
+  group: release-plan-${{ inputs.mode }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Read-only Release Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    steps:
+      - name: Verify ref is main
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "Release planning must run from refs/heads/main (got ${GITHUB_REF})." >&2
+            exit 1
+          fi
+
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - name: Generate read-only release plan and dry-run preparation
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODE: ${{ inputs.mode }}
+          PRS: ${{ inputs.pull_requests }}
+          PLAN_PATH: ${{ runner.temp }}/release-plan.json
+        run: |
+          set -euo pipefail
+          args=(plan --mode "${MODE}" --output "${PLAN_PATH}")
+          if [ -n "${PRS}" ]; then
+            args+=(--prs "${PRS}")
+          fi
+          node scripts/release/release-cli.mjs "${args[@]}"
+          {
+            echo "## Release Plan"
+            echo
+            echo "<details><summary>Plan JSON (artifact contains the full data)</summary>"
+            echo "<pre>"
+            node -e 'const fs=require("node:fs");const s=fs.readFileSync(process.argv[1],"utf8");process.stdout.write(s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"))' "${PLAN_PATH}"
+            echo "</pre></details>"
+          } >> "$GITHUB_STEP_SUMMARY"
+          node scripts/release/release-cli.mjs prepare \
+            --plan-file "${PLAN_PATH}" \
+            --dry-run
+
+      - name: Upload release plan
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release-plan.json
+          if-no-files-found: error
+          retention-days: 7

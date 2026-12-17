@@ -1,125 +1,96 @@
 # 06 — Runbook de Release e Documentação Automatizada
 
-Este runbook cobre a preparação documental, validação, publicação controlada e recuperação de releases do MeetStack. A automação mantém `CHANGELOG.md`, release notes versionadas PT-BR/EN, manifesto (`docs/releases/releases-manifest.json`), índice de releases, referências de versão dos READMEs e catálogo do Documentation Portal a partir da mesma fonte.
+O MeetStack usa um **Release Lifecycle orientado a Pull Requests**:
+
+`PR merged → Discovery → Classification → Version Planning → Preparation → Validation → Publication → Verification`
+
+Contribuidores abrem PRs em Conventional Commits e **não** definem manualmente a próxima versão, não editam `package.json` para release, não criam tags e não preparam `docs/releases/vX.Y.Z`.
 
 ## 1. Responsabilidades
 
-| Etapa               | Workflow / comando                                                              | Responsabilidade                                                                                                                                                     |
-| :------------------ | :------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Preparação          | `.github/workflows/release-prepare.yml` (`workflow_dispatch`)                   | Validar versão, levantar alterações desde a tag anterior aplicável, gerar documentação, validar, criar/atualizar branch `release/vX.Y.Z` e Release PR                |
-| Integração contínua | `.github/workflows/ci.yml` + `ci-reusable.yml`                                  | Job `documentation-validation` (índice, docs, manifestos, release notes, README) + quality gates + segurança + Docker + E2E                                          |
-| Publicação          | `.github/workflows/release.yml` (tag `vX.Y.Z` ou `workflow_dispatch` na `main`) | Validar tag/versão/manifesto/checksums, reexecutar CI no commit exato, usar as release notes versionadas na GitHub Release e publicar somente o candidato autorizado |
-
-A preparação nunca publica uma release. A tag e a GitHub Release só são criadas na etapa controlada de publicação.
+| Etapa                  | Workflow / comando                                                                        | Responsabilidade                                                                                                                                                                                              |
+| :--------------------- | :---------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Validação preventiva   | `.github/workflows/ci.yml` (`semantic-pr`, `release-preview`)                             | Valida o título do PR e exibe no Job Summary o número do PR, commits, tipos, maior impacto, versão atual, estimativa, elegibilidade e breaking changes. Nunca publica.                                        |
+| Quality/Security Gates | `.github/workflows/ci-reusable.yml` e `security.yml`                                      | Fonte única dos gates; usados no PR e novamente no SHA exato de cada release (`ref` + `force_full`).                                                                                                          |
+| Planejamento           | `.github/workflows/release.yml` job `plan`                                                | Descobre PRs mergeados na `main` via API (com paginação), recupera commits originais de cada PR, classifica individualmente, ordena por merge e calcula versões sequenciais.                                  |
+| Preparação/Publicação  | `.github/workflows/release.yml` job `publish-release` + `scripts/release/release-cli.mjs` | Gera e valida documentação/metadados, reconcilia tags órfãs, cria tag/GitHub Release de forma idempotente para o `integratedSha` de cada PR e abre PR de sincronização documental compatível com os Rulesets. |
+| Dry-run/manual         | `.github/workflows/release-plan.yml` e comandos locais                                    | Planejamento read-only, preview de PR, geração sem escrita e reconciliação controlada (dry-run por padrão).                                                                                                   |
 
 ## 2. Comandos locais
 
 ```bash
-# Pré-visualizar geração sem escrever arquivos
-pnpm release:docs:dry-run --version 0.2.1 --release-type stable
-pnpm release:docs:dry-run --version 0.2.1 --fixture scripts/release/__fixtures__/release-0.2.1.json
+# Planejamento read-only (auto ignora PRs em manualReconciliation)
+make release-plan MODE=auto
+make release-plan MODE=reconcile PRS=36,37,38
 
-# Gerar/atualizar a documentação de uma versão em preparação
-pnpm release:docs:generate --version 0.2.1 --release-type stable --use-github
-pnpm release:docs:generate --version 0.3.0-rc.1 --release-type prerelease
+# Preview do impacto de um PR (antes do merge; versão é apenas estimativa)
+make release-preview PR=38
 
-# Atualizar o índice/catálogo do portal e validar
-pnpm docs:index
-pnpm release:docs:validate
-node scripts/validate-docs.mjs
-node scripts/validate-i18n.mjs
-node scripts/validate-readme-parity.mjs
-node scripts/build-docs-index.mjs --check
+# Geração documental em memória/sem escrita (MODE=auto|reconcile, PRS=...)
+make release-dry-run MODE=reconcile PRS=36,37,38
+
+# Validação de docs de release, manifesto, versão do package.json e tag
+make release-validate
+
+# Reconciliação controlada de contribuições já mergeadas (dry-run por padrão)
+make release-reconcile
+make release-reconcile APPLY=true   # somente após revisar o dry-run e com autorização
+
+# Equivalência via pnpm
+pnpm release:plan -- --mode reconcile --prs 36,37,38
+pnpm release:preview -- --pr 38
+pnpm release:dry-run -- --mode reconcile --prs 36,37,38
+pnpm release:validate
+pnpm release:reconcile -- --mode reconcile --dry-run
 ```
 
-O gerador usa apenas Node.js nativo, reutiliza `scripts/release-semver.mjs` e é determinístico: reexecutar com o mesmo intervalo/versão não duplica seções, não altera datas já registradas e não modifica versões publicadas.
+O CLI lê `GITHUB_TOKEN`/`GH_TOKEN` (ou `gh auth token` localmente, sem imprimir o valor), usa `GITHUB_REPOSITORY`/`--repo` e nunca escreve tags/releases em `plan`, `preview`, `prepare --dry-run` ou `reconcile` sem `APPLY=true`/`--apply`.
 
-## 3. Release Preparation (`workflow_dispatch`)
+## 3. Fluxo automático após merge na `main`
 
-1. No GitHub, abra **Actions → Release Preparation → Run workflow**.
-2. Informe:
-   - `version`: SemVer desejado (`X.Y.Z` ou `X.Y.Z-prerelease`).
-   - `release_type`: `stable` ou `prerelease` (precisa corresponder ao formato da versão).
-   - `base_ref`: referência autorizada de origem (padrão `main`).
-   - `dry_run`: `true` apenas gera o resumo/valida sem criar branch, commit, push ou PR.
-3. O workflow:
-   - valida a versão e identifica a tag SemVer anterior aplicável por ancestralidade (`git tag --merged`, maior versão menor que a alvo; estáveis ignoram prereleases);
-   - coleta commits (`git log` sem merges) e, com `--use-github`, PRs mergeadas/labels/descrições estruturadas via `gh`;
-   - classifica mudanças (Features, Improvements, UI/Experience, Fixes, Security, Infrastructure, Performance, Documentation, Dependencies, Breaking Changes, Migrations, Deprecations, Known Limitations), preservando mudanças internas fora das notas;
-   - gera `docs/releases/vX.Y.Z/release-notes.pt-BR.md` e `release-notes.en.md`, cópias publicáveis em `docs/published/{locale}/release-notes-vX.Y.Z.md`, seção do `CHANGELOG.md`, bloco de versão dos READMEs, índice `docs/releases/README.md`, `docs/releases/releases-manifest.json` e catálogo/busca do portal;
-   - atualiza a versão do `package.json` raiz e dos apps cuja versão acompanha a distribuição; pacotes internos com versionamento independente não são alterados;
-   - executa `prettier`, `build-docs-index`, validadores de docs/i18n/README e release docs, e `format:check`;
-   - cria/atualiza a branch determinística `release/vX.Y.Z`, faz commit `chore(release): prepare vX.Y.Z` e abre/atualiza o PR `chore(release): prepare vX.Y.Z` com resumo e pendências.
-4. Se a branch já existir, o workflow atualiza a branch somente com push fast-forward, sem force-push; o PR existente é atualizado em vez de duplicado.
-5. `dry_run=true` não altera o repositório remoto e publica o resumo como artifact do workflow.
+1. O `release.yml` é disparado por `push` na `main`, `schedule` diário de reconciliação e `workflow_dispatch` restrito a `refs/heads/main`.
+2. **Discovery + Classification:** o job `plan` lista PRs mergeados na `main`, filtra os já processados (estado durável, manifesto, marcadores de GitHub Releases, ancestralidade em relação à tag estável) e PRs em `manualReconciliation` no modo `auto`. Para cada PR pendente recupera **todos** os commits originais via API paginada (`per_page=100`, limite explícito que aborta se truncado) e classifica com `MAJOR > MINOR > PATCH > NONE`.
+3. **Version Planning:** processa na ordem de merge (`merged_at`, depois número). Breaking changes sempre `MAJOR` (inclusive `0.x`); `feat` → `MINOR`; `fix`/`perf` → `PATCH`; demais tipos sem breaking → `NONE`. Um PR gera no máximo uma release; `NONE` encerra com sucesso e registra decisão/motivo sem tag/release.
+4. **Quality Gates:** para cada release planejada (incluindo recuperação), os workflows reutilizáveis `ci-reusable.yml` e `security.yml` rodam em matrix com `ref = integratedSha` e `force_full: true`, garantindo que o SHA validado é o código publicado. O `HEAD` do checkout é comparado ao `ref` solicitado.
+5. **Preparation + Validation:** o job `publish-release` gera deterministicamente `CHANGELOG.md`, release notes PT-BR/EN em `docs/releases/vX.Y.Z/` e `docs/published/`, `docs/releases/releases-manifest.json`, `docs/releases/README.md`, blocos de versão dos READMEs, catálogo/busca do portal, versões de `package.json`/apps, `docs/releases/vX.Y.Z/release-metadata.json` e `docs/releases/release-state.json`. Em seguida formata, atualiza o índice do portal e valida cada versão com `validate-release-docs.mjs` (checksums, paridade bilíngue, ausência de segredos/pendências) e validadores de docs/i18n/README. Qualquer falha impede a publicação.
+6. **Publication:** para cada release, verifica ancestralidade do `integratedSha` na `main`, cria a tag `vX.Y.Z` no SHA do PR (ou verifica tag existente no mesmo SHA) e cria a GitHub Release com as notas geradas + marcador `<!-- meetstack-release-state: ... -->`. Nunca move/sobrescreve tags; conflito de SHA aborta.
+7. **Verification + Sync:** reexecuções são idempotentes (marcador/estado/manifesto). Após publicar, uma branch `release-sync/vX.Y.Z` com commit `chore(release): sync vX.Y.Z release metadata and documentation` é enviada e um PR é aberto/atualizado via `GITHUB_TOKEN`. Se já houver PR/branch de sincronização aberto, o novo metadata é gerado sobre essa branch (merge com a `main`) para não perder releases intermediárias ainda não mergeadas. Como PRs criados pelo `GITHUB_TOKEN` não disparam workflows de `pull_request` automaticamente, o job dispara `ci.yml` pela API REST de workflow dispatch (`POST /repos/{owner}/{repo}/actions/workflows/ci.yml/dispatches`, usando `actions: write`). Nenhum PAT é necessário. Se a criação do PR de sync falhar após a publicação, a próxima execução detecta o marcador da GitHub Release ausente no manifesto e gera um plano `syncOnly`/reparo que regenera a documentação e abre o PR de sincronização sem criar nova versão; releases NONE são registradas no artefato/Job Summary do plano e re-derivadas de forma idempotente do histórico de PRs mergeados.
 
-### Permissões e disparo do CI no Release PR
+### Relação entre SHA publicado e metadados
 
-- O job de preparação usa `contents: write`, `pull-requests: write` e `actions: write` apenas para criar/atualizar branch/PR e disparar o CI.
-- PRs criados com o `GITHUB_TOKEN` padrão **não** disparam automaticamente workflows de `pull_request`/`push` criados pelo próprio token. O workflow tenta `gh workflow run ci.yml --ref release/vX.Y.Z` como fallback; para disparo automático completo via evento de PR, configure o secret opcional `RELEASE_AUTOMATION_TOKEN` com permissões mínimas (fine-grained: contents/pull requests/actions) ou execute o CI manualmente na branch.
-- Os workflows de validação continuam com permissões de leitura; somente publicação recebe `contents: write`.
+- **Código publicado:** tag `vX.Y.Z` e GitHub Release apontam para o `integratedSha` (SHA do PR mergeado na `main`).
+- **Notas da release:** o corpo da GitHub Release é o conteúdo de `docs/published/en/release-notes-vX.Y.Z.md` gerado a partir dos commits daquele PR, com marcador de estado no rodapé.
+- **Metadados versionados:** `sourceRevision`/`integratedSha` no manifesto, `docs/releases/vX.Y.Z/release-metadata.json` e `docs/releases/release-state.json` registram o mesmo SHA. O merge do PR `release-sync` persiste esses arquivos na `main`; o conteúdo publicado na tag não depende desse merge.
+- **Versão exibida:** builds de release podem injetar `MEETSTACK_BUILD_VERSION` (variável de build/web e build arg Docker/compose) para que web (`__APP_VERSION__`) e API (`/health`) exibam a versão publicada; após o merge do PR de sync, `package.json`/apps também ficam alinhados.
 
-## 4. Revisão do Release PR
+## 4. Reconciliação das contribuições pendentes (#36, #37, #38)
 
-Antes do merge, revise no PR:
+Estado atual: `v0.2.0` é a última release estável publicada (`5e6caf854e1302746ecc5990aa48eb7652457f76`). Foram mergeados depois dela:
 
-- release notes PT-BR e EN (mesmo conjunto de mudanças, sem traduções fictícias);
-- `translationPending`: deve estar vazio para releases estáveis; o validador bloqueia publicação com pendências;
-- maturidade/disponibilidade dos módulos (CRM permanece Beta/desativado por padrão; Event Management e ERP são planejados — não alterar maturidade automaticamente);
-- breaking changes, migrações, configurações e limitações conhecidas;
-- `CHANGELOG.md` preservando seções históricas;
-- catálogo do Portal (`docs/published/` e `apps/web/src/docs/generated/`) e índice de releases;
-- checks do CI (`documentation-validation` + quality gates + security + Docker/E2E).
+| PR  | Commits                                                                    | Impacto | Decisão esperada                                                       |
+| :-- | :------------------------------------------------------------------------- | :------ | :--------------------------------------------------------------------- |
+| #36 | `fix(deps): migrate Tailwind CSS to v4.3.5`                                | PATCH   | `v0.2.1`                                                               |
+| #38 | `chore(i18n): check parity...` + `feat(i18n): add Spanish (es) UI catalog` | MINOR   | `v0.3.0` (base `v0.2.1`; com base `v0.2.0` também resulta em `v0.3.0`) |
+| #37 | quatro commits `test(...)`                                                 | NONE    | sem release; decisão registrada                                        |
 
-### Categorização e labels
+Os três estão em `manualReconciliation` em `docs/releases/release-state.json` para que o fluxo automático **não** publique releases históricas durante o desenvolvimento da correção. Recomenda-se executar a reconciliação antes de mergear novos PRs `feat`/`fix`/`perf`, pois esses PRs podem consumir as próximas versões (por exemplo `v0.3.0`) e alterar as versões esperadas para `#36/#38`. Procedimento controlado:
 
-Categorias de GitHub Release automática estão em `.github/release.yml`. Labels usadas pelo gerador/PR template: `feature`, `features`, `enhancement`, `improvement`, `refactor`, `ui`, `ux`, `accessibility`, `design`, `bug`, `bugfix`, `fix`, `security`, `infrastructure`, `docker`, `ci`, `deployment`, `performance`, `perf`, `documentation`, `docs`, `dependencies`, `deps`, `breaking-change`, `migration`, `migrations`, `deprecation`, `deprecations`, `skip-changelog` e `internal`.
+1. Rode `make release-reconcile` (dry-run read-only) e revise as decisões/arquivos planejados.
+2. Opcionalmente execute o dry-run completo: `make release-dry-run MODE=reconcile PRS=36,37,38`.
+3. Com autorização do mantenedor, publique pela UI **Actions → Release → Run workflow** (`mode=reconcile`, `dry_run=false`, opcionalmente `pull_requests=36,37,38`) ou via `make release-reconcile APPLY=true`.
+4. Verifique tags `v0.2.1` e `v0.3.0`, GitHub Releases, `release-state.json` no PR de sync e o job summary. #37 permanece sem tag/release.
 
-O PR template fornece `**PT-BR:**`/`**EN:**` para notas, breaking changes, migrações, depreciações e limitações conhecidas, além da opção `Internal-only` (nunca usar para ocultar breaking/security).
+## 5. Recuperação, concorrência e rollback
 
-## 5. Publicação Controlada
+- **Eventos perdidos / merges simultâneos:** cada execução reconcilia todo o backlog pendente a partir do estado durável; `concurrency: release-main` com `cancel-in-progress: false` evita execução concorrente, e a estratégia não depende apenas da fila de concurrency.
+- **Tag criada sem GitHub Release:** reexecute o workflow; o plano gera `recover-release` para a tag no SHA esperado — inclusive quando o PR está em `manualReconciliation`, pois recuperar uma release existente não publica uma versão nova — e cria a release ausente sem mover a tag. Tags órfãs sem fonte confiável de notas são reportadas como `orphanWarnings` sem bloquear outras releases; tags órfãs com entrada versionada no manifesto são recuperadas pelo fluxo normal.
+- **Tag em SHA divergente:** aborta com `TAG_CONFLICT`; nunca mova/sobrescreva a tag.
+- **Release existente divergente:** aborta com `RELEASE_CONFLICT` sem alterar a release existente.
+- **Falha em Quality Gate:** nenhuma tag/release é criada; corrija via novo PR e reexecute (idempotente).
+- **Falha no PR de sincronização:** a tag/release publicados permanecem válidos; reexecute ou atualize a branch `release-sync/vX.Y.Z` por PR normal. Se a branch remota divergir, limpe-a manualmente com autorização (o script não faz force push).
+- **Rollback de release:** nunca apague ou mova tag pública consumida. Publique patch `vX.Y.(Z+1)` com `fix:`/`revert:` (ou PR com breaking change para MAJOR) e reverta o commit problemático em PR normal.
 
-A publicação continua condicionada à aprovação do mantenedor e às reservas históricas registradas nas release notes (ex.: `v0.2.0` GO WITH RESERVATIONS, CI remoto e aceite de imagem base).
-
-1. Faça merge do Release PR na `main` via Squash Merge após checks verdes.
-2. Verifique o commit final em `main` (`git rev-parse HEAD`).
-3. Publique de forma controlada:
-   - **Tag autorizada (recomendado):** `git tag -a vX.Y.Z -m "MeetStack vX.Y.Z" && git push origin vX.Y.Z` (prerelease: `vX.Y.Z-rc.1`).
-   - **Manual:** **Actions → Release → Run workflow** na branch `main` com versão explícita (apenas estável).
-4. `.github/workflows/release.yml`:
-   - valida formato/ancestralidade da tag e correspondência `tag == v<manifest.version> == package.json.version`;
-   - valida manifesto, checksums dos documentos, changelog, pendências de tradução, catálogo do portal e SHA exato (`--verify-tag-ref`);
-   - executa `ci-reusable.yml` (inclui `documentation-validation`, quality gates, segurança, Docker e E2E);
-   - no job de publicação, revalida a documentação no commit exato, extrai o corpo da release note versionada em inglês para `/tmp/release-notes.md` e cria a GitHub Release com `--notes-file` (nunca gera notas divergentes);
-   - aplica guarda de idempotência da tag e `--prerelease` quando a tag contém sufixo de pré-release.
-5. **Artefatos públicos:** preserve a allowlist da R6 — apenas release notes, artefatos de distribuição autorizados, SBOMs, `SHA256SUMS.txt` e manifesto público. Nunca anexe dumps, backups, logs sensíveis, credenciais, tarballs privados de auditoria, caches ou evidências com dados pessoais. O fluxo atual valida documentação e cria a GitHub Release; o upload de binários/SBOMs permanece no procedimento controlado de publicação do mantenedor.
-6. **Sincronização pós-publicação controlada:** para refletir o estado `published` no manifesto, índice e catálogo do portal sem alterar a tag, o commit publicado ou os arquivos de release notes versionadas, execute em um PR documental posterior:
-
-   ```bash
-   pnpm release:docs:sync-published --version X.Y.Z --dry-run
-   pnpm release:docs:sync-published --version X.Y.Z
-   pnpm docs:index
-   pnpm release:docs:validate
-   ```
-
-   O comando atualiza apenas `docs/releases/releases-manifest.json`, o bloco gerado de `docs/releases/README.md`, o bloco de versão atual dos READMEs (quando a versão é a mais recente) e o catálogo/busca do portal; os checksums das release notes permanecem intactos.
-
-## 6. Idempotência, concorrência e prevenção de loops
-
-- `release-prepare.yml` usa `concurrency: release-prepare-<version>` sem cancelamento e branch determinística; reexecuções atualizam o mesmo PR sem duplicar seções/índices.
-- `release.yml` usa `concurrency: release-main` sem cancelamento; tag já existente no mesmo SHA encerra de forma idempotente; tag em SHA diferente falha.
-- O gerador recusa regravar versão com status `published`/`candidate` ou tag existente (`RELEASE_DOCS_IMMUTABLE` / `TAG_ALREADY_EXISTS`) e preserva entradas históricas do changelog.
-- Workflows de preparação, validação e publicação são separados; commits `chore(release)` disparam CI completo (não fast-path docs-only), evitando ligações circulares de geração.
-
-## 7. Falhas e recuperação
-
-- **Falha no `dry_run`/geração:** corrija o input/fixture/PR metadata e reexecute; nenhuma alteração remota ocorre.
-- **Falha na validação do Release PR:** corrija os documentos/fonte indicados no log (`[release-docs:error]`), rode os comandos locais e faça novo commit no PR.
-- **Falha no `ci-gate` da publicação:** nenhuma GitHub Release é criada; corrija via novo PR para `main` e crie nova tag apenas para o novo commit (nunca mover tag existente).
-- **Tag criada sem GitHub Release:** com o mesmo SHA, reexecute o workflow `Release` ou use `gh release create vX.Y.Z --target <SHA> --notes-file /tmp/release-notes.md` somente após validar `node scripts/release/validate-release-docs.mjs --version X.Y.Z --tag vX.Y.Z --verify-tag-ref --require-zero-pending`.
-- **Rollback de release:** nunca apague ou mova tag pública já consumida (`git push --force`). Publique patch `vX.Y.(Z+1)` com `revert:`/`fix:`.
-
-## 8. Documentação Relacionada
+## 6. Documentação Relacionada
 
 - [Arquitetura CI/CD](02-ci-cd-architecture.md)
 - [Política de Versionamento](03-release-versioning-policy.md)
@@ -127,3 +98,4 @@ A publicação continua condicionada à aprovação do mantenedor e às reservas
 - [Governança de Repositório](05-repository-governance.md)
 - [Índice de Releases](../../releases/README.md)
 - [Manifesto de Releases](../../releases/releases-manifest.json)
+- [Estado de reconciliação](../../releases/release-state.json)

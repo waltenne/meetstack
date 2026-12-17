@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import catalog from "./generated/docs-catalog.json" with { type: "json" };
-declare const __APP_VERSION__: string | undefined;
+export { APP_VERSION } from "../lib/app-version.js";
 export type DocCategory =
   | "getting-started"
   | "live-engagement"
@@ -49,8 +49,6 @@ const redirects: Record<string, string> = {
   "live-interactions": "live-quiz",
   "infrastructure-dr": "persistence-backup-recovery",
 };
-export const APP_VERSION =
-  typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "0.2.0";
 export const DOC_CATEGORIES = [
   "getting-started",
   "live-engagement",

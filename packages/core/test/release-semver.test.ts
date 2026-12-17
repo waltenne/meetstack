@@ -72,28 +72,33 @@ describe("Release SemVer Engine", () => {
     expect(plan.notes).toContain("Initial release");
   });
 
-  it("enforces 0.x breaking change policy (bumps minor, not 1.0.0)", () => {
-    expect(
-      detectBumpFromCommits(["feat!: breaking API change in 0.x"], 0),
-    ).toBe("minor");
-    expect(
-      detectBumpFromCommits(
-        ["feat: new feature\n\nBREAKING CHANGE: drop old"],
-        0,
-      ),
-    ).toBe("minor");
-    expect(detectBumpFromCommits(["feat!: breaking change in 1.x"], 1)).toBe(
+  it("bumps MAJOR for breaking changes including during 0.x", () => {
+    expect(detectBumpFromCommits(["feat!: breaking API change in 0.x"])).toBe(
       "major",
     );
+    expect(
+      detectBumpFromCommits(["feat: new feature\n\nBREAKING CHANGE: drop old"]),
+    ).toBe("major");
+    expect(detectBumpFromCommits(["docs!: remove legacy guide"])).toBe("major");
 
     const plan = computeReleasePlan({
-      packageVersion: "0.1.0",
-      tags: ["v0.1.0"],
-      headSha: "sha-020",
+      packageVersion: "0.2.0",
+      tags: ["v0.2.0"],
+      headSha: "sha-100",
       commitsSinceLastTag: ["feat!: breaking change during 0.x"],
     });
     expect(plan.shouldRelease).toBe(true);
-    expect(plan.tag).toBe("v0.2.0");
+    expect(plan.tag).toBe("v1.0.0");
+  });
+
+  it("applies patch only to fix/perf and NONE to other non-breaking types", () => {
+    expect(detectBumpFromCommits(["fix(api): bug"])).toBe("patch");
+    expect(detectBumpFromCommits(["perf(web): faster"])).toBe("patch");
+    expect(detectBumpFromCommits(["refactor(core): reorganize"])).toBeNull();
+    expect(detectBumpFromCommits(["revert: undo change"])).toBeNull();
+    expect(
+      detectBumpFromCommits(["docs: guide", "ci: workflow", "test: add"]),
+    ).toBeNull();
   });
 
   it("skips release when only non-releasable commits exist", () => {

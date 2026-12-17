@@ -118,7 +118,7 @@ describe("documentation safety and search", () => {
       ]);
       const latest = getLatestReleaseDoc(locale);
       expect(latest?.slug).toBe("release-notes-v0.2.0");
-      expect(latest?.release?.status).toBe("candidate");
+      expect(latest?.release?.status).toBe("published");
       expect(latest?.release?.knownLimitations.length).toBeGreaterThan(0);
       expect(latest?.release?.githubReleaseUrl).toContain(
         "github.com/waltenne/meetstack/releases/tag/v0.2.0",

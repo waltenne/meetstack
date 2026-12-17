@@ -75,6 +75,7 @@
 - [Release notes v0.1.0](published/pt-BR/release-notes-v0.1.0.md)
 - [Changelog](../CHANGELOG.md)
 - [Manifesto de releases](releases/releases-manifest.json)
+- [Estado de reconciliação de PRs](releases/release-state.json)
 - [Runbook de release e documentação automatizada](engineering/ci-cd/06-release-runbook.md)
 - [Roadmap oficial](roadmap/README.md)
 

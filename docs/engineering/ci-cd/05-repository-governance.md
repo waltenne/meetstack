@@ -17,10 +17,11 @@
 - **Motivo:** Não há lista formal de handles GitHub/equipes confirmada para atribuição de ownership; inventar responsáveis violaria a política de governança e poderia bloquear PRs indevidamente.
 - **Ação administrativa recomendada:** Quando a equipe/mantenedores oficiais estiverem definidos no GitHub, criar `.github/CODEOWNERS` cobrindo `.github/`, `scripts/release-semver.mjs`, `packages/core/` e `SECURITY.md`.
 
-## 3. Alinhamento Conventional Commits + PR Title + Squash Merge
+## 3. Alinhamento Conventional Commits + PR Title + merges
 
-- O job `Semantic PR Title (SemVer)` em `.github/workflows/ci.yml` exige título de PR em Conventional Commits.
-- Com **Squash Merge** habilitado na `main` usando o título do PR como mensagem do commit de merge, o histórico da `main` permanece linear e 100% determinístico para o motor SemVer (`scripts/release-semver.mjs`).
+- O job `Semantic PR Title (SemVer)` em `.github/workflows/ci.yml` exige título de PR em Conventional Commits; o job `release-preview` analisa os commits originais do PR via API e publica a estimativa no Job Summary.
+- Squash, merge commit e rebase são suportados: a classificação usa os commits originais do PR recuperados pela API e resolve o SHA integrado na `main` (merge commit, evento `merged` ou commit associado), sem depender apenas do título ou do formato de merge.
+- A preparação de release é automática e o PR de sincronização documental usa o fluxo normal de branch/PR, compatível com o Ruleset da `main` (o mantenedor mantém aprovação/merge; o workflow não usa bypass, force push ou permissões administrativas).
 
 ## 4. Configurações que Exigem Intervenção Administrativa no GitHub
 
@@ -35,6 +36,7 @@ As configurações abaixo **não podem ser aplicadas via arquivo Git** e devem s
    - **Require a pull request before merging** (mínimo 1 aprovação quando houver múltiplos mantenedores; _Dismiss stale PR approvals when new commits are pushed_).
    - **Require status checks to pass before merging** (e **Require branches to be up to date**):
      - `Semantic PR Title (SemVer)`
+     - `Release Preview (PR Commits, SemVer & Conventional Commits)`
      - `Quality & Infrastructure Gates / Format, Lint, Docs, i18n, Typecheck, Tests & Build`
      - `Quality & Infrastructure Gates / Docker Compose, Image Build & Smoke Tests`
      - `Secret Scanning (Gitleaks)`

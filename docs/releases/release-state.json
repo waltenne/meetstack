@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0.0",
+  "processedPullRequests": [
+    {
+      "number": 33,
+      "integratedSha": "9fb1fa706d57a695caefc93b504ebb37c50229e7",
+      "impact": "none",
+      "decision": "released-legacy",
+      "releaseVersion": "0.2.0",
+      "processedAt": "2026-12-17T00:00:00.000Z"
+    },
+    {
+      "number": 34,
+      "integratedSha": "5ff1022a7a2bba79a035d77e9783cab84c54027e",
+      "impact": "patch",
+      "decision": "released-legacy",
+      "releaseVersion": "0.2.0",
+      "processedAt": "2026-12-17T00:00:00.000Z"
+    },
+    {
+      "number": 35,
+      "integratedSha": "5e6caf854e1302746ecc5990aa48eb7652457f76",
+      "impact": "none",
+      "decision": "released-legacy",
+      "releaseVersion": "0.2.0",
+      "processedAt": "2026-12-17T00:00:00.000Z"
+    }
+  ],
+  "manualReconciliation": {
+    "pullRequests": [36, 37, 38],
+    "reason": "Merged before the PR-based release automation baseline. Process only through the controlled reconcile workflow after dry-run review; reconcile before merging new feat/fix/perf PRs so expected versions remain v0.2.1 (#36) and v0.3.0 (#38)."
+  },
+  "lastUpdated": "2026-12-17T00:00:00.000Z"
+}

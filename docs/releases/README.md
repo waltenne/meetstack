@@ -6,22 +6,23 @@ Registro histórico de releases e homologações do MeetStack.
 
 <!-- release-index:start -->
 
-| Versão   | Estado                               | Data       | Documentação                                                                                                                                                                                                        |
-| :------- | :----------------------------------- | :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `v0.2.0` | Candidato homologado — não publicado | 2026-12-15 | [PT-BR](v0.2.0/RELEASE_NOTES.pt-BR.md) · [EN](v0.2.0/RELEASE_NOTES.md) · [Changelog](../../CHANGELOG.md)                                                                                                            |
-| `v0.1.2` | Publicado                            | 2026-12-09 | [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.1.2)                                                                                                       |
-| `v0.1.1` | Publicado                            | 2026-12-09 | [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.1.1)                                                                                                       |
-| `v0.1.0` | Publicado                            | 2026-12-08 | [PT-BR](../published/pt-BR/release-notes-v0.1.0.md) · [EN](../published/en/release-notes-v0.1.0.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.1.0) |
+| Versão   | Estado    | Data       | Documentação                                                                                                                                                                                                        |
+| :------- | :-------- | :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `v0.2.0` | Publicado | 2026-12-15 | [PT-BR](v0.2.0/RELEASE_NOTES.pt-BR.md) · [EN](v0.2.0/RELEASE_NOTES.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.0)                              |
+| `v0.1.2` | Publicado | 2026-12-09 | [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.1.2)                                                                                                       |
+| `v0.1.1` | Publicado | 2026-12-09 | [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.1.1)                                                                                                       |
+| `v0.1.0` | Publicado | 2026-12-08 | [PT-BR](../published/pt-BR/release-notes-v0.1.0.md) · [EN](../published/en/release-notes-v0.1.0.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.1.0) |
 
 <!-- release-index:end -->
 
-- **Último candidato homologado:** commit `641965a2694c124c8a9d593ca4483a92d531fcb3` (`docs(release): record Bit-R6-Audit verdict and final R6 decision`). Alterações de trabalho não commitadas acima desse commit não fazem parte do candidato homologado `v0.2.0`.
-- **Publicação:** o candidato `v0.2.0` não foi publicado. Não há tag `v0.2.0`. Consulte [Runbook de Release](../engineering/ci-cd/06-release-runbook.md).
+- **Candidato homologado (histórico):** commit `641965a2694c124c8a9d593ca4483a92d531fcb3` (`docs(release): record Bit-R6-Audit verdict and final R6 decision`). O texto histórico das release notes `v0.2.0` preserva o veredito e as reservas registradas naquela homologação.
+- **Publicação `v0.2.0`:** a tag `v0.2.0` e a GitHub Release apontam para o SHA integrado na `main` `5e6caf854e1302746ecc5990aa48eb7652457f76` (merge do PR #35, que sucede #33 e #34). O manifesto foi reconciliado de `candidate` para `published` por `sync-release-publication`, sem alterar tags, commits, checksums ou textos históricos das notas.
+- **Contribuições posteriores a `v0.2.0`:** PR #36 (`fix(deps)` → PATCH, `v0.2.1` estimado), PR #38 (`feat(i18n)` → MINOR, `v0.3.0` estimado) e PR #37 (`test` → NONE) permanecem pendentes de reconciliação controlada. Consulte [Runbook de Release](../engineering/ci-cd/06-release-runbook.md) e `make release-reconcile`.
 - **Portal:** as notas públicas ficam em [docs/published/en/release-notes-v0.2.0.md](../published/en/release-notes-v0.2.0.md) e [docs/published/pt-BR/release-notes-v0.2.0.md](../published/pt-BR/release-notes-v0.2.0.md).
 
 ## Automação de release
 
-A documentação de cada versão é gerada por `scripts/release/generate-release-docs.mjs` a partir de commits, PRs/labels e metadados verificáveis, com registro em `releases-manifest.json` e publicação automática no portal (`docs/published/`). Comandos locais e fluxo de Release PR/publicação: [Runbook de Release](../engineering/ci-cd/06-release-runbook.md).
+O fluxo oficial é orientado a Pull Requests: cada PR mergeado na `main` é classificado individualmente a partir dos commits originais via API do GitHub (Conventional Commits, prioridade `MAJOR > MINOR > PATCH > NONE`). A preparação automática usa `scripts/release/release-cli.mjs`, `scripts/release/commit-policy.mjs`, `scripts/release/release-lifecycle.mjs`, `scripts/release/generate-release-docs.mjs` e `scripts/release/validate-release-docs.mjs`, registrando decisões em `docs/releases/release-state.json`, `releases-manifest.json`, GitHub Release markers e `docs/releases/vX.Y.Z/release-metadata.json`. Comandos locais e fluxo completo: [Runbook de Release](../engineering/ci-cd/06-release-runbook.md).
 
 ## Histórico de homologação R1–R6
 

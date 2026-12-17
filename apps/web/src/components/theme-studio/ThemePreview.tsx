@@ -6,6 +6,7 @@ import type {
   ThemeFamily,
 } from "@meetstack/contracts";
 import { cn } from "@meetstack/ui";
+import { APP_VERSION } from "../../lib/app-version.js";
 import { getAccentCssVariables } from "../../lib/accent-tokens.js";
 import type { ThemeVariant } from "../../lib/theme-registry.js";
 
@@ -586,7 +587,7 @@ export function ThemePreview({
                     </h3>
                   </div>
                   <span className="rounded-md border border-border bg-card px-2 py-1 text-[8px] text-muted-foreground">
-                    v0.2.0
+                    v{APP_VERSION}
                   </span>
                 </div>
                 <div

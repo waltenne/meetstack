@@ -34,6 +34,7 @@ import {
   InMemoryLiveRaffleRepository,
 } from "@meetstack/module-live-raffle/server";
 import { CriticalRateLimiter } from "./critical-rate-limiter.js";
+import { APP_VERSION } from "./version.js";
 import {
   attachRealtime,
   attachPresentationRealtime,
@@ -539,7 +540,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
       payload: {
         status: isReady ? "ok" : "degraded",
         service: "meetstack-api",
-        version: "0.2.0",
+        version: APP_VERSION,
         database: databaseStatus,
         redis: redisStatus,
         storage: storageStatus,
@@ -555,7 +556,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     app.get("/health/live", { config: { rateLimit: false } }, async () => ({
       status: "ok",
       service: "meetstack-api",
-      version: "0.2.0",
+      version: APP_VERSION,
       uptime: process.uptime(),
       timestamp: new Date().toISOString(),
     }));

@@ -28,6 +28,56 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  release-preview:
+    name: Release Preview (PR Commits, SemVer & Conventional Commits)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout base repository (never PR head code)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - name: Build Release Preview summary
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PREVIEW_PATH: ${{ runner.temp }}/release-preview.md
+        run: |
+          set -euo pipefail
+          node scripts/release/release-cli.mjs preview \
+            --pr "${PR_NUMBER}" \
+            --summary-file "${PREVIEW_PATH}"
+          if [ ! -s "${PREVIEW_PATH}" ]; then
+            echo "Release Preview summary was not generated." >&2
+            exit 1
+          fi
+          {
+            echo "## Release Preview"
+            echo
+            cat "${PREVIEW_PATH}"
+            echo
+            echo "### How to fix invalid Conventional Commits"
+            echo
+            echo "- Amend the commit message locally (e.g. \`git commit --amend\`) or rewrite the branch with \`git rebase -i\`."
+            echo "- Supported types: feat, fix, perf, docs, ci, chore, test, style, build, refactor, revert."
+            echo "- Breaking changes: use \`type(scope)!: ...\` or a \`BREAKING CHANGE:\` / \`BREAKING-CHANGE:\` footer."
+            echo "- For squash merges, keep the PR title in Conventional Commits format; the original PR commits are still analyzed for classification."
+            echo "- If the PR title is rejected by Semantic PR Title, edit the PR title and push again."
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "${PREVIEW_PATH}"
+
   ci-gate:
     name: Quality & Infrastructure Gates
     uses: ./.github/workflows/ci-reusable.yml

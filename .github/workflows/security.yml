@@ -7,13 +7,26 @@ on:
     branches: [main]
   schedule:
     - cron: "0 6 * * 1"
+  workflow_call:
+    inputs:
+      ref:
+        description: "Exact full commit SHA to scan"
+        required: false
+        type: string
+        default: ""
+      force_full:
+        description: "Run all security gates even on docs-only changes"
+        required: false
+        type: boolean
+        default: false
+      build_version:
+        description: "Version injected into Docker image metadata"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
-
-concurrency:
-  group: security-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   detect-changes:
@@ -28,13 +41,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref || github.sha }}
           fetch-depth: 0
 
       - name: Classify changed files & Conventional Commit type
         id: scope
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
+          FORCE_FULL: ${{ inputs.force_full }}
+          REQUESTED_REF: ${{ inputs.ref }}
         run: |
+          if [ "${REQUESTED_REF}" != "" ]; then
+            HEAD_SHA=$(git rev-parse HEAD)
+            if [ "${HEAD_SHA}" != "${REQUESTED_REF}" ]; then
+              echo "Checked out SHA ${HEAD_SHA} does not match requested release SHA ${REQUESTED_REF}." >&2
+              exit 1
+            fi
+          fi
+          if [ "${FORCE_FULL}" = "true" ]; then
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            echo "Full security suite forced for release SHA ${REQUESTED_REF:-$GITHUB_SHA}."
+            exit 0
+          fi
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             BASE_SHA="${{ github.event.pull_request.base.sha }}"
           elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
@@ -114,6 +142,8 @@ jobs:
       - name: Checkout repository
         if: needs.detect-changes.outputs.docs_only != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Install pnpm
         if: needs.detect-changes.outputs.docs_only != 'true'
@@ -141,6 +171,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref || github.sha }}
           fetch-depth: 0
 
       - name: Run Gitleaks
@@ -164,6 +195,8 @@ jobs:
       - name: Checkout repository
         if: needs.detect-changes.outputs.docs_only != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Initialize CodeQL
         if: needs.detect-changes.outputs.docs_only != 'true'
@@ -199,6 +232,8 @@ jobs:
       - name: Checkout repository
         if: needs.detect-changes.outputs.docs_only != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Configure Docker Hub mirror
         if: needs.detect-changes.outputs.docs_only != 'true'
@@ -221,6 +256,8 @@ jobs:
           file: ${{ matrix.dockerfile }}
           load: true
           tags: meetstack-${{ matrix.target }}:scan
+          build-args: |
+            MEETSTACK_BUILD_VERSION=${{ inputs.build_version }}
 
       - name: Scan ${{ matrix.target }} image (CRITICAL/HIGH)
         if: needs.detect-changes.outputs.docs_only != 'true'

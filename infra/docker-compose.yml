@@ -94,6 +94,8 @@ services:
     build:
       context: ..
       dockerfile: apps/api/Dockerfile
+      args:
+        MEETSTACK_BUILD_VERSION: ${MEETSTACK_BUILD_VERSION:-}
     container_name: meetstack-api
     volumes:
       - meetstack_api_data:/app/feature-state
@@ -156,6 +158,8 @@ services:
     build:
       context: ..
       dockerfile: apps/web/Dockerfile
+      args:
+        MEETSTACK_BUILD_VERSION: ${MEETSTACK_BUILD_VERSION:-}
     container_name: meetstack-web
     restart: unless-stopped
     ports:

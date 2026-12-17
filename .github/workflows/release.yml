@@ -3,11 +3,25 @@ name: Release
 on:
   push:
     branches: ["main"]
-    tags: ["v*.*.*"]
+  schedule:
+    - cron: "17 4 * * *"
   workflow_dispatch:
     inputs:
-      version:
-        description: "Optional explicit stable SemVer version (X.Y.Z). Must be strictly greater than latest stable tag."
+      mode:
+        description: "auto (normal PR-based flow) or reconcile (controlled historical/manual PR reconciliation)"
+        required: true
+        default: auto
+        type: choice
+        options:
+          - auto
+          - reconcile
+      dry_run:
+        description: "Plan and prepare without publishing tags or GitHub Releases"
+        required: false
+        default: false
+        type: boolean
+      pull_requests:
+        description: "Optional comma-separated PR numbers to scope reconciliation"
         required: false
         type: string
 
@@ -19,189 +33,175 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  verify-branch:
-    name: Verify Release Ref, Documentation & SemVer Eligibility
+  plan:
+    name: Discover PRs, Classify Commits & Plan Releases
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     permissions:
       contents: read
+      pull-requests: read
+      issues: read
     outputs:
-      should_release: ${{ steps.tag_release.outputs.should_release || steps.branch_docs.outputs.should_release || 'false' }}
-      version: ${{ steps.tag_release.outputs.version || steps.semver.outputs.version }}
-      tag: ${{ steps.tag_release.outputs.tag || steps.semver.outputs.tag }}
+      has_releases: ${{ steps.plan.outputs.has_releases }}
+      releases_json: ${{ steps.plan.outputs.releases_json }}
+      final_version: ${{ steps.plan.outputs.final_version }}
+      current_version: ${{ steps.plan.outputs.current_version }}
     steps:
-      - name: Checkout repository for release ref validation
+      - name: Verify ref is main
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "Release workflow must run from refs/heads/main (got ${GITHUB_REF})." >&2
+            exit 1
+          fi
+
+      - name: Checkout main (trusted code only)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
-
-      - name: Enforce release ref and ancestry
-        run: |
-          if [ "${{ github.event_name }}" = "push" ]; then
-            if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
-              echo "Verified branch: ${GITHUB_REF} @ ${GITHUB_SHA}"
-            elif printf '%s\n' "${GITHUB_REF}" | grep -Eq '^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
-              git fetch origin main --depth=50 || true
-              if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
-                echo "Release aborted: ${GITHUB_SHA} is not an ancestor of origin/main."
-                exit 1
-              fi
-              echo "Verified tag: ${GITHUB_REF} @ ${GITHUB_SHA}"
-            else
-              echo "Release aborted: push ref must be refs/heads/main or refs/tags/vX.Y.Z (got ${GITHUB_REF})."
-              exit 1
-            fi
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
-              echo "Release aborted: workflow dispatch must run from refs/heads/main (got ${GITHUB_REF})."
-              exit 1
-            fi
-            echo "Verified branch: ${GITHUB_REF} @ ${GITHUB_SHA}"
-          else
-            echo "Release aborted: unsupported event ${GITHUB_EVENT_NAME}."
-            exit 1
-          fi
+          fetch-tags: true
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
 
-      - name: Validate tag against release documentation manifest
-        id: tag_release
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+      - name: Plan per-PR semantic releases
+        id: plan
         env:
-          TAG: ${{ github.ref_name }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'auto' }}
+          INPUT_PRS: ${{ github.event_name == 'workflow_dispatch' && inputs.pull_requests || '' }}
+          PLAN_PATH: ${{ runner.temp }}/release-plan.json
         run: |
-          node scripts/release/validate-release-docs.mjs \
-            --version "${TAG#v}" \
-            --tag "${TAG}" \
-            --verify-tag-ref \
-            --require-zero-pending \
-            --notes-path /tmp/release-notes.md \
-            --emit-github-output
-
-      - name: Check Conventional Commit release eligibility
-        id: semver
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
-        env:
-          INPUT_VERSION: ${{ inputs.version }}
-          RELEASE_NOTES_PATH: /tmp/release-notes.md
-        run: node scripts/release-semver.mjs
-
-      - name: Validate versioned release documentation for main/dispatch
-        id: branch_docs
-        if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && steps.semver.outputs.should_release == 'true'
-        env:
-          VERSION: ${{ steps.semver.outputs.version }}
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          if node scripts/release/validate-release-docs.mjs \
-            --version "${VERSION}" \
-            --require-zero-pending \
-            --notes-path /tmp/release-notes.md; then
-            echo "should_release=true" >> "$GITHUB_OUTPUT"
-          else
-            if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
-              exit 1
-            fi
-            echo "Skipping automatic release on main: release docs for ${VERSION} are not yet finalized."
-            echo "should_release=false" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          args=(plan --mode "${MODE}" --output "${PLAN_PATH}" --emit-github-output)
+          if [ -n "${INPUT_PRS}" ]; then
+            args+=(--prs "${INPUT_PRS}")
           fi
+          node scripts/release/release-cli.mjs "${args[@]}"
+          {
+            echo "## Release Plan"
+            echo
+            echo "- Mode: \`${MODE}\`"
+            echo "- Current version: \`$(node -e 'const p=require(process.argv[1]);console.log(p.currentVersion)' "${PLAN_PATH}")\`"
+            echo "- Final planned version: \`$(node -e 'const p=require(process.argv[1]);console.log(p.finalVersion)' "${PLAN_PATH}")\`"
+            echo
+            echo "<details><summary>Plan JSON (artifact contains the full data)</summary>"
+            echo "<pre>"
+            node -e 'const fs=require("node:fs");const s=fs.readFileSync(process.argv[1],"utf8");process.stdout.write(s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"))' "${PLAN_PATH}"
+            echo "</pre></details>"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Prepare dry-run (manual workflow_dispatch with dry_run=true)
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run == true
+        env:
+          PLAN_PATH: ${{ runner.temp }}/release-plan.json
+        run: |
+          set -euo pipefail
+          node scripts/release/release-cli.mjs prepare \
+            --plan-file "${PLAN_PATH}" \
+            --dry-run | tee "${RUNNER_TEMP}/release-prepare-dry-run.json"
+          {
+            echo "## Release Dry-Run Preparation"
+            echo
+            echo '```json'
+            cat "${RUNNER_TEMP}/release-prepare-dry-run.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload release plan
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-plan
+          path: ${{ runner.temp }}/release-plan.json
+          if-no-files-found: error
+          retention-days: 90
 
   ci-gate:
-    name: Mandatory Release CI Gate
-    needs: [verify-branch]
-    if: needs.verify-branch.outputs.should_release == 'true'
+    name: Quality Gates (${{ matrix.release.tag }})
+    needs: [plan]
+    if: needs.plan.outputs.has_releases == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run == true)
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ${{ fromJSON(needs.plan.outputs.releases_json) }}
     uses: ./.github/workflows/ci-reusable.yml
+    with:
+      ref: ${{ matrix.release.integratedSha }}
+      force_full: true
+      build_version: ${{ matrix.release.version }}
     permissions:
       contents: read
 
+  security-gate:
+    name: Security Gates (${{ matrix.release.tag }})
+    needs: [plan]
+    if: needs.plan.outputs.has_releases == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run == true)
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ${{ fromJSON(needs.plan.outputs.releases_json) }}
+    uses: ./.github/workflows/security.yml
+    with:
+      ref: ${{ matrix.release.integratedSha }}
+      force_full: true
+      build_version: ${{ matrix.release.version }}
+    permissions:
+      contents: read
+      security-events: write
+
   publish-release:
-    name: Publish Semantic Release
-    needs: [verify-branch, ci-gate]
-    if: ((github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main')) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) && needs.verify-branch.outputs.should_release == 'true'
+    name: Prepare, Validate & Publish Release
+    needs: [plan, ci-gate, security-gate]
+    if: >-
+      always() &&
+      needs.plan.result == 'success' &&
+      needs.plan.outputs.has_releases == 'true' &&
+      needs.ci-gate.result == 'success' &&
+      needs.security-gate.result == 'success' &&
+      !(github.event_name == 'workflow_dispatch' && inputs.dry_run == true)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: write
+      pull-requests: write
+      actions: write
     steps:
-      - name: Checkout exact validated commit
+      - name: Checkout exact main commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
+          fetch-tags: true
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
 
-      - name: Validate release docs, tag identity & prepare GitHub Release notes
+      - name: Download release plan
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: release-plan
+          path: ${{ runner.temp }}/release-plan
+
+      - name: Prepare release metadata, validate & publish idempotently
         env:
-          VERSION: ${{ needs.verify-branch.outputs.version }}
-          TAG: ${{ needs.verify-branch.outputs.tag }}
-          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'auto' }}
+          PLAN_FILE: ${{ runner.temp }}/release-plan/release-plan.json
         run: |
-          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
-            node scripts/release/validate-release-docs.mjs \
-              --version "${VERSION}" \
-              --tag "${TAG}" \
-              --verify-tag-ref \
-              --require-zero-pending \
-              --notes-path /tmp/release-notes.md
-          else
-            node scripts/release/validate-release-docs.mjs \
-              --version "${VERSION}" \
-              --require-zero-pending \
-              --notes-path /tmp/release-notes.md
+          set -euo pipefail
+          args=(execute --plan-file "${PLAN_FILE}" --date "$(date -u +%F)" --dispatch-ci)
+          if [ "${MODE}" = "reconcile" ]; then
+            args+=(--mode reconcile)
           fi
-
-      - name: Verify HEAD matches validated GITHUB_SHA
-        run: |
-          HEAD_SHA=$(git rev-parse HEAD)
-          if [ "${HEAD_SHA}" != "${GITHUB_SHA}" ]; then
-            echo "SHA mismatch: expected ${GITHUB_SHA}, got ${HEAD_SHA}"
-            exit 1
-          fi
-
-      - name: Create GitHub Release using versioned release notes
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.verify-branch.outputs.tag }}
-        run: |
-          if [ -z "${TAG}" ]; then
-            echo "Release tag is empty; aborting."
-            exit 1
-          fi
-          if [ ! -s /tmp/release-notes.md ]; then
-            echo "Versioned release notes are missing; aborting."
-            exit 1
-          fi
-
-          if gh release view "${TAG}" >/dev/null 2>&1; then
-            echo "Idempotent guard: GitHub Release ${TAG} already exists."
-            exit 0
-          fi
-
-          REMOTE_LINE=$(git ls-remote --tags origin "refs/tags/${TAG}^{}" "refs/tags/${TAG}" | head -n 1 || true)
-          if [ -n "${REMOTE_LINE}" ]; then
-            EXISTING_SHA=$(echo "${REMOTE_LINE}" | awk '{print $1}')
-            if [ "${EXISTING_SHA}" != "${GITHUB_SHA}" ]; then
-              echo "Conflict: remote tag ${TAG} already exists on a different commit (${EXISTING_SHA})."
-              exit 1
-            fi
-            echo "Remote tag ${TAG} already points to ${GITHUB_SHA}; creating GitHub Release."
-          fi
-
-          PRE_FLAG=""
-          case "${TAG}" in
-            *-*) PRE_FLAG="--prerelease" ;;
-          esac
-
-          gh release create "${TAG}" \
-            --target "${GITHUB_SHA}" \
-            --title "MeetStack ${TAG}" \
-            --notes-file /tmp/release-notes.md \
-            ${PRE_FLAG}
+          node scripts/release/release-cli.mjs "${args[@]}" | tee "${RUNNER_TEMP}/release-publish-summary.json"
+          {
+            echo "## Release Publication Summary"
+            echo
+            echo '```json'
+            cat "${RUNNER_TEMP}/release-publish-summary.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

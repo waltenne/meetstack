@@ -13,9 +13,11 @@
   - `github/codeql-action/*@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6` (`v3`)
   - `docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f` (`v3`)
   - `docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8` (`v6`)
-- **Menor privilégio (`permissions`):** `contents: read` por padrão; `contents: write` concedido exclusivamente ao job `publish-release` em `release.yml`; `security-events: write` restrito aos jobs `codeql` e `container-scan` em `security.yml`.
-- **Timeouts explícitos:** todo job declara `timeout-minutes` (5–20 min).
+- **Menor privilégio (`permissions`):** `contents: read` por padrão; no `release.yml`, o job `plan` tem apenas `contents: read`/`pull-requests: read`/`issues: read` (este último para o fallback de eventos de PR no cálculo do SHA integrado), os gates são reutilizáveis com `contents: read`, e `contents: write`/`pull-requests: write`/`actions: write` ficam restritos ao `publish-release` (tags, GitHub Release e PR de sincronização); `security-events: write` é restrito aos jobs de SARIF (`codeql`/`container-scan`). O `ci.yml` de PR tem apenas leitura; `release-preview` nunca publica.
+- **Timeouts explícitos:** todo job declara `timeout-minutes`.
 - **Sem mascaramento de falhas:** nenhum gate obrigatório usa `continue-on-error: true`.
+- **SHA exato:** `ci-reusable.yml` e `security.yml` aceitam `ref` e `force_full`; o pipeline de release roda ambos em matrix no `integratedSha` de cada PR e compara `HEAD` com o `ref` solicitado. `pull_request`/forks nunca rodam com token privilegiado; o código de fork não é executado no `release.yml`.
+- **Fonte única de gates:** `ci.yml` e `release.yml` reutilizam `ci-reusable.yml`/`security.yml`; não há pipeline paralelo. O antigo `release-prepare.yml` foi removido.
 
 ## 2. Controles de Segurança (`.github/workflows/security.yml` e `.github/dependabot.yml`)
 
@@ -31,13 +33,15 @@
 
 1. **Formatação:** `pnpm format:check`
 2. **Análise estática:** `pnpm lint`
-3. **Documentação publicada:** `node scripts/validate-docs.mjs`
-4. **Paridade i18n (`pt-BR` / `en`):** `node scripts/validate-i18n.mjs` (10 namespaces, 864 chaves)
+3. **Documentação publicada e de release:** `node scripts/validate-docs.mjs`, `node scripts/release/validate-release-docs.mjs`, `node scripts/validate-readme-parity.mjs`, `node scripts/build-docs-index.mjs --check`
+4. **Paridade i18n (`pt-BR` / `en` e catálogos adicionais):** `node scripts/validate-i18n.mjs`
 5. **Tipagem estrita:** `pnpm typecheck`
-6. **Testes unitários, integração, realtime e SemVer:** `pnpm test` + `make orchestration-test`
+6. **Testes unitários, integração, realtime, SemVer e lifecycle de release:** `pnpm test` + `make orchestration-test` + testes de `packages/core/test/release-semver.test.ts`, `release-docs.test.ts` e `release-lifecycle.test.ts`
 7. **Build de produção:** `pnpm build`
 8. **Infraestrutura e Containers:** `docker compose config --quiet`, build de `apps/api/Dockerfile` e `apps/web/Dockerfile`, smoke test da stack essencial (`/health` em API e Web) e cleanup garantido com `if: always()` (`docker compose ... down -v --remove-orphans`).
-9. **Evidências:** logs de testes publicados via `actions/upload-artifact` (retenção de 14 dias).
+9. **Segurança no SHA exato:** dependency audit, Gitleaks, CodeQL e Trivy via `security.yml` reutilizado pelo `release.yml`.
+10. **Validação pré-publicação:** `validate-release-docs.mjs` (checksums, paridade, segredos, pendências), validadores docs/i18n/README e validação semântica no job `publish-release` antes de criar tag/release.
+11. **Evidências:** logs de testes e resumos de release publicados via `actions/upload-artifact`/Job Summary.
 
 ## 4. Achado Aberto da Baseline (`pnpm audit --prod`)
 

@@ -25,7 +25,7 @@
   </p>
 
   <!-- release-current:start -->
-<p><strong>Versão atual:</strong> <a href="docs/published/pt-BR/release-notes-v0.2.0.md"><code>v0.2.0</code></a> — Candidato homologado (publicação pendente). Consulte o <a href="CHANGELOG.md">Changelog</a> e o <a href="docs/releases/README.md">histórico de releases</a>.</p>
+<p><strong>Versão atual:</strong> <a href="docs/published/pt-BR/release-notes-v0.2.0.md"><code>v0.2.0</code></a> — Publicado. Consulte o <a href="CHANGELOG.md">Changelog</a> e o <a href="docs/releases/README.md">histórico de releases</a>.</p>
 <!-- release-current:end -->
 
   <p>
@@ -376,7 +376,7 @@ pnpm test:e2e           # Suíte E2E com Playwright (Chromium)
 make check              # Combina format-check, lint, typecheck e test
 ```
 
-Workflows automatizados no GitHub Actions garantem qualidade de código, validação de documentação/i18n, smoke tests de contêineres ([`ci.yml`](.github/workflows/ci.yml)), varredura de dependências e segredos com CodeQL + Trivy + Gitleaks ([`security.yml`](.github/workflows/security.yml)), releases SemVer ([`release.yml`](.github/workflows/release.yml)) e geração sob demanda do showcase ([`demo-showcase.yml`](.github/workflows/demo-showcase.yml)).
+Workflows automatizados no GitHub Actions garantem qualidade de código, validação de documentação/i18n, Release Preview em PRs, smoke tests de contêineres ([`ci.yml`](.github/workflows/ci.yml)), varredura de dependências e segredos com CodeQL + Trivy + Gitleaks ([`security.yml`](.github/workflows/security.yml)), releases semânticas orientadas a PR com docs/metadados automáticos ([`release.yml`](.github/workflows/release.yml)) e geração sob demanda do showcase ([`demo-showcase.yml`](.github/workflows/demo-showcase.yml)). Contribuidores seguem Conventional Commits; releases são geradas automaticamente após merges elegíveis — consulte [CONTRIBUTING.md](CONTRIBUTING.md) e o [runbook de release](docs/engineering/ci-cd/06-release-runbook.md).
 
 ---
 

@@ -21,6 +21,9 @@ COPY docs/releases/releases-manifest.json ./docs/releases/releases-manifest.json
 COPY scripts/build-docs-index.mjs ./scripts/build-docs-index.mjs
 COPY apps/web ./apps/web
 
+ARG MEETSTACK_BUILD_VERSION=""
+ENV MEETSTACK_BUILD_VERSION=${MEETSTACK_BUILD_VERSION}
+
 # Reuse downloaded dependencies across builds
 RUN --mount=type=cache,id=meetstack-web-pnpm,target=/pnpm/store,sharing=locked \
     pnpm install --frozen-lockfile --store-dir=/pnpm/store
@@ -44,6 +47,9 @@ RUN if [ "$STRIP_SOURCEMAPS" = "true" ]; then \
 FROM nginxinc/nginx-unprivileged:alpine AS runner
 
 USER root
+
+ARG MEETSTACK_BUILD_VERSION=""
+LABEL org.opencontainers.image.version="${MEETSTACK_BUILD_VERSION}"
 
 RUN apk upgrade --no-cache && \
     rm -rf /usr/share/nginx/html/*

@@ -11,6 +11,7 @@ SHELL := /bin/bash
         docker-doctor infra-up infra-down infra-restart infra-status infra-check storage-smoke \
         tunnel-up tunnel-down tunnel-restart tunnel-logs tunnel-status tunnel-url \
         agents-status agents-list agents-check agents-recover orchestration-test \
+        release-plan release-preview release-dry-run release-validate release-reconcile \
         demo demo-install demo-record demo-render demo-gif demo-screenshots demo-clean \
         explainer explainer-pt explainer-en explainer-voice explainer-audio explainer-render \
         explainer-subtitles explainer-preview explainer-validate explainer-clean \
@@ -295,6 +296,39 @@ tunnel-url: ## Display active Public URL / Tunnel URL
 		echo -e "$(COLOR_SUCCESS)Configured TUNNEL_URL: $$TUNNEL_URL$(COLOR_RESET)"; \
 	else \
 		echo -e "$(COLOR_WARNING)Local mode (TUNNEL_MODE=off): No public URL configured$(COLOR_RESET)"; \
+	fi
+
+# ------------------------------------------------------------------------------
+# Semantic Release Lifecycle (PR-based classification & automated documentation)
+# ------------------------------------------------------------------------------
+
+MODE ?= auto
+DRY_RUN ?= true
+APPLY ?= false
+
+release-plan: ## Plan per-PR semantic releases (MODE=auto|reconcile, PRS=38,37)
+	@echo -e "$(COLOR_INFO)[MeetStack] Planning releases (MODE=$(MODE))...$(COLOR_RESET)"
+	node scripts/release/release-cli.mjs plan --mode "$(MODE)" $(if $(PRS),--prs "$(PRS)",)
+
+release-preview: ## Preview release impact for one PR (PR=<number>)
+	@test -n "$(PR)" || (echo "Usage: make release-preview PR=<number>" && exit 1)
+	@echo -e "$(COLOR_INFO)[MeetStack] Previewing release impact for PR #$(PR)...$(COLOR_RESET)"
+	node scripts/release/release-cli.mjs preview --pr "$(PR)"
+
+release-dry-run: ## Generate release metadata without writing or publishing (MODE=auto|reconcile, PRS=...)
+	@echo -e "$(COLOR_INFO)[MeetStack] Running release dry-run (MODE=$(MODE))...$(COLOR_RESET)"
+	node scripts/release/release-cli.mjs prepare --dry-run --mode "$(MODE)" $(if $(PRS),--prs "$(PRS)",)
+
+release-validate: ## Validate release docs, manifest, package version, and latest tag
+	@echo -e "$(COLOR_INFO)[MeetStack] Validating release metadata...$(COLOR_RESET)"
+	node scripts/release/release-cli.mjs validate
+
+release-reconcile: ## Controlled historical/manual PR reconciliation (dry-run by default; APPLY=true publishes)
+	@echo -e "$(COLOR_INFO)[MeetStack] Reconciling merged PRs (APPLY=$(APPLY))...$(COLOR_RESET)"
+	@if [ "$(APPLY)" = "true" ]; then \
+		node scripts/release/release-cli.mjs reconcile --mode reconcile --apply $(if $(PRS),--prs "$(PRS)",); \
+	else \
+		node scripts/release/release-cli.mjs reconcile --mode reconcile --dry-run $(if $(PRS),--prs "$(PRS)",); \
 	fi
 
 # ------------------------------------------------------------------------------

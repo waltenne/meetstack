@@ -25,7 +25,7 @@
   </p>
 
   <!-- release-current:start -->
-<p><strong>Current version:</strong> <a href="docs/published/en/release-notes-v0.2.0.md"><code>v0.2.0</code></a> — Homologated candidate (publication pending). See the <a href="CHANGELOG.md">Changelog</a> and <a href="docs/releases/README.md">release history</a>.</p>
+<p><strong>Current version:</strong> <a href="docs/published/en/release-notes-v0.2.0.md"><code>v0.2.0</code></a> — Published. See the <a href="CHANGELOG.md">Changelog</a> and <a href="docs/releases/README.md">release history</a>.</p>
 <!-- release-current:end -->
 
   <p>
@@ -376,7 +376,7 @@ pnpm test:e2e           # Playwright E2E suite (Chromium)
 make check              # Combined format-check, lint, typecheck & test
 ```
 
-Automated GitHub Actions workflows enforce code quality, documentation/i18n validation, container smoke tests ([`ci.yml`](.github/workflows/ci.yml)), dependency & secret scanning with CodeQL + Trivy + Gitleaks ([`security.yml`](.github/workflows/security.yml)), SemVer releases ([`release.yml`](.github/workflows/release.yml)), and on-demand showcase generation ([`demo-showcase.yml`](.github/workflows/demo-showcase.yml)).
+Automated GitHub Actions workflows enforce code quality, documentation/i18n validation, PR Release Preview, container smoke tests ([`ci.yml`](.github/workflows/ci.yml)), dependency & secret scanning with CodeQL + Trivy + Gitleaks ([`security.yml`](.github/workflows/security.yml)), PR-based semantic releases with automatic docs/metadata ([`release.yml`](.github/workflows/release.yml)), and on-demand showcase generation ([`demo-showcase.yml`](.github/workflows/demo-showcase.yml)). Contributors follow Conventional Commits; releases are generated automatically after eligible PR merges — see [CONTRIBUTING.md](CONTRIBUTING.md) and the [release runbook](docs/engineering/ci-cd/06-release-runbook.md).
 
 ---
 

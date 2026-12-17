@@ -41,6 +41,9 @@ ENV NODE_ENV=production \
 # Presentation conversion only by default.
 # Use libreoffice for the full suite.
 ARG LIBREOFFICE_PACKAGE=libreoffice-impress
+ARG MEETSTACK_BUILD_VERSION=""
+ENV MEETSTACK_BUILD_VERSION=${MEETSTACK_BUILD_VERSION}
+LABEL org.opencontainers.image.version="${MEETSTACK_BUILD_VERSION}"
 
 # Preserve existing utilities until their runtime usage is audited.
 RUN apk upgrade --no-cache && \

@@ -20,6 +20,7 @@ import {
   Zap,
 } from "lucide-react";
 import { MeetStackLogo } from "@meetstack/ui";
+import { APP_VERSION } from "../../lib/app-version.js";
 import type { DocCategory, DocEntry } from "../../docs/registry.js";
 import { buildDocPath } from "../../lib/docs-navigation.js";
 
@@ -70,7 +71,7 @@ export function DocsSidebar({
   docs,
   activeSlug,
   returnPath = "/",
-  appVersion = "0.2.0",
+  appVersion = APP_VERSION,
   collapsed = false,
   onToggleCollapse,
   onCloseMobile,
