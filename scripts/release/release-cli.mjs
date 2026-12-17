@@ -1249,7 +1249,19 @@ async function checkoutPendingSyncBranch({ root, client }) {
   run("git", ["fetch", "origin", `refs/heads/${branch}`], { cwd: root });
   run("git", ["checkout", "-B", branch, "FETCH_HEAD"], { cwd: root });
   try {
-    run("git", ["merge", "--no-edit", mainSha], { cwd: root });
+    run(
+      "git",
+      [
+        "-c",
+        "user.name=github-actions[bot]",
+        "-c",
+        "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+        "merge",
+        "--no-edit",
+        mainSha,
+      ],
+      { cwd: root },
+    );
   } catch (error) {
     run("git", ["merge", "--abort"], { cwd: root, allowFailure: true });
     throw new ReleaseCliError(
