@@ -2,11 +2,15 @@ import apiPackage from "../package.json" with { type: "json" };
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { Writable } from "node:stream";
+import fastify, { type FastifyRequest } from "fastify";
 import { io as createSocketClient, type Socket } from "socket.io-client";
 import {
   buildCorsOriginAllowlist,
   buildServer,
+  FASTIFY_LOGGER_SERIALIZERS,
   LOGGER_REDACT_PATHS,
+  redactSlidevRuntimeUrl,
 } from "../src/server.js";
 import { isHttpsRequest } from "../src/auth-middleware.js";
 import { extractFeatureContext } from "../src/feature-guard.js";
@@ -21,7 +25,6 @@ import {
   ZipValidationError,
 } from "../src/security/zip-guard.js";
 import { PresentationEvents } from "@meetstack/contracts";
-import type { FastifyRequest } from "fastify";
 
 function buildSyntheticZip(
   entries: Array<{
@@ -152,6 +155,87 @@ describe("Phase 1B.1 — Security Hardening Regression & Negative Tests", () => 
       expect(LOGGER_REDACT_PATHS).toContain("req.headers.cookie");
       expect(LOGGER_REDACT_PATHS).toContain("*.S3_SECRET_ACCESS_KEY");
       expect(LOGGER_REDACT_PATHS).toContain("*.DATABASE_URL");
+    });
+
+    it("redacts Slidev runtime capability segments in URLs", () => {
+      const deckId = "11111111-1111-4111-8111-111111111111";
+      const cap = "AbCdEf0123456789_-AbCdEf0123456789_-AbCdEf0";
+
+      expect(
+        redactSlidevRuntimeUrl(
+          `/api/presentations/decks/${deckId}/runtime/${cap}/index.html`,
+        ),
+      ).toBe(
+        `/api/presentations/decks/${deckId}/runtime/[REDACTED]/index.html`,
+      );
+
+      expect(
+        redactSlidevRuntimeUrl(
+          `/api/presentations/decks/${deckId}/runtime/${cap}/assets/app.js?v=1`,
+        ),
+      ).toBe(
+        `/api/presentations/decks/${deckId}/runtime/[REDACTED]/assets/app.js?v=1`,
+      );
+
+      expect(
+        redactSlidevRuntimeUrl(
+          `/api/presentations/decks/${deckId}/runtime/${cap}`,
+        ),
+      ).toBe(`/api/presentations/decks/${deckId}/runtime/[REDACTED]`);
+
+      expect(
+        redactSlidevRuntimeUrl(
+          `/api/presentations/decks/${deckId}/slides/slide-1/image`,
+        ),
+      ).toBe(`/api/presentations/decks/${deckId}/slides/slide-1/image`);
+
+      expect(redactSlidevRuntimeUrl("/api/presentations/ABC123/public")).toBe(
+        "/api/presentations/ABC123/public",
+      );
+      expect(redactSlidevRuntimeUrl(undefined)).toBeUndefined();
+    });
+
+    it("redacts Slidev runtime capability in Fastify request access logs", async () => {
+      const chunks: string[] = [];
+      const stream = new Writable({
+        write(chunk, _encoding, callback) {
+          chunks.push(chunk.toString());
+          callback();
+        },
+      });
+      const app = fastify({
+        logger: {
+          level: "info",
+          redact: {
+            paths: [...LOGGER_REDACT_PATHS],
+            censor: "[REDACTED]",
+          },
+          serializers: FASTIFY_LOGGER_SERIALIZERS,
+          stream,
+        },
+      });
+      app.get(
+        "/api/presentations/decks/:id/runtime/:capability/*",
+        async () => ({
+          ok: true,
+        }),
+      );
+
+      try {
+        const res = await app.inject({
+          method: "GET",
+          url: "/api/presentations/decks/11111111-1111-4111-8111-111111111111/runtime/secretCapToken12345678901234567890123456789/assets/app.js",
+        });
+        expect(res.statusCode).toBe(200);
+      } finally {
+        await app.close();
+      }
+
+      const logs = chunks.join("");
+      expect(logs).toContain(
+        "/api/presentations/decks/11111111-1111-4111-8111-111111111111/runtime/[REDACTED]/assets/app.js",
+      );
+      expect(logs).not.toContain("secretCapToken12345678901234567890123456789");
     });
   });
 

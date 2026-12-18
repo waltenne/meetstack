@@ -1,4 +1,4 @@
-import fastify, { FastifyInstance } from "fastify";
+import fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
@@ -127,6 +127,28 @@ export const LOGGER_REDACT_PATHS = [
   "*.REDIS_URL",
 ] as const;
 
+const SLIDEV_RUNTIME_CAPABILITY_URL_RE =
+  /(\/api\/presentations\/decks\/[^/]+\/runtime\/)([^/?#]+)/g;
+
+export function redactSlidevRuntimeUrl(url?: string): string | undefined {
+  if (typeof url !== "string") return url;
+  return url.replace(SLIDEV_RUNTIME_CAPABILITY_URL_RE, "$1[REDACTED]");
+}
+
+export const FASTIFY_LOGGER_SERIALIZERS = {
+  req(req: FastifyRequest) {
+    const version = req.headers?.["accept-version"];
+    return {
+      method: req.method,
+      url: redactSlidevRuntimeUrl(req.url),
+      version: typeof version === "string" ? version : undefined,
+      host: req.host,
+      remoteAddress: req.ip,
+      remotePort: req.socket ? req.socket.remotePort : undefined,
+    };
+  },
+};
+
 const DEFAULT_CORS_ORIGINS = [
   "http://localhost:3000",
   "http://localhost:5173",
@@ -224,6 +246,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
             paths: [...LOGGER_REDACT_PATHS],
             censor: "[REDACTED]",
           },
+          serializers: FASTIFY_LOGGER_SERIALIZERS,
         }
       : false,
   });
