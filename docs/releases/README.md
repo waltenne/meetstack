@@ -8,6 +8,7 @@ Registro histórico de releases e homologações do MeetStack.
 
 | Versão   | Estado    | Data       | Documentação                                                                                                                                                                                                        |
 | :------- | :-------- | :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `v0.2.6` | Publicado | 2026-12-18 | [PT-BR](v0.2.6/release-notes.pt-BR.md) · [EN](v0.2.6/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.6)                           |
 | `v0.2.5` | Publicado | 2026-12-17 | [PT-BR](v0.2.5/release-notes.pt-BR.md) · [EN](v0.2.5/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.5)                           |
 | `v0.2.4` | Publicado | 2026-12-17 | [PT-BR](v0.2.4/release-notes.pt-BR.md) · [EN](v0.2.4/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.4)                           |
 | `v0.2.3` | Publicado | 2026-12-17 | [PT-BR](v0.2.3/release-notes.pt-BR.md) · [EN](v0.2.3/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.3)                           |
