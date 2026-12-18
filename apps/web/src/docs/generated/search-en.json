@@ -789,7 +789,7 @@
     "title": "Release Notes — v0.1.0",
     "description": "Release notes for v0.1.0 — Live Engagement Foundation (Published).",
     "category": "whats-new",
-    "order": "8",
+    "order": "10",
     "locale": "en",
     "slug": "release-notes-v0.1.0",
     "keywords": "[\"release-notes-v0.1.0\", \"meetstack\", \"v0.1.0\"]",
@@ -842,7 +842,7 @@
     "title": "Release Notes — v0.2.0",
     "description": "Release notes for v0.2.0 — Foundation & Hardening (GO WITH RESERVATIONS).",
     "category": "whats-new",
-    "order": "7",
+    "order": "9",
     "locale": "en",
     "slug": "release-notes-v0.2.0",
     "keywords": "[\"release-notes-v0.2.0\", \"meetstack\", \"v0.2.0\"]",
@@ -950,7 +950,7 @@
     "title": "Release Notes — v0.2.1",
     "description": "Release notes for v0.2.1 — stable release.",
     "category": "whats-new",
-    "order": "6",
+    "order": "8",
     "locale": "en",
     "slug": "release-notes-v0.2.1",
     "keywords": "[\"release-notes-v0.2.1\", \"meetstack\", \"v0.2.1\"]",
@@ -1010,7 +1010,7 @@
     "title": "Release Notes — v0.2.2",
     "description": "Release notes for v0.2.2 — stable release.",
     "category": "whats-new",
-    "order": "5",
+    "order": "7",
     "locale": "en",
     "slug": "release-notes-v0.2.2",
     "keywords": "[\"release-notes-v0.2.2\", \"meetstack\", \"v0.2.2\"]",
@@ -1070,7 +1070,7 @@
     "title": "Release Notes — v0.2.3",
     "description": "Release notes for v0.2.3 — stable release.",
     "category": "whats-new",
-    "order": "4",
+    "order": "6",
     "locale": "en",
     "slug": "release-notes-v0.2.3",
     "keywords": "[\"release-notes-v0.2.3\", \"meetstack\", \"v0.2.3\"]",
@@ -1147,7 +1147,7 @@
     "title": "Release Notes — v0.2.4",
     "description": "Release notes for v0.2.4 — stable release.",
     "category": "whats-new",
-    "order": "3",
+    "order": "5",
     "locale": "en",
     "slug": "release-notes-v0.2.4",
     "keywords": "[\"release-notes-v0.2.4\", \"meetstack\", \"v0.2.4\"]",
@@ -1224,7 +1224,7 @@
     "title": "Release Notes — v0.2.5",
     "description": "Release notes for v0.2.5 — stable release.",
     "category": "whats-new",
-    "order": "2",
+    "order": "4",
     "locale": "en",
     "slug": "release-notes-v0.2.5",
     "keywords": "[\"release-notes-v0.2.5\", \"meetstack\", \"v0.2.5\"]",
@@ -1284,7 +1284,7 @@
     "title": "Release Notes — v0.2.6",
     "description": "Release notes for v0.2.6 — stable release.",
     "category": "whats-new",
-    "order": "1",
+    "order": "3",
     "locale": "en",
     "slug": "release-notes-v0.2.6",
     "keywords": "[\"release-notes-v0.2.6\", \"meetstack\", \"v0.2.6\"]",
@@ -1343,6 +1343,133 @@
       "knownLimitations": [
         "The 500-participant capacity test is still not homologated."
       ],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.7",
+    "title": "Release Notes — v0.2.7",
+    "description": "Release notes for v0.2.7 — stable release.",
+    "category": "whats-new",
+    "order": "2",
+    "locale": "en",
+    "slug": "release-notes-v0.2.7",
+    "keywords": "[\"release-notes-v0.2.7\", \"meetstack\", \"v0.2.7\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.7",
+    "lastUpdated": "2026-12-18",
+    "sourcePath": "docs/published/en/release-notes-v0.2.7.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.7",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "overview",
+        "text": "Overview",
+        "level": 2
+      },
+      {
+        "id": "bug-fixes",
+        "text": "Bug Fixes",
+        "level": 2
+      },
+      {
+        "id": "known-limitations",
+        "text": "Known Limitations",
+        "level": 2
+      },
+      {
+        "id": "contributors",
+        "text": "Contributors",
+        "level": 2
+      },
+      {
+        "id": "full-changelog",
+        "text": "Full Changelog",
+        "level": 2
+      }
+    ],
+    "content": "\n# Release Notes — v0.2.7\n\n- **Version:** `v0.2.7`\n- **Date:** 2026-12-18\n- **Type:** stable release\n- **Previous version:** `v0.2.6`\n- **Compare:** [v0.2.6...v0.2.7](https://github.com/waltenne/meetstack/compare/v0.2.6...v0.2.7)\n- **GitHub Release:** [v0.2.7](https://github.com/waltenne/meetstack/releases/tag/v0.2.7)\n\n## Overview\n\nThis stable release includes 1 fix.\n\n## Bug Fixes\n\n- API HTTP access logs now redact the capability segment from Slidev runtime URLs (`/runtime/[REDACTED]/...`). ([#56](https://github.com/waltenne/meetstack/pull/56)) — by [@waltenne](https://github.com/waltenne)\n\n## Known Limitations\n\n- Capability expiration and rotation (Options 2/3 in #52) remain open for maintainer decision on studio session deck copying. ([#56](https://github.com/waltenne/meetstack/pull/56)) — by [@waltenne](https://github.com/waltenne)\n\n## Contributors\n\n- [@waltenne](https://github.com/waltenne) — PR [#56](https://github.com/waltenne/meetstack/pull/56) · commits: `bc87f62`\n\n## Full Changelog\n\n- [Changelog](https://github.com/waltenne/meetstack/blob/main/CHANGELOG.md)\n- [Compare changes](https://github.com/waltenne/meetstack/compare/v0.2.6...v0.2.7)\n- [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.7)\n",
+    "tokens": "release notes v0 2 7 release notes for v0 2 7 stable release release notes v0 2 7 meetstack v0 2 7 release notes v0 2 7 version v0 2 7 date 2026 12 18 type stable release previous version v0 2 6 compare v0 2 6 v0 2 7 https github com waltenne meetstack compare v0 2 6 v0 2 7 github release v0 2 7 https github com waltenne meetstack releases tag v0 2 7 overview this stable release includes 1 fix bug fixes api http access logs now redact the capability segment from slidev runtime urls runtime redacted 56 https github com waltenne meetstack pull 56 by waltenne https github com waltenne known limitations capability expiration and rotation options 2 3 in 52 remain open for maintainer decision on studio session deck copying 56 https github com waltenne meetstack pull 56 by waltenne https github com waltenne contributors waltenne https github com waltenne pr 56 https github com waltenne meetstack pull 56 commits bc87f62 full changelog changelog https github com waltenne meetstack blob main changelog md compare changes https github com waltenne meetstack compare v0 2 6 v0 2 7 github release https github com waltenne meetstack releases tag v0 2 7",
+    "release": {
+      "version": "0.2.7",
+      "previousVersion": "0.2.6",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-18",
+      "generatedAt": "2026-12-18T00:00:00.000Z",
+      "sourceRevision": "5d488070d048f85f932823b6b138714cdae695dc",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.6...v0.2.7",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.7",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [
+        "Capability expiration and rotation (Options 2/3 in #52) remain open for maintainer decision on studio session deck copying."
+      ],
+      "translationPending": 0
+    }
+  },
+  {
+    "id": "release-notes-v0.2.8",
+    "title": "Release Notes — v0.2.8",
+    "description": "Release notes for v0.2.8 — stable release.",
+    "category": "whats-new",
+    "order": "1",
+    "locale": "en",
+    "slug": "release-notes-v0.2.8",
+    "keywords": "[\"release-notes-v0.2.8\", \"meetstack\", \"v0.2.8\"]",
+    "audience": "organizer, operator, developer",
+    "maturity": "stable",
+    "since": "0.2.8",
+    "lastUpdated": "2026-12-18",
+    "sourcePath": "docs/published/en/release-notes-v0.2.8.md",
+    "visibility": "public",
+    "releaseVersion": "0.2.8",
+    "releaseType": "stable",
+    "headings": [
+      {
+        "id": "overview",
+        "text": "Overview",
+        "level": 2
+      },
+      {
+        "id": "ui-and-experience",
+        "text": "UI and Experience",
+        "level": 2
+      },
+      {
+        "id": "contributors",
+        "text": "Contributors",
+        "level": 2
+      },
+      {
+        "id": "full-changelog",
+        "text": "Full Changelog",
+        "level": 2
+      }
+    ],
+    "content": "\n# Release Notes — v0.2.8\n\n- **Version:** `v0.2.8`\n- **Date:** 2026-12-18\n- **Type:** stable release\n- **Previous version:** `v0.2.7`\n- **Compare:** [v0.2.7...v0.2.8](https://github.com/waltenne/meetstack/compare/v0.2.7...v0.2.8)\n- **GitHub Release:** [v0.2.8](https://github.com/waltenne/meetstack/releases/tag/v0.2.8)\n\n## Overview\n\nThis stable release includes 1 improvement.\n\n## UI and Experience\n\n- focus CreateResourceDialog input synchronously on open ([#57](https://github.com/waltenne/meetstack/pull/57)) — by [@waltenne](https://github.com/waltenne)\n\n## Contributors\n\n- [@waltenne](https://github.com/waltenne) — PR [#57](https://github.com/waltenne/meetstack/pull/57) · commits: `a999d89`\n\n## Full Changelog\n\n- [Changelog](https://github.com/waltenne/meetstack/blob/main/CHANGELOG.md)\n- [Compare changes](https://github.com/waltenne/meetstack/compare/v0.2.7...v0.2.8)\n- [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.8)\n",
+    "tokens": "release notes v0 2 8 release notes for v0 2 8 stable release release notes v0 2 8 meetstack v0 2 8 release notes v0 2 8 version v0 2 8 date 2026 12 18 type stable release previous version v0 2 7 compare v0 2 7 v0 2 8 https github com waltenne meetstack compare v0 2 7 v0 2 8 github release v0 2 8 https github com waltenne meetstack releases tag v0 2 8 overview this stable release includes 1 improvement ui and experience focus createresourcedialog input synchronously on open 57 https github com waltenne meetstack pull 57 by waltenne https github com waltenne contributors waltenne https github com waltenne pr 57 https github com waltenne meetstack pull 57 commits a999d89 full changelog changelog https github com waltenne meetstack blob main changelog md compare changes https github com waltenne meetstack compare v0 2 7 v0 2 8 github release https github com waltenne meetstack releases tag v0 2 8",
+    "release": {
+      "version": "0.2.8",
+      "previousVersion": "0.2.7",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-18",
+      "generatedAt": "2026-12-18T00:00:00.000Z",
+      "sourceRevision": "6f985053592efb093081155ad07756749f525b01",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.7...v0.2.8",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.8",
+      "availableLanguages": [
+        "pt-BR",
+        "en"
+      ],
+      "knownLimitations": [],
       "translationPending": 0
     }
   },

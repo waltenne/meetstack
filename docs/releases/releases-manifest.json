@@ -3,6 +3,96 @@
   "generatorVersion": "1.0.0",
   "releases": [
     {
+      "version": "0.2.8",
+      "previousVersion": "0.2.7",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-18",
+      "sourceRevision": "6f985053592efb093081155ad07756749f525b01",
+      "generatedAt": "2026-12-18T00:00:00.000Z",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.7...v0.2.8",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.8",
+      "availableLanguages": ["pt-BR", "en"],
+      "documents": {
+        "pt-BR": {
+          "canonical": "docs/releases/v0.2.8/release-notes.pt-BR.md",
+          "published": "docs/published/pt-BR/release-notes-v0.2.8.md",
+          "canonicalChecksum": "9e838d4cf150898d99768a9376d1ffe5ac0519682aac42c4f5c9290469933c7e",
+          "checksum": "9e838d4cf150898d99768a9376d1ffe5ac0519682aac42c4f5c9290469933c7e"
+        },
+        "en": {
+          "canonical": "docs/releases/v0.2.8/release-notes.en.md",
+          "published": "docs/published/en/release-notes-v0.2.8.md",
+          "canonicalChecksum": "832b1d5c50c3a24012c789418cdc310049ea1c575982ada1b60ef9834db4d791",
+          "checksum": "832b1d5c50c3a24012c789418cdc310049ea1c575982ada1b60ef9834db4d791"
+        }
+      },
+      "knownLimitations": {
+        "pt-BR": [],
+        "en": []
+      },
+      "translationPending": [],
+      "changeCount": 1,
+      "notesStatus": "versioned",
+      "integratedSha": "6f985053592efb093081155ad07756749f525b01",
+      "pullRequests": [
+        {
+          "number": 57,
+          "mergedSha": "6f985053592efb093081155ad07756749f525b01",
+          "impact": "patch",
+          "contributors": ["waltenne"]
+        }
+      ]
+    },
+    {
+      "version": "0.2.7",
+      "previousVersion": "0.2.6",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-18",
+      "sourceRevision": "5d488070d048f85f932823b6b138714cdae695dc",
+      "generatedAt": "2026-12-18T00:00:00.000Z",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.6...v0.2.7",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.7",
+      "availableLanguages": ["pt-BR", "en"],
+      "documents": {
+        "pt-BR": {
+          "canonical": "docs/releases/v0.2.7/release-notes.pt-BR.md",
+          "published": "docs/published/pt-BR/release-notes-v0.2.7.md",
+          "canonicalChecksum": "57be9f0695bd0570021a120ea134c0bffcfb3ba7c4c9ceabdc383e07d64f07ed",
+          "checksum": "57be9f0695bd0570021a120ea134c0bffcfb3ba7c4c9ceabdc383e07d64f07ed"
+        },
+        "en": {
+          "canonical": "docs/releases/v0.2.7/release-notes.en.md",
+          "published": "docs/published/en/release-notes-v0.2.7.md",
+          "canonicalChecksum": "a43a4d65eaf098800984392dbcdaec28b68e5418e673f704002521fe26e01e6e",
+          "checksum": "a43a4d65eaf098800984392dbcdaec28b68e5418e673f704002521fe26e01e6e"
+        }
+      },
+      "knownLimitations": {
+        "pt-BR": [
+          "Capability expiration and rotation (Options 2/3 in #52) remain open for maintainer decision on studio session deck copying."
+        ],
+        "en": [
+          "Capability expiration and rotation (Options 2/3 in #52) remain open for maintainer decision on studio session deck copying."
+        ]
+      },
+      "translationPending": [],
+      "changeCount": 1,
+      "notesStatus": "versioned",
+      "integratedSha": "5d488070d048f85f932823b6b138714cdae695dc",
+      "pullRequests": [
+        {
+          "number": 56,
+          "mergedSha": "5d488070d048f85f932823b6b138714cdae695dc",
+          "impact": "patch",
+          "contributors": ["waltenne"]
+        }
+      ]
+    },
+    {
       "version": "0.2.6",
       "previousVersion": "0.2.5",
       "releaseType": "stable",
