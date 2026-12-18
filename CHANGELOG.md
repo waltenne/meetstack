@@ -16,6 +16,18 @@ All notable changes to MeetStack are documented in this file following Semantic 
 
 - **Documentation governance**: root-level temporary reports moved to `docs/archive/` or removed; canonical documentation index updated; Makefile added `infra-status`, `infra-check`, and `storage-smoke` targets that were already referenced by documentation.
 
+## [0.2.6] - 2026-12-18
+
+### Maintenance
+
+- Updates the optional `cloudflared` tunnel image to `2026.12.2`, removing the HIGH CVEs of reservation R-A, and runs the PostgreSQL and S3 integration tests in CI, which were previously skipped. ([#53](https://github.com/waltenne/meetstack/pull/53)) — by [@rdenadai](https://github.com/rdenadai)
+
+### Known Limitations
+
+- The 500-participant capacity test is still not homologated. ([#53](https://github.com/waltenne/meetstack/pull/53)) — by [@rdenadai](https://github.com/rdenadai)
+
+[Full release notes](docs/releases/v0.2.6/release-notes.en.md) · [Compare v0.2.5...v0.2.6](https://github.com/waltenne/meetstack/compare/v0.2.5...v0.2.6) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.2.5...v0.2.6)
+
 ## [0.2.5] - 2026-12-17
 
 ### Performance

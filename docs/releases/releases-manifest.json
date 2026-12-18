@@ -3,6 +3,51 @@
   "generatorVersion": "1.0.0",
   "releases": [
     {
+      "version": "0.2.6",
+      "previousVersion": "0.2.5",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-18",
+      "sourceRevision": "9b6c1a9341a603e9dce773da1a81fdf8472d5acb",
+      "generatedAt": "2026-12-18T00:00:00.000Z",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.5...v0.2.6",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.2.6",
+      "availableLanguages": ["pt-BR", "en"],
+      "documents": {
+        "pt-BR": {
+          "canonical": "docs/releases/v0.2.6/release-notes.pt-BR.md",
+          "published": "docs/published/pt-BR/release-notes-v0.2.6.md",
+          "canonicalChecksum": "d64dd6759817ed07169e9b9f5ac94c44a706faa1040a30494c0dab9c644ae5a2",
+          "checksum": "d64dd6759817ed07169e9b9f5ac94c44a706faa1040a30494c0dab9c644ae5a2"
+        },
+        "en": {
+          "canonical": "docs/releases/v0.2.6/release-notes.en.md",
+          "published": "docs/published/en/release-notes-v0.2.6.md",
+          "canonicalChecksum": "540d154d9a12f35fe07d942558a11789678169624e8790d5189d0cb7279ce5af",
+          "checksum": "540d154d9a12f35fe07d942558a11789678169624e8790d5189d0cb7279ce5af"
+        }
+      },
+      "knownLimitations": {
+        "pt-BR": [
+          "O teste de capacidade com 500 participantes continua não homologado."
+        ],
+        "en": ["The 500-participant capacity test is still not homologated."]
+      },
+      "translationPending": [],
+      "changeCount": 1,
+      "notesStatus": "versioned",
+      "integratedSha": "9b6c1a9341a603e9dce773da1a81fdf8472d5acb",
+      "pullRequests": [
+        {
+          "number": 53,
+          "mergedSha": "9b6c1a9341a603e9dce773da1a81fdf8472d5acb",
+          "impact": "patch",
+          "contributors": ["rdenadai"]
+        }
+      ]
+    },
+    {
       "version": "0.2.5",
       "previousVersion": "0.2.4",
       "releaseType": "stable",
