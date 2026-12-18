@@ -175,6 +175,20 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+      rustfs:
+        image: rustfs/rustfs:1.0.7
+        env:
+          RUSTFS_ACCESS_KEY: ci_test_storage
+          RUSTFS_SECRET_KEY: ci_test_storage_secret
+          RUSTFS_VOLUMES: /data
+          RUSTFS_ADDRESS: ":9000"
+        ports:
+          - 9000:9000
+        options: >-
+          --health-cmd "curl -fsS http://localhost:9000/health/ready || exit 1"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -192,13 +206,8 @@ jobs:
         with:
           node-version: 26
 
-      - name: Configure Docker Hub mirror
-        if: needs.detect-changes.outputs.docs_only != 'true'
-        run: |
-          sudo jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' /etc/docker/daemon.json > /tmp/daemon.json 2>/dev/null || echo '{"registry-mirrors": ["https://mirror.gcr.io"]}' > /tmp/daemon.json
-          sudo mv /tmp/daemon.json /etc/docker/daemon.json
-          sudo systemctl restart docker
-
+      # No Docker Hub mirror step here: restarting the Docker daemon stops the
+      # postgres and rustfs service containers, and this job pulls no images.
       - name: Install dependencies
         if: needs.detect-changes.outputs.docs_only != 'true'
         run: pnpm install --frozen-lockfile
@@ -222,17 +231,29 @@ jobs:
         if: needs.detect-changes.outputs.docs_only != 'true'
         run: pnpm typecheck
 
+      - name: Apply database migrations (test database)
+        if: needs.detect-changes.outputs.docs_only != 'true'
+        env:
+          DATABASE_URL: postgresql://postgres:ci_test_postgres@127.0.0.1:5432/meetstack_test
+        run: pnpm --filter @meetstack/core db:migrate
+
       - name: Unit & Integration Tests (including SemVer & Realtime)
         if: needs.detect-changes.outputs.docs_only != 'true'
         env:
           MEETSTACK_TEST_DATABASE_URL: postgresql://postgres:ci_test_postgres@127.0.0.1:5432/meetstack_test
+          MEETSTACK_TEST_S3_ENDPOINT: http://127.0.0.1:9000
+          MEETSTACK_TEST_S3_ACCESS_KEY_ID: ci_test_storage
+          MEETSTACK_TEST_S3_SECRET_ACCESS_KEY: ci_test_storage_secret
         run: |
           mkdir -p reports
+          set -o pipefail
           pnpm test 2>&1 | tee reports/unit-tests.log
 
       - name: Multi-Agent Orchestration Tests
         if: needs.detect-changes.outputs.docs_only != 'true'
-        run: make orchestration-test 2>&1 | tee reports/orchestration-tests.log
+        run: |
+          set -o pipefail
+          make orchestration-test 2>&1 | tee reports/orchestration-tests.log
 
       - name: Production Build
         if: needs.detect-changes.outputs.docs_only != 'true'

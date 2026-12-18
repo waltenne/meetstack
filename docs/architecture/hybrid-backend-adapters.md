@@ -80,4 +80,6 @@ Testes unitários cobrem parsing de envs, TLS obrigatório, diagnósticos sem va
 - `MEETSTACK_TEST_S3_ENDPOINT`, `MEETSTACK_TEST_S3_ACCESS_KEY_ID` e `MEETSTACK_TEST_S3_SECRET_ACCESS_KEY` para um servidor S3 de teste;
 - `MEETSTACK_TEST_TLS_CA`, `MEETSTACK_TEST_TLS_DATABASE_URL` e `MEETSTACK_TEST_TLS_REDIS_URL` para verificar confiança TLS contra serviços de teste.
 
+O CI roda as integrações de PostgreSQL e S3 contra PostgreSQL 16 e RustFS 1.0.7 em service containers, depois de aplicar as migrações com `pnpm --filter @meetstack/core db:migrate`.
+
 RustFS 1.0.6 foi validado localmente com multipart, range, download assinado e remoção. PostgreSQL e Redis foram testados com certificados confiáveis e não confiáveis em containers isolados. Validação em contas reais AWS/R2/B2/Neon/Supabase/RDS/Upstash/Redis Cloud permanece pendente de credenciais e configuração do operador.

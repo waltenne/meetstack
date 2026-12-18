@@ -352,28 +352,33 @@ it.skipIf(
     let key: string | undefined;
     try {
       const address = await first.listen({ host: "127.0.0.1", port: 0 });
+      const adminAuth = await bootstrapAdmin(first);
       const response = await fetch(`${address}${request.url}`, {
         method: "POST",
-        headers: request.headers,
+        headers: { ...request.headers, ...adminAuth },
         body: request.payload,
       });
       expect(response.status).toBe(201);
       const { id, deck, hostToken } = (await response.json()) as {
         id: string;
-        deck: { slides: { id: string; imageUrl: string }[] };
+        deck: { slides: { id: string; imageUrl?: string }[] };
         hostToken: string;
       };
-      const slide = deck.slides[0]!;
+      // slides[0] is the injected QR slide; the imported page carries the image.
+      const slide = deck.slides.find((candidate) => candidate.imageUrl)!;
       key = `presentations/${id}/${slide.id}.png`;
       expect(
         (
           await second.inject({
             url: `/api/presentations/decks/${id}`,
-            headers: { authorization: `Bearer ${hostToken}` },
+            headers: {
+              ...(await bootstrapAdmin(second)),
+              authorization: `Bearer ${hostToken}`,
+            },
           })
         ).statusCode,
       ).toBe(200);
-      const image = await second.inject(slide.imageUrl);
+      const image = await second.inject(slide.imageUrl!);
       expect(image.statusCode).toBe(200);
       expect(image.body).toBe("PNG durable artifact");
     } finally {

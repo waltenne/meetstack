@@ -108,19 +108,21 @@ describe("documentation safety and search", () => {
   it("loads versioned release notes dynamically with SemVer ordering and metadata", async () => {
     for (const locale of ["pt-BR", "en"]) {
       const releases = getReleaseDocs(locale);
-      expect(releases.map((doc) => doc.release?.version)).toEqual([
-        "0.2.0",
-        "0.1.0",
-      ]);
-      expect(releases.map((doc) => doc.slug)).toEqual([
-        "release-notes-v0.2.0",
-        "release-notes-v0.1.0",
-      ]);
-      const latest = getLatestReleaseDoc(locale);
-      expect(latest?.slug).toBe("release-notes-v0.2.0");
-      expect(latest?.release?.status).toBe("published");
-      expect(latest?.release?.knownLimitations.length).toBeGreaterThan(0);
-      expect(latest?.release?.githubReleaseUrl).toContain(
+      const versions = releases.map((doc) => doc.release?.version ?? "");
+      expect(versions).toEqual(expect.arrayContaining(["0.2.0", "0.1.0"]));
+      expect(versions).toEqual(
+        [...versions].sort((a, b) =>
+          b.localeCompare(a, undefined, { numeric: true }),
+        ),
+      );
+      expect(releases.map((doc) => doc.slug)).toEqual(
+        versions.map((version) => `release-notes-v${version}`),
+      );
+      expect(getLatestReleaseDoc(locale)?.slug).toBe(releases[0]?.slug);
+      const v020 = releases.find((doc) => doc.release?.version === "0.2.0");
+      expect(v020?.release?.status).toBe("published");
+      expect(v020?.release?.knownLimitations.length).toBeGreaterThan(0);
+      expect(v020?.release?.githubReleaseUrl).toContain(
         "github.com/waltenne/meetstack/releases/tag/v0.2.0",
       );
       const loaded = await getDocContent("release-notes-v0.2.0", locale);

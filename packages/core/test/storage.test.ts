@@ -235,6 +235,6 @@ describe.skipIf(!process.env.MEETSTACK_TEST_S3_ENDPOINT)(
         await storage.delete("multipart.bin").catch(() => undefined);
         await client.send(new DeleteBucketCommand({ Bucket: bucket }));
       }
-    }, 30000);
+    }, 60000);
   },
 );

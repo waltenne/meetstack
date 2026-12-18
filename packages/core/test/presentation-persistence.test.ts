@@ -99,7 +99,8 @@ function contract(
       const stored = await repository.getSession(record.session.publicCode);
       expect(stored?.state.reactions["👏"]).toBe(20);
       expect(stored?.session.version).toBe(21);
-    });
+      // 20 serialized commits, each one fsynced by PostgreSQL.
+    }, 30_000);
 
     it("rolls back failed callbacks and keeps session deck independent from edits", async () => {
       const { repository, record } = await setup();

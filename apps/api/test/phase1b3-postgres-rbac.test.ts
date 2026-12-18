@@ -1,9 +1,11 @@
+import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import {
+  ALL_PERMISSION_KEYS,
   AuthorizationService,
   createDatabase,
   IdentityService,
@@ -15,11 +17,30 @@ import {
 
 const TEST_DB_URL = process.env.MEETSTACK_TEST_DATABASE_URL?.trim();
 
+async function applySqlFile(
+  db: ReturnType<typeof createDatabase>,
+  path: string,
+) {
+  const content = readFileSync(path, "utf8");
+  for (const statement of content.split("--> statement-breakpoint")) {
+    const trimmed = statement.trim();
+    if (trimmed) await db.db.execute(sql.raw(trimmed));
+  }
+}
+
 describe.skipIf(!TEST_DB_URL)(
   "Phase 1B.3 — Real PostgreSQL 16 RBAC, Upgrade v0.1.2→0010 & Concurrent Last-Admin",
   () => {
-    it("upgrades an existing v0.1.2 database (0000–0008) through 0009 and 0010, preserves data, and protects last admin under concurrency", async () => {
-      const db = createDatabase({ connectionString: TEST_DB_URL! });
+    it("upgrades an existing v0.1.2 database (0000–0008) through 0009–0012, preserves data, and protects last admin under concurrency", async () => {
+      // The test drops and rebuilds whole schemas, so it runs in a scratch
+      // database: the shared test database is used by other test files at
+      // the same time.
+      const server = createDatabase({ connectionString: TEST_DB_URL!, max: 1 });
+      const scratch = `meetstack_upgrade_${randomBytes(6).toString("hex")}`;
+      await server.pool.query(`CREATE DATABASE ${scratch}`);
+      const scratchUrl = new URL(TEST_DB_URL!);
+      scratchUrl.pathname = `/${scratch}`;
+      const db = createDatabase({ connectionString: scratchUrl.toString() });
       const drizzleDir = resolve(process.cwd(), "../../packages/core/drizzle");
 
       try {
@@ -39,63 +60,43 @@ describe.skipIf(!TEST_DB_URL)(
           "0007_module_management.sql",
           "0008_module_settings.sql",
         ];
-        for (const file of v012Files) {
-          const content = readFileSync(resolve(drizzleDir, file), "utf8");
-          for (const stmt of content.split("--> statement-breakpoint")) {
-            const trimmed = stmt.trim();
-            if (trimmed) {
-              await db.db.execute(sql.raw(trimmed));
-            }
-          }
-        }
+        for (const file of [...v012Files, "0009_iam_identity.sql"])
+          await applySqlFile(db, resolve(drizzleDir, file));
 
-        // Apply 0009 (IAM identity) and seed a pre-1B.3 admin + viewer user
-        const m0009 = readFileSync(
-          resolve(drizzleDir, "0009_iam_identity.sql"),
-          "utf8",
+        // Seed a pre-existing admin and viewer the way a 0009 database stores
+        // them (no username, no RBAC tables yet), then upgrade on top of them.
+        const seeded = await db.pool.query<{ id: string; role: string }>(
+          `INSERT INTO "users" ("name", "email", "email_normalized", "password_hash", "role")
+           VALUES
+             ('Upgrade Admin', 'upgrade-admin@meetstack.test', 'upgrade-admin@meetstack.test', 'pre-upgrade-hash', 'admin'),
+             ('Pre-existing Viewer', 'pre-viewer@meetstack.test', 'pre-viewer@meetstack.test', 'pre-upgrade-hash', 'viewer')
+           RETURNING "id", "role"`,
         );
-        for (const stmt of m0009.split("--> statement-breakpoint")) {
-          const trimmed = stmt.trim();
-          if (trimmed) await db.db.execute(sql.raw(trimmed));
-        }
+        const idOf = (role: string) =>
+          seeded.rows.find((row) => row.role === role)!.id;
+        const boot = { user: { id: idOf("admin") } };
+        const viewerUser = { id: idOf("viewer") };
+
+        for (const file of [
+          "0010_rbac_permissions.sql",
+          "0011_rbac_role_status_version.sql",
+          "0012_iam_username_and_password_changed.sql",
+        ])
+          await applySqlFile(db, resolve(drizzleDir, file));
 
         const identityRepo = new PostgresIdentityRepository(db.db);
         const identityService = new IdentityService(identityRepo);
-        const boot = await identityService.bootstrapFirstAdmin(
-          {
-            name: "Upgrade Admin",
-            email: "upgrade-admin@meetstack.test",
-            password: "UpgradeAdmin#2026!",
-          },
-          { isLoopback: true },
-        );
-        const viewerUser = await identityService.adminCreateUser(
-          { userId: boot.user.id, role: "admin" },
-          {
-            name: "Pre-existing Viewer",
-            email: "pre-viewer@meetstack.test",
-            password: "PreViewerPass#2026!",
-            role: "viewer",
-            mustChangePassword: false,
-          },
-          {},
-        );
 
-        // Now apply 0010_rbac_permissions.sql on top of existing data
-        const m0010 = readFileSync(
-          resolve(drizzleDir, "0010_rbac_permissions.sql"),
-          "utf8",
+        // 0012 backfills usernames from the e-mail local part.
+        expect((await identityRepo.findUserById(viewerUser.id))?.username).toBe(
+          "pre-viewer",
         );
-        for (const stmt of m0010.split("--> statement-breakpoint")) {
-          const trimmed = stmt.trim();
-          if (trimmed) await db.db.execute(sql.raw(trimmed));
-        }
 
         const rbacRepo = new PostgresRbacRepository(db.db);
         const authz = new AuthorizationService(rbacRepo);
         const rbacService = new RbacService(rbacRepo, identityRepo, authz);
 
-        // Verify 5 system roles and 25 permissions seeded idempotently
+        // Verify 5 system roles and every catalog permission seeded idempotently
         const roles = await rbacService.listRoles();
         expect(roles.map((r) => r.slug)).toEqual(
           expect.arrayContaining([
@@ -107,7 +108,7 @@ describe.skipIf(!TEST_DB_URL)(
           ]),
         );
         const perms = await rbacService.listPermissions();
-        expect(perms).toHaveLength(25);
+        expect(perms).toHaveLength(ALL_PERMISSION_KEYS.length);
 
         // Verify safe backfill: pre-existing viewer did NOT receive admin privileges
         const viewerEff = await rbacService.getUserEffectivePermissions(
@@ -122,7 +123,7 @@ describe.skipIf(!TEST_DB_URL)(
           boot.user.id,
         );
         expect(adminEff.roles.map((r) => r.slug)).toEqual(["admin"]);
-        expect(adminEff.permissions).toHaveLength(25);
+        expect(adminEff.permissions).toHaveLength(ALL_PERMISSION_KEYS.length);
 
         // 2. Concurrent Last-Admin Protection under real PostgreSQL transactions!
         // Create a second admin, then concurrently attempt to disable/demote BOTH admins simultaneously.
@@ -167,7 +168,11 @@ describe.skipIf(!TEST_DB_URL)(
         expect(freshRoles).toHaveLength(5);
       } finally {
         await db.close();
+        await server.pool.query(
+          `DROP DATABASE IF EXISTS ${scratch} WITH (FORCE)`,
+        );
+        await server.close();
       }
-    });
+    }, 120_000);
   },
 );
