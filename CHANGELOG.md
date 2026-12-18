@@ -16,6 +16,26 @@ All notable changes to MeetStack are documented in this file following Semantic 
 
 - **Documentation governance**: root-level temporary reports moved to `docs/archive/` or removed; canonical documentation index updated; Makefile added `infra-status`, `infra-check`, and `storage-smoke` targets that were already referenced by documentation.
 
+## [0.2.8] - 2026-12-18
+
+### UI & Experience
+
+- focus CreateResourceDialog input synchronously on open ([#57](https://github.com/waltenne/meetstack/pull/57)) — by [@waltenne](https://github.com/waltenne)
+
+[Full release notes](docs/releases/v0.2.8/release-notes.en.md) · [Compare v0.2.7...v0.2.8](https://github.com/waltenne/meetstack/compare/v0.2.7...v0.2.8) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.2.7...v0.2.8)
+
+## [0.2.7] - 2026-12-18
+
+### Fixed
+
+- API HTTP access logs now redact the capability segment from Slidev runtime URLs (`/runtime/[REDACTED]/...`). ([#56](https://github.com/waltenne/meetstack/pull/56)) — by [@waltenne](https://github.com/waltenne)
+
+### Known Limitations
+
+- Capability expiration and rotation (Options 2/3 in #52) remain open for maintainer decision on studio session deck copying. ([#56](https://github.com/waltenne/meetstack/pull/56)) — by [@waltenne](https://github.com/waltenne)
+
+[Full release notes](docs/releases/v0.2.7/release-notes.en.md) · [Compare v0.2.6...v0.2.7](https://github.com/waltenne/meetstack/compare/v0.2.6...v0.2.7) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.2.6...v0.2.7)
+
 ## [0.2.6] - 2026-12-18
 
 ### Maintenance
