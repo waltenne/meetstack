@@ -41,16 +41,19 @@ export function CreateResourceDialog({
   React.useEffect(() => {
     if (!open) return;
     setName(initialName);
-    const id = window.setTimeout(() => inputRef.current?.focus(), 20);
+    inputRef.current?.focus();
+  }, [open, initialName]);
+
+  React.useEffect(() => {
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !loading) onOpenChange(false);
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      window.clearTimeout(id);
       window.removeEventListener("keydown", onKey);
     };
-  }, [open, initialName, loading, onOpenChange]);
+  }, [open, loading, onOpenChange]);
 
   if (!open) return null;
 
