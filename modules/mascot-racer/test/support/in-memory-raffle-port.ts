@@ -17,12 +17,11 @@ export class InMemoryRafflePort implements RaffleServicePort {
     return {
       id: `raffle-${this.createCalls}`,
       code: `RC${String(this.createCalls).padStart(4, "0")}`,
-      hostToken: `host-token-${this.createCalls}`,
     };
   }
 
-  async register(code: string, input: unknown) {
-    const name = String((input as { name?: string }).name ?? "Participant");
+  async register(code: string, input: { name: string }) {
+    const name = input.name;
     const participant = {
       id: `${code}-participant-${this.participants.length + 1}`,
       name,
@@ -39,8 +38,8 @@ export class InMemoryRafflePort implements RaffleServicePort {
     };
   }
 
-  async draw(_code: string, _hostToken: string, input: unknown) {
-    this.drawInputs.push(input as { roundNumber: number; count: number });
+  async draw(_code: string, input: { roundNumber: number; count: number }) {
+    this.drawInputs.push(input);
     const now = new Date().toISOString();
     return { roundNumber: 1, drawnAt: now, revealAt: now };
   }
@@ -53,11 +52,7 @@ export class InMemoryRafflePort implements RaffleServicePort {
     return { winners };
   }
 
-  async registration(
-    _code: string,
-    _hostToken: string,
-    input: { state: "open" | "closed" | "locked" },
-  ) {
+  async registration(_code: string, input: { state: "open" | "closed" }) {
     this.registrationsOpen = input.state === "open";
     return {};
   }

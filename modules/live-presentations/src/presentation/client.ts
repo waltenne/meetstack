@@ -642,6 +642,16 @@ export const presentationApi = {
     return res.json();
   },
 
+  async issuePollVoter(code: string): Promise<{ voterId: string }> {
+    const res = await studioFetch(
+      `${getBaseUrl()}/api/presentations/${code}/poll/voter`,
+      { method: "POST" },
+    );
+    if (!res.ok)
+      throw new Error(`Erro ao entrar na enquete: ${res.statusText}`);
+    return res.json();
+  },
+
   async votePoll(
     code: string,
     choice: "up" | "down",

@@ -167,15 +167,20 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const lastQaReactionTime = useRef(0);
 
-  const [cid] = useState<string>(() => {
-    if (typeof window === "undefined") return "anon";
-    let stored = localStorage.getItem("meetstack_audience_cid");
-    if (!stored) {
-      stored = "aud_" + Math.random().toString(36).slice(2, 12);
-      localStorage.setItem("meetstack_audience_cid", stored);
-    }
-    return stored;
-  });
+  // Poll votes only count with a server-issued voter id, kept per session.
+  const voterKey = `meetstack_poll_voter_${sessionCode}`;
+  const pollVoter = useCallback(async () => {
+    const stored = localStorage.getItem(voterKey);
+    if (stored) return stored;
+    const { voterId } = await presentationApi.issuePollVoter(sessionCode);
+    localStorage.setItem(voterKey, voterId);
+    return voterId;
+  }, [sessionCode, voterKey]);
+  // Fetch it on arrival, so a room behind one NAT does not hit the per-IP
+  // issuance budget all at once when the poll opens.
+  useEffect(() => {
+    pollVoter().catch(() => undefined);
+  }, [pollVoter]);
 
   const pointerOffTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
@@ -433,16 +438,17 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
       } catch {
         /* ignore */
       }
-      if (socketRef.current?.sendPollVote) {
-        socketRef.current.sendPollVote(choice, cid);
-      }
       try {
+        const cid = await pollVoter();
+        if (socketRef.current?.sendPollVote) {
+          socketRef.current.sendPollVote(choice, cid);
+        }
         await presentationApi.votePoll(sessionCode, choice, cid);
       } catch {
         /* ignore */
       }
     },
-    [sessionCode, poll.id, cid],
+    [sessionCode, poll.id, pollVoter],
   );
 
   const handleSendReaction = useCallback(

@@ -142,4 +142,47 @@ describe("LiveRaffleService", () => {
       }),
     ).rejects.toThrow("eligible");
   });
+  it("runs host operations for a trusted server-side owner without the token", async () => {
+    const { service, advance } = setup();
+    const session = await service.create({ title: "Race" });
+    const host = service.trustedHost();
+    const participant = await service.register(session.code, { name: "Ana" });
+
+    const closed = await host.registration(session.code, { state: "closed" });
+    expect(closed.registrationsOpen).toBe(false);
+    await expect(
+      service.register(session.code, { name: "Bob" }),
+    ).rejects.toThrow("closed");
+
+    await host.draw(session.code, { roundNumber: 1, count: 1 });
+    const admin = await host.admin(session.code);
+    expect(admin).toMatchObject({ code: session.code, rounds: [] });
+    expect(admin).not.toHaveProperty("winnerParticipantIds");
+    await expect(host.reveal(session.code, { roundNumber: 1 })).rejects.toThrow(
+      "yet",
+    );
+    advance();
+    const revealed = await host.reveal(session.code, { roundNumber: 1 });
+    expect(revealed.winners).toEqual([{ id: participant.id, name: "Ana" }]);
+
+    // The token-checked API is unchanged.
+    await expect(service.admin(session.code)).rejects.toMatchObject({
+      statusCode: 401,
+    });
+    await expect(
+      service.admin(session.code, "0".repeat(64)),
+    ).rejects.toMatchObject({ statusCode: 403 });
+  });
+
+  it("validates trusted host input and unknown codes like the token API", async () => {
+    const { service } = setup();
+    const session = await service.create({ title: "Race" });
+    const host = service.trustedHost();
+    await expect(
+      host.registration(session.code, { state: "maybe" }),
+    ).rejects.toThrow();
+    await expect(host.admin("ZZZZZZ")).rejects.toMatchObject({
+      statusCode: 404,
+    });
+  });
 });

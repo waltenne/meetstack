@@ -136,8 +136,33 @@ export class LiveRaffleService {
     return participant;
   }
 
+  /**
+   * Host operations for a server-side module that wraps a raffle and
+   * authorizes its own host (Mascot Racer), so it never keeps the raffle host
+   * token. Callers must authorize the request themselves: never expose these
+   * through a route.
+   */
+  trustedHost() {
+    return {
+      admin: async (code: string) => this.adminFor(await this.snapshot(code)),
+      registration: async (code: string, input: unknown) =>
+        this.registrationFor(await this.snapshot(code), input),
+      draw: async (code: string, input: unknown) =>
+        this.drawFor(await this.snapshot(code), input),
+      reveal: async (code: string, input: unknown) =>
+        this.revealFor(await this.snapshot(code), input),
+    };
+  }
+
   async registration(code: string, token: string | undefined, input: unknown) {
-    const snapshot = await this.authorize(code, token);
+    return this.registrationFor(await this.authorize(code, token), input);
+  }
+
+  private async registrationFor(
+    snapshot: RafflePublicSnapshot,
+    input: unknown,
+  ) {
+    const code = snapshot.code;
     const { state } = RaffleRegistrationInputSchema.parse(input);
     await this.repository.setRegistration(snapshot.id, state === "open");
     await this.invalidate(code);
@@ -145,7 +170,11 @@ export class LiveRaffleService {
   }
 
   async draw(code: string, token: string | undefined, input: unknown) {
-    const snapshot = await this.authorize(code, token);
+    return this.drawFor(await this.authorize(code, token), input);
+  }
+
+  private async drawFor(snapshot: RafflePublicSnapshot, input: unknown) {
+    const code = snapshot.code;
     const options = RaffleDrawInputSchema.parse(input);
     const draw = await this.repository.executeDraw(snapshot.id, {
       ...options,
@@ -160,7 +189,11 @@ export class LiveRaffleService {
   }
 
   async reveal(code: string, token: string | undefined, input: unknown) {
-    const snapshot = await this.authorize(code, token);
+    return this.revealFor(await this.authorize(code, token), input);
+  }
+
+  private async revealFor(snapshot: RafflePublicSnapshot, input: unknown) {
+    const code = snapshot.code;
     const { roundNumber } = RaffleRevealInputSchema.parse(input);
     const result = await this.repository.revealDraw(snapshot.id, roundNumber);
     const history = await this.repository.getRevealedHistory(snapshot.id);
@@ -192,7 +225,10 @@ export class LiveRaffleService {
   }
 
   async admin(code: string, token?: string) {
-    const snapshot = await this.authorize(code, token);
-    return { ...snapshot, ...(await this.history(code)) };
+    return this.adminFor(await this.authorize(code, token));
+  }
+
+  private async adminFor(snapshot: RafflePublicSnapshot) {
+    return { ...snapshot, ...(await this.history(snapshot.code)) };
   }
 }

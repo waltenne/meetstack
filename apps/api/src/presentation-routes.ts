@@ -241,6 +241,17 @@ export function registerPresentationRoutes(
       },
     );
 
+    // Votes only count with a voter id from here, so the per-IP budget below
+    // bounds how many voters one client can mint.
+    routes.post(
+      "/api/presentations/:code/poll/voter",
+      async (request, reply) => {
+        const code = codeOf(request);
+        if (!(await quota(request, reply, `poll-voter:${code}`, 60))) return;
+        return service.issuePollVoter(code);
+      },
+    );
+
     routes.post(
       "/api/presentations/:code/poll/vote",
       async (request, reply) => {

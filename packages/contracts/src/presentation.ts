@@ -422,7 +422,8 @@ export type PresentationPollToggleInput = z.infer<
 
 export const PresentationPollVoteInputSchema = z.object({
   choice: z.enum(["up", "down"]),
-  cid: z.string().optional(),
+  /** Voter id issued by POST /api/presentations/:code/poll/voter. */
+  cid: z.string().max(128).optional(),
 });
 export type PresentationPollVoteInput = z.infer<
   typeof PresentationPollVoteInputSchema

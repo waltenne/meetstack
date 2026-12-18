@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -338,6 +339,117 @@ describe("MascotRacerService", () => {
         fs.rmSync(dir, { recursive: true, force: true });
       }
     });
+  });
+
+  describe("host tokens", () => {
+    function withStore<T>(run: (storePath: string) => Promise<T>) {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "racer-host-"));
+      return run(path.join(dir, "store.json")).finally(() =>
+        fs.rmSync(dir, { recursive: true, force: true }),
+      );
+    }
+
+    it("persists only hashes of the host token", () =>
+      withStore(async (storePath) => {
+        const racer = new MascotRacerService(
+          storePath,
+          new InMemoryRafflePort(),
+        );
+        const race = racer.createRace({ title: "Hashed" });
+        const session = await racer.createSession(race.id);
+        expect(session.hostToken).toMatch(/^[a-f0-9]{64}$/);
+
+        const raw = fs.readFileSync(storePath, "utf-8");
+        expect(raw).not.toContain(session.hostToken);
+        const stored = JSON.parse(raw).sessions[0];
+        expect(stored).not.toHaveProperty("hostToken");
+        expect(stored.hostTokenHashes).toHaveLength(1);
+      }));
+
+    it("gives a returning host a new token and keeps the earlier ones valid", async () => {
+      const { racer, race, session } = await setupSession({}, ["Ana"]);
+      const again = await racer.createSession(race.id);
+
+      expect(again.code).toBe(session.code);
+      expect(again.hostToken).not.toBe(session.hostToken);
+      await expect(
+        racer.getAdminState(session.code, session.hostToken),
+      ).resolves.toBeDefined();
+      await expect(
+        racer.getAdminState(session.code, again.hostToken),
+      ).resolves.toBeDefined();
+    });
+
+    it("expires the oldest host token after ten newer ones", async () => {
+      const { racer, race, session } = await setupSession();
+      const tokens = [session.hostToken];
+      for (let i = 0; i < 10; i++)
+        tokens.push((await racer.createSession(race.id)).hostToken);
+
+      await expect(
+        racer.getAdminState(session.code, tokens[0]),
+      ).rejects.toMatchObject({ code: "FORBIDDEN", statusCode: 403 });
+      for (const token of tokens.slice(1))
+        await expect(
+          racer.getAdminState(session.code, token),
+        ).resolves.toBeDefined();
+    });
+
+    it("upgrades sessions saved with the host token in clear", () =>
+      withStore(async (storePath) => {
+        const raffle = new InMemoryRafflePort();
+        const racer = new MascotRacerService(storePath, raffle);
+        const race = racer.createRace({ title: "Legacy host" });
+        const session = await racer.createSession(race.id);
+        const legacyToken = "a".repeat(64);
+        const store = JSON.parse(fs.readFileSync(storePath, "utf-8"));
+        for (const stored of store.sessions) {
+          delete stored.hostTokenHashes;
+          stored.hostToken = legacyToken;
+          stored.hostTokenHash = createHash("sha256")
+            .update(legacyToken)
+            .digest("hex");
+        }
+        fs.writeFileSync(storePath, JSON.stringify(store));
+
+        const restarted = new MascotRacerService(storePath, raffle);
+        await restarted.setRegistration(session.code, legacyToken, false);
+
+        const raw = fs.readFileSync(storePath, "utf-8");
+        expect(raw).not.toContain(legacyToken);
+        expect(JSON.parse(raw).sessions[0]).not.toHaveProperty("hostTokenHash");
+        await expect(
+          restarted.getAdminState(session.code, session.hostToken),
+        ).rejects.toMatchObject({ code: "FORBIDDEN" });
+      }));
+
+    it("finishes a race started before a restart without any stored token", () =>
+      withStore(async (storePath) => {
+        const raffle = new InMemoryRafflePort();
+        const racer = new MascotRacerService(storePath, raffle);
+        const race = racer.createRace({
+          title: "Restart",
+          durationSeconds: 10,
+        });
+        const session = await racer.createSession(race.id);
+        const ana = await racer.joinParticipant(session.code, { name: "Ana" });
+        await racer.updateParticipantSelection(
+          session.code,
+          ana.participantId,
+          ana.participantToken,
+          { ready: true },
+        );
+        await racer.setRegistration(session.code, session.hostToken, false);
+        await racer.startRace(session.code, session.hostToken);
+
+        const restarted = new MascotRacerService(storePath, raffle);
+        vi.advanceTimersByTime(13_000);
+        const state = await restarted.getPublicState(session.code);
+        expect(state.status).toBe("revealed");
+        expect(state.winners).toEqual([
+          expect.objectContaining({ participantId: ana.participantId }),
+        ]);
+      }));
   });
 
   describe("logging", () => {

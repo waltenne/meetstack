@@ -3,6 +3,7 @@ import {
   verifySlidevRuntimeCapability,
   withSlidevRuntimeCapability,
 } from "./slidev-runtime-access.js";
+import { issuePollVoterId, verifyPollVoterId } from "./poll-voter-id.js";
 import {
   createHash,
   randomBytes,
@@ -1026,15 +1027,24 @@ export class LivePresentationService {
     return this.snapshot(record, true);
   }
 
+  /** Issues an anonymous poll voter id; votes are only counted with one. */
+  async issuePollVoter(code: string): Promise<{ voterId: string }> {
+    const record = await this.stored(code);
+    return {
+      voterId: issuePollVoterId(record.hostTokenHash, record.session.id),
+    };
+  }
+
   async votePoll(
     code: string,
     input: unknown,
   ): Promise<PresentationSessionState> {
-    const { choice, cid = `anon:${Math.random().toString(36).slice(2)}` } =
-      PresentationPollVoteInputSchema.parse(input);
+    const { choice, cid } = PresentationPollVoteInputSchema.parse(input);
     const record = await this.repository.mutateSession(
       this.code(code),
       (stored) => {
+        if (!verifyPollVoterId(stored.hostTokenHash, stored.session.id, cid))
+          throw new PresentationAccessError(403, "Votante inválido");
         if (!stored.state.isPresenting)
           throw new PresentationConflictError("Sessão encerrada");
         if (!stored.state.poll.open)

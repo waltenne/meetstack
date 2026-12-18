@@ -198,7 +198,7 @@ export function classifyHttpRoute(
       (method === "POST" &&
         /^\/api\/presentations\/[^/]+\/reactions$/.test(urlPath)) ||
       (method === "POST" &&
-        /^\/api\/presentations\/[^/]+\/poll\/vote$/.test(urlPath)) ||
+        /^\/api\/presentations\/[^/]+\/poll\/(vote|voter)$/.test(urlPath)) ||
       (method === "POST" &&
         /^\/api\/presentations\/[^/]+\/qa\/questions$/.test(urlPath)) ||
       (method === "POST" &&

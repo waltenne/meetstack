@@ -392,7 +392,7 @@ describe("Live Presentations socket host actions", () => {
   });
 
   it("rate limits audience poll votes per socket like the HTTP route", async () => {
-    const { app } = setup();
+    const { app, service } = setup();
     const session = await create(app);
     const opened = await app.inject({
       method: "POST",
@@ -409,14 +409,83 @@ describe("Live Presentations socket host actions", () => {
     });
     sockets.push(audience);
     await event(audience, "presentation:snapshot");
-    for (let i = 0; i < 130; i++) {
-      audience.emit("presentation:poll_vote", { choice: "up", cid: `c${i}` });
+    const voters = await Promise.all(
+      Array.from({ length: 130 }, () => service.issuePollVoter(session.code)),
+    );
+    for (const { voterId } of voters) {
+      audience.emit("presentation:poll_vote", { choice: "up", cid: voterId });
     }
     const votes = async () =>
       (await app.inject(`${session.base}/public`)).json().poll.up as number;
     await vi.waitFor(async () => expect(await votes()).toBeGreaterThan(119));
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(await votes()).toBe(120);
+  });
+
+  it("only counts poll votes from voter ids the API issued", async () => {
+    const { app } = setup();
+    const session = await create(app);
+    await app.inject({
+      method: "POST",
+      url: `${session.base}/poll/toggle`,
+      headers: session.headers,
+      payload: { open: true },
+    });
+    const issued = await app.inject({
+      method: "POST",
+      url: `${session.base}/poll/voter`,
+    });
+    expect(issued.statusCode).toBe(200);
+    const { voterId } = issued.json<{ voterId: string }>();
+    const vote = (cid?: string) =>
+      app.inject({
+        method: "POST",
+        url: `${session.base}/poll/vote`,
+        payload: { choice: "up", cid },
+      });
+
+    expect((await vote(voterId)).json().poll).toMatchObject({ up: 1 });
+    expect((await vote(voterId)).json().poll).toMatchObject({ up: 1 });
+    for (const forged of [undefined, "aud_0123456789", `${voterId}x`]) {
+      const response = await vote(forged);
+      expect(response.statusCode).toBe(403);
+    }
+    expect((await vote("x".repeat(129))).statusCode).toBe(400);
+
+    const address = await app.listen({ port: 0, host: "127.0.0.1" });
+    const audience = io(`${address}/presentations`, {
+      auth: { code: session.code, role: "audience" },
+      transports: ["websocket"],
+      reconnection: false,
+    });
+    sockets.push(audience);
+    await event(audience, "presentation:snapshot");
+    for (let i = 0; i < 20; i++) {
+      audience.emit("presentation:poll_vote", { choice: "down", cid: `c${i}` });
+    }
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(
+      (await app.inject(`${session.base}/public`)).json().poll,
+    ).toMatchObject({ up: 1, down: 0 });
+  });
+
+  it("rate limits poll voter issuance per client", async () => {
+    const { app } = setup();
+    const session = await create(app);
+    const issue = () =>
+      app.inject({ method: "POST", url: `${session.base}/poll/voter` });
+    for (let i = 0; i < 60; i++) expect((await issue()).statusCode).toBe(200);
+    const limited = await issue();
+    expect(limited.statusCode).toBe(429);
+    expect(limited.headers["retry-after"]).toBeDefined();
+    expect(
+      (
+        await app.inject({
+          method: "POST",
+          url: "/api/presentations/NOPE00/poll/voter",
+        })
+      ).statusCode,
+    ).toBe(404);
   });
 });
 

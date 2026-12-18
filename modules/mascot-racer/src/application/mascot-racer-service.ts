@@ -26,31 +26,38 @@ import {
   SelectionSource,
   UpdateParticipantSelectionInputSchema,
   UpdateRaceInputSchema,
-  RaffleProtocol,
 } from "@meetstack/contracts";
+/**
+ * Raffle backend. Host operations are trusted: the Mascot Racer authorizes its
+ * own host before calling them, so it never keeps the raffle host token.
+ */
 export interface RaffleServicePort {
-  create(input: unknown): Promise<unknown>;
+  create(input: {
+    title: string;
+    maxWinnersPerDraw: number;
+    allowRepeatWinners: boolean;
+  }): Promise<{ id: string; code: string }>;
   register(
     code: string,
-    input: unknown,
+    input: { name: string; phone?: string },
   ): Promise<{ id: string; name: string; totalParticipants: number }>;
-  admin(code: string, hostToken: string): Promise<unknown>;
+  admin(code: string): Promise<{ registrationsOpen: boolean }>;
   draw(
     code: string,
-    hostToken: string,
-    input: unknown,
-  ): Promise<{ roundNumber: number; drawnAt: string; revealAt: string }>;
+    input: { roundNumber: number; count: number },
+  ): Promise<unknown>;
   reveal(
     code: string,
-    hostToken: string,
-    options: { roundNumber?: number },
+    input: { roundNumber: number },
   ): Promise<{ winners: Array<{ id: string; name: string }> }>;
   registration(
     code: string,
-    hostToken: string,
-    input: { state: "open" | "closed" | "locked" },
+    input: { state: "open" | "closed" },
   ): Promise<unknown>;
 }
+
+/** Host tokens issued per session; older ones expire as new hosts join. */
+const MAX_HOST_TOKENS = 10;
 
 function sha256Hex(value: string): string {
   return createHash("sha256").update(value).digest("hex");
@@ -94,8 +101,8 @@ interface InternalRaceSession {
   raceId: string;
   code: string;
   workspaceId: string;
-  hostToken: string;
-  hostTokenHash: string;
+  /** sha256 of each host token issued for the session, oldest first. */
+  hostTokenHashes: string[];
   archived?: boolean;
   status: RaceSessionPublicState["status"];
   roundNumber: number;
@@ -187,97 +194,20 @@ export class MascotRacerService {
     this.realtimeHook = hook;
   }
 
-  private async sendRaffleProtocol<T extends keyof RaffleProtocol>(
-    action: T,
-    input: RaffleProtocol[T]["input"],
-  ): Promise<RaffleProtocol[T]["output"]> {
-    // Use in-memory raffleService if available (e.g., in test environment)
-    if (this.raffleService) {
-      switch (action) {
-        case "create": {
-          const createInput = input as RaffleProtocol["create"]["input"];
-          return this.raffleService.create(createInput) as Promise<
-            RaffleProtocol[T]["output"]
-          >;
-        }
-        case "register": {
-          const registerInput = input as RaffleProtocol["register"]["input"];
-          const result = await this.raffleService.register(
-            registerInput.code,
-            registerInput.raffleInput,
-          );
-          // Transform to match RaffleProtocol register output shape
-          // Include both 'id' (for backward compatibility with tests) and 'participantId' (protocol)
-          return {
-            id: result.id,
-            participantId: result.id,
-            name: result.name,
-            racerNumber: result.totalParticipants,
-            species: "capybara", // default species, will be overridden by mascot-racer logic
-            palette: "original", // default palette, will be overridden by mascot-racer logic
-          } as RaffleProtocol[T]["output"];
-        }
-        case "admin": {
-          const adminInput = input as RaffleProtocol["admin"]["input"];
-          return this.raffleService.admin(
-            adminInput.code,
-            adminInput.hostToken,
-          ) as Promise<RaffleProtocol[T]["output"]>;
-        }
-        case "reveal": {
-          const revealInput = input as RaffleProtocol["reveal"]["input"];
-          const result = await this.raffleService.reveal(
-            revealInput.code,
-            revealInput.hostToken,
-            { roundNumber: revealInput.roundNumber },
-          );
-          // Transform to match RaffleProtocol reveal output shape
-          return {
-            winners: result.winners.map((w: { id: string; name: string }) => ({
-              id: w.id,
-              name: w.name,
-            })),
-          } as RaffleProtocol[T]["output"];
-        }
-        case "draw": {
-          const drawInput = input as RaffleProtocol["draw"]["input"];
-          await this.raffleService.draw(drawInput.code, drawInput.hostToken, {
-            roundNumber: drawInput.roundNumber,
-            count: drawInput.count,
-          });
-          // Winners remain sealed until the authoritative reveal transition.
-          return {
-            winners: [] as const,
-          } as RaffleProtocol[T]["output"];
-        }
-        case "registration": {
-          const regInput = input as RaffleProtocol["registration"]["input"];
-          return this.raffleService.registration(
-            regInput.code,
-            regInput.hostToken,
-            { state: regInput.state },
-          ) as Promise<RaffleProtocol[T]["output"]>;
-        }
-        default:
-          break;
-      }
-    }
+  private get raffle(): RaffleServicePort {
+    if (!this.raffleService)
+      throw new Error("Mascot Racer has no raffle backend configured");
+    return this.raffleService;
+  }
 
-    // Fallback to HTTP fetch when no in-memory service is available
-    const response = await fetch(`/api/raffle/protocol/${action}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(input),
-    });
-
-    if (!response.ok) {
-      const errorBody = await response.json();
-      throw new Error(errorBody.message || `Raffle protocol ${action} failed`);
-    }
-
-    return response.json() as Promise<RaffleProtocol[T]["output"]>;
+  /** Issues a new host token for the session and keeps only its hash. */
+  private issueHostToken(session: InternalRaceSession): string {
+    const hostToken = randomBytes(32).toString("hex");
+    session.hostTokenHashes = [
+      ...session.hostTokenHashes,
+      sha256Hex(hostToken),
+    ].slice(-MAX_HOST_TOKENS);
+    return hostToken;
   }
 
   private seedDemoRaceIfEmpty(): void {
@@ -335,9 +265,20 @@ export class MascotRacerService {
         for (const m of parsed.mascots) this.mascots.set(m.id, m);
       }
       if (Array.isArray(parsed.sessions)) {
-        for (const s of parsed.sessions) {
+        for (const stored of parsed.sessions) {
+          // Sessions saved before host token hashing kept the token itself.
+          const {
+            hostToken: _legacyToken,
+            hostTokenHash: legacyHash,
+            ...s
+          } = stored as InternalRaceSession & {
+            hostToken?: string;
+            hostTokenHash?: string;
+          };
           this.sessionsByCode.set(s.code, {
             ...s,
+            hostTokenHashes:
+              s.hostTokenHashes ?? (legacyHash ? [legacyHash] : []),
             registrationOpen: s.registrationOpen ?? s.status === "lobby",
             selectionStartsAt: s.selectionStartsAt ?? null,
             selectionExpiresAt:
@@ -693,10 +634,13 @@ export class MascotRacerService {
       const state = await this.buildPublicState(existingSession, {
         includeWinnersForHost: true,
       });
+      // Only token hashes are kept, so a returning host gets a new token.
+      const hostToken = this.issueHostToken(existingSession);
+      this.persistToDisk();
       return {
         sessionId: existingSession.sessionId,
         code: existingSession.code,
-        hostToken: existingSession.hostToken,
+        hostToken,
         state,
       };
     }
@@ -705,23 +649,18 @@ export class MascotRacerService {
     if (inflight) return inflight;
 
     const provisionPromise = (async () => {
-      const raffle = await this.sendRaffleProtocol("create", {
+      const raffle = await this.raffle.create({
         title: race.title,
         maxWinnersPerDraw: race.winnerCount,
         allowRepeatWinners: race.allowRepeatWinners,
       });
-
-      const hostTokenHash = createHash("sha256")
-        .update(raffle.hostToken)
-        .digest("hex");
 
       const session: InternalRaceSession = {
         sessionId: raffle.id,
         raceId: race.id,
         code: raffle.code,
         workspaceId,
-        hostToken: raffle.hostToken,
-        hostTokenHash,
+        hostTokenHashes: [],
         archived: false,
         status: "lobby",
         roundNumber: 1,
@@ -738,6 +677,7 @@ export class MascotRacerService {
         history: [],
         stateVersion: 1,
       };
+      const hostToken = this.issueHostToken(session);
       this.sessionsByCode.set(session.code, session);
       const rawRace = this.races.get(race.id);
       if (rawRace) {
@@ -750,7 +690,7 @@ export class MascotRacerService {
       return {
         sessionId: session.sessionId,
         code: session.code,
-        hostToken: raffle.hostToken,
+        hostToken,
         state: publicState,
       };
     })().finally(() => {
@@ -782,8 +722,9 @@ export class MascotRacerService {
         "Token do apresentador obrigatório",
       );
     }
-    const hash = createHash("sha256").update(hostToken).digest("hex");
-    if (hash !== session.hostTokenHash) {
+    if (
+      !session.hostTokenHashes.some((hash) => tokenMatches(hostToken, hash))
+    ) {
       throw new MascotRacerError(
         403,
         "FORBIDDEN",
@@ -1015,9 +956,7 @@ export class MascotRacerService {
     session: InternalRaceSession,
   ): Promise<RaceWinner[]> {
     if (session.currentWinners.length > 0) return session.currentWinners;
-    const revealResult = await this.sendRaffleProtocol("reveal", {
-      code: session.code,
-      hostToken: session.hostToken,
+    const revealResult = await this.raffle.reveal(session.code, {
       roundNumber: session.roundNumber,
     });
     const winners: RaceWinner[] = revealResult.winners.map((w, idx) => {
@@ -1068,14 +1007,12 @@ export class MascotRacerService {
         ? { ...rawInput, name: `${displayName} (#${session.nextRacerNumber})` }
         : rawInput;
 
-      const joined = await this.sendRaffleProtocol("register", {
-        code: session.code,
-        raffleInput: raffleInput as { name: string; phone?: string },
-      });
-      const race = this.getRace(session.raceId, session.workspaceId);
-      const existing = session.participants.find(
-        (p) => p.id === joined.participantId,
+      const joined = await this.raffle.register(
+        session.code,
+        raffleInput as { name: string; phone?: string },
       );
+      const race = this.getRace(session.raceId, session.workspaceId);
+      const existing = session.participants.find((p) => p.id === joined.id);
       const allowedSpecies =
         race.allowedSpecies?.length > 0
           ? race.allowedSpecies
@@ -1100,7 +1037,7 @@ export class MascotRacerService {
       const tokenHash = sha256Hex(participantToken);
       if (!existing) {
         session.participants.push({
-          id: joined.participantId,
+          id: joined.id,
           name: displayName || joined.name,
           racerNumber: session.nextRacerNumber++,
           species: initial.species,
@@ -1120,7 +1057,16 @@ export class MascotRacerService {
       this.persistToDisk();
       const state = await this.buildPublicState(session);
       this.realtimeHook?.(session.code, "racer:state", state);
-      return { ...joined, participantToken, state };
+      return {
+        id: joined.id,
+        participantId: joined.id,
+        name: joined.name,
+        racerNumber: joined.totalParticipants,
+        species: "capybara",
+        palette: "original",
+        participantToken,
+        state,
+      };
     } catch (err) {
       if (err instanceof Error && err.name === "RaffleConflictError") {
         throw new MascotRacerError(403, "REGISTRATION_CLOSED", err.message);
@@ -1346,9 +1292,7 @@ export class MascotRacerService {
       );
     }
 
-    await this.sendRaffleProtocol("registration", {
-      code: session.code,
-      hostToken: session.hostToken,
+    await this.raffle.registration(session.code, {
       state: open ? "open" : "closed",
     });
 
@@ -1444,18 +1388,14 @@ export class MascotRacerService {
     }
 
     this.clearReadyCheckTimer(session.code);
-    await this.sendRaffleProtocol("registration", {
-      code: session.code,
-      hostToken: session.hostToken,
+    await this.raffle.registration(session.code, {
       state: "closed",
     });
 
     const drawCount = Math.min(race.winnerCount, eligible.length);
 
     // Authoritative CSRNG winner selection (sealed until revealAt)
-    await this.sendRaffleProtocol("draw", {
-      code: session.code,
-      hostToken: session.hostToken,
+    await this.raffle.draw(session.code, {
       roundNumber: session.roundNumber,
       count: drawCount,
     });
@@ -1521,9 +1461,7 @@ export class MascotRacerService {
       );
     }
     this.clearReadyCheckTimer(session.code);
-    await this.sendRaffleProtocol("registration", {
-      code: session.code,
-      hostToken: session.hostToken,
+    await this.raffle.registration(session.code, {
       state: "open",
     });
     session.selectionExpiresAt = null;
@@ -1551,9 +1489,7 @@ export class MascotRacerService {
     const session = this.getSessionOrThrow(code);
     this.assertHost(session, hostToken);
     this.clearReadyCheckTimer(session.code);
-    await this.sendRaffleProtocol("registration", {
-      code: session.code,
-      hostToken: session.hostToken,
+    await this.raffle.registration(session.code, {
       state: "closed",
     });
     session.registrationOpen = false;
@@ -1681,10 +1617,7 @@ export class MascotRacerService {
     const race = this.getRace(session.raceId, session.workspaceId);
     let registrationsOpen = session.registrationOpen;
     try {
-      const raffleAdmin = await this.sendRaffleProtocol("admin", {
-        code: session.code,
-        hostToken: session.hostToken,
-      });
+      const raffleAdmin = await this.raffle.admin(session.code);
       registrationsOpen = raffleAdmin.registrationsOpen;
     } catch {
       // Fallback to persisted session.registrationOpen after backend restart

@@ -190,4 +190,79 @@ describe("Live presentation service", () => {
       /encerrada/i,
     );
   });
+
+  describe("poll voter ids", () => {
+    async function openPoll() {
+      const service = new LivePresentationService(
+        new InMemoryPresentationRepository(),
+      );
+      const deck = await service.createDeck(input);
+      const session = await service.createSession(deck.id, deck.hostToken);
+      await service.togglePoll(session.code, { open: true }, session.hostToken);
+      const poll = async () => (await service.publicState(session.code)).poll;
+      return { service, deck, session, poll };
+    }
+
+    it("counts one vote per issued voter id and moves it when the choice changes", async () => {
+      const { service, session, poll } = await openPoll();
+      const { voterId } = await service.issuePollVoter(session.code);
+      expect(voterId).toMatch(/^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}$/);
+
+      await service.votePoll(session.code, { choice: "up", cid: voterId });
+      await service.votePoll(session.code, { choice: "up", cid: voterId });
+      expect(await poll()).toMatchObject({ up: 1, down: 0 });
+
+      await service.votePoll(session.code, { choice: "down", cid: voterId });
+      expect(await poll()).toMatchObject({ up: 0, down: 1 });
+
+      const other = await service.issuePollVoter(session.code);
+      expect(other.voterId).not.toBe(voterId);
+      await service.votePoll(session.code, {
+        choice: "up",
+        cid: other.voterId,
+      });
+      expect(await poll()).toMatchObject({ up: 1, down: 1 });
+    });
+
+    it("rejects votes without a voter id issued for this session", async () => {
+      const { service, session, poll } = await openPoll();
+      const { voterId } = await service.issuePollVoter(session.code);
+      const [nonce, signature] = voterId.split(".") as [string, string];
+      const flipped = `${signature[0] === "A" ? "B" : "A"}${signature.slice(1)}`;
+      const otherSession = await openPoll();
+      const foreign = await otherSession.service.issuePollVoter(
+        otherSession.session.code,
+      );
+
+      for (const cid of [
+        undefined,
+        "aud_legacy123",
+        `${nonce}.${flipped}`,
+        `${"A".repeat(22)}.${signature}`,
+        foreign.voterId,
+      ]) {
+        await expect(
+          service.votePoll(session.code, { choice: "up", cid }),
+        ).rejects.toMatchObject({ statusCode: 403 });
+      }
+      expect(await poll()).toMatchObject({ up: 0, down: 0 });
+    });
+
+    it("does not accept a voter id from an earlier session with the same deck", async () => {
+      const { service, deck, session } = await openPoll();
+      const { voterId } = await service.issuePollVoter(session.code);
+      const next = await service.createSession(deck.id, deck.hostToken);
+      await service.togglePoll(next.code, { open: true }, next.hostToken);
+      await expect(
+        service.votePoll(next.code, { choice: "up", cid: voterId }),
+      ).rejects.toMatchObject({ statusCode: 403 });
+    });
+
+    it("refuses to issue voter ids for unknown sessions", async () => {
+      const { service } = await openPoll();
+      await expect(service.issuePollVoter("ZZZZZZ")).rejects.toThrow(
+        /não encontrada/i,
+      );
+    });
+  });
 });

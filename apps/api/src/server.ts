@@ -437,10 +437,13 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     ? undefined
     : process.env.MEETSTACK_RACER_STORE ||
       "/tmp/meetstack-data/mascot-racer.json";
-  const mascotRacerService = new MascotRacerService(
-    racerStoragePath,
-    raffleService,
-  );
+  // The racer authorizes its own host and calls the raffle as the server,
+  // so it never stores the raffle host token.
+  const mascotRacerService = new MascotRacerService(racerStoragePath, {
+    create: (input) => raffleService.create(input),
+    register: (code, input) => raffleService.register(code, input),
+    ...raffleService.trustedHost(),
+  });
   registerMascotRacerRoutes(app, mascotRacerService, limiter);
   if (!registry.has(liveInteractionsManifest.id)) {
     registry.register(liveInteractionsManifest);

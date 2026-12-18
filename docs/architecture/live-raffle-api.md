@@ -10,6 +10,8 @@ A criação gera `hostToken` com 32 bytes de `node:crypto.randomBytes`, codifica
 
 O token não deve aparecer em URLs, QR Codes, logs, screenshots ou fixtures versionadas. Todas as respostas das rotas de sorteio têm `Cache-Control: no-store`. Nomes de participantes são públicos nos eventos de inscrição e nas rodadas reveladas. Telefones opcionais são normalizados e transformados em HMAC-SHA256 com uma chave específica da sessão antes da persistência; nem o telefone nem seu hash são retornados pela API.
 
+O Mascot Racer usa um sorteio por baixo de cada corrida, mas não guarda o `hostToken` do sorteio. Ele emite seus próprios tokens de apresentador (persistindo só os SHA-256, até 10 por sessão) e chama as operações de host do sorteio por `LiveRaffleService.trustedHost()`, ligado em `apps/api/src/server.ts`. Esse acesso não verifica token e nunca é exposto por rota HTTP: quem chama autoriza a requisição antes.
+
 A migration `0001_tidy_thunderball.sql` adiciona `host_token_hash` e `registrations_open`. Sessões anteriores continuam no banco, mas não recebem tokens fabricados: se não têm hash de organizador, a autorização é recusada. Não há recuperação ou rotação de token neste incremento.
 
 ## HTTP

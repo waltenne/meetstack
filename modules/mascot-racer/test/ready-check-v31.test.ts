@@ -22,13 +22,12 @@ class InMemoryRafflePort implements RaffleServicePort {
     return {
       id: `raffle-${this.sequence}`,
       code,
-      hostToken: `host-token-${this.sequence}`,
     };
   }
 
-  async register(code: string, input: unknown) {
+  async register(code: string, input: { name: string }) {
     const entries = this.participants.get(code) ?? [];
-    const name = String((input as { name?: string }).name ?? "Participant");
+    const name = input.name;
     const participant = {
       id: `${code}-participant-${entries.length + 1}`,
       name,
@@ -39,10 +38,13 @@ class InMemoryRafflePort implements RaffleServicePort {
   }
 
   async admin(code: string) {
-    return { participants: this.participants.get(code) ?? [] };
+    return {
+      registrationsOpen: true,
+      participants: this.participants.get(code) ?? [],
+    };
   }
 
-  async draw(_code: string, _hostToken: string, input: unknown) {
+  async draw(_code: string, input: unknown) {
     this.lastDrawInput = input;
     return {
       roundNumber: 1,

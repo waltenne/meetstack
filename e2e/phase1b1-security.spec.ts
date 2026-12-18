@@ -105,6 +105,15 @@ test.describe(
         hostToken: string;
       };
 
+      const pollToggle = await admin.post(
+        `${apiBase}/api/presentations/${session.code}/poll/toggle`,
+        {
+          headers: { ...csrf, Authorization: `Bearer ${session.hostToken}` },
+          data: { open: true },
+        },
+      );
+      expect(pollToggle.status()).toBe(200);
+
       // F-016: /metrics blocked anonymously, allowed with hostToken
       await admin.dispose();
       const anonMetrics = await request.get(
@@ -152,6 +161,29 @@ test.describe(
       expect(bodyText).not.toContain("Hidden Future Slide One");
       expect(bodyText).not.toContain("Future spoiler content");
       expect(bodyText).not.toContain("TOP SECRET SPEAKER NOTE");
+
+      // Poll votes only count with a voter id the API issued to the audience
+      const pollUrl = `${apiBase}/api/presentations/${session.code}/poll`;
+      const forged = await request.post(`${pollUrl}/vote`, {
+        data: { choice: "up", cid: "aud_forged" },
+      });
+      expect(forged.status()).toBe(403);
+      await page.getByRole("button", { name: /Sim \(0\)/ }).click();
+      await expect(
+        page.getByRole("button", { name: /Sim \(1\)/ }),
+      ).toBeVisible();
+      const publicPoll = async () =>
+        (
+          (await (
+            await request.get(
+              `${apiBase}/api/presentations/${session.code}/public`,
+            )
+          ).json()) as { poll: { up: number; down: number } }
+        ).poll;
+      expect(await publicPoll()).toMatchObject({ up: 1, down: 0 });
+      await page.reload();
+      await page.getByRole("button", { name: /Não \(0\)/ }).click();
+      await expect.poll(publicPoll).toMatchObject({ up: 0, down: 1 });
     });
 
     test("renders home catalog cleanly without login wall and supports navigation", async ({
