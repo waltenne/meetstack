@@ -23,14 +23,14 @@
     "@meetstack/module-live-raffle": "workspace:*",
     "@meetstack/module-mascot-racer": "workspace:*",
     "@meetstack/ui": "workspace:*",
-    "@radix-ui/react-dialog": "^1.0.0",
+    "@radix-ui/react-dialog": "^1.3.6",
     "clsx": "^2.1.1",
-    "i18next": "^27.2.12",
-    "lucide-react": "^1.90.0",
+    "i18next": "^27.2.15",
+    "lucide-react": "^1.94.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-i18next": "^18.0.3",
-    "react-router-dom": "^7.18.3",
+    "react-router-dom": "^7.18.8",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
