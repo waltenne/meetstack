@@ -8,6 +8,13 @@ test.describe(
       await context.route("**/socket.io/**", (route) => route.abort());
     });
     test.beforeEach(async ({ page }) => {
+      await page.route("**/api/auth/bootstrap/status", (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ needsBootstrap: false, requiresToken: false }),
+        }),
+      );
       await page.route("**/api/auth/me", async (route) => {
         await route.fulfill({
           status: 200,
@@ -590,6 +597,9 @@ test.describe(
     }) => {
       await page.goto("/stage/PRES01");
       await expect(page.getByText("PRES01").first()).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Visão Geral [O]" }),
+      ).toBeVisible();
 
       // Initially overview modal is not open
       await expect(

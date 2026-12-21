@@ -324,8 +324,21 @@ export function registerPresentationRoutes(
       if (request.auth && !request.auth.mustChangePassword) return true;
       const token = hostTokenOf(request);
       if (token) {
-        await service.authorize(code, token);
-        return true;
+        // Verify against the session's hostTokenHash (not the deck's),
+        // since the metrics endpoint is accessed with the session's bearer token.
+        if (await service.verifySessionHostToken(code, token)) return true;
+        // Fall back to deck-level authorization.
+        try {
+          await service.authorize(code, token);
+          return true;
+        } catch {
+          void reply.header("WWW-Authenticate", "Bearer").code(401).send({
+            error:
+              "Valid authenticated session or presentation host bearer token required",
+            code: "METRICS_AUTH_REQUIRED",
+          });
+          return false;
+        }
       }
       void reply.header("WWW-Authenticate", "Bearer").code(401).send({
         error:
@@ -335,14 +348,19 @@ export function registerPresentationRoutes(
       return false;
     };
 
-    routes.get("/api/presentations/:code/metrics", async (request, reply) => {
-      const code = codeOf(request);
-      if (!(await authorizeMetrics(code, request, reply))) return;
-      return service.getMetrics(code);
-    });
+    routes.get(
+      "/api/presentations/:code/metrics",
+      { config: { rateLimit: false } },
+      async (request, reply) => {
+        const code = codeOf(request);
+        if (!(await authorizeMetrics(code, request, reply))) return;
+        return service.getMetrics(code);
+      },
+    );
 
     routes.get(
       "/api/presentations/:code/metrics.json",
+      { config: { rateLimit: false } },
       async (request, reply) => {
         const code = codeOf(request);
         if (!(await authorizeMetrics(code, request, reply))) return;

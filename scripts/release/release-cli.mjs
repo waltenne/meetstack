@@ -1262,7 +1262,10 @@ function branchVersion(branch) {
   return parseSemver(match[1])?.version || null;
 }
 
-export async function findOpenSyncPrBranch(client) {
+export async function findOpenSyncPrBranch(
+  client,
+  isPending = async () => true,
+) {
   const pulls = await fetchAllPages(
     client,
     `/repos/${client.owner}/${client.repo}/pulls`,
@@ -1283,36 +1286,68 @@ export async function findOpenSyncPrBranch(client) {
     )
     .map((pr) => pr.head.ref);
   branches.sort((a, b) => compareSemver(branchVersion(b), branchVersion(a)));
-  return branches[0] || null;
+  for (const branch of branches) {
+    if (await isPending(branch)) return branch;
+  }
+  return null;
 }
 
-function findRemoteSyncBranch(root, manifest) {
+export function hasPendingSyncMetadata(mainManifest, branchManifest) {
+  const published = branchManifest.releases.filter(
+    (entry) => entry.status === "published",
+  );
+  return (
+    !published.length ||
+    published.some((entry) => {
+      const sha = entry.integratedSha || entry.sourceRevision;
+      return (
+        !sha ||
+        !mainManifest.releases.some(
+          (current) =>
+            current.version === entry.version &&
+            current.status === "published" &&
+            (current.integratedSha || current.sourceRevision) === sha,
+        )
+      );
+    })
+  );
+}
+
+async function findRemoteSyncBranch(root, isPending) {
   const output = run(
     "git",
     ["ls-remote", "--heads", "origin", "refs/heads/release-sync/v*"],
     { cwd: root, allowFailure: true },
   );
   if (!output) return null;
-  const publishedVersions = new Set(
-    (manifest?.releases || [])
-      .filter((entry) => entry.status === "published")
-      .map((entry) => entry.version),
-  );
   const candidates = output
     .split("\n")
     .map((line) => line.trim().split(/\s+/)[1] || "")
     .map((ref) => ref.replace(/^refs\/heads\//, ""))
-    .filter((branch) => branchVersion(branch))
-    .filter((branch) => !publishedVersions.has(branchVersion(branch)));
+    .filter((branch) => branchVersion(branch));
   candidates.sort((a, b) => compareSemver(branchVersion(b), branchVersion(a)));
-  return candidates[0] || null;
+  for (const branch of candidates) {
+    if (await isPending(branch)) return branch;
+  }
+  return null;
 }
 
 async function checkoutPendingSyncBranch({ root, client }) {
   if (!fs.existsSync(path.join(root, ".git"))) return null;
   const manifest = loadManifest(root);
-  const openBranch = await findOpenSyncPrBranch(client);
-  const branch = openBranch || findRemoteSyncBranch(root, manifest);
+  const checkedBranches = new Map();
+  const isPending = async (candidate) => {
+    if (checkedBranches.has(candidate)) return checkedBranches.get(candidate);
+    run("git", ["fetch", "origin", `refs/heads/${candidate}`], { cwd: root });
+    const branchManifest = JSON.parse(
+      run("git", ["show", `FETCH_HEAD:${MANIFEST_PATH}`], { cwd: root }),
+    );
+    const pending = hasPendingSyncMetadata(manifest, branchManifest);
+    checkedBranches.set(candidate, pending);
+    return pending;
+  };
+  const openBranch = await findOpenSyncPrBranch(client, isPending);
+  const branch = openBranch || (await findRemoteSyncBranch(root, isPending));
   if (!branch) return null;
   const mainSha = run("git", ["rev-parse", "HEAD"], { cwd: root });
   run("git", ["fetch", "origin", `refs/heads/${branch}`], { cwd: root });
@@ -1595,6 +1630,10 @@ async function commandPrepare(args) {
     date: args.date,
     dryRun: args.dryRun,
   });
+  if (!args.dryRun && prepared.plannedFiles.length) {
+    maybeFormat(args.root, prepared.plannedFiles);
+    buildDocsIndex({ root: args.root, write: true });
+  }
   process.stdout.write(
     JSON.stringify(
       {

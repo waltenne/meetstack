@@ -24,7 +24,11 @@ import type {
   PresentationQaRound,
   PresentationPublicQuestion,
 } from "@meetstack/contracts";
-import { normalizePresentationDeck } from "@meetstack/contracts";
+import {
+  normalizePresentationDeck,
+  SlidevBridgeEnvelopeSchema,
+  SlidevRuntimeStateSchema,
+} from "@meetstack/contracts";
 import { DEMO_PRESENTATION_DECK } from "./demo-deck.js";
 import { presentationApi, connectPresentationSocket } from "./client.js";
 import { SlideMarkdownRenderer, usePublicOrigin } from "@meetstack/ui";
@@ -251,47 +255,25 @@ export function StageView({ sessionCode }: StageViewProps) {
   // Sync step index with Slidev runtime via postMessage bridge
   useEffect(() => {
     const handler = (event: MessageEvent) => {
-      if (event.source !== iframeRef.current?.contentWindow || !event.data) {
-        return;
-      }
-      const data = event.data as Record<string, unknown>;
-      if (!data || data.protocol !== "meetstack-slidev-bridge") return;
-
-      const payload = (data.payload ?? {}) as Record<string, unknown>;
-      let state:
-        | {
-            currentSlide: number;
-            currentStep: number;
-            totalSlides: number;
-            totalSteps: number | null;
-            revision: number;
-          }
-        | undefined;
-
       if (
-        payload &&
-        "state" in payload &&
-        typeof payload.state === "object" &&
-        payload.state !== null
-      ) {
-        state = payload.state as {
-          currentSlide: number;
-          currentStep: number;
-          totalSlides: number;
-          totalSteps: number | null;
-          revision: number;
-        };
-      }
-
-      if (state && data.type === "STATE_CHANGED") {
-        // Synchronize stepIndex from the Slidev runtime
-        if (state.currentStep !== undefined) {
-          setStepIndex(state.currentStep);
-        }
-        if (state.currentSlide !== undefined) {
-          setSlideIndex(state.currentSlide - 1); // Slidev uses 1-indexed
-        }
-      }
+        event.source !== iframeRef.current?.contentWindow ||
+        event.origin !== "null"
+      )
+        return;
+      const envelope = SlidevBridgeEnvelopeSchema.safeParse(event.data);
+      if (!envelope.success) return;
+      const data = envelope.data;
+      if (
+        data.kind !== "event" ||
+        data.type !== "STATE_CHANGED" ||
+        data.channelId !== channelId ||
+        data.nonce !== nonce
+      )
+        return;
+      const state = SlidevRuntimeStateSchema.safeParse(data.payload.state);
+      if (!state.success) return;
+      setStepIndex(state.data.currentStep);
+      setSlideIndex(state.data.currentSlide - 1);
     };
 
     window.addEventListener("message", handler);
@@ -691,7 +673,7 @@ export function StageView({ sessionCode }: StageViewProps) {
       win.postMessage(
         {
           protocol: "meetstack-slidev-bridge",
-          version: "1.0.0",
+          version: "1.1.0",
           channelId,
           nonce,
           messageId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -736,7 +718,7 @@ export function StageView({ sessionCode }: StageViewProps) {
       win.postMessage(
         {
           protocol: "meetstack-slidev-bridge",
-          version: "1.0.0",
+          version: "1.1.0",
           channelId,
           nonce,
           messageId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,

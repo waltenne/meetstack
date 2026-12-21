@@ -40,7 +40,7 @@ describe("module settings", () => {
       false,
     );
     expect(result.json().global.settings.sources.canva.enabled).toBe(false);
-    expect(result.json().global.settings.sources.slidev.enabled).toBe(false);
+    expect(result.json().global.settings.sources.slidev.enabled).toBe(true);
   });
 
   it("validates updates, audits a reason, and rejects stale writes", async () => {

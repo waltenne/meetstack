@@ -35,6 +35,7 @@ export class SlidevBundleValidationError extends Error {
       | "FORBIDDEN_FILE"
       | "INVALID_MANIFEST"
       | "DUPLICATE_ENTRY",
+    public readonly statusCode: number = 400,
   ) {
     super(message);
     this.name = "SlidevBundleValidationError";

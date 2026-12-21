@@ -12,6 +12,10 @@ test.describe(
     }) => {
       const apiPort = process.env.E2E_API_PORT || "3101";
       const apiBase = `http://localhost:${apiPort}`;
+      const webPort =
+        process.env.E2E_WEB_PORT ||
+        (process.env.E2E_EXTERNAL_SERVERS === "1" ? "3100" : "5174");
+      const webOrigin = `http://localhost:${webPort}`;
 
       // F-012 & F-013: health endpoints & security headers
       const liveRes = await request.get(`${apiBase}/health/live`);
@@ -33,7 +37,7 @@ test.describe(
         admin = session.api;
         csrf = {
           "x-csrf-token": session.csrfToken,
-          Origin: "http://localhost:3100",
+          Origin: webOrigin,
         };
       } else {
         admin = await playwright.request.newContext({ baseURL: apiBase });
@@ -44,7 +48,7 @@ test.describe(
           bootstrapToken: "r1-bootstrap-token",
         };
         const bootstrap = await admin.post("/api/auth/bootstrap", {
-          headers: { Origin: "http://localhost:3100" },
+          headers: { Origin: webOrigin },
           data: {
             ...credentials,
           },
@@ -55,7 +59,7 @@ test.describe(
             ? await bootstrap.json()
             : await (
                 await admin.post("/api/auth/login", {
-                  headers: { Origin: "http://localhost:3100" },
+                  headers: { Origin: webOrigin },
                   data: {
                     email: credentials.email,
                     password: credentials.password,
@@ -64,7 +68,7 @@ test.describe(
               ).json();
         csrf = {
           "x-csrf-token": auth.csrfToken,
-          Origin: "http://localhost:3100",
+          Origin: webOrigin,
         };
       }
       const deckRes = await admin.post("/api/presentations/decks", {

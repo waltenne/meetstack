@@ -10,10 +10,11 @@ fs.mkdirSync(SCREENSHOTS_DIR, { recursive: true });
 
 const API_BASE =
   process.env.E2E_API_URL ||
-  `http://127.0.0.1:${process.env.E2E_API_PORT || 3102}`;
+  `http://localhost:${process.env.E2E_API_PORT || (process.env.E2E_EXTERNAL_SERVERS === "1" ? 3102 : 3101)}`;
 const WEB_BASE =
   process.env.E2E_BASE_URL ||
-  `http://127.0.0.1:${process.env.E2E_WEB_PORT || 3100}`;
+  `http://localhost:${process.env.E2E_WEB_PORT || (process.env.E2E_EXTERNAL_SERVERS === "1" ? 3100 : 5174)}`;
+const WEB_ORIGIN = new URL(WEB_BASE).origin;
 const BOOTSTRAP_TOKEN =
   process.env.MEETSTACK_BOOTSTRAP_TOKEN || "closure-bootstrap-token-123456";
 
@@ -103,7 +104,9 @@ test.describe("Settings & IAM Integration Closure (Scenarios A-D)", () => {
     await expect(page.getByTestId("role-editor-view")).toBeVisible({
       timeout: 10000,
     });
-    const customRoleName = `Mestre-${Date.now()}`;
+    const runId = Date.now();
+    const customRoleName = `Mestre-${runId}`;
+    const syntheticEmail = `mc-closure-${runId}@meetstack.local`;
     await page
       .locator('input[placeholder*="Mestre de Cerimônias"]')
       .fill(customRoleName);
@@ -119,35 +122,19 @@ test.describe("Settings & IAM Integration Closure (Scenarios A-D)", () => {
       .getByRole("button", { name: /Continuar|Continue/i })
       .click();
 
-    // Select permissions: Presentations, Live Draw, Live Quiz (localized or fallback)
-    for (const groupPattern of [
-      /Apresentações|Presentations/i,
-      /Sorteios|Live Draw/i,
-      /Quiz|Live Quiz/i,
+    // Select the exact permissions exercised by the scenario.
+    for (const permission of [
+      "presentations.create",
+      "presentations.read",
+      "raffle.manage",
+      "quiz.create",
     ]) {
-      const groupBtn = page
+      await page
         .getByTestId("role-editor-view")
-        .locator("button", { hasText: groupPattern })
-        .first();
-      if (await groupBtn.isVisible().catch(() => false)) {
-        const card = groupBtn.locator(
-          "xpath=ancestor::div[contains(@class,'border')][1]",
-        );
-        const selectAll = card.locator('input[type="checkbox"]').first();
-        if (await selectAll.isVisible().catch(() => false)) {
-          await selectAll.check();
-        }
-      }
-    }
-    const firstCheckbox = page
-      .getByTestId("role-editor-view")
-      .locator('input[type="checkbox"]:not(:disabled)')
-      .first();
-    if (
-      (await firstCheckbox.isVisible().catch(() => false)) &&
-      !(await firstCheckbox.isChecked())
-    ) {
-      await firstCheckbox.check();
+        .locator("label")
+        .filter({ hasText: permission })
+        .getByRole("checkbox")
+        .check();
     }
     await page.screenshot({
       path: path.join(SCREENSHOTS_DIR, "06-permission-editor.png"),
@@ -185,9 +172,7 @@ test.describe("Settings & IAM Integration Closure (Scenarios A-D)", () => {
     await page.getByTestId("users-create-btn").click();
     const dialog = page.locator('[role="dialog"]');
     await dialog.locator("input").first().fill("MC Sintético");
-    await dialog
-      .locator('input[type="email"]')
-      .fill("mc-closure@meetstack.local");
+    await dialog.locator('input[type="email"]').fill(syntheticEmail);
     await dialog
       .locator('input[type="password"]')
       .fill("McClosurePassword123!");
@@ -195,9 +180,8 @@ test.describe("Settings & IAM Integration Closure (Scenarios A-D)", () => {
     const customOption = await roleSelect
       .locator("option", { hasText: customRoleName })
       .getAttribute("value");
-    if (customOption) {
-      await roleSelect.selectOption(customOption);
-    }
+    expect(customOption).toBeTruthy();
+    await roleSelect.selectOption(customOption!);
     const mustChangeCheckbox = dialog.locator('input[type="checkbox"]');
     if (await mustChangeCheckbox.isChecked()) {
       await mustChangeCheckbox.uncheck();
@@ -207,9 +191,7 @@ test.describe("Settings & IAM Integration Closure (Scenarios A-D)", () => {
       fullPage: true,
     });
     await dialog.locator('button[type="submit"]').click();
-    await expect(
-      page.getByText("mc-closure@meetstack.local").first(),
-    ).toBeVisible({
+    await expect(page.getByText(syntheticEmail).first()).toBeVisible({
       timeout: 10000,
     });
 
@@ -231,7 +213,7 @@ test.describe("Settings & IAM Integration Closure (Scenarios A-D)", () => {
     const mcPage = await mcContext.newPage();
     const mcLoginRes = await mcPage.request.post(`${API_BASE}/api/auth/login`, {
       data: {
-        email: "mc-closure@meetstack.local",
+        email: syntheticEmail,
         password: "McClosurePassword123!",
       },
     });
@@ -256,10 +238,11 @@ test.describe("Settings & IAM Integration Closure (Scenarios A-D)", () => {
         data: { toolId: "live-raffle", title: "Sorteio MC" },
         headers: {
           "x-csrf-token": mcCsrf,
+          Origin: WEB_ORIGIN,
         },
       },
     );
-    expect(allowedRaffle.status()).not.toBe(403);
+    expect(allowedRaffle.status()).toBe(201);
 
     // Negative: unauthorized admin route rejected server-side with 403
     const deniedUsers = await mcPage.request.get(`${API_BASE}/api/admin/users`);
@@ -272,13 +255,15 @@ test.describe("Settings & IAM Integration Closure (Scenarios A-D)", () => {
       roles: {
         id: string;
         slug: string;
+        displayName: string;
         version: number;
         permissions: string[];
       }[];
     };
     const mcRole = rolesJson.roles.find(
       (r) =>
-        r.name === customRoleName || r.slug === customRoleName.toLowerCase(),
+        r.displayName === customRoleName ||
+        r.slug === customRoleName.toLowerCase(),
     );
     expect(mcRole).toBeTruthy();
     const revokeRes = await page.request.put(
@@ -288,7 +273,7 @@ test.describe("Settings & IAM Integration Closure (Scenarios A-D)", () => {
           permissions: mcRole!.permissions.filter((p) => p !== "raffle.manage"),
           expectedVersion: mcRole!.version,
         },
-        headers: { "x-csrf-token": adminCsrfToken },
+        headers: { "x-csrf-token": adminCsrfToken, Origin: WEB_ORIGIN },
       },
     );
     expect(revokeRes.ok()).toBeTruthy();
@@ -300,6 +285,7 @@ test.describe("Settings & IAM Integration Closure (Scenarios A-D)", () => {
         data: { toolId: "live-raffle", title: "Sorteio Revogado" },
         headers: {
           "x-csrf-token": mcCsrf,
+          Origin: WEB_ORIGIN,
         },
       },
     );

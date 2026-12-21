@@ -44,7 +44,7 @@ export const PRESENTATION_MODULE_SETTINGS_DEFAULTS: PresentationModuleSettings =
       markdown: { enabled: false },
       google_slides: { enabled: false },
       canva: { enabled: false },
-      slidev: { enabled: false },
+      slidev: { enabled: true },
     },
     existingPresentationPolicy: "preserve_existing",
   };

@@ -572,7 +572,8 @@ export function registerGlobalAuthorizationGuard(
           extractSessionCookie(request) ||
           (feature &&
             !stageDeck &&
-            app.featureAccess.requiresSessionLogin(feature.featureKey))
+            app.featureAccess.requiresSessionLogin(feature.featureKey) &&
+            !hasHostTokenHeaderOrQuery(request))
         ) {
           return reply
             .code(401)
