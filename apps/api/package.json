@@ -24,7 +24,7 @@
     "@meetstack/module-live-raffle": "workspace:*",
     "@meetstack/module-mascot-racer": "workspace:*",
     "@meetstack/realtime": "workspace:*",
-    "fastify": "^5.2.1",
+    "fastify": "^5.12.10",
     "socket.io": "^4.8.4",
     "zod": "^4.6.6"
   },

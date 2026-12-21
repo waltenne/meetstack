@@ -31,7 +31,7 @@
     "@meetstack/core": "workspace:*",
     "@meetstack/ui": "workspace:*",
     "canvas-confetti": "^1.9.4",
-    "lucide-react": "^1.90.0",
+    "lucide-react": "^1.94.0",
     "react": "^19.0.0",
     "react-i18next": "^18.0.3",
     "socket.io-client": "^4.8.4",
