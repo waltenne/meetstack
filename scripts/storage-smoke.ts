@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 import crypto from "node:crypto";
-import { S3StorageAdapter } from "../packages/core/src/server.js";
+import { S3StorageAdapter } from "../packages/core/dist/server.js";
 
 async function streamToString(stream: any): Promise<string> {
   const chunks: Buffer[] = [];

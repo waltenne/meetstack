@@ -1,15 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toSafeUrl } from "./safe-url.js";
-import type {
-  SlidevBridgeCommandType,
-  SlidevColorMode,
+import {
+  SlidevBridgeEnvelopeSchema,
+  SlidevRuntimeStateSchema,
+  type SlidevBridgeCommandType,
+  type SlidevColorMode,
 } from "@meetstack/contracts";
 
 export interface SlidevBridgeState {
   currentSlide: number;
   totalSlides: number;
   currentStep: number;
+  initialStep: number;
   totalSteps: number | null;
+  hasNext: boolean;
+  hasPrevious: boolean;
   colorMode: SlidevColorMode;
   revision: number;
 }
@@ -66,7 +71,7 @@ export function SlidevRenderer({
     win.postMessage(
       {
         protocol: "meetstack-slidev-bridge",
-        version: "1.0.0",
+        version: "1.1.0",
         channelId: channel.channelId,
         nonce: channel.nonce,
         messageId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -81,9 +86,14 @@ export function SlidevRenderer({
 
   useEffect(() => {
     const handler = (event: MessageEvent) => {
-      if (event.source !== iframeRef.current?.contentWindow) return;
-      const data = event.data as Record<string, unknown> | null;
-      if (!data || data.protocol !== "meetstack-slidev-bridge") return;
+      if (
+        event.source !== iframeRef.current?.contentWindow ||
+        event.origin !== "null"
+      )
+        return;
+      const parsed = SlidevBridgeEnvelopeSchema.safeParse(event.data);
+      if (!parsed.success || parsed.data.kind !== "event") return;
+      const data = parsed.data;
       if (
         data.channelId !== channel.channelId ||
         data.nonce !== channel.nonce
@@ -91,16 +101,14 @@ export function SlidevRenderer({
         return;
       }
 
-      const payload = (data.payload as Record<string, unknown>) || {};
-      const state = payload.state as SlidevBridgeState | undefined;
+      const snapshot = SlidevRuntimeStateSchema.safeParse(data.payload.state);
+      if (!snapshot.success || data.revision === undefined) return;
+      const state = { ...snapshot.data, revision: data.revision };
 
-      if (data.type === "BRIDGE_READY" && state) {
+      if (data.type === "BRIDGE_READY") {
         setReady(true);
         onBridgeReady?.(state);
-      } else if (
-        (data.type === "STATE_CHANGED" || data.type === "COMMAND_ACK") &&
-        state
-      ) {
+      } else if (data.type === "STATE_CHANGED" || data.type === "COMMAND_ACK") {
         onStateChange?.(state);
       }
     };
@@ -144,8 +152,8 @@ export function SlidevRenderer({
         src={toSafeUrl(iframeSrc)}
         title={title}
         sandbox="allow-scripts"
-        referrerPolicy="no-referrer"
         allow="fullscreen"
+        referrerPolicy="no-referrer"
         style={{ minHeight: "360px" }}
         className={`w-full h-full border-0 ${interactive ? "" : "pointer-events-none"}`}
       />

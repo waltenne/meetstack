@@ -492,6 +492,20 @@ describe("slidev runtime isolation", () => {
     expect(upload).not.toHaveBeenCalled();
   });
 
+  it("ignores Slidev static hosting redirect metadata without serving it", async () => {
+    const { app, importZip, upload } = await setupSlidev();
+    const response = await importZip({
+      ...bundle,
+      "dist/_redirects": "/* /index.html 200",
+    });
+    expect(response.statusCode).toBe(201);
+    expect(upload.mock.calls.some(([key]) => key.endsWith("/_redirects"))).toBe(
+      false,
+    );
+    const runtimeUrl = runtimeUrlOf(response.json().deck)!;
+    expect((await app.inject(`${runtimeUrl}_redirects`)).statusCode).toBe(404);
+  });
+
   it("sandboxes every runtime asset and only lets HTML run scripts", async () => {
     const { app, importZip } = await setupSlidev();
     const response = await importZip(bundle);
@@ -503,12 +517,16 @@ describe("slidev runtime isolation", () => {
     expect(html.headers["content-security-policy"]).toMatch(
       /^sandbox allow-scripts;/,
     );
-    expect(html.body).toContain(`<base href="${runtimeUrl}">`);
+    expect(html.body).toContain(`<base href="${runtimeUrl}"><script>`);
+    expect(html.body).toContain(
+      'for (const name of ["localStorage", "sessionStorage"])',
+    );
 
     const image = await app.inject(`${runtimeUrl}assets/logo.svg`);
     expect(image.statusCode).toBe(200);
     expect(image.headers["content-type"]).toBe("image/svg+xml");
     expect(image.headers["content-security-policy"]).toMatch(/^sandbox;/);
+    expect(image.body).toBe(svg);
   });
 
   it("lets the opaque-origin runtime load its module scripts", async () => {
@@ -588,5 +606,193 @@ describe("slidev runtime isolation", () => {
     });
     expect(stage.statusCode).toBe(200);
     expect(runtimeUrlOf(stage.json())).toBe(runtimeUrlOf(imported.deck));
+  });
+
+  describe("slidev ZIP bundle validation", () => {
+    const traversalBundle = {
+      ...bundle,
+      "../../etc/passwd": "root:x:0:0:root:/root:/bin/bash",
+    };
+
+    const forbiddenBundle = {
+      ...bundle,
+      ".git/config": "[core]",
+    };
+
+    const deepBundle: Record<string, string> = { ...bundle };
+    (() => {
+      let path = "dist";
+      for (let i = 0; i < 18; i += 1) {
+        path = `${path}/a`;
+        deepBundle[`${path}/file.txt`] = "x";
+      }
+    })();
+
+    const duplicateBundle: Record<string, string> = {
+      ...bundle,
+      "dist/./index.html": "<html/>",
+    };
+
+    async function makeSymlinkZip(): Promise<Buffer> {
+      // storedZip writes local/central headers only; mark the link entry as a
+      // UNIX symlink via the extra field would require a full writer, so we
+      // instead craft a central directory claiming symlink mode directly.
+      const files: Array<{ name: string; content: string; symlink: boolean }> =
+        [
+          { name: "dist/link", content: "<html/>", symlink: true },
+          { name: "dist/index.html", content: "<html/>", symlink: false },
+        ];
+      const locals: Buffer[] = [];
+      const centrals: Buffer[] = [];
+      let offset = 0;
+      for (const file of files) {
+        const nameBuf = Buffer.from(file.name);
+        const data = Buffer.from(file.content);
+        const local = Buffer.alloc(30 + nameBuf.length);
+        local.writeUInt32LE(0x04034b50, 0);
+        local.writeUInt16LE(20, 4);
+        local.writeUInt32LE(data.length, 18);
+        local.writeUInt32LE(data.length, 22);
+        local.writeUInt16LE(nameBuf.length, 26);
+        local.writeUInt16LE(0, 28); // no extra
+        nameBuf.copy(local, 30);
+        const central = Buffer.alloc(46 + nameBuf.length);
+        central.writeUInt32LE(0x02014b50, 0);
+        central.writeUInt16LE(3 << 8, 4); // UNIX host (version made by)
+        central.writeUInt16LE(20, 6);
+        central.writeUInt32LE(data.length, 20);
+        central.writeUInt32LE(data.length, 24);
+        central.writeUInt16LE(nameBuf.length, 28);
+        central.writeUInt16LE(0, 30); // no extra
+        central.writeUInt16LE(0, 32); // no comment
+        central.writeUInt32LE((0xa000 << 16) >>> 0, 38); // UNIX symlink external attr
+        central.writeUInt32LE(offset, 42);
+        nameBuf.copy(central, 46);
+        locals.push(local, data);
+        centrals.push(central);
+        offset += local.length + data.length;
+      }
+      const cd = Buffer.concat(centrals);
+      const eocd = Buffer.alloc(22);
+      eocd.writeUInt32LE(0x06054b50, 0);
+      eocd.writeUInt16LE(centrals.length, 8);
+      eocd.writeUInt16LE(centrals.length, 10);
+      eocd.writeUInt32LE(cd.length, 12);
+      eocd.writeUInt32LE(offset, 16);
+      return Buffer.concat([...locals, cd, eocd]);
+    }
+
+    it("rejects path traversal entries without extracting or uploading", async () => {
+      const { importZip, upload } = await setupSlidev();
+      const response = await importZip(traversalBundle);
+      expect(response.statusCode).toBe(400);
+      expect(response.json().code).toBe("PATH_TRAVERSAL");
+      expect(upload).not.toHaveBeenCalled();
+    });
+
+    it("rejects symlink entries without extracting or uploading", async () => {
+      const { app, adminAuth, upload } = await setupSlidev();
+      const response = await app.inject({
+        method: "POST",
+        url: "/api/presentations/import/slidev?title=Deck",
+        headers: { ...adminAuth, "content-type": "application/zip" },
+        payload: await makeSymlinkZip(),
+      });
+      expect(response.statusCode).toBe(400);
+      expect(response.json().code).toBe("SYMLINK_NOT_ALLOWED");
+      expect(upload).not.toHaveBeenCalled();
+    });
+
+    it("rejects forbidden segments (.git) without extracting or uploading", async () => {
+      const { importZip, upload } = await setupSlidev();
+      const response = await importZip(forbiddenBundle);
+      expect(response.statusCode).toBe(400);
+      expect(response.json().code).toBe("FORBIDDEN_FILE");
+      expect(upload).not.toHaveBeenCalled();
+    });
+
+    it("rejects directory depth beyond the limit without uploading", async () => {
+      const { importZip, upload } = await setupSlidev();
+      const response = await importZip(deepBundle);
+      expect(response.statusCode).toBe(400);
+      expect(response.json().code).toBe("LIMIT_EXCEEDED");
+      expect(upload).not.toHaveBeenCalled();
+    });
+
+    it("rejects normalized duplicate entries without uploading", async () => {
+      const { importZip, upload } = await setupSlidev();
+      const response = await importZip(duplicateBundle);
+      expect(response.statusCode).toBe(400);
+      expect(response.json().code).toBe("DUPLICATE_ENTRY");
+      expect(upload).not.toHaveBeenCalled();
+    });
+
+    it("rejects a truncated/corrupt ZIP with no uploads", async () => {
+      const { app, adminAuth, upload } = await setupSlidev();
+      const corrupt = storedZip({
+        "dist/index.html": "<html/>",
+      }).subarray(0, 40);
+      const response = await app.inject({
+        method: "POST",
+        url: "/api/presentations/import/slidev?title=Deck",
+        headers: { ...adminAuth, "content-type": "application/zip" },
+        payload: corrupt,
+      });
+      expect(response.statusCode).toBe(400);
+      expect(upload).not.toHaveBeenCalled();
+    });
+
+    it("cleans up partial uploads when storage fails mid-batch", async () => {
+      const storage = new S3StorageAdapter({
+        bucket: "test-slidev-cleanup",
+        region: "us-east-1",
+      });
+      const objects = new Map<string, Buffer>();
+      let uploadCount = 0;
+      const upload = vi
+        .spyOn(storage, "upload")
+        .mockImplementation(async (key, body) => {
+          uploadCount += 1;
+          if (uploadCount === 2) throw new Error("storage failure mid-batch");
+          objects.set(key, Buffer.from(body as Buffer));
+          return { key, etag: undefined };
+        });
+      vi.spyOn(storage, "download").mockImplementation(async (key) => {
+        const body = objects.get(key);
+        if (!body) throw new Error("NoSuchKey");
+        return {
+          body,
+          contentType: undefined,
+          contentLength: body.length,
+          contentRange: undefined,
+          etag: undefined,
+        };
+      });
+      vi.spyOn(storage, "delete").mockImplementation(async (key) => {
+        objects.delete(key);
+        return;
+      });
+      const app = buildServer({ storage });
+      apps.push(app);
+      const adminAuth = await bootstrapAdmin(app);
+      await enableExternalSources(app, adminAuth, ["slidev"]);
+      const bundleMany: Record<string, string> = {
+        "dist/index.html": "<html/>",
+        "dist/assets/a.js": "export {};",
+        "dist/assets/b.js": "export {};",
+      };
+      const response = await app.inject({
+        method: "POST",
+        url: "/api/presentations/import/slidev?title=Deck",
+        headers: { ...adminAuth, "content-type": "application/zip" },
+        payload: storedZip(bundleMany),
+      });
+      expect(response.statusCode).toBe(503);
+      // Only the first upload persisted; the second never landed and the
+      // failed batch cleaned up the one that did.
+      expect(upload).toHaveBeenCalledTimes(2);
+      expect(objects.size).toBe(0);
+      await app.close();
+    });
   });
 });

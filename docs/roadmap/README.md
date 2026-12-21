@@ -46,6 +46,8 @@ Esses itens não fazem parte de uma release publicada até que o candidato seja 
 
 ## Em desenvolvimento
 
+- **Integração nativa Slidev**: discovery, análise upstream e plano de implementação registrados; baseline com falhas E2E e incompatibilidade de runtime no sandbox. Status NO-GO. [Readiness report](slidev-native-integration/10-readiness-report.md).
+
 - **Fechamento do `v0.2.x`**: reserva R-A (CVE da imagem opcional `cloudflared`, corrigida na `2026.12.2`) aguardando aceite do mantenedor; reserva R-B (fixture pré-IAM) resolvida com os testes de integração PostgreSQL/S3 rodando no CI; limitações conhecidas das `v0.2.3` e `v0.2.4`.
 - **Event CRM Beta**: evolução incremental do módulo existente; continua desativado por padrão.
 

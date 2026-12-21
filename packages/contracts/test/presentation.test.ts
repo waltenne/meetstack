@@ -206,7 +206,7 @@ describe("SlidevRuntimeStateSchema", () => {
 describe("SlidevBridgeEnvelopeSchema", () => {
   const valid = {
     protocol: "meetstack-slidev-bridge",
-    version: "1.0.0",
+    version: "1.1.0",
     channelId: "c",
     nonce: "n",
     messageId: "m",

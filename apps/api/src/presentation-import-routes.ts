@@ -27,7 +27,16 @@ import {
   assertSafePublicUrl,
   safeFetchWithRedirectValidation,
 } from "./security/ssrf-guard.js";
-import { extractZipSafely, ZipValidationError } from "./security/zip-guard.js";
+import {
+  extractZipSafely,
+  inspectZipBuffer,
+  ZipValidationError,
+} from "./security/zip-guard.js";
+import { prepareSlidevRuntimeHtml } from "./security/slidev-runtime-html.js";
+import {
+  SlidevBundleValidationError,
+  validateSlidevArchiveEntries,
+} from "@meetstack/module-live-presentations/server";
 
 const maxBytes = 15 * 1024 * 1024;
 
@@ -711,13 +720,29 @@ export function registerPresentationImportRoutes(
             .parse(request.query);
           const deckId = randomUUID();
           const workDir = await mkdtemp(join(tmpdir(), "meetstack-slidev-up-"));
+          const uploaded: string[] = [];
           try {
             const extractDir = join(workDir, "extracted");
             const rawBody = request.body as Buffer;
             try {
+              const entries = inspectZipBuffer(rawBody);
+              validateSlidevArchiveEntries(
+                entries.map((entry) => ({
+                  path: entry.name,
+                  uncompressedSize: entry.uncompressedSize,
+                  isSymlink: entry.isSymlink,
+                })),
+                rawBody.length,
+              );
               await extractZipSafely(rawBody, extractDir);
             } catch (zipErr) {
               if (zipErr instanceof ZipValidationError) {
+                return reply.code(zipErr.statusCode).send({
+                  code: zipErr.code,
+                  message: zipErr.message,
+                });
+              }
+              if (zipErr instanceof SlidevBundleValidationError) {
                 return reply.code(zipErr.statusCode).send({
                   code: zipErr.code,
                   message: zipErr.message,
@@ -755,7 +780,10 @@ export function registerPresentationImportRoutes(
               for (const entry of readdirSync(dir, { withFileTypes: true })) {
                 const rel = `${prefix}/${entry.name}`;
                 if (entry.isDirectory()) collect(join(dir, entry.name), rel);
-                else if (entry.isFile()) distFiles.push(rel);
+                // Slidev emits Netlify deployment metadata. The MeetStack runtime
+                // does not serve or apply it.
+                else if (entry.isFile() && rel !== "dist/_redirects")
+                  distFiles.push(rel);
               }
             };
             collect(distDir, "dist");
@@ -769,10 +797,9 @@ export function registerPresentationImportRoutes(
               });
             }
             for (const rel of distFiles) {
-              await storage.upload(
-                `presentations/slidev/${deckId}/${rel}`,
-                readFileSync(join(extractDir, rel)),
-              );
+              const key = `presentations/slidev/${deckId}/${rel}`;
+              uploaded.push(key);
+              await storage.upload(key, readFileSync(join(extractDir, rel)));
             }
 
             const runtimeUrl = `/api/presentations/decks/${deckId}/runtime/`;
@@ -807,6 +834,13 @@ export function registerPresentationImportRoutes(
               slidev: { slidevVersion, hasBridge, slideCount },
             });
           } finally {
+            if (uploaded.length > 0) {
+              const cleanup = await Promise.allSettled(
+                uploaded.map((key) => storage.delete(key)),
+              );
+              if (cleanup.some((result) => result.status === "rejected"))
+                request.log.error("Slidev partial upload cleanup failed");
+            }
             await rm(workDir, { recursive: true, force: true });
           }
         }
@@ -941,9 +975,9 @@ export function registerPresentationImportRoutes(
               rawHtml = Buffer.concat(chunks).toString("utf8");
             }
             // id is a UUID and capability matched the base64url HMAC pattern.
-            const html = rawHtml.replace(
-              "<head>",
-              `<head><base href="/api/presentations/decks/${id}/runtime/${capability}/">`,
+            const html = prepareSlidevRuntimeHtml(
+              rawHtml,
+              `/api/presentations/decks/${id}/runtime/${capability}/`,
             );
             return reply.send(html);
           }
