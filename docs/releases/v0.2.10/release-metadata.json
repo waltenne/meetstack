@@ -13,9 +13,7 @@
       "number": 64,
       "mergedSha": "9e048e3af4730e4b48aee36adbc6561225b8ee12",
       "impact": "patch",
-      "contributors": [
-        "waltenne"
-      ]
+      "contributors": ["waltenne"]
     }
   ]
 }

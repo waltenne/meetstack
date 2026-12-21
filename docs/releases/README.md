@@ -5,22 +5,24 @@ Registro histórico de releases e homologações do MeetStack.
 ## Estado atual
 
 <!-- release-index:start -->
-| Versão | Estado | Data | Documentação |
-| :----- | :----- | :--- | :----------- |
-| `v0.2.10` | Publicado | 2026-12-21 | [PT-BR](v0.2.10/release-notes.pt-BR.md) · [EN](v0.2.10/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.10) |
-| `v0.2.9` | Publicado | 2026-12-21 | [PT-BR](v0.2.9/release-notes.pt-BR.md) · [EN](v0.2.9/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.9) |
-| `v0.2.8` | Publicado | 2026-12-18 | [PT-BR](v0.2.8/release-notes.pt-BR.md) · [EN](v0.2.8/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.8) |
-| `v0.2.7` | Publicado | 2026-12-18 | [PT-BR](v0.2.7/release-notes.pt-BR.md) · [EN](v0.2.7/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.7) |
-| `v0.2.6` | Publicado | 2026-12-18 | [PT-BR](v0.2.6/release-notes.pt-BR.md) · [EN](v0.2.6/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.6) |
-| `v0.2.5` | Publicado | 2026-12-17 | [PT-BR](v0.2.5/release-notes.pt-BR.md) · [EN](v0.2.5/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.5) |
-| `v0.2.4` | Publicado | 2026-12-17 | [PT-BR](v0.2.4/release-notes.pt-BR.md) · [EN](v0.2.4/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.4) |
-| `v0.2.3` | Publicado | 2026-12-17 | [PT-BR](v0.2.3/release-notes.pt-BR.md) · [EN](v0.2.3/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.3) |
-| `v0.2.2` | Publicado | 2026-12-17 | [PT-BR](v0.2.2/release-notes.pt-BR.md) · [EN](v0.2.2/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.2) |
-| `v0.2.1` | Publicado | 2026-12-17 | [PT-BR](v0.2.1/release-notes.pt-BR.md) · [EN](v0.2.1/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.1) |
-| `v0.2.0` | Publicado | 2026-12-15 | [PT-BR](v0.2.0/RELEASE_NOTES.pt-BR.md) · [EN](v0.2.0/RELEASE_NOTES.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.0) |
-| `v0.1.2` | Publicado | 2026-12-09 | [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.1.2) |
-| `v0.1.1` | Publicado | 2026-12-09 | [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.1.1) |
-| `v0.1.0` | Publicado | 2026-12-08 | [PT-BR](../published/pt-BR/release-notes-v0.1.0.md) · [EN](../published/en/release-notes-v0.1.0.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.1.0) |
+
+| Versão    | Estado    | Data       | Documentação                                                                                                                                                                                                        |
+| :-------- | :-------- | :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `v0.2.10` | Publicado | 2026-12-21 | [PT-BR](v0.2.10/release-notes.pt-BR.md) · [EN](v0.2.10/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.10)                        |
+| `v0.2.9`  | Publicado | 2026-12-21 | [PT-BR](v0.2.9/release-notes.pt-BR.md) · [EN](v0.2.9/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.9)                           |
+| `v0.2.8`  | Publicado | 2026-12-18 | [PT-BR](v0.2.8/release-notes.pt-BR.md) · [EN](v0.2.8/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.8)                           |
+| `v0.2.7`  | Publicado | 2026-12-18 | [PT-BR](v0.2.7/release-notes.pt-BR.md) · [EN](v0.2.7/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.7)                           |
+| `v0.2.6`  | Publicado | 2026-12-18 | [PT-BR](v0.2.6/release-notes.pt-BR.md) · [EN](v0.2.6/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.6)                           |
+| `v0.2.5`  | Publicado | 2026-12-17 | [PT-BR](v0.2.5/release-notes.pt-BR.md) · [EN](v0.2.5/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.5)                           |
+| `v0.2.4`  | Publicado | 2026-12-17 | [PT-BR](v0.2.4/release-notes.pt-BR.md) · [EN](v0.2.4/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.4)                           |
+| `v0.2.3`  | Publicado | 2026-12-17 | [PT-BR](v0.2.3/release-notes.pt-BR.md) · [EN](v0.2.3/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.3)                           |
+| `v0.2.2`  | Publicado | 2026-12-17 | [PT-BR](v0.2.2/release-notes.pt-BR.md) · [EN](v0.2.2/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.2)                           |
+| `v0.2.1`  | Publicado | 2026-12-17 | [PT-BR](v0.2.1/release-notes.pt-BR.md) · [EN](v0.2.1/release-notes.en.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.1)                           |
+| `v0.2.0`  | Publicado | 2026-12-15 | [PT-BR](v0.2.0/RELEASE_NOTES.pt-BR.md) · [EN](v0.2.0/RELEASE_NOTES.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.2.0)                              |
+| `v0.1.2`  | Publicado | 2026-12-09 | [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.1.2)                                                                                                       |
+| `v0.1.1`  | Publicado | 2026-12-09 | [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.1.1)                                                                                                       |
+| `v0.1.0`  | Publicado | 2026-12-08 | [PT-BR](../published/pt-BR/release-notes-v0.1.0.md) · [EN](../published/en/release-notes-v0.1.0.md) · [Changelog](../../CHANGELOG.md) · [GitHub Release](https://github.com/waltenne/meetstack/releases/tag/v0.1.0) |
+
 <!-- release-index:end -->
 
 - **Candidato homologado (histórico):** commit `641965a2694c124c8a9d593ca4483a92d531fcb3` (`docs(release): record Bit-R6-Audit verdict and final R6 decision`). O texto histórico das release notes `v0.2.0` preserva o veredito e as reservas registradas naquela homologação.
