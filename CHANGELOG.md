@@ -16,6 +16,22 @@ All notable changes to MeetStack are documented in this file following Semantic 
 
 - **Documentation governance**: root-level temporary reports moved to `docs/archive/` or removed; canonical documentation index updated; Makefile added `infra-status`, `infra-check`, and `storage-smoke` targets that were already referenced by documentation.
 
+## [0.2.10] - 2026-12-21
+
+### Security
+
+- resolve ZIP traversal, SSRF, and Slidev runtime isolation ([#64](https://github.com/waltenne/meetstack/pull/64)) — by [@waltenne](https://github.com/waltenne)
+
+[Full release notes](docs/releases/v0.2.10/release-notes.en.md) · [Compare v0.2.9...v0.2.10](https://github.com/waltenne/meetstack/compare/v0.2.9...v0.2.10) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.2.9...v0.2.10)
+
+## [0.2.9] - 2026-12-21
+
+### Security
+
+- bump the production-dependencies group with 15 updates ([#59](https://github.com/waltenne/meetstack/pull/59)) — by [@dependabot[bot]](https://github.com/apps/dependabot)
+
+[Full release notes](docs/releases/v0.2.9/release-notes.en.md) · [Compare v0.2.8...v0.2.9](https://github.com/waltenne/meetstack/compare/v0.2.8...v0.2.9) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.2.8...v0.2.9)
+
 ## [0.2.8] - 2026-12-18
 
 ### UI & Experience
