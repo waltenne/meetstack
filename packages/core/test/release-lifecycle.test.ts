@@ -30,6 +30,7 @@ import {
   ensureTag,
   findOpenSyncPrBranch,
   findReleaseMetadataRepairs,
+  hasPendingSyncMetadata,
   preparePlannedReleases,
   resolveReleaseTargetSha,
 } from "../../../scripts/release/release-cli.mjs";
@@ -742,6 +743,49 @@ describe("Per-PR classification and planning", () => {
     );
   });
 
+  it("skips superseded sync branches but retains unpublished metadata on reused branches", async () => {
+    const entry = (version: string, integratedSha: string) => ({
+      version,
+      integratedSha,
+      status: "published",
+    });
+    const v9 = entry("0.2.9", "sha-nine");
+    const v10 = entry("0.2.10", "sha-ten");
+    const main = { releases: [v10, v9] };
+    expect(hasPendingSyncMetadata(main, { releases: [v9] })).toBe(false);
+    expect(hasPendingSyncMetadata(main, { releases: [v9, v10] })).toBe(false);
+    expect(
+      hasPendingSyncMetadata(main, {
+        releases: [v9, entry("0.2.11", "sha-eleven")],
+      }),
+    ).toBe(true);
+    expect(
+      hasPendingSyncMetadata(main, {
+        releases: [entry("0.2.9", "different-sha")],
+      }),
+    ).toBe(true);
+    const client = {
+      owner: "waltenne",
+      repo: "meetstack",
+      async request() {
+        return ["0.2.9", "0.2.10"].map((version) => ({
+          head: {
+            ref: `release-sync/v${version}`,
+            repo: { full_name: "waltenne/meetstack" },
+          },
+        }));
+      },
+    };
+    await expect(
+      findOpenSyncPrBranch(client, async (branch: string) =>
+        branch.endsWith("0.2.9"),
+      ),
+    ).resolves.toBe("release-sync/v0.2.9");
+    await expect(
+      findOpenSyncPrBranch(client, async () => false),
+    ).resolves.toBeNull();
+  });
+
   it("sanitizes contributor metadata before release note rendering", () => {
     const structured = buildStructuredChanges({
       commits: [
@@ -1142,6 +1186,54 @@ describe("GitHub API pagination, limits, and retry handling", () => {
 });
 
 describe("Automatic release documentation generation", () => {
+  it("formats and indexes metadata prepared through the CLI", () => {
+    const root = createRoot();
+    const repository = path.resolve(import.meta.dirname, "../../..");
+    fs.symlinkSync(
+      path.join(repository, "node_modules"),
+      path.join(root, "node_modules"),
+      "dir",
+    );
+    const plan = planReleaseSequence({
+      pullRequests: [classifiedPr(38)],
+      currentVersion: "0.2.0",
+      tags: ["v0.2.0"],
+      releases: [{ tag_name: "v0.2.0", draft: false, prerelease: false }],
+    });
+    const planFile = path.join(root, "plan.json");
+    fs.writeFileSync(planFile, JSON.stringify(plan));
+    const output = execFileSync(
+      process.execPath,
+      [
+        path.join(repository, "scripts/release/release-cli.mjs"),
+        "prepare",
+        "--root",
+        root,
+        "--plan-file",
+        planFile,
+        "--date",
+        "2026-12-17",
+      ],
+      { encoding: "utf8" },
+    );
+    const summary = JSON.parse(output);
+    expect(summary.plannedFiles).toContain(MANIFEST_PATH);
+    execFileSync(
+      path.join(repository, "node_modules/.bin/prettier"),
+      ["--check", ...summary.plannedFiles],
+      { cwd: root },
+    );
+    expect(
+      validateReleaseDocs({
+        root,
+        version: "0.3.0",
+        tag: "v0.3.0",
+        checkCatalog: true,
+        requireZeroPending: true,
+      }).ok,
+    ).toBe(true);
+  });
+
   it("generates validated v0.3.0 docs for PR #38 without manual PR release notes, preserves #37 as NONE, and records SHAs", () => {
     const root = createRoot();
     const prs = [classifiedPr(37), classifiedPr(38)];

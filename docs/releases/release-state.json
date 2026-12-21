@@ -485,9 +485,7 @@
       "releaseVersion": null,
       "reason": "All commits are non-releasable Conventional Commit types (NONE) or non-conventional; no version bump.",
       "commitCount": 1,
-      "commitTypes": [
-        "chore"
-      ],
+      "commitTypes": ["chore"],
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [
@@ -508,9 +506,7 @@
       "releaseVersion": "0.2.9",
       "reason": "PATCH impact from PR #59 commits: fix.",
       "commitCount": 1,
-      "commitTypes": [
-        "fix"
-      ],
+      "commitTypes": ["fix"],
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [
@@ -531,9 +527,7 @@
       "releaseVersion": "0.2.10",
       "reason": "PATCH impact from PR #64 commits: fix.",
       "commitCount": 1,
-      "commitTypes": [
-        "fix"
-      ],
+      "commitTypes": ["fix"],
       "breaking": false,
       "nonConventionalCount": 0,
       "commits": [

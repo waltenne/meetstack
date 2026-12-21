@@ -13,9 +13,7 @@
       "number": 59,
       "mergedSha": "442e5de38f9cf45613a6224a9e3f58d2210d83d4",
       "impact": "patch",
-      "contributors": [
-        "dependabot[bot]"
-      ]
+      "contributors": ["dependabot[bot]"]
     }
   ]
 }
