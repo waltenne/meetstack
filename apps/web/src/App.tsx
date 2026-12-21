@@ -237,23 +237,8 @@ function AppContent() {
       ) {
         return "raffle";
       }
-      if (sessionCode) {
-        if (
-          sessionCode.startsWith("PRES") ||
-          localStorage.getItem(`meetstack_stage_cache_${sessionCode}`)
-        ) {
-          return "presentation";
-        }
-        if (
-          sessionCode.startsWith("MEET") ||
-          sessionCode.startsWith("RAF") ||
-          sessionCode.startsWith("SORT")
-        ) {
-          return "raffle";
-        }
-      }
     }
-    return "raffle"; // Default raffle if opened via QR
+    return "not_found"; // Default; API probe below will determine the actual mode
   });
 
   // Canonical tool discovery via GET /api/sessions/:code with direct probe fallback

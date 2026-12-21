@@ -304,6 +304,27 @@ export class LivePresentationService {
     return record.session.id;
   }
 
+  /**
+   * Verifies a host bearer token against the session's host token hash.
+   * Returns true when the token matches, false otherwise. Used by the metrics
+   * endpoints, which accept either the IAM session or the session host token.
+   */
+  async verifySessionHostToken(code: string, token?: string): Promise<boolean> {
+    try {
+      const record = await this.getSession(code);
+      if (!token) return false;
+      this.verify(record.hostTokenHash, token);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Returns the stored session record for the given code. */
+  async getSession(code: string) {
+    return this.stored(code);
+  }
+
   private elapsed(record: StoredPresentationSession) {
     return (
       record.state.elapsedSeconds +

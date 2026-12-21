@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import { prepareSlidevRuntimeHtml } from "../../apps/api/src/security/slidev-runtime-html";
 
 /**
  * Shared harness for the Slidev bridge / stage-sync QA specs.
@@ -48,11 +49,11 @@ const MIME: Record<string, string> = {
  * only posts to `window.parent`. Exposes helpers the specs drive through
  * `page.evaluate`.
  */
-const HOST_HTML = `<!DOCTYPE html>
+export const HOST_HTML = `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>bridge host</title>
 <style>html,body{margin:0;height:100%;background:#111}iframe{width:100%;height:100%;border:0}</style>
 </head><body>
-<iframe id="deck" allow="fullscreen"></iframe>
+<iframe id="deck" sandbox="allow-scripts" allow="fullscreen"></iframe>
 <script>
   const params = new URLSearchParams(location.search);
   const deck = params.get('deck') || '/';
@@ -62,7 +63,7 @@ const HOST_HTML = `<!DOCTYPE html>
   window.addEventListener('message', (e) => {
     const d = e.data;
     if (d && d.protocol === 'meetstack-slidev-bridge') {
-      window.__bridgeEvents.push({ receivedAt: Date.now(), ...d });
+      window.__bridgeEvents.push({ receivedAt: Date.now(), ...d, origin: e.origin, sourceMatches: e.source === document.getElementById('deck').contentWindow });
     }
   });
   const url = new URL(deck, location.origin);
@@ -74,13 +75,14 @@ const HOST_HTML = `<!DOCTYPE html>
     const f = document.getElementById('deck');
     const msg = Object.assign({
       protocol: 'meetstack-slidev-bridge',
-      version: '1.0.0',
+      version: '1.1.0',
       channelId: ch,
       nonce: nonce,
       messageId: 'test-' + Date.now() + '-' + Math.random().toString(36).slice(2,7),
       kind: 'command',
       type,
       payload: payload || {},
+      timestamp: Date.now(),
     }, overrides || {});
     f.contentWindow.postMessage(msg, '*');
     return msg.messageId;
@@ -125,6 +127,10 @@ export async function startDeckServer(
       "cache-control": "no-store",
       "access-control-allow-origin": "*",
     });
+    if (path.extname(file) === ".html") {
+      res.end(prepareSlidevRuntimeHtml(fs.readFileSync(file, "utf8"), "/"));
+      return;
+    }
     fs.createReadStream(file).pipe(res);
   };
 

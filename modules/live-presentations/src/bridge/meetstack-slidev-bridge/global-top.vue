@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, watch } from "vue";
+import { nextTick, onMounted, onUnmounted, watch } from "vue";
 import { useDarkMode, useNav } from "@slidev/client";
 
 const PROTOCOL = "meetstack-slidev-bridge";
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 
 const nav = useNav();
 const dark = useDarkMode();
@@ -14,7 +14,9 @@ let revision = 0;
 
 function readQueryParams() {
   if (typeof window === "undefined") return;
-  const params = new URLSearchParams(window.location.search);
+  // Slidev rewrites the browser URL when the hash router starts.
+  const initialUrl = performance.getEntriesByType("navigation")[0]?.name ?? window.location.href;
+  const params = new URL(initialUrl).searchParams;
   channelId = params.get("ms_channel") || "default";
   nonce = params.get("ms_nonce") || "";
 }
@@ -24,7 +26,10 @@ function getSnapshot() {
     currentSlide: nav.currentSlideNo.value,
     totalSlides: nav.total.value,
     currentStep: nav.clicks.value,
+    initialStep: nav.clicksStart.value,
     totalSteps: nav.clicksTotal.value,
+    hasNext: nav.hasNext.value,
+    hasPrevious: nav.hasPrev.value,
     colorMode: dark.isDark.value ? "dark" : "light",
     revision,
   };
@@ -54,8 +59,8 @@ function postToHost(
 }
 
 async function handleCommand(msg: Record<string, unknown>) {
-  if (msg.protocol !== PROTOCOL || msg.kind !== "command") return;
-  if (nonce && msg.nonce !== nonce) return;
+  if (msg.protocol !== PROTOCOL || msg.version !== VERSION || msg.kind !== "command") return;
+  if (msg.nonce !== nonce) return;
   if (channelId && msg.channelId !== channelId) return;
 
   const messageId = String(msg.messageId || "");
@@ -68,10 +73,14 @@ async function handleCommand(msg: Record<string, unknown>) {
       case "GET_STATE":
         break;
       case "NEXT_STEP":
-        await nav.next();
+        if (nav.clicks.value < nav.clicksTotal.value)
+          await nav.go(nav.currentSlideNo.value, nav.clicks.value + 1);
+        else await nav.next();
         break;
       case "PREVIOUS_STEP":
-        await nav.prev();
+        if (nav.clicks.value > nav.clicksStart.value)
+          await nav.go(nav.currentSlideNo.value, nav.clicks.value - 1);
+        else await nav.prev();
         break;
       case "NEXT_SLIDE":
         await nav.nextSlide(true);
@@ -117,6 +126,7 @@ async function handleCommand(msg: Record<string, unknown>) {
         return;
     }
 
+    await nextTick();
     revision += 1;
     postToHost("event", "COMMAND_ACK", {
       commandId: messageId,
@@ -131,7 +141,7 @@ async function handleCommand(msg: Record<string, unknown>) {
 }
 
 function onMessage(event: MessageEvent) {
-  if (!event.data || typeof event.data !== "object") return;
+  if (event.source !== window.parent || !event.data || typeof event.data !== "object") return;
   void handleCommand(event.data as Record<string, unknown>);
 }
 
@@ -151,7 +161,7 @@ onUnmounted(() => {
 });
 
 watch(
-  [nav.currentSlideNo, nav.clicks, dark.isDark],
+  [nav.currentSlideNo, nav.clicks, nav.clicksStart, nav.clicksTotal, dark.isDark],
   () => {
     revision += 1;
     postToHost("event", "STATE_CHANGED", {
@@ -163,5 +173,5 @@ watch(
 </script>
 
 <template>
-  <span data-meetstack-slidev-bridge="1.0.0" style="display: none" />
+  <span data-meetstack-slidev-bridge="1.1.0" style="display: none" />
 </template>

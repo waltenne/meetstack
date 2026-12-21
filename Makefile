@@ -152,7 +152,7 @@ docker-up: ## Start containers with independent modes (DATABASE_MODE, REDIS_MODE
 	API_PORT=$(API_PORT) \
 	WEB_PORT=$(WEB_PORT) \
 	S3_PORT=$(S3_PORT) \
-	docker compose $(COMPOSE_PROFILES) up -d
+	$(COMPOSE) $(COMPOSE_PROFILES) up -d
 
 docker-down: ## Stop running containers without deleting persistent volumes
 	@echo -e "$(COLOR_INFO)[MeetStack] Stopping Docker compose services (preserving volumes)...$(COLOR_RESET)"
@@ -179,8 +179,8 @@ docker-logs: ## Follow logs of all running containers
 
 docker-smoke: ## Perform smoke tests against running API and Web containers
 	@echo -e "$(COLOR_INFO)[MeetStack] Running smoke checks...$(COLOR_RESET)"
-	@curl -sf http://localhost:$(API_PORT)/health > /dev/null && echo -e "$(COLOR_SUCCESS)✓ API direct /health is healthy$(COLOR_RESET)" || (echo -e "$(COLOR_DANGER)✗ API direct /health failed$(COLOR_RESET)" && exit 1)
-	@curl -sf http://localhost:$(WEB_PORT)/health > /dev/null && echo -e "$(COLOR_SUCCESS)✓ Web reverse proxy /health is healthy$(COLOR_RESET)" || (echo -e "$(COLOR_DANGER)✗ Web reverse proxy /health failed$(COLOR_RESET)" && exit 1)
+	@curl -sf http://localhost:$(API_PORT)/health/live > /dev/null && echo -e "$(COLOR_SUCCESS)✓ API /health/live is healthy$(COLOR_RESET)" || (echo -e "$(COLOR_DANGER)✗ API /health/live failed$(COLOR_RESET)" && exit 1)
+	@curl -sf http://localhost:$(WEB_PORT)/health/live > /dev/null && echo -e "$(COLOR_SUCCESS)✓ Web /health/live is healthy$(COLOR_RESET)" || (echo -e "$(COLOR_DANGER)✗ Web /health/live failed$(COLOR_RESET)" && exit 1)
 	@curl -sf http://localhost:$(WEB_PORT)/ > /dev/null && echo -e "$(COLOR_SUCCESS)✓ Web root is responding$(COLOR_RESET)" || (echo -e "$(COLOR_DANGER)✗ Web root failed$(COLOR_RESET)" && exit 1)
 	@echo -e "$(COLOR_SUCCESS)[MeetStack] Docker smoke verification complete!$(COLOR_RESET)"
 

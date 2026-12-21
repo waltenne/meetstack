@@ -724,7 +724,7 @@ export type SlidevBridgeEventType = z.infer<typeof SlidevBridgeEventTypeSchema>;
 
 export const SlidevBridgeEnvelopeSchema = z.object({
   protocol: z.literal("meetstack-slidev-bridge"),
-  version: z.literal("1.0.0"),
+  version: z.literal("1.1.0"),
   channelId: z.string().min(1),
   nonce: z.string().min(1),
   messageId: z.string().min(1),
