@@ -476,12 +476,16 @@ export function RemoteControlView({
             : nextSlide === slideIndex - 1
               ? "PREVIOUS_STEP"
               : "GO_TO_SLIDE";
+        const hasVirtualQr = deck.slides[0]?.id === "slide-0-qr";
+        const runtimeSlide = hasVirtualQr
+          ? Math.max(1, nextSlide)
+          : nextSlide + 1;
         const runPlayback = async (expectedRevision: number) => {
           const state = await presentationApi.playback(sessionCode, token, {
             commandId: crypto.randomUUID(),
             expectedRevision,
             type,
-            payload: type === "GO_TO_SLIDE" ? { slide: nextSlide + 1 } : {},
+            payload: type === "GO_TO_SLIDE" ? { slide: runtimeSlide } : {},
           });
           if (state.playback) {
             confirmedPlaybackRef.current = true;

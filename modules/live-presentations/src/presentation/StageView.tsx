@@ -821,7 +821,9 @@ export function StageView({ sessionCode }: StageViewProps) {
       const curDeck = deckRef.current;
       const target = Math.min(Math.max(0, index), curDeck.slides.length - 1);
       if (curDeck.source === "slidev") {
-        void sendPlayback("GO_TO_SLIDE", { slide: target + 1 });
+        const hasVirtualQr = curDeck.slides[0]?.id === "slide-0-qr";
+        const runtimeSlide = hasVirtualQr ? Math.max(1, target) : target + 1;
+        void sendPlayback("GO_TO_SLIDE", { slide: runtimeSlide });
         return;
       }
       setSlideIndex(target);

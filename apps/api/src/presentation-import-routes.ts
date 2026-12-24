@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { createReadStream, createWriteStream } from "node:fs";
+import { createReadStream, createWriteStream, existsSync } from "node:fs";
 import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -808,6 +808,13 @@ export function registerPresentationImportRoutes(
             const titleSource = query.title ? "manual" : detected.titleSource;
 
             const distDir = join(extractDir, "dist");
+            if (!existsSync(distDir)) {
+              return reply.code(400).send({
+                code: "SLIDEV_DIST_MISSING",
+                message:
+                  "O pacote Slidev ZIP não contém o diretório dist/ compilado. Gere o pacote com pnpm slidev:pack ou slidev build.",
+              });
+            }
             const distFiles: string[] = [];
             const collect = (dir: string, prefix: string) => {
               for (const entry of readdirSync(dir, { withFileTypes: true })) {
