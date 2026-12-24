@@ -8,6 +8,9 @@ on:
         required: false
         type: string
         default: ""
+      nightly:
+        type: boolean
+        default: false
       force_full:
         description: "Run the full gate set without docs-only fast path"
         required: false
@@ -31,6 +34,8 @@ jobs:
       contents: read
     outputs:
       docs_only: ${{ steps.scope.outputs.docs_only }}
+      profile: ${{ steps.scope.outputs.profile }}
+      affected: ${{ steps.scope.outputs.affected }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,92 +43,14 @@ jobs:
           ref: ${{ inputs.ref || github.sha }}
           fetch-depth: 0
 
-      - name: Classify changed files & Conventional Commit type
+      - name: Classify changes and verify requested SHA
         id: scope
         env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          FORCE_FULL: ${{ inputs.force_full }}
+          NIGHTLY: ${{ inputs.nightly }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          FORCE_FULL: ${{ inputs.force_full || contains(github.event.pull_request.labels.*.name, 'ci-full') }}
           REQUESTED_REF: ${{ inputs.ref }}
-        run: |
-          if [ "${REQUESTED_REF}" != "" ]; then
-            HEAD_SHA=$(git rev-parse HEAD)
-            if [ "${HEAD_SHA}" != "${REQUESTED_REF}" ]; then
-              echo "Checked out SHA ${HEAD_SHA} does not match requested release SHA ${REQUESTED_REF}." >&2
-              exit 1
-            fi
-          fi
-          if [ "${FORCE_FULL}" = "true" ]; then
-            echo "docs_only=false" >> "$GITHUB_OUTPUT"
-            echo "Full CI suite forced for release SHA ${REQUESTED_REF:-$GITHUB_SHA}."
-            exit 0
-          fi
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            BASE_SHA="${{ github.event.pull_request.base.sha }}"
-          elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
-            BASE_SHA="${{ github.event.before }}"
-          else
-            echo "docs_only=false" >> "$GITHUB_OUTPUT"
-            echo "Non-diff trigger (${{ github.event_name }}) — running full CI suite."
-            exit 0
-          fi
-
-          # 1. Check Conventional Commit type (docs, style, or non-runtime chore -> eligible for fast path)
-          LIGHTWEIGHT_COMMIT="false"
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            if echo "$PR_TITLE" | grep -Eq '^(docs|style)(\([^)!]+\))?:' && ! echo "$PR_TITLE" | grep -Eq '^[a-z]+(\([^)]*\))?!:'; then
-              LIGHTWEIGHT_COMMIT="true"
-            elif echo "$PR_TITLE" | grep -Eq '^chore(\([^)!]+\))?:' && ! echo "$PR_TITLE" | grep -Eq '^chore\((deps|docker|release|ci)\)'; then
-              LIGHTWEIGHT_COMMIT="true"
-            fi
-          else
-            SUBJECTS=$(git log --format=%s "$BASE_SHA..HEAD" || true)
-            if [ -n "$SUBJECTS" ]; then
-              LIGHTWEIGHT_COMMIT="true"
-              while IFS= read -r subj; do
-                [ -z "$subj" ] && continue
-                if echo "$subj" | grep -Eq '^(docs|style)(\([^)!]+\))?:' && ! echo "$subj" | grep -Eq '^[a-z]+(\([^)]*\))?!:'; then
-                  continue
-                elif echo "$subj" | grep -Eq '^chore(\([^)!]+\))?:' && ! echo "$subj" | grep -Eq '^chore\((deps|docker|release|ci)\)'; then
-                  continue
-                else
-                  LIGHTWEIGHT_COMMIT="false"
-                  break
-                fi
-              done <<< "$SUBJECTS"
-            fi
-          fi
-
-          # 2. Safety net: ensure no runtime code, dependencies, or Dockerfiles were modified
-          CHANGED_FILES=$(git diff --name-only "$BASE_SHA" HEAD || true)
-          if [ -z "$CHANGED_FILES" ]; then
-            echo "docs_only=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          DOCS_PATHS_ONLY="true"
-          TOUCHES_RUNTIME="false"
-          while IFS= read -r file; do
-            [ -z "$file" ] && continue
-            case "$file" in
-              *.md|LICENSE|docs/*|demo-pipeline/*|.github/ISSUE_TEMPLATE/*|scripts/validate-docs.mjs|scripts/validate-readme-parity.mjs)
-                ;;
-              apps/*|modules/*|packages/*|e2e/*|infra/*|.github/*|scripts/*|Makefile|playwright.config.ts|vitest.config.*|docker-compose.yml|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|tsconfig.base.json|turbo.json|eslint.config.js)
-                TOUCHES_RUNTIME="true"
-                DOCS_PATHS_ONLY="false"
-                ;;
-              *)
-                DOCS_PATHS_ONLY="false"
-                ;;
-            esac
-          done <<< "$CHANGED_FILES"
-
-          if [ "$TOUCHES_RUNTIME" = "false" ] && [ "$DOCS_PATHS_ONLY" = "true" ]; then
-            echo "docs_only=true" >> "$GITHUB_OUTPUT"
-            echo "Fast-path enabled (lightweight_commit=$LIGHTWEIGHT_COMMIT, docs_paths_only=$DOCS_PATHS_ONLY, touches_runtime=false)."
-          else
-            echo "docs_only=false" >> "$GITHUB_OUTPUT"
-            echo "Full CI required (lightweight_commit=$LIGHTWEIGHT_COMMIT, docs_paths_only=$DOCS_PATHS_ONLY, touches_runtime=$TOUCHES_RUNTIME)."
-          fi
+        run: node scripts/ci/scope.mjs
 
   documentation-validation:
     name: Documentation Validation (docs, release notes, manifests, portal)
@@ -142,6 +69,12 @@ jobs:
         with:
           node-version: 26
 
+      - name: Validate CI policy and agent workflow
+        run: |
+          node --test scripts/ci/*.test.mjs
+          node scripts/agents/validate-workflow.mjs
+          node scripts/validate-i18n.mjs
+
       - name: Validate generated documentation index freshness
         run: node scripts/build-docs-index.mjs --check
 
@@ -157,11 +90,22 @@ jobs:
   quality-and-tests:
     name: Format, Lint, Docs, i18n, Typecheck, Tests & Build
     needs: [detect-changes]
+    if: needs.detect-changes.outputs.docs_only == 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
+    outputs:
+      checksum: ${{ steps.workspace.outputs.checksum }}
     services:
+      redis:
+        image: mirror.gcr.io/library/redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
       postgres:
         image: mirror.gcr.io/library/postgres:16-alpine
         env:
@@ -196,7 +140,6 @@ jobs:
           ref: ${{ inputs.ref || github.sha }}
 
       - name: Install pnpm
-        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 10.34.9
@@ -205,95 +148,88 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
+          cache: pnpm
 
       # No Docker Hub mirror step here: restarting the Docker daemon stops the
       # postgres and rustfs service containers, and this job pulls no images.
       - name: Install dependencies
-        if: needs.detect-changes.outputs.docs_only != 'true'
         run: pnpm install --frozen-lockfile
 
       - name: Format check
-        if: needs.detect-changes.outputs.docs_only != 'true'
         run: pnpm format:check
 
       - name: Lint
-        if: needs.detect-changes.outputs.docs_only != 'true'
         run: pnpm lint
 
-      - name: Validate published docs & README parity
-        run: node scripts/validate-docs.mjs
-
-      - name: Validate i18n parity (pt-BR / en)
-        if: needs.detect-changes.outputs.docs_only != 'true'
-        run: node scripts/validate-i18n.mjs
-
       - name: Typecheck
-        if: needs.detect-changes.outputs.docs_only != 'true'
         run: pnpm typecheck
 
       - name: Apply database migrations (test database)
-        if: needs.detect-changes.outputs.docs_only != 'true'
         env:
           DATABASE_URL: postgresql://postgres:ci_test_postgres@127.0.0.1:5432/meetstack_test
         run: pnpm --filter @meetstack/core db:migrate
 
       - name: Unit & Integration Tests (including SemVer & Realtime)
-        if: needs.detect-changes.outputs.docs_only != 'true'
         env:
+          MEETSTACK_TEST_REDIS_URL: redis://127.0.0.1:6379
           MEETSTACK_TEST_DATABASE_URL: postgresql://postgres:ci_test_postgres@127.0.0.1:5432/meetstack_test
           MEETSTACK_TEST_S3_ENDPOINT: http://127.0.0.1:9000
           MEETSTACK_TEST_S3_ACCESS_KEY_ID: ci_test_storage
           MEETSTACK_TEST_S3_SECRET_ACCESS_KEY: ci_test_storage_secret
         run: |
-          mkdir -p reports
-          set -o pipefail
-          pnpm test 2>&1 | tee reports/unit-tests.log
+          pnpm test -- --reporter=json --outputFile=.turbo/results.json
 
-      - name: Multi-Agent Orchestration Tests
-        if: needs.detect-changes.outputs.docs_only != 'true'
+      - name: Verify integration and orchestration results
         run: |
-          set -o pipefail
-          make orchestration-test 2>&1 | tee reports/orchestration-tests.log
+          mkdir -p reports
+          node scripts/ci/verify-tests.mjs > reports/summary.json
+          cat reports/summary.json
 
       - name: Production Build
-        if: needs.detect-changes.outputs.docs_only != 'true'
         env:
           MEETSTACK_BUILD_VERSION: ${{ inputs.build_version }}
         run: pnpm build
 
-      - name: Docs-only fast-path summary
-        if: needs.detect-changes.outputs.docs_only == 'true'
-        run: echo "Docs-only change detected — ran documentation & README parity checks and skipped code lint/typecheck/tests/build."
+      - name: Bundle compiled workspace for browser tests
+        id: workspace
+        run: |
+          tar -czf workspace.tgz apps/*/dist modules/*/dist packages/*/dist
+          echo "checksum=$(sha256sum workspace.tgz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: workspace-${{ inputs.ref || github.sha }}-${{ inputs.build_version }}
+          path: workspace.tgz
+          retention-days: 1
+          overwrite: true
+          compression-level: 0
+          if-no-files-found: error
 
       - name: Upload test reports
-        if: always() && needs.detect-changes.outputs.docs_only != 'true'
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ci-test-reports-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ci-test-reports-${{ inputs.ref || github.sha }}-${{ inputs.build_version }}-${{ github.run_attempt }}
           path: reports/
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 14
 
   infra-and-containers:
     name: Docker Compose, Image Build & Smoke Tests
     needs: [detect-changes, quality-and-tests]
     runs-on: ubuntu-latest
+    outputs:
+      checksum: ${{ steps.bundle.outputs.checksum }}
     timeout-minutes: 20
     permissions:
       contents: read
     steps:
-      - name: Skip container builds for docs-only changes
-        if: needs.detect-changes.outputs.docs_only == 'true'
-        run: echo "Docs-only change detected — skipping Docker Compose validation, image builds, and container smoke tests."
-
       - name: Checkout repository
-        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref || github.sha }}
 
       - name: Validate Docker Compose configuration
-        if: needs.detect-changes.outputs.docs_only != 'true'
         env:
           POSTGRES_PASSWORD: ci_ephemeral_pg_password
           S3_SECRET_ACCESS_KEY: ci_ephemeral_s3_secret
@@ -306,42 +242,39 @@ jobs:
             config --quiet
 
       - name: Configure Docker Hub mirror
-        if: needs.detect-changes.outputs.docs_only != 'true'
         run: |
           sudo jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' /etc/docker/daemon.json > /tmp/daemon.json 2>/dev/null || echo '{"registry-mirrors": ["https://mirror.gcr.io"]}' > /tmp/daemon.json
           sudo mv /tmp/daemon.json /etc/docker/daemon.json
           sudo systemctl restart docker
 
       - name: Setup Docker Buildx
-        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
           driver: docker
 
       - name: Build API container image
-        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: apps/api/Dockerfile
           load: true
+          labels: org.opencontainers.image.revision=${{ inputs.ref || github.sha }}
           tags: meetstack-api:ci
           build-args: |
             MEETSTACK_BUILD_VERSION=${{ inputs.build_version }}
 
       - name: Build Web container image
-        if: needs.detect-changes.outputs.docs_only != 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           file: apps/web/Dockerfile
           load: true
+          labels: org.opencontainers.image.revision=${{ inputs.ref || github.sha }}
           tags: meetstack-web:ci
           build-args: |
             MEETSTACK_BUILD_VERSION=${{ inputs.build_version }}
 
       - name: Smoke test essential stack (PostgreSQL, Redis, RustFS, API, Web)
-        if: needs.detect-changes.outputs.docs_only != 'true'
         env:
           POSTGRES_PASSWORD: ci_ephemeral_pg_password
           S3_SECRET_ACCESS_KEY: ci_ephemeral_s3_secret
@@ -357,7 +290,7 @@ jobs:
             --profile local-db \
             --profile local-redis \
             --profile local-storage \
-            up -d --build
+            -f infra/docker-compose.ci.yml up -d --no-build
 
           echo "Waiting for API and Web health endpoints..."
           for i in $(seq 1 30); do
@@ -388,11 +321,31 @@ jobs:
             --profile local-storage \
             down -v --remove-orphans || true
 
+      - name: Export smoke-tested images for R2
+        id: bundle
+        run: |
+          set -o pipefail
+          docker image inspect --format '{{.Id}}' meetstack-api:ci meetstack-web:ci | tee -a "$GITHUB_STEP_SUMMARY"
+          docker save meetstack-api:ci meetstack-web:ci | gzip -1 > images.tar.gz
+          echo "checksum=$(sha256sum images.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: images-${{ inputs.ref || github.sha }}-${{ inputs.build_version }}
+          path: images.tar.gz
+          retention-days: 1
+          overwrite: true
+          compression-level: 0
+          if-no-files-found: error
+
   e2e-validation:
-    name: Isolated Playwright E2E Validation
-    needs: [detect-changes, quality-and-tests]
+    name: ${{ matrix.workers == 1 && 'Isolated Playwright E2E Validation' || 'Isolated Playwright E2E Validation (B)' }}
+    needs: [detect-changes, quality-and-tests, infra-and-containers]
     if: needs.detect-changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        workers: ${{ fromJSON(inputs.nightly && '[1,2]' || '[1]') }}
     timeout-minutes: 25
     permissions:
       contents: read
@@ -411,9 +364,9 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
+          cache: pnpm
 
       - name: Configure Docker Hub mirror
-        if: needs.detect-changes.outputs.docs_only != 'true'
         run: |
           sudo jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' /etc/docker/daemon.json > /tmp/daemon.json 2>/dev/null || echo '{"registry-mirrors": ["https://mirror.gcr.io"]}' > /tmp/daemon.json
           sudo mv /tmp/daemon.json /etc/docker/daemon.json
@@ -424,6 +377,27 @@ jobs:
 
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: workspace-${{ inputs.ref || github.sha }}-${{ inputs.build_version }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: images-${{ inputs.ref || github.sha }}-${{ inputs.build_version }}
+      - name: Verify and load tested artifacts
+        env:
+          WORKSPACE_SHA: ${{ needs.quality-and-tests.outputs.checksum }}
+          CHECKSUM: ${{ needs.infra-and-containers.outputs.checksum }}
+          REVISION: ${{ inputs.ref || github.sha }}
+        run: |
+          echo "$CHECKSUM  images.tar.gz" | sha256sum --check
+          docker load -i images.tar.gz
+          for target in api web; do
+            test "$(docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "meetstack-$target:ci")" = "$REVISION"
+          done
+          echo "$WORKSPACE_SHA  workspace.tgz" | sha256sum --check
+          tar -xzf workspace.tgz
+          test -s apps/api/dist/server.js
 
       - name: Generate isolated validation environment
         run: |
@@ -446,18 +420,26 @@ jobs:
 
       - name: Run isolated R2 E2E campaign
         env:
-          PW_WORKERS: "1"
+          PW_WORKERS: ${{ matrix.workers }}
           PW_RETRIES: "0"
           R2_EVIDENCE_DIR: reports/e2e-r2
-        run: node scripts/r2-e2e.mjs --clean --test
+        run: node scripts/r2-e2e.mjs --clean --test --prebuilt
+
+      - name: Verify browser coverage and report conditional skips
+        run: |
+          python3 scripts/ci/verify-e2e.py reports/e2e-r2/r2-results.xml > reports/e2e-r2/summary.json
+          cat reports/e2e-r2/summary.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check HTTP security headers on the isolated API and reverse proxy
+        run: node scripts/ci/http-check.mjs
 
       - name: Upload E2E evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ci-e2e-r2-${{ github.run_id }}-${{ github.run_attempt }}
-          path: reports/e2e-r2/
-          if-no-files-found: ignore
+          name: ci-e2e-r2-${{ matrix.workers }}-${{ inputs.ref || github.sha }}-${{ inputs.build_version }}-${{ github.run_attempt }}
+          path: reports/e2e-r2/summary.json
+          if-no-files-found: error
           retention-days: 14
 
       - name: Tear down isolated E2E stack
@@ -472,3 +454,28 @@ jobs:
             --profile local-redis \
             --profile local-storage \
             down -v --remove-orphans || true
+
+  quality-result:
+    if: always()
+    needs:
+      [
+        detect-changes,
+        documentation-validation,
+        quality-and-tests,
+        infra-and-containers,
+        e2e-validation,
+      ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all applicable jobs
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -e '
+            .["detect-changes"].outputs.docs_only as $docs |
+            (.["detect-changes"].result == "success") and
+            (.["documentation-validation"].result == "success") and
+            (if $docs == "true" then
+              all(.["quality-and-tests"], .["infra-and-containers"], .["e2e-validation"]; .result == "skipped")
+            else $docs == "false" and all(.[]; .result == "success") end)
+          ' <<< "$RESULTS"

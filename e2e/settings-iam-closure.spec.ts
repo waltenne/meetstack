@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import path from "node:path";
 import fs from "node:fs";
+import { ensureAdminSession } from "./helpers/real-integration";
 
 const SCREENSHOTS_DIR = path.resolve(
   process.cwd(),
@@ -23,40 +24,68 @@ const ADMIN_PASSWORD =
   process.env.E2E_ADMIN_PASSWORD || "R1-Admin-password-2026!";
 
 test.describe("Settings & IAM Integration Closure (Scenarios A-D)", () => {
-  test("Scenarios A, B, C, D + 9 screenshots", async ({ browser, page }) => {
+  test("Scenarios A, B, C, D + 9 screenshots", async ({
+    browser,
+    page: defaultPage,
+    playwright,
+  }) => {
     test.setTimeout(60000);
-    // 1. Bootstrap ADMIN if needed
-    const statusRes = await page.request.get(
-      `${API_BASE}/api/auth/bootstrap/status`,
-    );
-    expect(statusRes.ok()).toBeTruthy();
-    const statusJson = (await statusRes.json()) as { needsBootstrap: boolean };
-    if (statusJson.needsBootstrap) {
-      const bootRes = await page.request.post(
-        `${API_BASE}/api/auth/bootstrap`,
-        {
+    let page = defaultPage;
+    let adminCsrfToken = "";
+    let adminContext: Awaited<ReturnType<typeof browser.newContext>> | null =
+      null;
+    let adminSession: Awaited<ReturnType<typeof ensureAdminSession>> | null =
+      null;
+
+    try {
+      if (process.env.E2E_EXTERNAL_SERVERS === "1") {
+        // Reuse the cached real-integration admin session to avoid triggering
+        // login rate limits (HTTP 429) during full E2E campaigns.
+        adminSession = await ensureAdminSession(playwright);
+        adminCsrfToken = adminSession.csrfToken;
+        adminContext = await browser.newContext({
+          viewport: { width: 1440, height: 900 },
+          storageState: adminSession.storageState,
+        });
+        page = await adminContext.newPage();
+      } else {
+        // 1. Bootstrap ADMIN if needed
+        const statusRes = await page.request.get(
+          `${API_BASE}/api/auth/bootstrap/status`,
+        );
+        expect(statusRes.ok()).toBeTruthy();
+        const statusJson = (await statusRes.json()) as {
+          needsBootstrap: boolean;
+        };
+        if (statusJson.needsBootstrap) {
+          const bootRes = await page.request.post(
+            `${API_BASE}/api/auth/bootstrap`,
+            {
+              data: {
+                name: "Admin Closure",
+                email: ADMIN_EMAIL,
+                password: ADMIN_PASSWORD,
+                bootstrapToken: BOOTSTRAP_TOKEN,
+              },
+            },
+          );
+          expect(bootRes.ok()).toBeTruthy();
+        }
+
+        // Scenario A — Login as ADMIN and open Settings
+        await page.setViewportSize({ width: 1440, height: 900 });
+        const loginRes = await page.request.post(`${API_BASE}/api/auth/login`, {
           data: {
-            name: "Admin Closure",
             email: ADMIN_EMAIL,
             password: ADMIN_PASSWORD,
-            bootstrapToken: BOOTSTRAP_TOKEN,
           },
-        },
-      );
-      expect(bootRes.ok()).toBeTruthy();
-    }
-
-    // Scenario A — Login as ADMIN and open Settings
-    await page.setViewportSize({ width: 1440, height: 900 });
-    const loginRes = await page.request.post(`${API_BASE}/api/auth/login`, {
-      data: {
-        email: ADMIN_EMAIL,
-        password: ADMIN_PASSWORD,
-      },
-    });
-    expect(loginRes.ok()).toBeTruthy();
-    const adminLoginJson = (await loginRes.json()) as { csrfToken?: string };
-    const adminCsrfToken = adminLoginJson.csrfToken ?? "";
+        });
+        expect(loginRes.ok()).toBeTruthy();
+        const adminLoginJson = (await loginRes.json()) as {
+          csrfToken?: string;
+        };
+        adminCsrfToken = adminLoginJson.csrfToken ?? "";
+      }
 
     await page.goto(`${WEB_BASE}/settings`);
     await expect(page.getByTestId("settings-nav-users")).toBeVisible({
@@ -87,7 +116,7 @@ test.describe("Settings & IAM Integration Closure (Scenarios A-D)", () => {
     });
     // Close modal
     await page.keyboard.press("Escape");
-    await page.waitForTimeout(300);
+    await expect(page.locator('[role="dialog"] form')).toBeHidden();
 
     // Open Roles
     await page.getByTestId("settings-nav-roles").click();
@@ -224,7 +253,10 @@ test.describe("Settings & IAM Integration Closure (Scenarios A-D)", () => {
         password: "McClosurePassword123!",
       },
     });
-    expect(mcLoginRes.ok()).toBeTruthy();
+    expect(
+      mcLoginRes.status(),
+      `MC login failed: ${await mcLoginRes.text()}`,
+    ).toBe(200);
     const mcLoginJson = (await mcLoginRes.json()) as { csrfToken?: string };
     const mcCsrf =
       mcLoginJson.csrfToken ??
@@ -232,7 +264,7 @@ test.describe("Settings & IAM Integration Closure (Scenarios A-D)", () => {
       "";
 
     await mcPage.goto(`${WEB_BASE}/`);
-    await mcPage.waitForTimeout(1000);
+    await expect(mcPage.getByRole("main").first()).toBeVisible();
     await mcPage.screenshot({
       path: path.join(SCREENSHOTS_DIR, "08-custom-user-workspace.png"),
       fullPage: true,
@@ -299,5 +331,9 @@ test.describe("Settings & IAM Integration Closure (Scenarios A-D)", () => {
     expect(revokedRaffle.status()).toBe(403);
 
     await mcContext.close();
+    } finally {
+      await adminContext?.close();
+      await adminSession?.api.dispose();
+    }
   });
 });

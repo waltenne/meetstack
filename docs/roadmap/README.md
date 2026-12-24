@@ -2,6 +2,8 @@
 
 Este é o roadmap oficial e único do MeetStack. Os estados distinguem o que está publicado, homologado localmente, em desenvolvimento, planejado ou bloqueado. Funcionalidades planejadas não são apresentadas como disponíveis.
 
+Ciclo 2, Fase 2A — [Arquitetura de testes e CI/CD](testing-ci-optimization/README.md) em validação.
+
 ## Status atual
 
 | Ciclo                                  | Estado                                | Referência                                            |

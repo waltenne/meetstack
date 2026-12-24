@@ -5,14 +5,22 @@ on:
     branches: [main, "release/*"]
   pull_request:
     branches: [main]
+  schedule:
+    - cron: "27 3 * * *"
   workflow_dispatch:
+    inputs:
+      profile:
+        type: choice
+        required: true
+        default: PR_FULL
+        options: [PR_FULL, NIGHTLY, PERFORMANCE]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   semantic-pr:
@@ -83,7 +91,36 @@ jobs:
           cat "${PREVIEW_PATH}"
 
   ci-gate:
+    if: inputs.profile != 'PERFORMANCE'
+    with:
+      nightly: ${{ github.event_name == 'schedule' || inputs.profile == 'NIGHTLY' }}
+      force_full: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     name: Quality & Infrastructure Gates
     uses: ./.github/workflows/ci-reusable.yml
     permissions:
       contents: read
+
+  extended-security:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.profile != 'PERFORMANCE')
+    uses: ./.github/workflows/security.yml
+    with:
+      force_full: true
+    permissions:
+      contents: read
+      security-events: write
+
+  performance:
+    if: inputs.profile == 'PERFORMANCE' || inputs.profile == 'NIGHTLY' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: /usr/bin/time -v make performance

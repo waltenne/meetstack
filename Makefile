@@ -5,7 +5,7 @@
 # ==============================================================================
 
 SHELL := /bin/bash
-.PHONY: help install dev lint format format-check typecheck test test-integration test-e2e build check \
+.PHONY: local-fast performance help install dev lint format format-check typecheck test test-integration test-e2e build check \
         db-generate db-migrate docker-build docker-up docker-down docker-logs docker-smoke \
         docker-dev docker-prod docker-restart docker-rebuild docker-status docker-logs docker-validate \
         docker-doctor infra-up infra-down infra-restart infra-status infra-check storage-smoke \
@@ -64,9 +64,22 @@ test: ## Run unit tests in all packages and apps
 	@echo -e "$(COLOR_INFO)[MeetStack] Running unit tests...$(COLOR_RESET)"
 	pnpm test
 
-test-integration: ## Run database & cache integration tests
-	@echo -e "$(COLOR_INFO)[MeetStack] Running integration tests...$(COLOR_RESET)"
-	pnpm --filter @meetstack/core test:integration || pnpm --filter @meetstack/core test
+local-fast: ## Incremental feedback against origin/main including uncommitted changes
+	node --test scripts/ci/*.test.mjs
+	pnpm exec eslint . --cache --cache-location node_modules/.cache/eslint
+	@if git rev-parse --verify --quiet origin/main >/dev/null; then \
+		pnpm exec turbo run typecheck test --concurrency=2 --filter='...[origin/main]'; \
+	else pnpm exec turbo run typecheck test --concurrency=2; fi
+
+performance: ## Run isolated in-process concurrency and load tests
+	python3 -B -m unittest scripts/benchmark/test_benchmark_runner.py
+	pnpm exec turbo run build --filter=@meetstack/api...
+	pnpm --filter @meetstack/api test test/layer1-hardening-load.test.ts
+	pnpm --filter @meetstack/module-live-interactions test test/quiz-v2-load.test.ts
+
+test-integration: ## Require provisioned test services and bypass cached results
+	@test -n "$$MEETSTACK_TEST_DATABASE_URL" && test -n "$$MEETSTACK_TEST_REDIS_URL" && test -n "$$MEETSTACK_TEST_S3_ENDPOINT" && test -n "$$MEETSTACK_TEST_S3_ACCESS_KEY_ID" && test -n "$$MEETSTACK_TEST_S3_SECRET_ACCESS_KEY" || { echo "Missing MEETSTACK_TEST database, Redis or S3 configuration"; exit 1; }
+	pnpm exec turbo run test --filter=@meetstack/core --filter=@meetstack/api --force
 
 test-e2e: ## Run Playwright end-to-end tests
 	@echo -e "$(COLOR_INFO)[MeetStack] Running E2E tests...$(COLOR_RESET)"
