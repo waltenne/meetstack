@@ -307,6 +307,7 @@ export const PresentationSessionStateSchema = z.object({
           commandId: z.string().uuid(),
           revision: z.number(),
           expiresAt: z.number(),
+          returnToQrEntry: z.boolean().optional(),
         })
         .optional(),
       completed: z.array(z.string().uuid()).default([]),
