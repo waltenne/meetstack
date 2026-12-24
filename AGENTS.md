@@ -59,6 +59,11 @@ node scripts/agents/validate-workflow.mjs
 Report changed files, behavior, tests, security checks, build/E2E/runtime
 status, migrations, Docker actions, blockers, and the next step.
 
+Use [testing profiles](docs/roadmap/testing-ci-optimization/07-execution-profiles.md)
+for incremental feedback and full validation. Run `node --test scripts/ci/*.test.mjs`
+after CI policy changes. Report conditional skips and the actual E2E topology.
+Keep release validation tied to its exact SHA and build version.
+
 ## AI-assisted contributions
 
 - Human accountability: the author is responsible for correctness, security, and maintainability of every contribution.

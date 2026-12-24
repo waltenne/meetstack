@@ -16,6 +16,27 @@ import {
 } from "@meetstack/module-live-presentations/server";
 import { buildServer } from "../src/server.js";
 
+// Exercise the real URL, address and redirect checks without public DNS or HTTP.
+vi.mock(import("../src/security/ssrf-guard.js"), async (importOriginal) => {
+  const guard = await importOriginal();
+  const dnsResolver = async (host: string) => {
+    if (!["docs.google.com", "www.canva.com", "evil.com"].includes(host))
+      throw new Error("Unexpected DNS request");
+    return [{ address: "93.184.216.34", family: 4 }];
+  };
+  return {
+    ...guard,
+    assertSafePublicUrl: (url, options) =>
+      guard.assertSafePublicUrl(url, { ...options, dnsResolver }),
+    safeFetchWithRedirectValidation: (url, init, options) =>
+      guard.safeFetchWithRedirectValidation(url, init, {
+        ...options,
+        dnsResolver,
+        fetchImpl: async () => new Response(null, { status: 200 }),
+      }),
+  };
+});
+
 const apps: ReturnType<typeof buildServer>[] = [];
 afterEach(async () => {
   for (const app of apps.splice(0)) await app.close();

@@ -3,10 +3,17 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "env": ["MEETSTACK_BUILD_VERSION", "MEETSTACK_VERSION", "VITE_*"],
       "outputs": ["dist/**", ".next/**", "build/**"]
     },
     "test": {
       "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/.github/workflows/**",
+        "$TURBO_ROOT$/scripts/**",
+        "$TURBO_ROOT$/infra/**"
+      ],
       "env": ["MEETSTACK_TEST_*"],
       "outputs": []
     },

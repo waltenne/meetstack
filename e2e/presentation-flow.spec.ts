@@ -566,30 +566,38 @@ test.describe(
       await page.route(
         "**/api/presentations/sessions/PRES01/public",
         async (route) => {
-          const response = await route.fetch();
-          const body = (await response.json()) as Record<string, unknown>;
-          await route.fulfill({
-            status: 200,
-            contentType: "application/json",
-            body: JSON.stringify({ ...body, currentSlideIndex: 1 }),
-          });
+          try {
+            const response = await route.fetch();
+            const body = (await response.json()) as Record<string, unknown>;
+            await route.fulfill({
+              status: 200,
+              contentType: "application/json",
+              body: JSON.stringify({ ...body, currentSlideIndex: 1 }),
+            });
+          } catch {
+            // Ignore in-flight route fetches aborted by offline mode or test teardown
+            await route.abort().catch(() => {});
+          }
         },
       );
-      await page.goto("/stage/PRES01");
+      try {
+        await page.goto("/stage/PRES01");
 
-      // Verify slide title
-      await expect(page.locator("img").first()).toBeVisible();
+        // Verify slide title
+        await expect(page.locator("img").first()).toBeVisible();
 
-      // Verify slide image is rendered on stage
-      const slideImg = page.locator("img").first();
-      await expect(slideImg).toBeVisible();
+        // Verify slide image is rendered on stage
+        const slideImg = page.locator("img").first();
+        await expect(slideImg).toBeVisible();
 
-      // Verify offline resilience: simulate network failure
-      await context.setOffline(true);
+        // Verify offline resilience: simulate network failure
+        await context.setOffline(true);
 
-      // Stage view should remain responsive and continue displaying slide & image from local cache
-      await expect(slideImg).toBeVisible();
-      await expect(slideImg).toBeVisible();
+        // Stage view should remain responsive and continue displaying slide & image from local cache
+        await expect(slideImg).toBeVisible();
+      } finally {
+        await page.unrouteAll({ behavior: "ignoreErrors" });
+      }
     });
 
     test("6. Stage View (/stage/PRES01) supports Overview Grid modal navigation (shortcut 'O')", async ({

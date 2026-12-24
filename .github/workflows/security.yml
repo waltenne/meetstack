@@ -37,6 +37,8 @@ jobs:
       contents: read
     outputs:
       docs_only: ${{ steps.scope.outputs.docs_only }}
+      profile: ${{ steps.scope.outputs.profile }}
+      affected: ${{ steps.scope.outputs.affected }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,91 +46,16 @@ jobs:
           ref: ${{ inputs.ref || github.sha }}
           fetch-depth: 0
 
-      - name: Classify changed files & Conventional Commit type
+      - name: Classify changes and verify requested SHA
         id: scope
         env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          FORCE_FULL: ${{ inputs.force_full }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          FORCE_FULL: ${{ inputs.force_full || contains(github.event.pull_request.labels.*.name, 'ci-full') }}
           REQUESTED_REF: ${{ inputs.ref }}
-        run: |
-          if [ "${REQUESTED_REF}" != "" ]; then
-            HEAD_SHA=$(git rev-parse HEAD)
-            if [ "${HEAD_SHA}" != "${REQUESTED_REF}" ]; then
-              echo "Checked out SHA ${HEAD_SHA} does not match requested release SHA ${REQUESTED_REF}." >&2
-              exit 1
-            fi
-          fi
-          if [ "${FORCE_FULL}" = "true" ]; then
-            echo "docs_only=false" >> "$GITHUB_OUTPUT"
-            echo "Full security suite forced for release SHA ${REQUESTED_REF:-$GITHUB_SHA}."
-            exit 0
-          fi
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            BASE_SHA="${{ github.event.pull_request.base.sha }}"
-          elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
-            BASE_SHA="${{ github.event.before }}"
-          else
-            echo "docs_only=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          LIGHTWEIGHT_COMMIT="false"
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            if echo "$PR_TITLE" | grep -Eq '^(docs|style)(\([^)!]+\))?:' && ! echo "$PR_TITLE" | grep -Eq '^[a-z]+(\([^)]*\))?!:'; then
-              LIGHTWEIGHT_COMMIT="true"
-            elif echo "$PR_TITLE" | grep -Eq '^chore(\([^)!]+\))?:' && ! echo "$PR_TITLE" | grep -Eq '^chore\((deps|docker|release|ci)\)'; then
-              LIGHTWEIGHT_COMMIT="true"
-            fi
-          else
-            SUBJECTS=$(git log --format=%s "$BASE_SHA..HEAD" || true)
-            if [ -n "$SUBJECTS" ]; then
-              LIGHTWEIGHT_COMMIT="true"
-              while IFS= read -r subj; do
-                [ -z "$subj" ] && continue
-                if echo "$subj" | grep -Eq '^(docs|style)(\([^)!]+\))?:' && ! echo "$subj" | grep -Eq '^[a-z]+(\([^)]*\))?!:'; then
-                  continue
-                elif echo "$subj" | grep -Eq '^chore(\([^)!]+\))?:' && ! echo "$subj" | grep -Eq '^chore\((deps|docker|release|ci)\)'; then
-                  continue
-                else
-                  LIGHTWEIGHT_COMMIT="false"
-                  break
-                fi
-              done <<< "$SUBJECTS"
-            fi
-          fi
-
-          CHANGED_FILES=$(git diff --name-only "$BASE_SHA" HEAD || true)
-          if [ -z "$CHANGED_FILES" ]; then
-            echo "docs_only=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          DOCS_PATHS_ONLY="true"
-          TOUCHES_RUNTIME="false"
-          while IFS= read -r file; do
-            [ -z "$file" ] && continue
-            case "$file" in
-              *.md|LICENSE|docs/*|demo-pipeline/*|.github/ISSUE_TEMPLATE/*|scripts/validate-docs.mjs|scripts/validate-readme-parity.mjs)
-                ;;
-              apps/*|modules/*|packages/*|e2e/*|infra/*|.github/*|scripts/*|Makefile|playwright.config.ts|vitest.config.*|docker-compose.yml|package.json|pnpm-lock.yaml|pnpm-workspace.yaml|tsconfig.base.json|turbo.json|eslint.config.js)
-                TOUCHES_RUNTIME="true"
-                DOCS_PATHS_ONLY="false"
-                ;;
-              *)
-                DOCS_PATHS_ONLY="false"
-                ;;
-            esac
-          done <<< "$CHANGED_FILES"
-
-          if [ "$TOUCHES_RUNTIME" = "false" ] && [ "$DOCS_PATHS_ONLY" = "true" ]; then
-            echo "docs_only=true" >> "$GITHUB_OUTPUT"
-            echo "Detected lightweight docs-only change (lightweight_commit=${LIGHTWEIGHT_COMMIT})."
-          else
-            echo "docs_only=false" >> "$GITHUB_OUTPUT"
-          fi
+        run: node scripts/ci/scope.mjs
 
   dependency-audit:
-    name: Dependency Audit (Production High/Critical)
+    name: SCA — Dependency Audit (Production High/Critical)
     needs: [detect-changes]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -156,6 +83,7 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
+          cache: pnpm
 
       - name: Audit production dependencies (high & critical)
         if: needs.detect-changes.outputs.docs_only != 'true'
@@ -209,7 +137,7 @@ jobs:
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
 
   container-scan:
-    name: Container Image Scan (Trivy - ${{ matrix.target }})
+    name: Container Security & SBOM (Trivy - ${{ matrix.target }})
     needs: [detect-changes]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -255,6 +183,7 @@ jobs:
           context: .
           file: ${{ matrix.dockerfile }}
           load: true
+          labels: org.opencontainers.image.revision=${{ inputs.ref || github.sha }}
           tags: meetstack-${{ matrix.target }}:scan
           build-args: |
             MEETSTACK_BUILD_VERSION=${{ inputs.build_version }}
@@ -278,7 +207,7 @@ jobs:
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "Skipping SARIF upload: trivy-${{ matrix.target }}.sarif not generated (image build likely failed)."
+            echo "Skipping SARIF upload: trivy-${{ matrix.target }}.sarif not generated."
           fi
 
       - name: Upload Trivy SARIF report (${{ matrix.target }})
@@ -287,3 +216,154 @@ jobs:
         with:
           sarif_file: trivy-${{ matrix.target }}.sarif
           category: trivy-${{ matrix.target }}
+
+      - name: Generate CycloneDX SBOM
+        if: needs.detect-changes.outputs.docs_only == 'false'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: meetstack-${{ matrix.target }}:scan
+          format: cyclonedx
+          output: sbom-${{ matrix.target }}.json
+
+      - name: Retain CycloneDX SBOM artifact
+        if: needs.detect-changes.outputs.docs_only == 'false'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-${{ matrix.target }}-${{ inputs.ref || github.sha }}-${{ inputs.build_version }}-${{ github.run_attempt }}
+          path: sbom-${{ matrix.target }}.json
+          if-no-files-found: error
+          retention-days: 14
+
+  dast:
+    name: DAST (OWASP ZAP against Disposable R1 Stack)
+    needs: [detect-changes]
+    if: needs.detect-changes.outputs.docs_only == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Configure Docker Hub mirror
+        run: |
+          sudo jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' /etc/docker/daemon.json > /tmp/daemon.json 2>/dev/null || echo '{"registry-mirrors": ["https://mirror.gcr.io"]}' > /tmp/daemon.json
+          sudo mv /tmp/daemon.json /etc/docker/daemon.json
+          sudo systemctl restart docker
+
+      - name: Start disposable stack for DAST
+        env:
+          POSTGRES_PASSWORD: ci_ephemeral_pg_password
+          S3_SECRET_ACCESS_KEY: ci_ephemeral_s3_secret
+          RUSTFS_SECRET_KEY: ci_ephemeral_s3_secret
+          MEETSTACK_BOOTSTRAP_TOKEN: ci_ephemeral_bootstrap_token
+          DATABASE_MODE: local
+          REDIS_MODE: local
+          STORAGE_MODE: local
+          TUNNEL_MODE: "off"
+        run: |
+          docker compose \
+            -f infra/docker-compose.yml \
+            --profile local-db \
+            --profile local-redis \
+            --profile local-storage \
+            up -d --build
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3002/health >/dev/null && curl -fsS http://127.0.0.1:3000/ >/dev/null; then
+              echo "Disposable DAST stack ready on attempt ${i}."
+              break
+            fi
+            [ "$i" -eq 30 ] && exit 1
+            sleep 2
+          done
+
+      - name: Run OWASP ZAP Baseline (Passive) Scan on Web & API
+        run: |
+          mkdir -p reports/dast
+          chmod 777 reports/dast
+          # Passive baseline scan (exit code 0=pass, 2=warn, 1/3=fail)
+          set +e
+          docker run --rm --network host \
+            -v "${PWD}/reports/dast:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://127.0.0.1:3000 -J zap-web-baseline.json -r zap-web-baseline.html -I
+          WEB_RC=$?
+          docker run --rm --network host \
+            -v "${PWD}/reports/dast:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://127.0.0.1:3002/health -J zap-api-baseline.json -r zap-api-baseline.html -I
+          API_RC=$?
+          set -e
+          echo "ZAP Passive exit codes: web=${WEB_RC}, api=${API_RC}" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$WEB_RC" -ne 0 ] && [ "$WEB_RC" -ne 2 ]; then exit "$WEB_RC"; fi
+          if [ "$API_RC" -ne 0 ] && [ "$API_RC" -ne 2 ]; then exit "$API_RC"; fi
+
+      - name: Run OWASP ZAP Active Scan (Scheduled / Full Security Profile only)
+        if: github.event_name == 'schedule' || inputs.force_full == true
+        run: |
+          set +e
+          docker run --rm --network host \
+            -v "${PWD}/reports/dast:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-full-scan.py -t http://127.0.0.1:3000 -m 3 -J zap-web-active.json -r zap-web-active.html -I
+          ACTIVE_RC=$?
+          set -e
+          echo "ZAP Active exit code: ${ACTIVE_RC}" | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$ACTIVE_RC" -ne 0 ] && [ "$ACTIVE_RC" -ne 2 ]; then exit "$ACTIVE_RC"; fi
+
+      - name: Upload DAST reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dast-reports-${{ inputs.ref || github.sha }}-${{ github.run_attempt }}
+          path: reports/dast/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Tear down disposable DAST stack
+        if: always()
+        env:
+          POSTGRES_PASSWORD: ci_ephemeral_pg_password
+          S3_SECRET_ACCESS_KEY: ci_ephemeral_s3_secret
+        run: |
+          docker compose \
+            -f infra/docker-compose.yml \
+            --profile local-db \
+            --profile local-redis \
+            --profile local-storage \
+            down -v --remove-orphans || true
+
+  security-result:
+    name: Security Gate Aggregation
+    if: always()
+    needs:
+      [
+        detect-changes,
+        dependency-audit,
+        secret-scanning,
+        codeql,
+        container-scan,
+        dast,
+      ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all applicable security jobs
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -e '
+            .["detect-changes"].outputs.docs_only as $docs |
+            (.["detect-changes"].result == "success") and
+            (.["secret-scanning"].result == "success") and
+            (if $docs == "true" then
+              (.["dependency-audit"].result == "success") and
+              (.["codeql"].result == "success") and
+              (.["container-scan"].result == "success") and
+              (.["dast"].result == "skipped")
+            else
+              $docs == "false" and all(.[]; .result == "success")
+            end)
+          ' <<< "$RESULTS"

@@ -6,6 +6,7 @@ const execFileAsync = promisify(execFile);
 
 const root = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
 const clean = process.argv.includes("--clean");
+const prebuilt = process.argv.includes("--prebuilt");
 const test = process.argv.includes("--test");
 const campaignId = `r2-${new Date().toISOString().replace(/[:.]/g, "-")}`;
 const evidenceDir =
@@ -64,6 +65,7 @@ const compose = [
   "infra/docker-compose.yml",
   "-f",
   "infra/docker-compose.validation.yml",
+  ...(prebuilt ? ["-f", "infra/docker-compose.ci.yml"] : []),
   "--profile",
   "local-db",
   "--profile",
@@ -146,16 +148,24 @@ function waitHealthy(services) {
 
 run("docker", [...compose, "config", "-q"]);
 if (clean) composeRun("down", "-v", "--remove-orphans");
-run("pnpm", ["--filter", "@meetstack/api...", "build"]);
-run("pnpm", ["--filter", "@meetstack/web...", "build"]);
-composeRun("build", "api", "web");
+if (!prebuilt) {
+  run("pnpm", [
+    "exec",
+    "turbo",
+    "run",
+    "build",
+    "--filter=@meetstack/api...",
+    "--filter=@meetstack/web...",
+  ]);
+  composeRun("build", "api", "web");
+}
 composeRun("up", "-d", "postgres", "redis", "rustfs");
 waitHealthy(["postgres", "redis", "rustfs"]);
 run("pnpm", ["--filter", "@meetstack/core", "db:migrate"], {
   DATABASE_URL:
     "postgres://r1_meetstack:r1_postgres_secret@127.0.0.1:55432/r1_meetstack",
 });
-composeRun("up", "-d", "api", "web");
+composeRun("up", "-d", "--no-build", "api", "web");
 run("node", ["scripts/r1-auth-smoke.mjs"]);
 if (test) {
   await preflight();

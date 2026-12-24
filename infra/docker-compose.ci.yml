@@ -1,0 +1,8 @@
+# Ephemeral CI runners only. Always use with --no-build.
+services:
+  api:
+    image: meetstack-api:ci
+    pull_policy: never
+  web:
+    image: meetstack-web:ci
+    pull_policy: never
