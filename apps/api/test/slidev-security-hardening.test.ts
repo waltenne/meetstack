@@ -135,8 +135,12 @@ describe("SEC-03: Isolated ephemeral storage polyfill", () => {
       "<html><head></head><body></body></html>",
       "/runtime/",
     );
-    const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
-    expect(scriptMatch).toBeTruthy();
+    const lowerHtml = html.toLowerCase();
+    const scriptStart = lowerHtml.indexOf("<script>");
+    const scriptEnd = lowerHtml.indexOf("</script>", scriptStart + 8);
+    expect(scriptStart).toBeGreaterThan(-1);
+    expect(scriptEnd).toBeGreaterThan(scriptStart);
+    const scriptBody = html.slice(scriptStart + 8, scriptEnd);
 
     // Simulate opaque origin where accessing window.localStorage/sessionStorage throws SecurityError
     const sandboxWindow: Record<string, unknown> = {};
@@ -151,7 +155,7 @@ describe("SEC-03: Isolated ephemeral storage polyfill", () => {
       });
     }
     const context = vm.createContext({ window: sandboxWindow });
-    vm.runInContext(scriptMatch![1]!, context);
+    vm.runInContext(scriptBody, context);
 
     const ls = sandboxWindow.localStorage as Storage;
     const ss = sandboxWindow.sessionStorage as Storage;
