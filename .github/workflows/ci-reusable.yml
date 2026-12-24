@@ -147,6 +147,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build internal workspace packages & docs index
+        run: |
+          pnpm exec turbo run build --filter='./packages/*' --filter='./modules/*'
+          pnpm docs:index
+
       - name: Run separated fast suites (contract, component, security, unit)
         run: |
           pnpm test:contract -- --json
@@ -327,6 +332,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Build @meetstack/contracts for database migrations
+        run: pnpm --filter @meetstack/contracts build
 
       - name: Apply database migrations (test database)
         env:
