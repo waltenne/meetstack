@@ -735,6 +735,10 @@ async function commandPlan(args) {
           })),
         )
       : JSON.stringify([{ skip: true }]);
+    const currentCommitSha = process.env.GITHUB_SHA?.trim() || "";
+    // Older pending releases were already validated by push CI on main with
+    // the workflow of their own era; re-gating them with today's workflow
+    // breaks when CI scripts or package.json evolve (see run 51656612277).
     const gateReleases = plan.releases.filter(
       (release) =>
         !release.orphanOnly &&
@@ -742,7 +746,8 @@ async function commandPlan(args) {
           Array.isArray(release.decisions) &&
           release.decisions.length > 0 &&
           release.decisions.every((d) => d.decision === "sync-repair")
-        ),
+        ) &&
+        (!currentCommitSha || release.integratedSha === currentCommitSha),
     );
     const gateReleasesJson = gateReleases.length
       ? JSON.stringify(
