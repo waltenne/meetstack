@@ -58,7 +58,8 @@ export const SUITES = {
     ],
   },
   security: {
-    description: "Security, IAM, RBAC, CSRF, rate-limit & Slidev regression tests",
+    description:
+      "Security, IAM, RBAC, CSRF, rate-limit & Slidev regression tests",
     runner: "vitest-multi",
     workspaces: [
       {
@@ -82,7 +83,8 @@ export const SUITES = {
     ],
   },
   integration: {
-    description: "Service-backed integration tests (PostgreSQL, Redis, RustFS, TLS, LibreOffice, Slidev)",
+    description:
+      "Service-backed integration tests (PostgreSQL, Redis, RustFS, TLS, LibreOffice, Slidev)",
     runner: "vitest-multi",
     requiresServices: true,
     workspaces: [
@@ -115,7 +117,8 @@ export const SUITES = {
     ],
   },
   governance: {
-    description: "Governance, orchestration, release policy, docs & CI scope tests",
+    description:
+      "Governance, orchestration, release policy, docs & CI scope tests",
     runner: "governance",
     workspaces: [
       {
@@ -261,7 +264,8 @@ export const SUITES = {
     ],
   },
   "e2e-full": {
-    description: "Full Playwright E2E suite (excluding manual evidence/screenshot captures)",
+    description:
+      "Full Playwright E2E suite (excluding manual evidence/screenshot captures)",
     runner: "playwright",
     files: [],
   },
@@ -314,7 +318,11 @@ function main() {
 
   if (suite.runner === "vitest") {
     const out = resolve(reportDir, "results.json");
-    runVitestWorkspace(suite.workspace, suite.files, jsonMode ? out : undefined);
+    runVitestWorkspace(
+      suite.workspace,
+      suite.files,
+      jsonMode ? out : undefined,
+    );
   } else if (suite.runner === "vitest-multi") {
     for (const ws of suite.workspaces) {
       const slug = ws.dir.replace(/\//g, "_");
@@ -347,7 +355,11 @@ function main() {
     }
   } else if (suite.runner === "playwright") {
     const args = ["exec", "playwright", "test", ...suite.files];
-    execFileSync("pnpm", args, { cwd: ROOT, stdio: "inherit", env: process.env });
+    execFileSync("pnpm", args, {
+      cwd: ROOT,
+      stdio: "inherit",
+      env: process.env,
+    });
   }
 
   const durationMs = Date.now() - startedAt;
@@ -366,6 +378,9 @@ function main() {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)
+) {
   main();
 }

@@ -44,7 +44,11 @@ export function verifyTests(suites, options = {}) {
     for (const { status } of suite.assertionResults) {
       if (status === "passed") {
         passed++;
-      } else if (status === "skipped" || status === "pending" || status === "todo") {
+      } else if (
+        status === "skipped" ||
+        status === "pending" ||
+        status === "todo"
+      ) {
         if (conditional.has(file) && !requireConditional) {
           conditionalSkipped++;
         } else {
@@ -54,11 +58,7 @@ export function verifyTests(suites, options = {}) {
         failed++;
       }
     }
-    assert.equal(
-      failed,
-      0,
-      `Failed tests detected (${failed}) in ${file}`,
-    );
+    assert.equal(failed, 0, `Failed tests detected (${failed}) in ${file}`);
     assert.equal(
       unexpectedSkipped,
       0,
