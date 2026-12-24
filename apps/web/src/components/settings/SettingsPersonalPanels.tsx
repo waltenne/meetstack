@@ -370,7 +370,7 @@ export function GeneralPreferencesPanel({
           )}
           description={t(
             "settings:generalPrefs.betaImportsDesc",
-            "Habilita importação por link (Google Slides/Canva) e Slidev. Recursos ainda em validação.",
+            "Habilita importação por link (Google Slides/Canva). A disponibilidade do Slidev é definida nas configurações do módulo.",
           )}
         >
           <Switch

@@ -124,8 +124,7 @@ async function main() {
       process.exit(1);
     }
 
-    const rawSlides = readFileSync(entryPath, "utf8")
-      .replace(/(["'(])\/assets\//g, "$1./assets/");
+    const rawSlides = readFileSync(entryPath, "utf8");
     writeFileSync(
       entryPath,
       injectAddonIntoFrontmatter(rawSlides, addonDest),

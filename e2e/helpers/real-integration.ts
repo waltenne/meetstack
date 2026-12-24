@@ -219,6 +219,45 @@ export function invalidateCachedSession(
   removeSessionCache(role);
 }
 
+/**
+ * Disposable environments keep module settings between runs; a previous spec
+ * may have left the Slidev source disabled. Enable it idempotently.
+ */
+export async function ensureSlidevSourceEnabled(admin: Session): Promise<void> {
+  const current = await admin.api.get(
+    "/api/admin/modules/presentations/settings",
+  );
+  expect(current.ok(), "read presentations module settings").toBe(true);
+  const { global } = (await current.json()) as {
+    global: {
+      settings: {
+        sources: Record<string, { enabled: boolean }>;
+        [key: string]: unknown;
+      };
+      version: number;
+    };
+  };
+  if (global.settings.sources.slidev?.enabled) return;
+  const updated = await admin.api.put(
+    "/api/admin/modules/presentations/settings",
+    {
+      headers: admin.mutatingHeaders(),
+      data: {
+        settings: {
+          ...global.settings,
+          sources: {
+            ...global.settings.sources,
+            slidev: { enabled: true },
+          },
+        },
+        reason: "Enable Slidev for runtime navigation validation",
+        expectedVersion: global.version,
+      },
+    },
+  );
+  expect(updated.ok(), "enable Slidev source").toBe(true);
+}
+
 export async function ensureAdminSession(
   playwright: Playwright,
   options: { fresh?: boolean } = {},

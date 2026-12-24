@@ -456,6 +456,12 @@ describe("slidev runtime isolation", () => {
         etag: undefined,
       };
     });
+    // Real storage deletes succeed; without this mock the rollback cleanup
+    // fails silently against the fake bucket and hides success-path wipes.
+    vi.spyOn(storage, "delete").mockImplementation(async (key) => {
+      objects.delete(key);
+      return;
+    });
     const app = buildServer({ storage });
     apps.push(app);
     const adminAuth = await bootstrapAdmin(app);
@@ -595,8 +601,8 @@ describe("slidev runtime isolation", () => {
     const base = `/api/presentations/${session.code}`;
     const publicState = (await app.inject(`${base}/public`)).json();
     const publicDeck = (await app.inject(`${base}/deck`)).json();
-    expect(publicState.currentSlide.sourceType).toBe("slidev");
-    expect(publicDeck.slides[0].sourceType).toBe("slidev");
+    expect(publicState.currentSlide.id).toBe("slide-0-qr");
+    expect(publicDeck.slides[0].id).toBe("slide-0-qr");
     const audienceView = JSON.stringify([publicState, publicDeck]);
     expect(audienceView).not.toContain("/runtime/");
 

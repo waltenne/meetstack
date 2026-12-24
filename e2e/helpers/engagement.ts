@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, type BrowserContext, type Page } from "@playwright/test";
 import { buildServer } from "../../apps/api/dist/server.js";
+import { ModuleSettingsService } from "../../packages/core/dist/server.js";
 
 export function engagementFixture() {
   let api: ReturnType<typeof buildServer>;
@@ -19,6 +20,7 @@ export function engagementFixture() {
     async start() {
       api = buildServer({
         corsOrigin: `http://localhost:${process.env.E2E_WEB_PORT || 5174}`,
+        moduleSettingsService: new ModuleSettingsService(),
       });
       await api.ready();
       const response = await api.inject({

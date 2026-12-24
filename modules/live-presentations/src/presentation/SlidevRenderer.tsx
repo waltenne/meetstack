@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { toSafeUrl } from "./safe-url.js";
 import {
   SlidevBridgeEnvelopeSchema,
@@ -19,6 +25,16 @@ export interface SlidevBridgeState {
   revision: number;
 }
 
+/** Imperative access used by the stage to execute confirmed playback commands. */
+export interface SlidevRendererHandle {
+  executeCommand: (
+    type: SlidevBridgeCommandType,
+    payload?: Record<string, unknown>,
+  ) => Promise<SlidevBridgeState>;
+  isReady: () => boolean;
+  contentWindow: () => Window | null;
+}
+
 export interface SlidevRendererProps {
   src: string;
   title: string;
@@ -26,10 +42,18 @@ export interface SlidevRendererProps {
   currentStep?: number;
   colorMode?: SlidevColorMode;
   interactive?: boolean;
+  /** When false, runtime navigation is driven exclusively via imperative executeCommand(). */
+  syncPropsToRuntime?: boolean;
   onBridgeReady?: (state: SlidevBridgeState) => void;
   onStateChange?: (state: SlidevBridgeState) => void;
   className?: string;
-  ref?: React.RefObject<HTMLIFrameElement | null>;
+  ref?: React.Ref<SlidevRendererHandle>;
+}
+
+function randomHexToken(bytes = 12): string {
+  const buf = new Uint8Array(bytes);
+  crypto.getRandomValues(buf);
+  return Array.from(buf, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export function SlidevRenderer({
@@ -39,20 +63,51 @@ export function SlidevRenderer({
   currentStep = 0,
   colorMode = "auto",
   interactive = true,
+  syncPropsToRuntime = true,
   onBridgeReady,
   onStateChange,
   className = "",
   channelIdProp,
   nonceProp,
+  ref,
 }: SlidevRendererProps & { channelIdProp?: string; nonceProp?: string }) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [ready, setReady] = useState(false);
+  const readyRef = useRef(false);
+  const onBridgeReadyRef = useRef(onBridgeReady);
+  const onStateChangeRef = useRef(onStateChange);
+  const lastRuntimeStateRef = useRef<{ slide: number; step: number } | null>(
+    null,
+  );
+  onBridgeReadyRef.current = onBridgeReady;
+  onStateChangeRef.current = onStateChange;
+  const pendingRef = useRef(
+    new Map<
+      string,
+      {
+        resolve: (state: SlidevBridgeState) => void;
+        reject: (error: Error) => void;
+        timer: ReturnType<typeof setTimeout>;
+      }
+    >(),
+  );
+
+  useEffect(() => {
+    readyRef.current = ready;
+  }, [ready]);
+
+  useEffect(() => {
+    const pending = pendingRef.current;
+    return () => {
+      for (const entry of pending.values()) clearTimeout(entry.timer);
+      pending.clear();
+    };
+  }, []);
 
   const channel = useMemo(
     () => ({
-      channelId:
-        channelIdProp || `ms-${Math.random().toString(36).slice(2, 10)}`,
-      nonce: nonceProp || Math.random().toString(36).slice(2, 14),
+      channelId: channelIdProp || `ms-${crypto.randomUUID()}`,
+      nonce: nonceProp || randomHexToken(16),
     }),
     [channelIdProp, nonceProp],
   );
@@ -65,6 +120,7 @@ export function SlidevRenderer({
   const sendCommand = (
     type: SlidevBridgeCommandType,
     payload: Record<string, unknown> = {},
+    messageId: string = crypto.randomUUID(),
   ) => {
     const win = iframeRef.current?.contentWindow;
     if (!win) return;
@@ -74,7 +130,7 @@ export function SlidevRenderer({
         version: "1.1.0",
         channelId: channel.channelId,
         nonce: channel.nonce,
-        messageId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        messageId,
         kind: "command",
         type,
         payload,
@@ -83,6 +139,30 @@ export function SlidevRenderer({
       "*",
     );
   };
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      isReady: () => readyRef.current,
+      contentWindow: () => iframeRef.current?.contentWindow ?? null,
+      executeCommand: (type, payload = {}) =>
+        new Promise<SlidevBridgeState>((resolve, reject) => {
+          if (!readyRef.current) {
+            reject(new Error("Slidev bridge not ready"));
+            return;
+          }
+          const messageId = crypto.randomUUID();
+          const timer = setTimeout(() => {
+            pendingRef.current.delete(messageId);
+            reject(new Error("Slidev bridge command timeout"));
+          }, 6000);
+          pendingRef.current.set(messageId, { resolve, reject, timer });
+          sendCommand(type, payload, messageId);
+        }),
+    }),
+    // sendCommand only closes over channel and iframeRef.
+    [channel],
+  );
 
   useEffect(() => {
     const handler = (event: MessageEvent) => {
@@ -101,24 +181,60 @@ export function SlidevRenderer({
         return;
       }
 
+      const pending =
+        typeof data.payload.commandId === "string"
+          ? pendingRef.current.get(data.payload.commandId)
+          : undefined;
+      if (data.type === "COMMAND_FAILED") {
+        if (pending) {
+          clearTimeout(pending.timer);
+          pendingRef.current.delete(String(data.payload.commandId));
+          pending.reject(
+            new Error(String(data.payload.error ?? "Slidev command failed")),
+          );
+        }
+        return;
+      }
+
       const snapshot = SlidevRuntimeStateSchema.safeParse(data.payload.state);
       if (!snapshot.success || data.revision === undefined) return;
       const state = { ...snapshot.data, revision: data.revision };
 
       if (data.type === "BRIDGE_READY") {
+        lastRuntimeStateRef.current = {
+          slide: state.currentSlide,
+          step: state.currentStep,
+        };
         setReady(true);
-        onBridgeReady?.(state);
+        onBridgeReadyRef.current?.(state);
       } else if (data.type === "STATE_CHANGED" || data.type === "COMMAND_ACK") {
-        onStateChange?.(state);
+        lastRuntimeStateRef.current = {
+          slide: state.currentSlide,
+          step: state.currentStep,
+        };
+        onStateChangeRef.current?.(state);
+        if (data.type === "COMMAND_ACK" && pending) {
+          clearTimeout(pending.timer);
+          pendingRef.current.delete(String(data.payload.commandId));
+          pending.resolve(state);
+        }
       }
     };
 
     window.addEventListener("message", handler);
     return () => window.removeEventListener("message", handler);
-  }, [channel, onBridgeReady, onStateChange]);
+  }, [channel]);
 
   useEffect(() => {
+    if (!syncPropsToRuntime) return;
     if (ready) {
+      if (
+        lastRuntimeStateRef.current &&
+        lastRuntimeStateRef.current.slide === currentSlide &&
+        lastRuntimeStateRef.current.step === currentStep
+      ) {
+        return;
+      }
       sendCommand("GO_TO_STEP", { slide: currentSlide, step: currentStep });
       return;
     }
@@ -136,7 +252,7 @@ export function SlidevRenderer({
     } catch {
       // Cross-origin fallback ignored
     }
-  }, [ready, currentSlide, currentStep]);
+  }, [ready, currentSlide, currentStep, syncPropsToRuntime]);
 
   useEffect(() => {
     if (!ready) return;

@@ -324,6 +324,7 @@ export function attachPresentationRealtime(
 
   async function executePlayback(code: string, input: unknown, token?: string) {
     const prepared = await service.beginPlaybackCommand(code, input, token);
+    if (prepared.noop) return prepared.state;
     const runtime = namespace.sockets.get(prepared.runtimeId);
     try {
       if (

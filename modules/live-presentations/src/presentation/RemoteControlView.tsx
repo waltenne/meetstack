@@ -260,6 +260,10 @@ export function RemoteControlView({
     };
   }, []);
 
+  const playbackRevisionRef = useRef(0);
+  const confirmedPlaybackRef = useRef(false);
+  const [playbackError, setPlaybackError] = useState<string | null>(null);
+
   // Sync recovery helper
   const syncServerPosition = useCallback(async () => {
     if (token) {
@@ -278,6 +282,10 @@ export function RemoteControlView({
         setSlideIndex(admin.currentSlideIndex);
         setStepIndex(admin.currentStepIndex);
         setIsBlackout(admin.isBlackout);
+        if (admin.playback) {
+          confirmedPlaybackRef.current = true;
+          playbackRevisionRef.current = admin.playback.revision;
+        }
         if (admin.speakerNotes) setSpeakerNotes(admin.speakerNotes);
         if (admin.deck) setDeck(normalizePresentationDeck(admin.deck));
         if (admin.qa) setQa(admin.qa);
@@ -310,6 +318,10 @@ export function RemoteControlView({
         setSlideIndex(pub.currentSlideIndex);
         setStepIndex(pub.currentStepIndex);
         setIsBlackout(pub.isBlackout);
+        if (pub.playback) {
+          confirmedPlaybackRef.current = true;
+          playbackRevisionRef.current = pub.playback.revision;
+        }
         const pubDeck = await presentationApi.getPublicDeck(sessionCode, token);
         if (pubDeck) setDeck(normalizePresentationDeck(pubDeck));
       } catch (err) {
@@ -421,6 +433,10 @@ export function RemoteControlView({
           setSlideIndex(state.currentSlideIndex);
           setStepIndex(state.currentStepIndex);
           setIsBlackout(state.isBlackout);
+          if (state.playback) {
+            confirmedPlaybackRef.current = true;
+            playbackRevisionRef.current = state.playback.revision;
+          }
           if (state.poll) setPoll(state.poll);
           if (state.qa) setQa(state.qa);
           if ("questions" in state && state.questions) {
@@ -449,6 +465,56 @@ export function RemoteControlView({
   // Actions with local broadcast + socket + API sync
   const triggerNavigate = useCallback(
     async (nextSlide: number, nextStep: number) => {
+      // Slidev positions are confirmed by the stage runtime; optimistic local
+      // moves would desync the remote from the server and the audience.
+      if (deck.source === "slidev" || confirmedPlaybackRef.current) {
+        buzz(12);
+        if (!token) return;
+        const type =
+          nextSlide === slideIndex + 1
+            ? "NEXT_STEP"
+            : nextSlide === slideIndex - 1
+              ? "PREVIOUS_STEP"
+              : "GO_TO_SLIDE";
+        const hasVirtualQr = deck.slides[0]?.id === "slide-0-qr";
+        const runtimeSlide = hasVirtualQr
+          ? Math.max(1, nextSlide)
+          : nextSlide + 1;
+        const runPlayback = async (expectedRevision: number) => {
+          const state = await presentationApi.playback(sessionCode, token, {
+            commandId: crypto.randomUUID(),
+            expectedRevision,
+            type,
+            payload: type === "GO_TO_SLIDE" ? { slide: runtimeSlide } : {},
+          });
+          if (state.playback) {
+            confirmedPlaybackRef.current = true;
+            playbackRevisionRef.current = state.playback.revision;
+          }
+          setPlaybackError(null);
+        };
+        try {
+          await runPlayback(playbackRevisionRef.current);
+        } catch (error) {
+          const message =
+            error instanceof Error ? error.message : "Falha ao navegar";
+          if (/revision|conflict|409/i.test(message)) {
+            try {
+              const latest =
+                await presentationApi.getPublicSession(sessionCode);
+              if (latest.playback) {
+                playbackRevisionRef.current = latest.playback.revision;
+                await runPlayback(latest.playback.revision);
+                return;
+              }
+            } catch {
+              // Fall through to report error
+            }
+          }
+          setPlaybackError(message);
+        }
+        return;
+      }
       setSlideIndex(nextSlide);
       setStepIndex(nextStep);
       buzz(12);
@@ -485,10 +551,14 @@ export function RemoteControlView({
           .catch(() => {});
       }
     },
-    [sessionCode, token, slideIndex],
+    [sessionCode, token, slideIndex, deck.source],
   );
 
   const handleNext = useCallback(() => {
+    if (deck.source === "slidev" || confirmedPlaybackRef.current) {
+      void triggerNavigate(slideIndex + 1, 0);
+      return;
+    }
     const current = deck.slides[slideIndex];
     const maxSteps = current?.steps?.length || 0;
     if (maxSteps > 0 && stepIndex < maxSteps - 1) {
@@ -496,9 +566,14 @@ export function RemoteControlView({
     } else if (slideIndex < deck.slides.length - 1) {
       triggerNavigate(slideIndex + 1, 0);
     }
-  }, [deck.slides, slideIndex, stepIndex, triggerNavigate]);
+  }, [deck.source, deck.slides, slideIndex, stepIndex, triggerNavigate]);
 
   const handlePrev = useCallback(() => {
+    if (slideIndex <= 0 && stepIndex <= 0) return;
+    if (deck.source === "slidev" || confirmedPlaybackRef.current) {
+      void triggerNavigate(slideIndex - 1, 0);
+      return;
+    }
     if (stepIndex > 0) {
       triggerNavigate(slideIndex, stepIndex - 1);
     } else if (slideIndex > 0) {
@@ -506,7 +581,7 @@ export function RemoteControlView({
       const prevSteps = prevSlide?.steps?.length || 0;
       triggerNavigate(slideIndex - 1, prevSteps > 0 ? prevSteps - 1 : 0);
     }
-  }, [deck.slides, slideIndex, stepIndex, triggerNavigate]);
+  }, [deck.source, deck.slides, slideIndex, stepIndex, triggerNavigate]);
 
   const toggleBlackout = useCallback(() => {
     const next = !isBlackout;
@@ -944,6 +1019,14 @@ export function RemoteControlView({
       }}
     >
       <div className="w-full max-w-5xl mx-auto flex flex-col p-3 md:p-6 gap-4">
+        {playbackError && (
+          <div
+            role="alert"
+            className="p-2.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs font-mono"
+          >
+            {playbackError}
+          </div>
+        )}
         {/* Reconnecting banner if socket disconnects */}
         {isReconnecting && (
           <div className="p-2.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-semibold flex items-center justify-center gap-2 animate-pulse">

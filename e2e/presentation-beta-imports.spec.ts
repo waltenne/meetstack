@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { engagementFixture } from "./helpers/engagement.js";
+import type { PresentationModuleSettings } from "../packages/contracts/dist/index.js";
 
 const STORAGE_KEY = "meetstack_user_prefs";
 
@@ -24,7 +25,7 @@ test.describe(
     test.beforeAll(() => fixture.start());
     test.afterAll(() => fixture.close());
 
-    test("hides link and Slidev imports by default", async ({
+    test("shows enabled Slidev even when personal beta imports are off", async ({
       context,
       page,
     }) => {
@@ -49,10 +50,16 @@ test.describe(
           name: "Slidev Beta",
           exact: true,
         }),
-      ).toHaveCount(0);
+      ).toBeVisible();
+      await page
+        .getByRole("button", { name: "Slidev Beta", exact: true })
+        .click();
+      await expect(
+        page.locator('input[type="file"][accept=".zip"]'),
+      ).toHaveCount(1);
     });
 
-    test("enabling the setting reveals link and Slidev imports", async ({
+    test("personal beta preference cannot override a disabled Slidev source", async ({
       context,
       page,
     }) => {
@@ -106,6 +113,35 @@ test.describe(
 
       await page.goto("/tools/live-presentations");
       await fixture.login(page);
+      const current = await fixture.request(
+        context,
+        "GET",
+        "/api/admin/modules/presentations/settings",
+      );
+      expect(current.ok()).toBe(true);
+      const { global } = await current.json<{
+        global: {
+          settings: PresentationModuleSettings;
+          version: number;
+        };
+      }>();
+      const updated = await fixture.request(
+        context,
+        "PUT",
+        "/api/admin/modules/presentations/settings",
+        {
+          settings: {
+            ...global.settings,
+            sources: { ...global.settings.sources, slidev: { enabled: false } },
+          },
+          reason: "Disable Slidev for regression test",
+          expectedVersion: global.version,
+        },
+      );
+      expect(updated.ok()).toBe(true);
+      const sourcesLoaded = page.waitForResponse(
+        "**/api/presentations/sources",
+      );
       await page
         .getByRole("button", { name: /Nova apresentação|New presentation/i })
         .first()
@@ -117,9 +153,10 @@ test.describe(
       await expect(
         page.getByRole("button", { name: /Colar link|Paste link/i }),
       ).toBeVisible();
+      expect((await sourcesLoaded).ok()).toBe(true);
       await expect(
         page.getByRole("button", { name: "Slidev Beta", exact: true }),
-      ).toBeVisible();
+      ).toHaveCount(0);
 
       const persisted = await page.evaluate(
         (key) => window.localStorage.getItem(key),

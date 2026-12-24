@@ -51,10 +51,11 @@ First steps to run MeetStack on your machine or server.
    - `MEETSTACK_BOOTSTRAP_TOKEN` — optional token required during first-admin bootstrap; set it for exposed instances
    - `PUBLIC_URL` — canonical public URL used in QR Codes when using a tunnel or reverse proxy
 
-4. Start the services:
+4. Start the services (and apply database migrations on a fresh PostgreSQL volume):
 
    ```bash
    make docker-up
+   make db-migrate
    ```
 
 5. Inspect status and run smoke checks:

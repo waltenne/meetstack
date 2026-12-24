@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { SlidevRenderer } from "./SlidevRenderer.js";
+import { AudienceWelcomeScreen } from "./AudienceWelcomeScreen.js";
 import { toSafeUrl } from "./safe-url.js";
 import {
   Tv,
@@ -449,11 +450,24 @@ export function DeckPreparationView({
         >
           {previewTarget === "stage" ? (
             <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-zinc-950 text-white">
-              {deck.source === "slidev" && currentSlide?.externalEmbedUrl ? (
+              {currentSlide?.id === "slide-0-qr" ||
+              currentSlide?.showAudienceQr ? (
+                <AudienceWelcomeScreen
+                  title={deck.title}
+                  author={deck.author}
+                  status="preview"
+                  compact
+                  features={{ qa: true, reactions: true }}
+                />
+              ) : deck.source === "slidev" && currentSlide?.externalEmbedUrl ? (
                 <SlidevRenderer
                   src={currentSlide.externalEmbedUrl}
                   title={currentSlide.title || deck.title}
-                  currentSlide={activeSlideIndex + 1}
+                  currentSlide={
+                    deck.slides[0]?.id === "slide-0-qr"
+                      ? Math.max(1, activeSlideIndex)
+                      : activeSlideIndex + 1
+                  }
                   currentStep={0}
                   className="h-full w-full"
                 />

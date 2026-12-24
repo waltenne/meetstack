@@ -90,7 +90,7 @@
       "collapsed": "Recolhida"
     },
     "betaImportsTitle": "Modos beta de importação",
-    "betaImportsDesc": "Habilita importação por link (Google Slides/Canva) e Slidev. Recursos ainda em validação."
+    "betaImportsDesc": "Habilita importação por link (Google Slides/Canva). A disponibilidade do Slidev é definida nas configurações do módulo."
   },
   "appearance": {
     "themeTitle": "Tema da interface",

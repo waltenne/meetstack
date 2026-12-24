@@ -565,6 +565,8 @@ export class LivePresentationService {
 
   async beginPlaybackCommand(code: string, input: unknown, token?: string) {
     const command = PresentationPlaybackCommandSchema.parse(input);
+    let effectiveCommand = command;
+    let noop = false;
     const state = await this.command(code, token, (record) => {
       const playback = this.requireSlidev(record);
       const control = record.state.playbackControl;
@@ -580,17 +582,66 @@ export class LivePresentationService {
       }
       if (playback.revision !== command.expectedRevision)
         throw new PresentationConflictError("Stale playback revision");
-      if (command.payload.slide && command.payload.slide > playback.totalSlides)
+      const hasVirtualQr = record.deck.slides[0]?.id === "slide-0-qr";
+
+      // Absolute lower boundary: on Audience QR Entry (index 0), reverse
+      // navigation is a silent, side-effect-free no-op (no runtime command,
+      // no revision bump, no error).
+      if (
+        hasVirtualQr &&
+        record.state.currentSlideIndex === 0 &&
+        (command.type === "PREVIOUS_STEP" || command.type === "PREVIOUS_SLIDE")
+      ) {
+        noop = true;
+        return;
+      }
+
+      const maxRuntimeSlides = hasVirtualQr
+        ? Math.max(1, record.deck.slides.length - 1)
+        : playback.totalSlides;
+      if (command.payload.slide && command.payload.slide > maxRuntimeSlides)
         throw new PresentationConflictError("Slide outside deck");
+
+      // Universal Virtual QR Entry Page state machine for Slidev:
+      // - From AUDIENCE_ENTRY (index 0), NEXT_STEP reveals original Slide 1 without consuming clicks.
+      // - From Slide 1 at initialStep, PREVIOUS_STEP returns to AUDIENCE_ENTRY without invalid slide 0.
+      let returnToQrEntry = false;
+      if (hasVirtualQr) {
+        if (
+          record.state.currentSlideIndex === 0 &&
+          command.type === "NEXT_STEP"
+        ) {
+          effectiveCommand = {
+            ...command,
+            type: "GO_TO_SLIDE",
+            payload: { slide: 1 },
+          };
+        } else if (
+          record.state.currentSlideIndex === 1 &&
+          command.type === "PREVIOUS_STEP" &&
+          record.state.currentStepIndex <= (playback.initialStep ?? 0)
+        ) {
+          returnToQrEntry = true;
+          effectiveCommand = {
+            ...command,
+            type: "GO_TO_SLIDE",
+            payload: { slide: 1 },
+          };
+        }
+      }
+
       control.pending = {
         commandId: command.commandId,
         revision: playback.revision,
         expiresAt: this.now() + 10000,
+        ...(returnToQrEntry ? { returnToQrEntry: true } : {}),
       };
       control.expiresAt = this.now() + 30000;
     });
     return {
-      command,
+      noop,
+      state,
+      command: effectiveCommand,
       playback: state.playback!,
       runtimeId: state.playbackControl!.runtimeId,
     };
@@ -616,10 +667,25 @@ export class LivePresentationService {
         control.pending.expiresAt <= this.now()
       )
         throw new PresentationConflictError("Stale runtime confirmation");
-      if (native.totalSlides !== record.deck.slides.length)
+      const hasVirtualQr = record.deck.slides[0]?.id === "slide-0-qr";
+      const expectedRuntimeSlides = hasVirtualQr
+        ? record.deck.slides.length - 1
+        : record.deck.slides.length;
+      if (native.totalSlides !== expectedRuntimeSlides)
         throw new PresentationConflictError(
           "Runtime does not match deck version",
         );
+
+      const stayOnQrEntry =
+        hasVirtualQr &&
+        command.payload.slide === 1 &&
+        ((record.state.currentSlideIndex === 0 &&
+          ((command.type === "GO_TO_SLIDE" && playback.revision === 0) ||
+            command.type === "GO_TO_STEP")) ||
+          Boolean(
+            (control.pending as { returnToQrEntry?: boolean }).returnToQrEntry,
+          ));
+
       record.state.playback = {
         ...playback,
         ...native,
@@ -627,8 +693,12 @@ export class LivePresentationService {
         lastCommand: command.type,
         updatedAt: new Date(this.now()).toISOString(),
       };
-      record.state.currentSlideIndex = native.currentSlide - 1;
-      record.state.currentStepIndex = native.currentStep;
+      record.state.currentSlideIndex = stayOnQrEntry
+        ? 0
+        : hasVirtualQr
+          ? native.currentSlide
+          : native.currentSlide - 1;
+      record.state.currentStepIndex = stayOnQrEntry ? 0 : native.currentStep;
       control.completed = [...control.completed, command.commandId].slice(-128);
       delete control.pending;
     });

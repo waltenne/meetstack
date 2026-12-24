@@ -4,15 +4,16 @@ Este é o roadmap oficial e único do MeetStack. Os estados distinguem o que est
 
 ## Status atual
 
-| Ciclo                             | Estado                                  | Referência                                                                |
-| :-------------------------------- | :-------------------------------------- | :------------------------------------------------------------------------ |
-| `v0.1.0` — Live Engagement        | Publicado (tag `v0.1.0`)                | [Changelog](../../CHANGELOG.md)                                           |
-| `v0.1.1` — Dependency fixes       | Publicado (tag `v0.1.1`)                | [Changelog](../../CHANGELOG.md)                                           |
-| `v0.1.2` — Toolchain/governança   | Publicado (tag `v0.1.2`)                | [Changelog](../../CHANGELOG.md)                                           |
-| `v0.2.0` — Foundation & Hardening | Publicado (tag `v0.2.0`)                | [Release notes](../releases/v0.2.0/RELEASE_NOTES.md)                      |
-| `v0.2.1`–`v0.2.5` — Hardening     | Publicado (tags `v0.2.1` a `v0.2.5`)    | [Releases](../releases/README.md)                                         |
-| Branch `feat/settings-admin-3.0`  | Em desenvolvimento local, não publicado | [Evidências de Appearance 3.0](../engineering/appearance-3.0-evidence.md) |
-| Camada 2+ — Event OS              | Parcialmente iniciado / planejado       | Este roadmap                                                              |
+| Ciclo                                  | Estado                                | Referência                                            |
+| :------------------------------------- | :------------------------------------ | :---------------------------------------------------- |
+| `v0.1.0` — Live Engagement             | Publicado (tag `v0.1.0`)              | [Changelog](../../CHANGELOG.md)                       |
+| `v0.1.1` — Dependency fixes            | Publicado (tag `v0.1.1`)              | [Changelog](../../CHANGELOG.md)                       |
+| `v0.1.2` — Toolchain/governança        | Publicado (tag `v0.1.2`)              | [Changelog](../../CHANGELOG.md)                       |
+| `v0.2.0` — Foundation & Hardening      | Publicado (tag `v0.2.0`)              | [Release notes](../releases/v0.2.0/RELEASE_NOTES.md)  |
+| `v0.2.1`–`v0.2.9` — Hardening          | Publicado (tags `v0.2.1` a `v0.2.9`)  | [Releases](../releases/README.md)                     |
+| `v0.2.10` — Tag órfã                   | Tag criada (CI `Format check` falhou) | [Release v0.3.0 Assessment](release-v0.3.0/README.md) |
+| Branch `feat/v0.3.0-release-candidate` | Candidato `v0.3.0` em homologação     | [Release v0.3.0 Assessment](release-v0.3.0/README.md) |
+| Camada 2+ — Event OS                   | Parcialmente iniciado / planejado     | Este roadmap                                          |
 
 ## Implementado
 
@@ -46,7 +47,7 @@ Esses itens não fazem parte de uma release publicada até que o candidato seja 
 
 ## Em desenvolvimento
 
-- **Integração nativa Slidev**: discovery, análise upstream e plano de implementação registrados; baseline com falhas E2E e incompatibilidade de runtime no sandbox. Status NO-GO. [Readiness report](slidev-native-integration/10-readiness-report.md).
+- **Integração nativa Slidev (`v0.3.0` Beta candidate):** implementada e certificada funcionalmente e em segurança na branch `feat/v0.3.0-release-candidate` (E2E Campaigns A & B 131/131 PASS, Gitleaks/Trivy PASS, LOW-01 e HIGH-01 corrigidos). Aguardando drill operacional completo de Fresh Install/Upgrade e autorização do mantenedor para merge/publicação. [Release v0.3.0 Assessment](release-v0.3.0/README.md).
 
 - **Fechamento do `v0.2.x`**: reserva R-A (CVE da imagem opcional `cloudflared`, corrigida na `2026.12.2`) aguardando aceite do mantenedor; reserva R-B (fixture pré-IAM) resolvida com os testes de integração PostgreSQL/S3 rodando no CI; limitações conhecidas das `v0.2.3` e `v0.2.4`.
 - **Event CRM Beta**: evolução incremental do módulo existente; continua desativado por padrão.

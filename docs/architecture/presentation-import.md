@@ -20,6 +20,8 @@ Referências: [isolamento Bubblewrap](https://github.com/containers/bubblewrap/b
 
 ## Pacotes Slidev
 
+Ao abrir o modal de nova apresentação, o estúdio consulta `GET /api/presentations/sources`. A opção Slidev acompanha a fonte efetiva habilitada na configuração do módulo, independentemente da preferência pessoal de importações beta. A API também verifica essa configuração ao receber o ZIP.
+
 `POST /api/presentations/import/slidev` recebe o ZIP gerado por `scripts/meetstack-slidev-pack.mjs` (`--base ./`, `routerMode: hash`, `--without-notes`). Todo arquivo de `dist/` precisa ter uma extensão estática conhecida (`html`, `js`, `mjs`, `css`, `json`, `map`, `txt`, `svg`, `png`, `jpg`, `jpeg`, `gif`, `webp`, `avif`, `ico`, `woff`, `woff2`, `ttf`, `otf`, `wasm`, `mp4`, `webm`, `mp3`, `wav`, `ogg`); qualquer outro arquivo rejeita o pacote com `400 SLIDEV_FILE_TYPE_NOT_ALLOWED` antes de qualquer upload.
 
 O runtime é servido por `GET /api/presentations/decks/:id/runtime/<capability>/*`. A rota é pública no middleware, mas exige a capability: um HMAC-SHA256 do id do deck com o hash do token administrativo do deck como chave (segredo que nunca sai do backend). Não há variável de ambiente nova; a capability sobrevive a reinícios e funciona entre instâncias. Ela é gravada na URL do slide quando o deck é criado, então cópias do deck feitas pelo estúdio ao iniciar uma sessão continuam funcionando. Requisições sem capability, com capability inválida ou de outro deck retornam `403`/`404`. A capability fica no caminho (e no `<base href>` injetado) para que carregamentos relativos do SPA a carreguem.

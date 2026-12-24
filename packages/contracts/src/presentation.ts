@@ -307,6 +307,7 @@ export const PresentationSessionStateSchema = z.object({
           commandId: z.string().uuid(),
           revision: z.number(),
           expiresAt: z.number(),
+          returnToQrEntry: z.boolean().optional(),
         })
         .optional(),
       completed: z.array(z.string().uuid()).default([]),
@@ -633,6 +634,22 @@ export function normalizePresentationDeck(
 ): PresentationDeck {
   if (!deck || !deck.slides || deck.slides.length === 0) return deck;
   if (deck.slides[0]?.id === "slide-0-qr") return deck;
+
+  // Universal rule: Slidev decks also start with the virtual Audience QR entry
+  // page (index 0) before the N original Slidev pages (indices 1..N). Strip any
+  // legacy showAudienceQr flag on real slides so no original slide is consumed.
+  if (deck.source === "slidev") {
+    const entrance = createEntranceSlide(deck.title);
+    const shiftedSlides = deck.slides.map((s, idx) => ({
+      ...s,
+      order: idx + 1,
+      showAudienceQr: false,
+    }));
+    return {
+      ...deck,
+      slides: [entrance, ...shiftedSlides],
+    };
+  }
 
   // `source` defaults to "pdf" for backwards compatibility, including for
   // authored decks whose slides are not imported pages. An image artifact is

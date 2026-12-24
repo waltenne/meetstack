@@ -51,10 +51,11 @@ Primeiros passos para executar o MeetStack na sua máquina ou servidor.
    - `MEETSTACK_BOOTSTRAP_TOKEN` — token opcional exigido no bootstrap do primeiro administrador; defina em instâncias expostas
    - `PUBLIC_URL` — URL pública canônica usada em QR Codes com túnel ou proxy reverso
 
-4. Suba os serviços:
+4. Suba os serviços (e aplique as migrations do banco em um volume PostgreSQL limpo):
 
    ```bash
    make docker-up
+   make db-migrate
    ```
 
 5. Verifique o status e execute os smoke checks:
