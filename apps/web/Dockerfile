@@ -1,4 +1,3 @@
-
 # syntax=docker/dockerfile:1
 
 # -------------------------------------------------------------
@@ -32,8 +31,8 @@ RUN --mount=type=cache,id=meetstack-web-pnpm,target=/pnpm/store,sharing=locked \
 RUN pnpm exec turbo run build --filter=@meetstack/web... && \
     test -s /app/apps/web/dist/index.html
 
-# Optional production source map removal
-ARG STRIP_SOURCEMAPS=false
+# Strip production source maps by default (override with STRIP_SOURCEMAPS=false for debugging)
+ARG STRIP_SOURCEMAPS=true
 
 RUN if [ "$STRIP_SOURCEMAPS" = "true" ]; then \
       find /app/apps/web/dist -type f \
@@ -42,9 +41,9 @@ RUN if [ "$STRIP_SOURCEMAPS" = "true" ]; then \
     fi
 
 # -------------------------------------------------------------
-# Stage 2: Runtime (Nginx Alpine, non-root)
+# Stage 2: Minimal Runtime (Nginx Alpine Slim, non-root)
 # -------------------------------------------------------------
-FROM nginxinc/nginx-unprivileged:alpine AS runner
+FROM nginxinc/nginx-unprivileged:alpine-slim AS runner
 
 USER root
 

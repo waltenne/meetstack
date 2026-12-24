@@ -24,10 +24,14 @@ docs/decisions
 docs/design
 docs/assets
 docs/agents
+docs/roadmap
 demo-pipeline
 .agents
 .claude
 .codex
 .orchestration
 .impeccable
+.vscode
+.idea
 memory
+*.tgz

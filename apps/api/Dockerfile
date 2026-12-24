@@ -1,4 +1,3 @@
-
 # syntax=docker/dockerfile:1
 
 # -------------------------------------------------------------
@@ -25,7 +24,29 @@ RUN pnpm exec turbo run build --filter=@meetstack/api...
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store,sharing=locked \
     pnpm --store-dir=/pnpm/store --filter=@meetstack/api --prod --legacy deploy /app/deploy && \
-    test -s /app/deploy/dist/index.js
+    test -s /app/deploy/dist/index.js && \
+    rm -rf /app/deploy/src \
+           /app/deploy/test \
+           /app/deploy/Dockerfile \
+           /app/deploy/tsconfig.json \
+           /app/deploy/node_modules/.pnpm/mermaid@* \
+           /app/deploy/node_modules/.pnpm/@mermaid-js+* \
+           /app/deploy/node_modules/.pnpm/cytoscape* \
+           /app/deploy/node_modules/.pnpm/elkjs@* \
+           /app/deploy/node_modules/.pnpm/katex@* \
+           /app/deploy/node_modules/.pnpm/three@* \
+           /app/deploy/node_modules/.pnpm/@react-three+* \
+           /app/deploy/node_modules/.pnpm/framer-motion@* \
+           /app/deploy/node_modules/.pnpm/motion-dom@* \
+           /app/deploy/node_modules/.pnpm/motion-utils@* \
+           /app/deploy/node_modules/.pnpm/lucide-react@* \
+           /app/deploy/node_modules/.pnpm/react@* \
+           /app/deploy/node_modules/.pnpm/react-dom@* \
+           /app/deploy/node_modules/.pnpm/typescript@* \
+           /app/deploy/node_modules/.pnpm/@types+* \
+           /app/deploy/node_modules/.pnpm/es-toolkit@* \
+           /app/deploy/node_modules/.pnpm/lodash-es@* && \
+    find /app/deploy/node_modules -type f \( -name '*.map' -o -name '*.d.ts' -o -name '*.d.mts' -o -name '*.d.cts' \) -delete
 
 # -------------------------------------------------------------
 # Stage 2: Minimal production runtime
@@ -45,7 +66,8 @@ ARG MEETSTACK_BUILD_VERSION=""
 ENV MEETSTACK_BUILD_VERSION=${MEETSTACK_BUILD_VERSION}
 LABEL org.opencontainers.image.version="${MEETSTACK_BUILD_VERSION}"
 
-# Preserve existing utilities until their runtime usage is audited.
+# Preserve existing utilities for PPTX/PDF conversion and healthchecks,
+# while stripping non-runtime GUI help/gallery/man/doc files and npm/corepack.
 RUN apk upgrade --no-cache && \
     apk add --no-cache \
         curl \
@@ -54,13 +76,17 @@ RUN apk upgrade --no-cache && \
         util-linux \
         font-dejavu \
         ca-certificates \
-        "$LIBREOFFICE_PACKAGE" && \
-    command -v soffice && \
+        "$LIBREOFFICE_PACKAGE" \
+        libreoffice-writer && \
+    HOME=/tmp soffice --headless --version && \
     rm -rf /usr/local/lib/node_modules/npm \
            /usr/local/lib/node_modules/corepack \
            /usr/local/bin/npm \
            /usr/local/bin/npx \
-           /usr/local/bin/corepack
+           /usr/local/bin/corepack \
+           /usr/share/doc \
+           /usr/share/man \
+           /usr/share/info
 
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 -G nodejs nodejs
