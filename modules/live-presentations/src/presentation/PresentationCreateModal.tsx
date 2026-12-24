@@ -24,8 +24,8 @@ interface PresentationCreateModalProps {
   onCreated: (deck: PresentationDeck) => void;
   initialMode?: "file" | "link" | "slidev";
   /**
-   * Enables the beta import modes (link + Slidev). Disabled by default so only
-   * PDF/PPTX upload is exposed.
+   * Enables experimental link imports. Slidev availability comes from the
+   * effective module settings.
    */
   betaImportModes?: boolean;
   /**
@@ -45,14 +45,18 @@ export function PresentationCreateModal({
   onClose,
   onCreated,
   initialMode = "file",
-  betaImportModes = false,
+  betaImportModes = true,
   enabledFormats = { pdf: true, pptx: true, markdown: true },
 }: PresentationCreateModalProps) {
   const { t } = useTranslation(["presentations", "common"]);
   const [step, setStep] = useState<"input" | "review">("input");
-  const [mode, setMode] = useState<"file" | "link" | "slidev">(
-    betaImportModes || initialMode === "file" ? initialMode : "file",
-  );
+  const [requestedMode, setMode] = useState(initialMode);
+  const [slidevEnabled, setSlidevEnabled] = useState(false);
+  const mode =
+    (requestedMode === "link" && !betaImportModes) ||
+    (requestedMode === "slidev" && !slidevEnabled)
+      ? "file"
+      : requestedMode;
 
   // Slidev import state
   const [slidevZipFile, setSlidevZipFile] = useState<File | null>(null);
@@ -88,12 +92,29 @@ export function PresentationCreateModal({
   useEffect(() => {
     if (isOpen) {
       setStep("input");
-      setMode(betaImportModes || initialMode === "file" ? initialMode : "file");
+      setMode(initialMode);
       setFileError(null);
       setLinkError(null);
       setEmbedBlocked(false);
     }
   }, [isOpen, initialMode, betaImportModes]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    setSlidevEnabled(false);
+    presentationApi
+      .getSourceSettings()
+      .then((settings) => {
+        if (!cancelled) setSlidevEnabled(settings.sources.slidev.enabled);
+      })
+      .catch(() => {
+        if (!cancelled) setSlidevEnabled(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -312,7 +333,11 @@ export function PresentationCreateModal({
             {/* Primary Mode Switcher */}
             <div
               className={`grid grid-cols-1 gap-2 p-1 rounded-xl bg-muted/50 border border-border ${
-                betaImportModes ? "sm:grid-cols-3" : ""
+                betaImportModes && slidevEnabled
+                  ? "sm:grid-cols-3"
+                  : betaImportModes || slidevEnabled
+                    ? "sm:grid-cols-2"
+                    : ""
               }`}
             >
               <button
@@ -357,7 +382,7 @@ export function PresentationCreateModal({
                 </button>
               )}
 
-              {betaImportModes && (
+              {slidevEnabled && (
                 <button
                   type="button"
                   onClick={() => {
@@ -742,7 +767,7 @@ export function PresentationCreateModal({
             )}
 
             {/* TAB 2B: SLIDEV IMPORT */}
-            {betaImportModes && mode === "slidev" && (
+            {slidevEnabled && mode === "slidev" && (
               <div className="space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-foreground mb-1.5">
@@ -876,7 +901,7 @@ export function PresentationCreateModal({
                       try {
                         const result = await presentationApi.importSlidevBundle(
                           slidevZipFile,
-                          slidevTitle.trim() || slidevZipFile.name,
+                          slidevTitle.trim() || undefined,
                         );
                         setPreparedDeck(result.deck);
                         setEditableTitle(result.deck.title);

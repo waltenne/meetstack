@@ -90,7 +90,7 @@
       "collapsed": "Collapsed"
     },
     "betaImportsTitle": "Beta import modes",
-    "betaImportsDesc": "Enables link imports (Google Slides/Canva) and Slidev. Features still being validated."
+    "betaImportsDesc": "Enables link imports (Google Slides/Canva). Slidev availability is controlled in the module settings."
   },
   "appearance": {
     "themeTitle": "Interface theme",

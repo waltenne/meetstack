@@ -11,6 +11,7 @@ import {
 import {
   assertRealInfrastructureReady,
   ensureAdminSession,
+  ensureSlidevSourceEnabled,
   REAL_API_URL,
   uniqueSuffix,
 } from "../helpers/real-integration";
@@ -279,6 +280,7 @@ test(
     );
     await assertRealInfrastructureReady();
     const admin = await ensureAdminSession(playwright);
+    await ensureSlidevSourceEnabled(admin);
     try {
       const imported = await admin.api.post(
         `/api/presentations/import/slidev?title=Certification-${uniqueSuffix()}`,
@@ -299,7 +301,9 @@ test(
         slideCount: 3,
         hasBridge: true,
       });
-      const runtime = result.deck.slides[0].externalEmbedUrl as string;
+      const runtime = (result.deck.slides.find(
+        (s: { externalEmbedUrl?: string }) => s.externalEmbedUrl,
+      )?.externalEmbedUrl ?? "") as string;
       const url = new URL("/__slidev-certification-host", REAL_API_URL);
       url.searchParams.set("deck", runtime);
       url.searchParams.set("ch", channel);

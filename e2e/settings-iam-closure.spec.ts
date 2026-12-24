@@ -160,6 +160,13 @@ test.describe("Settings & IAM Integration Closure (Scenarios A-D)", () => {
       timeout: 10000,
     });
     await page.reload();
+    await expect(page.getByTestId("settings-roles-panel")).toBeVisible({
+      timeout: 10000,
+    });
+    const roleSearch = page.getByPlaceholder(/Buscar perfis|Search roles/i);
+    if (await roleSearch.isVisible({ timeout: 2000 }).catch(() => false)) {
+      await roleSearch.fill(customRoleName);
+    }
     await expect(page.getByText(customRoleName).first()).toBeVisible({
       timeout: 10000,
     });

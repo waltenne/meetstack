@@ -73,14 +73,10 @@ async function handleCommand(msg: Record<string, unknown>) {
       case "GET_STATE":
         break;
       case "NEXT_STEP":
-        if (nav.clicks.value < nav.clicksTotal.value)
-          await nav.go(nav.currentSlideNo.value, nav.clicks.value + 1);
-        else await nav.next();
+        await nav.next();
         break;
       case "PREVIOUS_STEP":
-        if (nav.clicks.value > nav.clicksStart.value)
-          await nav.go(nav.currentSlideNo.value, nav.clicks.value - 1);
-        else await nav.prev();
+        await nav.prev();
         break;
       case "NEXT_SLIDE":
         await nav.nextSlide(true);

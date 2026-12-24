@@ -32,7 +32,7 @@ export function prepareSlidevRuntimeHtml(
   baseHref: string,
 ): string {
   return html.replace(
-    "<head>",
-    `<head><base href="${baseHref}">${isolatedStorageScript}`,
+    /<head(\s[^>]*)?>/i,
+    `$&<base href="${baseHref}">${isolatedStorageScript}`,
   );
 }

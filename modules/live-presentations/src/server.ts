@@ -6,3 +6,4 @@ export * from "./application/live-presentation-service.js";
 export * from "./infrastructure/document-converter.js";
 
 export * from "./infrastructure/slidev-bundle-validator.js";
+export * from "./infrastructure/slidev-metadata-resolver.js";

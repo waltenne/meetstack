@@ -716,11 +716,15 @@ export function registerPresentationImportRoutes(
             return reply.code(503).send({ message: "Storage indisponível" });
           }
           const query = z
-            .object({ title: z.string().min(1).max(200).optional() })
+            .object({
+              title: z.string().trim().min(1).max(200).optional(),
+              filename: z.string().trim().max(255).optional(),
+            })
             .parse(request.query);
           const deckId = randomUUID();
           const workDir = await mkdtemp(join(tmpdir(), "meetstack-slidev-up-"));
           const uploaded: string[] = [];
+          let committed = false;
           try {
             const extractDir = join(workDir, "extracted");
             const rawBody = request.body as Buffer;
@@ -754,25 +758,54 @@ export function registerPresentationImportRoutes(
             const { readdirSync, readFileSync } = await import("node:fs");
 
             const manifestPath = join(extractDir, "manifest.json");
-            let title = query.title || "Slidev Presentation";
+            let manifestTitle: string | undefined;
             let slidevVersion = "53.2.0";
             let slideCount = 1;
             let bridgeVersion: string | undefined;
             let hasBridge = false;
 
-            const { parseSlidevManifest } =
+            const { parseSlidevManifest, resolveSlidevMetadata } =
               await import("@meetstack/module-live-presentations/server");
             try {
               const rawManifestText = readFileSync(manifestPath, "utf8");
               const manifest = parseSlidevManifest(rawManifestText);
               bridgeVersion = manifest.bridgeVersion;
-              title = query.title || manifest.title;
+              manifestTitle = manifest.title;
               slidevVersion = manifest.slidevVersion;
               slideCount = manifest.slideCount;
               hasBridge = manifest.capabilities.navigation;
             } catch {
               // Compiled bundle without manifest.json
             }
+
+            let indexHtml: string | undefined;
+            try {
+              indexHtml = readFileSync(
+                join(extractDir, "dist", "index.html"),
+                "utf8",
+              );
+            } catch {
+              // Optional
+            }
+
+            let slidesMarkdown: string | undefined;
+            try {
+              slidesMarkdown = readFileSync(
+                join(extractDir, "slides.md"),
+                "utf8",
+              );
+            } catch {
+              // Compiled bundles usually omit slides.md
+            }
+
+            const detected = resolveSlidevMetadata({
+              manifestTitle,
+              indexHtml,
+              slidesMarkdown,
+              filename: query.filename,
+            });
+            const title = query.title || detected.title;
+            const titleSource = query.title ? "manual" : detected.titleSource;
 
             const distDir = join(extractDir, "dist");
             const distFiles: string[] = [];
@@ -803,20 +836,20 @@ export function registerPresentationImportRoutes(
             }
 
             const runtimeUrl = `/api/presentations/decks/${deckId}/runtime/`;
-            const slides = Array.from(
-              { length: Math.max(1, slideCount) },
-              (_, idx) => ({
+            const slides = [
+              createEntranceSlide(title),
+              ...Array.from({ length: Math.max(1, slideCount) }, (_, idx) => ({
                 id: randomUUID(),
-                order: idx,
+                order: idx + 1,
                 title: idx === 0 ? title : `${title} — Slide ${idx + 1}`,
                 content: "",
                 visualType: "embed" as const,
                 sourceType: "slidev" as const,
                 externalEmbedUrl: runtimeUrl,
-                showAudienceQr: idx === 0,
+                showAudienceQr: false,
                 steps: [],
-              }),
-            );
+              })),
+            ];
             const created = await service.createDeck(
               {
                 title,
@@ -827,14 +860,17 @@ export function registerPresentationImportRoutes(
               deckId,
             );
 
+            committed = true;
             return reply.code(201).send({
               id: created.id,
               hostToken: created.hostToken,
               deck: created.deck,
-              slidev: { slidevVersion, hasBridge, slideCount },
+              slidev: { slidevVersion, hasBridge, slideCount, titleSource },
             });
           } finally {
-            if (uploaded.length > 0) {
+            // Roll back partial uploads only when the import did not commit;
+            // on success the runtime assets must stay in storage.
+            if (!committed && uploaded.length > 0) {
               const cleanup = await Promise.allSettled(
                 uploaded.map((key) => storage.delete(key)),
               );
@@ -851,40 +887,86 @@ export function registerPresentationImportRoutes(
             slideCount: z.number().int().positive().default(1),
             slidevVersion: z.string().default("53.2.0"),
             hasBridge: z.boolean().default(true),
-            runtimeBaseUrl: z.string().optional(),
+            runtimeBaseUrl: z.string().trim().max(2048).optional(),
           })
           .parse(request.body);
 
+        let validatedRuntimeUrl: string | undefined;
+        if (body.runtimeBaseUrl) {
+          const rawUrl = body.runtimeBaseUrl;
+          if (/[\r\n\0\\]/.test(rawUrl)) {
+            return reply.code(400).send({
+              code: "INVALID_RUNTIME_URL",
+              message: "URL de runtime Slidev inválida",
+            });
+          }
+          if (rawUrl.startsWith("/")) {
+            if (rawUrl.startsWith("//") || rawUrl.includes("..")) {
+              return reply.code(400).send({
+                code: "INVALID_RUNTIME_URL",
+                message: "Caminho relativo de runtime Slidev inválido",
+              });
+            }
+            validatedRuntimeUrl = rawUrl;
+          } else {
+            let parsedUrl: URL;
+            try {
+              parsedUrl = new URL(rawUrl);
+            } catch {
+              return reply.code(400).send({
+                code: "INVALID_RUNTIME_URL",
+                message: "URL de runtime Slidev malformada",
+              });
+            }
+            if (
+              parsedUrl.protocol !== "http:" &&
+              parsedUrl.protocol !== "https:"
+            ) {
+              return reply.code(400).send({
+                code: "INVALID_RUNTIME_URL",
+                message: "Protocolo de runtime Slidev não permitido",
+              });
+            }
+            if (parsedUrl.username || parsedUrl.password) {
+              return reply.code(400).send({
+                code: "INVALID_RUNTIME_URL",
+                message: "Credenciais embutidas na URL não são permitidas",
+              });
+            }
+            validatedRuntimeUrl = parsedUrl.toString();
+          }
+        }
+
         const deckId = randomUUID();
         const slideId = randomUUID();
+        const effectiveRuntimeUrl =
+          validatedRuntimeUrl ||
+          `/api/presentations/decks/${deckId}/runtime/index.html`;
         const deck = await service.createDeck(
           {
             title: body.title,
             source: "slidev",
             slides: [
+              createEntranceSlide(body.title),
               {
                 id: randomUUID(),
-                order: 0,
+                order: 1,
                 title: body.title,
                 content: "",
                 visualType: "embed",
                 sourceType: "slidev",
-                externalEmbedUrl:
-                  body.runtimeBaseUrl ||
-                  `/api/presentations/decks/${deckId}/runtime/index.html`,
-                showAudienceQr: true,
+                externalEmbedUrl: effectiveRuntimeUrl,
+                showAudienceQr: false,
                 steps: [],
               },
               {
                 id: slideId,
-                order: 1,
+                order: 2,
                 title: `${body.title} (Slidev v${body.slidevVersion})`,
                 content: "",
                 visualType: "embed",
                 sourceType: "slidev",
-                externalEmbedUrl:
-                  body.runtimeBaseUrl ||
-                  `/api/presentations/decks/${deckId}/runtime/index.html`,
+                externalEmbedUrl: effectiveRuntimeUrl,
                 steps: [],
               },
             ],

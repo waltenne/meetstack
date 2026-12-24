@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { SlidevRenderer } from "./SlidevRenderer.js";
+import { SlidevRenderer, type SlidevRendererHandle } from "./SlidevRenderer.js";
+import { AudienceWelcomeScreen } from "./AudienceWelcomeScreen.js";
 import { toSafeUrl } from "./safe-url.js";
 import { useTranslation } from "react-i18next";
 import {
@@ -23,6 +24,7 @@ import type {
   PresentationPointerData,
   PresentationQaRound,
   PresentationPublicQuestion,
+  PresentationPlaybackCommand,
 } from "@meetstack/contracts";
 import {
   normalizePresentationDeck,
@@ -45,12 +47,21 @@ const minuteToMs = (m?: string) => {
   return ((a || 0) * 60 + (b || 0)) * 1000;
 };
 
+function randomHexToken(bytes: number): string {
+  const buf = new Uint8Array(bytes);
+  globalThis.crypto.getRandomValues(buf);
+  return Array.from(buf, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 function initialChannelId(): string {
-  return `ms-${Math.random().toString(36).slice(2, 10)}`;
+  if (typeof globalThis.crypto?.randomUUID === "function") {
+    return `ms-${globalThis.crypto.randomUUID()}`;
+  }
+  return `ms-${randomHexToken(16)}`;
 }
 
 function initialNonce(): string {
-  return Math.random().toString(36).slice(2, 14);
+  return randomHexToken(16);
 }
 
 interface StageViewProps {
@@ -103,7 +114,24 @@ export function StageView({ sessionCode }: StageViewProps) {
     return normalizePresentationDeck(DEMO_PRESENTATION_DECK);
   });
 
-  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const rendererRef = useRef<SlidevRendererHandle | null>(null);
+  // The stage owns the Slidev iframe, so it must act as the confirmed playback
+  // runtime (host role) whenever this browser holds the session host token.
+  const [hostToken] = useState<string | undefined>(() => {
+    try {
+      return (
+        localStorage.getItem(`meetstack_host_token_${sessionCode}`) || undefined
+      );
+    } catch {
+      return undefined;
+    }
+  });
+  const [bridgeReady, setBridgeReady] = useState(false);
+  const [registered, setRegistered] = useState(false);
+  const [playbackError, setPlaybackError] = useState<string | null>(null);
+  const playbackRevisionRef = useRef(0);
+  const socketRole: "host" | "stage" =
+    deck.source === "slidev" && hostToken ? "host" : "stage";
 
   const { t } = useTranslation(["presentations", "common"]);
   const [slideIndex, setSlideIndex] = useState(0);
@@ -256,7 +284,7 @@ export function StageView({ sessionCode }: StageViewProps) {
   useEffect(() => {
     const handler = (event: MessageEvent) => {
       if (
-        event.source !== iframeRef.current?.contentWindow ||
+        event.source !== rendererRef.current?.contentWindow() ||
         event.origin !== "null"
       )
         return;
@@ -471,11 +499,33 @@ export function StageView({ sessionCode }: StageViewProps) {
 
     const disconnect = connectPresentationSocket(
       sessionCode,
-      "stage",
-      undefined,
+      socketRole,
+      socketRole === "host" ? hostToken : undefined,
       {
         onConnect: () => setIsConnected(true),
-        onDisconnect: () => setIsConnected(false),
+        onDisconnect: () => {
+          setIsConnected(false);
+          setRegistered(false);
+        },
+        onRuntimeCommand: async (command) => {
+          try {
+            const state = await rendererRef.current?.executeCommand(
+              command.type,
+              command.payload,
+            );
+            if (!state) return { error: "Slidev runtime unavailable" };
+            return {
+              result: "applied",
+              state: { ...state, totalSteps: state.totalSteps ?? 0 },
+            };
+          } catch (error) {
+            // The server releases the lease; re-register to recover.
+            setRegistered(false);
+            return {
+              error: error instanceof Error ? error.message : "Playback failed",
+            };
+          }
+        },
         onSlideChanged: (data) => {
           setSlideIndex(data.currentSlideIndex);
           setStepIndex(data.currentStepIndex);
@@ -604,6 +654,7 @@ export function StageView({ sessionCode }: StageViewProps) {
         },
         onState: (state) => {
           const s = state as any;
+          if (s.playback) playbackRevisionRef.current = s.playback.revision;
           if (s.isPresenting === false) {
             setSessionEndedReason("ended");
             setIsConnected(false);
@@ -637,11 +688,80 @@ export function StageView({ sessionCode }: StageViewProps) {
       isMounted = false;
       disconnect();
     };
-  }, [sessionCode, handlePointerEvent]);
+  }, [sessionCode, handlePointerEvent, socketRole, hostToken]);
+
+  // Claim the confirmed playback runtime once the Slidev bridge is ready.
+  // Retries cover lease conflicts left by a previous stage socket (30s lease).
+  useEffect(() => {
+    if (
+      socketRole !== "host" ||
+      !hostToken ||
+      !bridgeReady ||
+      !isConnected ||
+      registered
+    )
+      return;
+    let cancelled = false;
+    let lastError = "runtime register failed";
+    const register = async () => {
+      for (let attempt = 0; attempt < 8 && !cancelled; attempt += 1) {
+        const reply = await socketRef.current?.sendRuntimeRegister?.();
+        if (cancelled) return;
+        if (reply && !reply.error) {
+          if (reply.state?.playback)
+            playbackRevisionRef.current = reply.state.playback.revision;
+          setRegistered(true);
+          setPlaybackError(null);
+          return;
+        }
+        lastError = reply?.error ?? lastError;
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+      }
+      if (!cancelled) setPlaybackError(`Slidev: ${lastError}`);
+    };
+    void register();
+    return () => {
+      cancelled = true;
+    };
+  }, [socketRole, hostToken, bridgeReady, isConnected, registered]);
+
+  // Confirmed Slidev navigation: the server executes the command on this
+  // stage's runtime and broadcasts the confirmed position to every client.
+  const sendPlayback = useCallback(
+    async (
+      type: PresentationPlaybackCommand["type"],
+      payload: { slide?: number; step?: number } = {},
+    ) => {
+      if (!hostToken) {
+        setPlaybackError("Slidev: sem token de apresentador neste telão");
+        return;
+      }
+      try {
+        const state = await presentationApi.playback(sessionCode, hostToken, {
+          commandId: crypto.randomUUID(),
+          expectedRevision: playbackRevisionRef.current,
+          type,
+          payload,
+        });
+        if (state.playback)
+          playbackRevisionRef.current = state.playback.revision;
+        setPlaybackError(null);
+      } catch (error) {
+        setPlaybackError(
+          error instanceof Error ? error.message : "Falha ao navegar",
+        );
+      }
+    },
+    [sessionCode, hostToken],
+  );
 
   // Local keyboard navigation (offline guaranteed!)
   const handleNext = useCallback(() => {
     const curDeck = deckRef.current;
+    if (curDeck.source === "slidev") {
+      void sendPlayback("NEXT_STEP");
+      return;
+    }
     const curSlide = slideIndexRef.current;
     const curStep = stepIndexRef.current;
     const current = curDeck.slides[curSlide];
@@ -664,30 +784,15 @@ export function StageView({ sessionCode }: StageViewProps) {
       index: nextSlide,
       step: nextStep,
     });
-
-    // Also advance the Slidev runtime via postMessage using NEXT_STEP command
-    // This advances one step at a time instead of GO_TO_STEP which sets clicks=step
-    // and reveals all steps at once
-    if (iframeRef.current?.contentWindow) {
-      const win = iframeRef.current.contentWindow;
-      win.postMessage(
-        {
-          protocol: "meetstack-slidev-bridge",
-          version: "1.1.0",
-          channelId,
-          nonce,
-          messageId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-          kind: "command",
-          type: "NEXT_STEP",
-          timestamp: Date.now(),
-        },
-        "*",
-      );
-    }
-  }, [channelId, nonce]);
+  }, [sendPlayback]);
 
   const handlePrev = useCallback(() => {
     const curDeck = deckRef.current;
+    if (slideIndexRef.current <= 0 && stepIndexRef.current <= 0) return;
+    if (curDeck.source === "slidev") {
+      void sendPlayback("PREVIOUS_STEP");
+      return;
+    }
     const curSlide = slideIndexRef.current;
     const curStep = stepIndexRef.current;
     let nextSlide = curSlide;
@@ -709,32 +814,16 @@ export function StageView({ sessionCode }: StageViewProps) {
       index: nextSlide,
       step: nextStep,
     });
-
-    // Also advance/retract the Slidev runtime via postMessage using PREVIOUS_STEP command
-    // This decrements one step at a time instead of GO_TO_STEP which sets clicks=step
-    // and reveals all steps at once
-    if (iframeRef.current?.contentWindow) {
-      const win = iframeRef.current.contentWindow;
-      win.postMessage(
-        {
-          protocol: "meetstack-slidev-bridge",
-          version: "1.1.0",
-          channelId,
-          nonce,
-          messageId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-          kind: "command",
-          type: "PREVIOUS_STEP",
-          timestamp: Date.now(),
-        },
-        "*",
-      );
-    }
-  }, [channelId, nonce]);
+  }, [sendPlayback]);
 
   const jumpToSlide = useCallback(
     (index: number) => {
       const curDeck = deckRef.current;
       const target = Math.min(Math.max(0, index), curDeck.slides.length - 1);
+      if (curDeck.source === "slidev") {
+        void sendPlayback("GO_TO_SLIDE", { slide: target + 1 });
+        return;
+      }
       setSlideIndex(target);
       setStepIndex(0);
       setStartedAt((t) => t ?? Date.now());
@@ -744,7 +833,7 @@ export function StageView({ sessionCode }: StageViewProps) {
         step: 0,
       });
     },
-    [channelId, nonce],
+    [sendPlayback],
   );
 
   const toggleFullscreen = () => {
@@ -1072,6 +1161,15 @@ export function StageView({ sessionCode }: StageViewProps) {
         ))}
       </div>
 
+      {playbackError && (
+        <div
+          role="alert"
+          className="fixed top-3 left-1/2 -translate-x-1/2 z-50 max-w-[80vw] px-3 py-1.5 rounded-xl bg-red-950/90 border border-red-800 text-red-200 text-xs font-mono shadow-xl"
+        >
+          {playbackError}
+        </div>
+      )}
+
       {/* Minimalist Left Sidebar (Normal mode only - removed in Fullscreen) */}
       {!isFullscreen && (
         <aside
@@ -1374,6 +1472,65 @@ export function StageView({ sessionCode }: StageViewProps) {
             )}
           </div>
         )}
+        {deck.source === "slidev" &&
+          (() => {
+            const slidevUrl =
+              currentSlide.externalEmbedUrl ||
+              deck.slides.find((s) => s.externalEmbedUrl)?.externalEmbedUrl ||
+              "";
+            if (!slidevUrl) return null;
+            const hasVirtualQr = deck.slides[0]?.id === "slide-0-qr";
+            const showSlidev =
+              (!hasVirtualQr || slideIndex > 0) &&
+              !(
+                qa.open &&
+                qa.showOnStage &&
+                (qa.highlightedQuestionId || qa.highlightedQuestion)
+              );
+            return (
+              <div
+                className={`absolute inset-0 w-full h-full bg-black rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center ${
+                  showSlidev ? "" : "invisible pointer-events-none"
+                }`}
+              >
+                <SlidevRenderer
+                  src={slidevUrl}
+                  title={currentSlide.title || deck.title}
+                  currentSlide={
+                    hasVirtualQr ? Math.max(1, slideIndex) : slideIndex + 1
+                  }
+                  currentStep={stepIndex}
+                  interactive={true}
+                  syncPropsToRuntime={false}
+                  className="w-full h-full rounded-2xl"
+                  ref={rendererRef}
+                  channelIdProp={channelId}
+                  nonceProp={nonce}
+                  onBridgeReady={(state) => {
+                    setBridgeReady(true);
+                    if (state && (!hasVirtualQr || slideIndex > 0)) {
+                      setSlideIndex(
+                        hasVirtualQr
+                          ? state.currentSlide
+                          : state.currentSlide - 1,
+                      );
+                      setStepIndex(state.currentStep);
+                    }
+                  }}
+                  onStateChange={(state) => {
+                    if (state && (!hasVirtualQr || slideIndexRef.current > 0)) {
+                      setStepIndex(state.currentStep);
+                      setSlideIndex(
+                        hasVirtualQr
+                          ? state.currentSlide
+                          : state.currentSlide - 1,
+                      );
+                    }
+                  }}
+                />
+              </div>
+            );
+          })()}
         {qa.open &&
         qa.showOnStage &&
         (qa.highlightedQuestionId || qa.highlightedQuestion) ? (
@@ -1479,104 +1636,36 @@ export function StageView({ sessionCode }: StageViewProps) {
             );
           })()
         ) : slideIndex === 0 ? (
-          /* HERO LIVE SESSION ENTRANCE SLIDE (Slide 0) - ONLY QR Code for Access */
-          <div className="my-auto flex flex-col items-center justify-center py-6 w-full max-w-xl mx-auto space-y-6 text-center animate-in fade-in duration-300 select-none">
-            {/* Presentation title and badge */}
-            <div className="space-y-3 flex flex-col items-center">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 font-mono text-xs tracking-wider uppercase font-semibold">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>{deck.title || "MeetStack Live"}</span>
-              </div>
-
-              <h1 className="text-3xl lg:text-4xl font-black tracking-tight text-white leading-tight">
-                Escaneie para Participar
-              </h1>
-            </div>
-
-            {/* Giant QR Code + Session Code + Onboarding */}
-            <div className="flex flex-col items-center space-y-4">
-              <div className="p-7 bg-white rounded-3xl shadow-[0_0_60px_rgba(59,130,246,0.3)] border-4 border-blue-500/40 flex flex-col items-center">
-                {qrSvg ? (
-                  <div
-                    className="w-72 h-72 sm:w-80 sm:h-80 overflow-hidden flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
-                    dangerouslySetInnerHTML={{ __html: qrSvg }}
-                  />
-                ) : qrDataUrl ? (
-                  <img
-                    src={qrDataUrl}
-                    alt="QR Code Sessão"
-                    className="w-72 h-72 sm:w-80 sm:h-80 object-contain"
-                  />
-                ) : (
-                  <div className="w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center text-xs font-mono text-zinc-500">
-                    {sessionCode}
-                  </div>
-                )}
-                <div className="mt-4 pt-3.5 border-t border-zinc-200 w-full text-center">
-                  <span className="text-[11px] font-mono uppercase tracking-widest text-zinc-500 font-bold block">
-                    Código da Sessão
-                  </span>
-                  <span className="text-3xl sm:text-4xl font-mono font-black text-blue-600 tracking-wider">
-                    {sessionCode}
-                  </span>
-                </div>
-              </div>
-
-              <div className="text-sm font-mono text-zinc-400 text-center">
-                Aponte a câmera do celular para interagir ao vivo
-              </div>
-            </div>
-
-            {/* Session info footer */}
-            <div className="flex items-center gap-2 text-xs font-mono text-zinc-500">
-              <span>{deck.author || "Apresentador"}</span>
-              <span>·</span>
-              <span>
-                Sessão <b className="text-blue-400">{sessionCode}</b>
-              </span>
-              {connectedAudience > 0 && (
-                <>
-                  <span>·</span>
-                  <span>
-                    {connectedAudience}{" "}
-                    {connectedAudience === 1 ? "conectado" : "conectados"}
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
+          /* Audience Welcome Screen 2.0 (Universal Virtual QR Entry Page) */
+          <AudienceWelcomeScreen
+            title={deck.title || "MeetStack Live"}
+            author={deck.author}
+            sessionCode={sessionCode}
+            qrSvg={qrSvg}
+            qrDataUrl={qrDataUrl}
+            connectedAudience={connectedAudience}
+            status={
+              sessionEndedReason
+                ? "ended"
+                : !isConnected
+                  ? "reconnecting"
+                  : connectedAudience > 0
+                    ? "live"
+                    : "waiting"
+            }
+            features={{
+              qa: true,
+              reactions: true,
+              polls: Boolean(poll?.open),
+            }}
+            prefersReducedMotion={prefersReducedMotion}
+          />
         ) : currentSlide.externalEmbedUrl ||
           currentSlide.visualType === "embed" ? (
-          /* Slidev or External Embed Slide (Google Slides / Canva) */
-          <div className="absolute inset-0 w-full h-full bg-black rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center">
-            {deck.source === "slidev" ||
-            currentSlide.sourceType === "slidev" ? (
-              <SlidevRenderer
-                src={currentSlide.externalEmbedUrl || ""}
-                title={currentSlide.title || deck.title}
-                currentSlide={slideIndex + 1}
-                currentStep={stepIndex}
-                interactive={false}
-                className="w-full h-full rounded-2xl"
-                ref={iframeRef}
-                channelIdProp={channelId}
-                nonceProp={nonce}
-                onBridgeReady={(state) => {
-                  // Initialize slide/step from bridge ready state
-                  if (state) {
-                    setSlideIndex(state.currentSlide - 1); // Slidev uses 1-indexed
-                    setStepIndex(state.currentStep);
-                  }
-                }}
-                onStateChange={(state) => {
-                  // Synchronize step from Slidev runtime
-                  if (state) {
-                    setStepIndex(state.currentStep);
-                    setSlideIndex(state.currentSlide - 1); // Slidev uses 1-indexed
-                  }
-                }}
-              />
-            ) : (
+          /* Slidev (rendered persistently below) or External Embed Slide (Google Slides / Canva) */
+          deck.source === "slidev" ||
+          currentSlide.sourceType === "slidev" ? null : (
+            <div className="absolute inset-0 w-full h-full bg-black rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center">
               <iframe
                 src={toSafeUrl(currentSlide.externalEmbedUrl)}
                 title={currentSlide.title || deck.title}
@@ -1611,8 +1700,8 @@ export function StageView({ sessionCode }: StageViewProps) {
                   }
                 })()}
               />
-            )}
-          </div>
+            </div>
+          )
         ) : currentSlide.visualType === "image" ||
           (currentSlide.imageUrl && !currentSlide.content) ? (
           /* High-Resolution Raster Slide (PDF / PPTX) */

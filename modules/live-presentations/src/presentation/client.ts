@@ -1,6 +1,7 @@
 import { studioFetch } from "@meetstack/ui";
 import { io, type Socket } from "socket.io-client";
 import type {
+  PresentationModuleSettings,
   PresentationPlaybackCommand,
   PresentationRuntimeCommand,
   PresentationRuntimeReply,
@@ -119,6 +120,15 @@ export const presentationApi = {
     return response.json();
   },
   // Deck CRUD & Import
+  async getSourceSettings(): Promise<PresentationModuleSettings> {
+    const res = await studioFetch(`${getBaseUrl()}/api/presentations/sources`, {
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error("Failed to load presentation sources");
+    const { settings } = await res.json();
+    return settings;
+  },
+
   async importExternal(data: {
     url: string;
     title?: string;
@@ -174,13 +184,21 @@ export const presentationApi = {
 
   async importSlidevBundle(
     file: File,
-    title: string,
+    title?: string,
   ): Promise<{
     deck: PresentationDeck;
-    slidev: { slidevVersion: string; hasBridge: boolean; slideCount: number };
+    slidev: {
+      slidevVersion: string;
+      hasBridge: boolean;
+      slideCount: number;
+      titleSource?: string;
+    };
   }> {
+    const params = new URLSearchParams();
+    if (title && title.trim()) params.set("title", title.trim());
+    if (file.name) params.set("filename", file.name);
     const res = await studioFetch(
-      `${getBaseUrl()}/api/presentations/import/slidev?title=${encodeURIComponent(title)}`,
+      `${getBaseUrl()}/api/presentations/import/slidev?${params.toString()}`,
       {
         method: "POST",
         headers: {
@@ -1011,6 +1029,11 @@ export interface PresentationSocketController {
   sendPointer?: (pointerData: PresentationPointerData) => void;
   sendRemoteKey?: (keyData: PresentationRemoteKeyData) => void;
   sendNavigate?: (nav: { slideIndex: number; stepIndex: number }) => void;
+  /** Claims the confirmed playback runtime (Slidev decks, host role only). */
+  sendRuntimeRegister?: () => Promise<{
+    state?: PresentationSessionState;
+    error?: string;
+  }>;
   sendBlackout?: (blackout: { isBlackout: boolean }) => void;
   sendPollToggle?: (open: boolean) => void;
   sendPollVote?: (choice: "up" | "down", cid?: string) => void;
@@ -1156,6 +1179,22 @@ export function connectPresentationSocket(
   teardown.sendNavigate = (nav: { slideIndex: number; stepIndex: number }) => {
     socket.emit("presentation:navigate", nav);
   };
+  teardown.sendRuntimeRegister = () =>
+    new Promise((resolve) => {
+      socket
+        .timeout(8000)
+        .emit(
+          "presentation:runtime_register",
+          { bridgeVersion: "1.1.0" },
+          (
+            err: Error | null,
+            reply: { state?: PresentationSessionState; error?: string },
+          ) => {
+            if (err) resolve({ error: err.message });
+            else resolve(reply ?? { error: "Runtime register sem resposta" });
+          },
+        );
+    });
   teardown.sendBlackout = (blackout: { isBlackout: boolean }) => {
     socket.emit("presentation:blackout", blackout);
   };
