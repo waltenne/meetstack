@@ -16,6 +16,24 @@ All notable changes to MeetStack are documented in this file following Semantic 
 
 - **Documentation governance**: root-level temporary reports moved to `docs/archive/` or removed; canonical documentation index updated; Makefile added `infra-status`, `infra-check`, and `storage-smoke` targets that were already referenced by documentation.
 
+## [0.3.0] - 2026-12-24
+
+### Added
+
+- native Slidev integration, Universal QR Entry N+1, and Audience Welcome Screen 3.0 ([#69](https://github.com/waltenne/meetstack/pull/69)) — by [@waltenne](https://github.com/waltenne)
+
+### Fixed
+
+- persist returnToQrEntry in session schema and update v0.3.0 readiness docs ([#69](https://github.com/waltenne/meetstack/pull/69)) — by [@waltenne](https://github.com/waltenne)
+- remediate CodeQL HTML/ReDoS alerts and document quickstart db:migrate ([#69](https://github.com/waltenne/meetstack/pull/69)) — by [@waltenne](https://github.com/waltenne)
+- resolve MEDIUM-02 jumpToSlide virtual QR offset and MEDIUM-03 missing dist 400 status ([#69](https://github.com/waltenne/meetstack/pull/69)) — by [@waltenne](https://github.com/waltenne)
+
+### Documentation
+
+- sync generated search index for quickstart db:migrate update ([#69](https://github.com/waltenne/meetstack/pull/69)) — by [@waltenne](https://github.com/waltenne)
+
+[Full release notes](docs/releases/v0.3.0/release-notes.en.md) · [Compare v0.2.9...v0.3.0](https://github.com/waltenne/meetstack/compare/v0.2.9...v0.3.0) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.2.9...v0.3.0)
+
 ## [0.2.10] - 2026-12-21
 
 ### Security

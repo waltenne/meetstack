@@ -1,6 +1,6 @@
 {
   "name": "meetstack-monorepo",
-  "version": "0.2.10",
+  "version": "0.3.0",
   "private": true,
   "description": "MeetStack — Event Operating System: Modular Event Tool Platform",
   "type": "module",

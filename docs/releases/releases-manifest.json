@@ -3,6 +3,49 @@
   "generatorVersion": "1.0.0",
   "releases": [
     {
+      "version": "0.3.0",
+      "previousVersion": "0.2.9",
+      "releaseType": "stable",
+      "isPrerelease": false,
+      "status": "published",
+      "date": "2026-12-24",
+      "sourceRevision": "055205ddd5e0a9d9580b395c7350670c9a4219b5",
+      "generatedAt": "2026-12-24T00:00:00.000Z",
+      "compareUrl": "https://github.com/waltenne/meetstack/compare/v0.2.9...v0.3.0",
+      "githubReleaseUrl": "https://github.com/waltenne/meetstack/releases/tag/v0.3.0",
+      "availableLanguages": ["pt-BR", "en"],
+      "documents": {
+        "pt-BR": {
+          "canonical": "docs/releases/v0.3.0/release-notes.pt-BR.md",
+          "published": "docs/published/pt-BR/release-notes-v0.3.0.md",
+          "canonicalChecksum": "715df1ab847b5442b5f2270ab50835fc15cd7d57fab90e1ace3e035ce7f83d0f",
+          "checksum": "715df1ab847b5442b5f2270ab50835fc15cd7d57fab90e1ace3e035ce7f83d0f"
+        },
+        "en": {
+          "canonical": "docs/releases/v0.3.0/release-notes.en.md",
+          "published": "docs/published/en/release-notes-v0.3.0.md",
+          "canonicalChecksum": "b4a7e072f80335c2ece3caf238b3361bacdceb31f3c4718bce15e8fd0283508e",
+          "checksum": "b4a7e072f80335c2ece3caf238b3361bacdceb31f3c4718bce15e8fd0283508e"
+        }
+      },
+      "knownLimitations": {
+        "pt-BR": [],
+        "en": []
+      },
+      "translationPending": [],
+      "changeCount": 5,
+      "notesStatus": "versioned",
+      "integratedSha": "055205ddd5e0a9d9580b395c7350670c9a4219b5",
+      "pullRequests": [
+        {
+          "number": 69,
+          "mergedSha": "055205ddd5e0a9d9580b395c7350670c9a4219b5",
+          "impact": "minor",
+          "contributors": ["waltenne"]
+        }
+      ]
+    },
+    {
       "version": "0.2.10",
       "previousVersion": "0.2.9",
       "releaseType": "stable",
