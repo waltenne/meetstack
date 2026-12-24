@@ -1133,13 +1133,14 @@ export async function ensureTag(client, { tag, sha }) {
   const refEndpoint = `/repos/${client.owner}/${client.repo}/git/ref/tags/${encodeURIComponent(tag)}`;
   const existing = await client.request("GET", refEndpoint, { allow404: true });
   if (existing && existing.status !== 404) {
-    let existingSha = existing.data.object.sha;
-    if (existing.data.object.type === "tag") {
+    const existingPayload = existing.data ?? existing;
+    let existingSha = existingPayload.object.sha;
+    if (existingPayload.object.type === "tag") {
       const tagObject = await client.request(
         "GET",
         `/repos/${client.owner}/${client.repo}/git/tags/${existingSha}`,
       );
-      existingSha = tagObject.data?.object?.sha ?? tagObject.object?.sha;
+      existingSha = (tagObject.data ?? tagObject).object.sha;
     }
     if (existingSha !== sha) {
       throw new ReleaseCliError(
@@ -1160,13 +1161,14 @@ export async function ensureTag(client, { tag, sha }) {
     if (error instanceof GitHubApiError && error.status === 422) {
       const race = await client.request("GET", refEndpoint, { allow404: true });
       if (race && race.status !== 404) {
-        let raceSha = race.data.object.sha;
-        if (race.data.object.type === "tag") {
+        const racePayload = race.data ?? race;
+        let raceSha = racePayload.object.sha;
+        if (racePayload.object.type === "tag") {
           const tagObject = await client.request(
             "GET",
             `/repos/${client.owner}/${client.repo}/git/tags/${raceSha}`,
           );
-          raceSha = tagObject.data?.object?.sha ?? tagObject.object?.sha;
+          raceSha = (tagObject.data ?? tagObject).object.sha;
         }
         if (raceSha === sha) return { created: false, sha };
         throw new ReleaseCliError(
@@ -1192,7 +1194,8 @@ export async function ensureGitHubRelease(
   const endpoint = `/repos/${client.owner}/${client.repo}/releases/tags/${encodeURIComponent(release.tag)}`;
   const existing = await client.request("GET", endpoint, { allow404: true });
   if (existing && existing.status !== 404) {
-    const existingMarker = parseReleaseMarker(existing.data.body);
+    const existingPayload = existing.data ?? existing;
+    const existingMarker = parseReleaseMarker(existingPayload.body);
     if (
       existingMarker &&
       existingMarker.version === release.version &&
