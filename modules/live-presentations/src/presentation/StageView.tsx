@@ -980,91 +980,93 @@ export function StageView({ sessionCode }: StageViewProps) {
     };
   }, [share.on, slideIndex, stepIndex, isBlackout, scale, sessionCode]);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName))
-        return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const handleKeyDownRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  handleKeyDownRef.current = (e: KeyboardEvent) => {
+    if (["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName))
+      return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
 
-      switch (e.key) {
-        case "ArrowRight":
-        case "ArrowDown":
-        case " ":
-        case "PageDown":
-        case "Enter":
-          e.preventDefault();
-          handleNext();
-          break;
-        case "ArrowLeft":
-        case "ArrowUp":
-        case "PageUp":
-        case "Backspace":
-          e.preventDefault();
-          handlePrev();
-          break;
-        case "Home":
-          e.preventDefault();
-          jumpToSlide(0);
-          break;
-        case "End":
-          e.preventDefault();
-          jumpToSlide(deckRef.current.slides.length - 1);
-          break;
-        case "n":
-        case "N":
-          e.preventDefault();
-          setShowNotes((v) => !v);
-          break;
-        case "o":
-        case "O":
-          e.preventDefault();
-          setOverview((v) => !v);
-          break;
-        case "Escape":
-          e.preventDefault();
-          setOverview(false);
-          setIsBlackout(false);
-          break;
-        case "b":
-        case "B":
-        case ".":
-          e.preventDefault();
-          setIsBlackout((b) => {
-            const next = !b;
-            channel.current?.postMessage({ type: "black", on: next });
-            return next;
-          });
-          break;
-        case "f":
-        case "F":
-          e.preventDefault();
-          toggleFullscreen();
-          break;
-        case "t":
-        case "T": {
-          e.preventDefault();
-          const doc = document.documentElement;
-          doc.dataset.theme = doc.dataset.theme === "light" ? "" : "light";
-          break;
-        }
-        case "p":
-        case "P": {
-          e.preventDefault();
-          togglePoll();
-          break;
-        }
-        case "l":
-        case "L": {
-          e.preventDefault();
-          socketRef.current?.sendBotToggle?.(!bot.on);
-          break;
-        }
+    switch (e.key) {
+      case "ArrowRight":
+      case "ArrowDown":
+      case " ":
+      case "PageDown":
+      case "Enter":
+        e.preventDefault();
+        handleNext();
+        break;
+      case "ArrowLeft":
+      case "ArrowUp":
+      case "PageUp":
+      case "Backspace":
+        e.preventDefault();
+        handlePrev();
+        break;
+      case "Home":
+        e.preventDefault();
+        jumpToSlide(0);
+        break;
+      case "End":
+        e.preventDefault();
+        jumpToSlide(deckRef.current.slides.length - 1);
+        break;
+      case "n":
+      case "N":
+        e.preventDefault();
+        setShowNotes((v) => !v);
+        break;
+      case "o":
+      case "O":
+        e.preventDefault();
+        setOverview((v) => !v);
+        break;
+      case "Escape":
+        e.preventDefault();
+        setOverview(false);
+        setIsBlackout(false);
+        break;
+      case "b":
+      case "B":
+      case ".":
+        e.preventDefault();
+        setIsBlackout((b) => {
+          const next = !b;
+          channel.current?.postMessage({ type: "black", on: next });
+          return next;
+        });
+        break;
+      case "f":
+      case "F":
+        e.preventDefault();
+        toggleFullscreen();
+        break;
+      case "t":
+      case "T": {
+        e.preventDefault();
+        const doc = document.documentElement;
+        doc.dataset.theme = doc.dataset.theme === "light" ? "" : "light";
+        break;
       }
-    };
+      case "p":
+      case "P": {
+        e.preventDefault();
+        togglePoll();
+        break;
+      }
+      case "l":
+      case "L": {
+        e.preventDefault();
+        socketRef.current?.sendBotToggle?.(!bot.on);
+        break;
+      }
+    }
+  };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleNext, handlePrev, jumpToSlide, togglePoll, bot.on]);
+  useEffect(() => {
+    const listener = (e: KeyboardEvent) => handleKeyDownRef.current(e);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
 
   const currentSlide: SlideContent = deck.slides[slideIndex] ||
     deck.slides[0] || {

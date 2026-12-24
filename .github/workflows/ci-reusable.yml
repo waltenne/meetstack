@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   detect-changes:
-    name: Detect Change Scope
+    name: Discovery & Scope
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -53,7 +53,7 @@ jobs:
         run: node scripts/ci/scope.mjs
 
   documentation-validation:
-    name: Documentation Validation (docs, release notes, manifests, portal)
+    name: Documentation & Governance Validation
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -69,34 +69,209 @@ jobs:
         with:
           node-version: 26
 
-      - name: Validate CI policy and agent workflow
+      - name: Validate CI policy, workflow & i18n
         run: |
           node --test scripts/ci/*.test.mjs
           node scripts/agents/validate-workflow.mjs
           node scripts/validate-i18n.mjs
 
-      - name: Validate generated documentation index freshness
-        run: node scripts/build-docs-index.mjs --check
+      - name: Validate documentation index, published docs, release manifests & README parity
+        run: |
+          node scripts/build-docs-index.mjs --check
+          node scripts/validate-docs.mjs
+          node scripts/release/validate-release-docs.mjs
+          node scripts/validate-readme-parity.mjs
 
-      - name: Validate published docs, README parity & release manifest links
-        run: node scripts/validate-docs.mjs
+  static-quality:
+    name: Static Quality Checks (Format, Lint, Typecheck)
+    needs: [detect-changes]
+    if: needs.detect-changes.outputs.docs_only == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
-      - name: Validate versioned release documentation and manifests
-        run: node scripts/release/validate-release-docs.mjs
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.9
 
-      - name: Validate README bilingual parity
-        run: node scripts/validate-readme-parity.mjs
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
 
-  quality-and-tests:
-    name: Format, Lint, Docs, i18n, Typecheck, Tests & Build
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+  unit-contract-component:
+    name: Unit, Contract, Component & Security Regression Tests
+    needs: [detect-changes]
+    if: needs.detect-changes.outputs.docs_only == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run separated fast suites (contract, component, security, unit)
+        run: |
+          pnpm test:contract -- --json
+          pnpm test:component -- --json
+          pnpm test:security -- --json
+          pnpm test:unit -- --json
+
+  build:
+    name: Build Once (Workspace & OCI Images)
+    needs: [detect-changes]
+    if: needs.detect-changes.outputs.docs_only == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      workspace_checksum: ${{ steps.workspace.outputs.checksum }}
+      images_checksum: ${{ steps.bundle.outputs.checksum }}
+      api_digest: ${{ steps.bundle.outputs.api_digest }}
+      web_digest: ${{ steps.bundle.outputs.web_digest }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.34.9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Production Build
+        env:
+          MEETSTACK_BUILD_VERSION: ${{ inputs.build_version }}
+        run: pnpm build
+
+      - name: Bundle compiled workspace for downstream jobs
+        id: workspace
+        run: |
+          tar -czf workspace.tgz apps/*/dist modules/*/dist packages/*/dist
+          echo "checksum=$(sha256sum workspace.tgz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload compiled workspace artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: workspace-${{ inputs.ref || github.sha }}-${{ inputs.build_version }}
+          path: workspace.tgz
+          retention-days: 1
+          overwrite: true
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Configure Docker Hub mirror
+        run: |
+          sudo jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' /etc/docker/daemon.json > /tmp/daemon.json 2>/dev/null || echo '{"registry-mirrors": ["https://mirror.gcr.io"]}' > /tmp/daemon.json
+          sudo mv /tmp/daemon.json /etc/docker/daemon.json
+          sudo systemctl restart docker
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          driver: docker
+
+      - name: Build API OCI image (Build Once)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          load: true
+          labels: org.opencontainers.image.revision=${{ inputs.ref || github.sha }}
+          tags: meetstack-api:ci
+          build-args: |
+            MEETSTACK_BUILD_VERSION=${{ inputs.build_version }}
+
+      - name: Build Web OCI image (Build Once)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          load: true
+          labels: org.opencontainers.image.revision=${{ inputs.ref || github.sha }}
+          tags: meetstack-web:ci
+          build-args: |
+            MEETSTACK_BUILD_VERSION=${{ inputs.build_version }}
+
+      - name: Export OCI images with SHA-256 checksum & digests
+        id: bundle
+        run: |
+          set -o pipefail
+          API_DIGEST=$(docker image inspect --format '{{.Id}}' meetstack-api:ci)
+          WEB_DIGEST=$(docker image inspect --format '{{.Id}}' meetstack-web:ci)
+          echo "api_digest=${API_DIGEST}" >> "$GITHUB_OUTPUT"
+          echo "web_digest=${WEB_DIGEST}" >> "$GITHUB_OUTPUT"
+          echo "API: ${API_DIGEST}" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Web: ${WEB_DIGEST}" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker save meetstack-api:ci meetstack-web:ci | gzip -1 > images.tar.gz
+          echo "checksum=$(sha256sum images.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload OCI image bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: images-${{ inputs.ref || github.sha }}-${{ inputs.build_version }}
+          path: images.tar.gz
+          retention-days: 1
+          overwrite: true
+          compression-level: 0
+          if-no-files-found: error
+
+  integration-tests:
+    name: Integration Tests (PostgreSQL, Redis, RustFS, Full Inventory)
     needs: [detect-changes]
     if: needs.detect-changes.outputs.docs_only == 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
-    outputs:
-      checksum: ${{ steps.workspace.outputs.checksum }}
     services:
       redis:
         image: mirror.gcr.io/library/redis:7-alpine
@@ -150,26 +325,15 @@ jobs:
           node-version: 26
           cache: pnpm
 
-      # No Docker Hub mirror step here: restarting the Docker daemon stops the
-      # postgres and rustfs service containers, and this job pulls no images.
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
-      - name: Format check
-        run: pnpm format:check
-
-      - name: Lint
-        run: pnpm lint
-
-      - name: Typecheck
-        run: pnpm typecheck
 
       - name: Apply database migrations (test database)
         env:
           DATABASE_URL: postgresql://postgres:ci_test_postgres@127.0.0.1:5432/meetstack_test
         run: pnpm --filter @meetstack/core db:migrate
 
-      - name: Unit & Integration Tests (including SemVer & Realtime)
+      - name: Run full Vitest inventory with live services
         env:
           MEETSTACK_TEST_REDIS_URL: redis://127.0.0.1:6379
           MEETSTACK_TEST_DATABASE_URL: postgresql://postgres:ci_test_postgres@127.0.0.1:5432/meetstack_test
@@ -179,31 +343,11 @@ jobs:
         run: |
           pnpm test -- --reporter=json --outputFile=.turbo/results.json
 
-      - name: Verify integration and orchestration results
+      - name: Verify complete suite inventory (passed, failed, conditional, skipped, unexecuted)
         run: |
           mkdir -p reports
           node scripts/ci/verify-tests.mjs > reports/summary.json
-          cat reports/summary.json
-
-      - name: Production Build
-        env:
-          MEETSTACK_BUILD_VERSION: ${{ inputs.build_version }}
-        run: pnpm build
-
-      - name: Bundle compiled workspace for browser tests
-        id: workspace
-        run: |
-          tar -czf workspace.tgz apps/*/dist modules/*/dist packages/*/dist
-          echo "checksum=$(sha256sum workspace.tgz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: workspace-${{ inputs.ref || github.sha }}-${{ inputs.build_version }}
-          path: workspace.tgz
-          retention-days: 1
-          overwrite: true
-          compression-level: 0
-          if-no-files-found: error
+          cat reports/summary.json | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload test reports
         if: always()
@@ -214,13 +358,12 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  infra-and-containers:
-    name: Docker Compose, Image Build & Smoke Tests
-    needs: [detect-changes, quality-and-tests]
+  infra-smoke:
+    name: Infrastructure Smoke Tests (Prebuilt OCI Stack)
+    needs: [detect-changes, build]
+    if: needs.detect-changes.outputs.docs_only == 'false'
     runs-on: ubuntu-latest
-    outputs:
-      checksum: ${{ steps.bundle.outputs.checksum }}
-    timeout-minutes: 20
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -241,38 +384,21 @@ jobs:
             --profile local-storage \
             config --quiet
 
-      - name: Configure Docker Hub mirror
+      - name: Download & verify prebuilt OCI images
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: images-${{ inputs.ref || github.sha }}-${{ inputs.build_version }}
+
+      - name: Load and verify image revision & checksum
+        env:
+          CHECKSUM: ${{ needs.build.outputs.images_checksum }}
+          REVISION: ${{ inputs.ref || github.sha }}
         run: |
-          sudo jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' /etc/docker/daemon.json > /tmp/daemon.json 2>/dev/null || echo '{"registry-mirrors": ["https://mirror.gcr.io"]}' > /tmp/daemon.json
-          sudo mv /tmp/daemon.json /etc/docker/daemon.json
-          sudo systemctl restart docker
-
-      - name: Setup Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-        with:
-          driver: docker
-
-      - name: Build API container image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: apps/api/Dockerfile
-          load: true
-          labels: org.opencontainers.image.revision=${{ inputs.ref || github.sha }}
-          tags: meetstack-api:ci
-          build-args: |
-            MEETSTACK_BUILD_VERSION=${{ inputs.build_version }}
-
-      - name: Build Web container image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: apps/web/Dockerfile
-          load: true
-          labels: org.opencontainers.image.revision=${{ inputs.ref || github.sha }}
-          tags: meetstack-web:ci
-          build-args: |
-            MEETSTACK_BUILD_VERSION=${{ inputs.build_version }}
+          echo "$CHECKSUM  images.tar.gz" | sha256sum --check
+          docker load -i images.tar.gz
+          for target in api web; do
+            test "$(docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "meetstack-$target:ci")" = "$REVISION"
+          done
 
       - name: Smoke test essential stack (PostgreSQL, Redis, RustFS, API, Web)
         env:
@@ -309,7 +435,7 @@ jobs:
           curl -fsS http://127.0.0.1:3000/health
 
       - name: Cleanup Docker services and volumes
-        if: always() && needs.detect-changes.outputs.docs_only != 'true'
+        if: always()
         env:
           POSTGRES_PASSWORD: ci_ephemeral_pg_password
           S3_SECRET_ACCESS_KEY: ci_ephemeral_s3_secret
@@ -321,26 +447,10 @@ jobs:
             --profile local-storage \
             down -v --remove-orphans || true
 
-      - name: Export smoke-tested images for R2
-        id: bundle
-        run: |
-          set -o pipefail
-          docker image inspect --format '{{.Id}}' meetstack-api:ci meetstack-web:ci | tee -a "$GITHUB_STEP_SUMMARY"
-          docker save meetstack-api:ci meetstack-web:ci | gzip -1 > images.tar.gz
-          echo "checksum=$(sha256sum images.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: images-${{ inputs.ref || github.sha }}-${{ inputs.build_version }}
-          path: images.tar.gz
-          retention-days: 1
-          overwrite: true
-          compression-level: 0
-          if-no-files-found: error
-
   e2e-validation:
-    name: ${{ matrix.workers == 1 && 'Isolated Playwright E2E Validation' || 'Isolated Playwright E2E Validation (B)' }}
-    needs: [detect-changes, quality-and-tests, infra-and-containers]
-    if: needs.detect-changes.outputs.docs_only != 'true'
+    name: ${{ matrix.workers == 1 && 'Isolated Playwright E2E Validation (A)' || 'Isolated Playwright E2E Validation (B)' }}
+    needs: [detect-changes, build]
+    if: needs.detect-changes.outputs.docs_only == 'false'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -384,10 +494,11 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: images-${{ inputs.ref || github.sha }}-${{ inputs.build_version }}
+
       - name: Verify and load tested artifacts
         env:
-          WORKSPACE_SHA: ${{ needs.quality-and-tests.outputs.checksum }}
-          CHECKSUM: ${{ needs.infra-and-containers.outputs.checksum }}
+          WORKSPACE_SHA: ${{ needs.build.outputs.workspace_checksum }}
+          CHECKSUM: ${{ needs.build.outputs.images_checksum }}
           REVISION: ${{ inputs.ref || github.sha }}
         run: |
           echo "$CHECKSUM  images.tar.gz" | sha256sum --check
@@ -456,13 +567,17 @@ jobs:
             down -v --remove-orphans || true
 
   quality-result:
+    name: Quality Gate Aggregation
     if: always()
     needs:
       [
         detect-changes,
         documentation-validation,
-        quality-and-tests,
-        infra-and-containers,
+        static-quality,
+        unit-contract-component,
+        build,
+        integration-tests,
+        infra-smoke,
         e2e-validation,
       ]
     runs-on: ubuntu-latest
@@ -476,6 +591,16 @@ jobs:
             (.["detect-changes"].result == "success") and
             (.["documentation-validation"].result == "success") and
             (if $docs == "true" then
-              all(.["quality-and-tests"], .["infra-and-containers"], .["e2e-validation"]; .result == "skipped")
-            else $docs == "false" and all(.[]; .result == "success") end)
+              all(
+                .["static-quality"],
+                .["unit-contract-component"],
+                .["build"],
+                .["integration-tests"],
+                .["infra-smoke"],
+                .["e2e-validation"];
+                .result == "skipped"
+              )
+            else
+              $docs == "false" and all(.[]; .result == "success")
+            end)
           ' <<< "$RESULTS"
