@@ -1214,7 +1214,11 @@ export async function ensureGitHubRelease(
       existingMarker.version === release.version &&
       existingMarker.integratedSha === release.integratedSha
     ) {
-      return { created: false, idempotent: true, url: existing.data.html_url };
+      return {
+        created: false,
+        idempotent: true,
+        url: existingPayload.html_url || null,
+      };
     }
     throw new ReleaseCliError(
       "RELEASE_CONFLICT",
@@ -1241,13 +1245,18 @@ export async function ensureGitHubRelease(
     if (error instanceof GitHubApiError && error.status === 422) {
       const race = await client.request("GET", endpoint, { allow404: true });
       if (race && race.status !== 404) {
-        const markerValue = parseReleaseMarker(race.data.body);
+        const racePayload = race.data ?? race;
+        const markerValue = parseReleaseMarker(racePayload.body);
         if (
           markerValue &&
           markerValue.version === release.version &&
           markerValue.integratedSha === release.integratedSha
         ) {
-          return { created: false, idempotent: true, url: race.data.html_url };
+          return {
+            created: false,
+            idempotent: true,
+            url: racePayload.html_url || null,
+          };
         }
       }
     }

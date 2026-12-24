@@ -1183,6 +1183,46 @@ describe("GitHub API pagination, limits, and retry handling", () => {
       ensureGitHubRelease(client, { release, body: "Notes" }),
     ).rejects.toThrow(/RELEASE_CONFLICT|without a matching/);
   });
+
+  it("handles direct release payload without data wrapper on idempotent publish", async () => {
+    const release = {
+      version: "0.3.1",
+      tag: "v0.3.1",
+      integratedSha: PR_DEFINITIONS[38].sha,
+      pullRequests: [classifiedPr(38)],
+    };
+    const releaseUrl =
+      "https://github.com/waltenne/meetstack/releases/tag/v0.3.1";
+    const marker = createReleaseMarker({
+      version: release.version,
+      integratedSha: release.integratedSha,
+      pullRequests: release.pullRequests,
+    });
+    const client = {
+      owner: "waltenne",
+      repo: "meetstack",
+      async request(method: string, endpoint: string) {
+        if (method === "GET" && endpoint.includes("/releases/tags/")) {
+          return {
+            tag_name: release.tag,
+            target_commitish: release.integratedSha,
+            body: `Notes\n\n${marker}\n`,
+            html_url: releaseUrl,
+          };
+        }
+        throw new Error(`Unexpected endpoint ${method} ${endpoint}`);
+      },
+    };
+    const result = await ensureGitHubRelease(client, {
+      release,
+      body: "Notes",
+    });
+    expect(result).toEqual({
+      created: false,
+      idempotent: true,
+      url: releaseUrl,
+    });
+  });
 });
 
 describe("Automatic release documentation generation", () => {
