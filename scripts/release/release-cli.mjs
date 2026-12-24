@@ -731,6 +731,18 @@ async function commandPlan(args) {
             tag: release.tag,
             integratedSha: release.integratedSha,
             recovery: Boolean(release.recovery),
+            orphanOnly: Boolean(release.orphanOnly),
+          })),
+        )
+      : JSON.stringify([{ skip: true }]);
+    const gateReleases = plan.releases.filter((release) => !release.orphanOnly);
+    const gateReleasesJson = gateReleases.length
+      ? JSON.stringify(
+          gateReleases.map((release) => ({
+            version: release.version,
+            tag: release.tag,
+            integratedSha: release.integratedSha,
+            recovery: Boolean(release.recovery),
           })),
         )
       : JSON.stringify([{ skip: true }]);
@@ -739,6 +751,8 @@ async function commandPlan(args) {
       [
         `has_releases=${plan.releases.length > 0}`,
         `releases_json=${releasesJson}`,
+        `has_gate_releases=${gateReleases.length > 0}`,
+        `gate_releases_json=${gateReleasesJson}`,
         `final_version=${plan.finalVersion}`,
         `current_version=${plan.currentVersion}`,
       ].join("\n") + "\n",
