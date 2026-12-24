@@ -1139,7 +1139,7 @@ export async function ensureTag(client, { tag, sha }) {
         "GET",
         `/repos/${client.owner}/${client.repo}/git/tags/${existingSha}`,
       );
-      existingSha = tagObject.object.sha;
+      existingSha = tagObject.data?.object?.sha ?? tagObject.object?.sha;
     }
     if (existingSha !== sha) {
       throw new ReleaseCliError(
@@ -1166,7 +1166,7 @@ export async function ensureTag(client, { tag, sha }) {
             "GET",
             `/repos/${client.owner}/${client.repo}/git/tags/${raceSha}`,
           );
-          raceSha = tagObject.object.sha;
+          raceSha = tagObject.data?.object?.sha ?? tagObject.object?.sha;
         }
         if (raceSha === sha) return { created: false, sha };
         throw new ReleaseCliError(
