@@ -16,6 +16,49 @@ All notable changes to MeetStack are documented in this file following Semantic 
 
 - **Documentation governance**: root-level temporary reports moved to `docs/archive/` or removed; canonical documentation index updated; Makefile added `infra-status`, `infra-check`, and `storage-smoke` targets that were already referenced by documentation.
 
+## [0.3.5] - 2026-12-24
+
+### Maintenance
+
+- read release payload directly on idempotent publish ([#79](https://github.com/waltenne/meetstack/pull/79)) — by [@waltenne](https://github.com/waltenne)
+
+[Full release notes](docs/releases/v0.3.5/release-notes.en.md) · [Compare v0.3.4...v0.3.5](https://github.com/waltenne/meetstack/compare/v0.3.4...v0.3.5) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.3.4...v0.3.5)
+
+## [0.3.4] - 2026-12-24
+
+### Maintenance
+
+- gate only the release at the current commit ([#78](https://github.com/waltenne/meetstack/pull/78)) — by [@waltenne](https://github.com/waltenne)
+
+[Full release notes](docs/releases/v0.3.4/release-notes.en.md) · [Compare v0.3.3...v0.3.4](https://github.com/waltenne/meetstack/compare/v0.3.3...v0.3.4) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.3.3...v0.3.4)
+
+## [0.3.3] - 2026-12-24
+
+### Maintenance
+
+- remove unused pnpm cache from dependency-audit job ([#77](https://github.com/waltenne/meetstack/pull/77)) — by [@waltenne](https://github.com/waltenne)
+
+[Full release notes](docs/releases/v0.3.3/release-notes.en.md) · [Compare v0.3.2...v0.3.3](https://github.com/waltenne/meetstack/compare/v0.3.2...v0.3.3) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.3.2...v0.3.3)
+
+## [0.3.2] - 2026-12-24
+
+### Maintenance
+
+- build workspace dist dependencies before suite runner and db:migrate ([#76](https://github.com/waltenne/meetstack/pull/76)) — by [@waltenne](https://github.com/waltenne)
+- checkpoint phase 2A testing and CI restructuring ([#76](https://github.com/waltenne/meetstack/pull/76)) — by [@waltenne](https://github.com/waltenne)
+- complete phase 2B suite separation, Build Once, DAST and E2E isolation ([#76](https://github.com/waltenne/meetstack/pull/76)) — by [@waltenne](https://github.com/waltenne)
+- stabilize stage keydown listener and finalize CI test runners ([#76](https://github.com/waltenne/meetstack/pull/76)) — by [@waltenne](https://github.com/waltenne)
+
+[Full release notes](docs/releases/v0.3.2/release-notes.en.md) · [Compare v0.3.1...v0.3.2](https://github.com/waltenne/meetstack/compare/v0.3.1...v0.3.2) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.3.1...v0.3.2)
+
+## [0.3.1] - 2026-12-24
+
+### Maintenance
+
+- optimize API/Web Docker images and fix Alpine LibreOffice UNO runtime ([#74](https://github.com/waltenne/meetstack/pull/74)) — by [@waltenne](https://github.com/waltenne)
+
+[Full release notes](docs/releases/v0.3.1/release-notes.en.md) · [Compare v0.3.0...v0.3.1](https://github.com/waltenne/meetstack/compare/v0.3.0...v0.3.1) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.3.0...v0.3.1)
+
 ## [0.3.0] - 2026-12-24
 
 ### Added
@@ -34,7 +77,7 @@ All notable changes to MeetStack are documented in this file following Semantic 
 
 [Full release notes](docs/releases/v0.3.0/release-notes.en.md) · [Compare v0.2.9...v0.3.0](https://github.com/waltenne/meetstack/compare/v0.2.9...v0.3.0) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.2.9...v0.3.0)
 
-## [0.2.10] - 2026-12-21
+## [0.2.10] - 2026-12-24
 
 ### Security
 
