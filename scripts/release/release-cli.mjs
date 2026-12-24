@@ -735,7 +735,15 @@ async function commandPlan(args) {
           })),
         )
       : JSON.stringify([{ skip: true }]);
-    const gateReleases = plan.releases.filter((release) => !release.orphanOnly);
+    const gateReleases = plan.releases.filter(
+      (release) =>
+        !release.orphanOnly &&
+        !(
+          Array.isArray(release.decisions) &&
+          release.decisions.length > 0 &&
+          release.decisions.every((d) => d.decision === "sync-repair")
+        ),
+    );
     const gateReleasesJson = gateReleases.length
       ? JSON.stringify(
           gateReleases.map((release) => ({
