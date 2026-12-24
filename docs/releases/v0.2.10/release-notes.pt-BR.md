@@ -10,7 +10,7 @@ keywords: ["release-notes-v0.2.10", "meetstack", "v0.2.10"]
 audience: organizer, operator, developer
 maturity: stable
 since: 0.2.10
-lastUpdated: 2026-12-21
+lastUpdated: 2026-12-24
 sourcePath: docs/published/pt-BR/release-notes-v0.2.10.md
 visibility: public
 releaseVersion: 0.2.10
@@ -20,7 +20,7 @@ releaseType: stable
 # Notas de Versão — v0.2.10
 
 - **Versão:** `v0.2.10`
-- **Data:** 2026-12-21
+- **Data:** 2026-12-24
 - **Tipo:** release estável
 - **Versão anterior:** `v0.2.9`
 - **Comparação:** [v0.2.9...v0.2.10](https://github.com/waltenne/meetstack/compare/v0.2.9...v0.2.10)
