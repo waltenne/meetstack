@@ -44,6 +44,8 @@ jobs:
     outputs:
       has_releases: ${{ steps.plan.outputs.has_releases }}
       releases_json: ${{ steps.plan.outputs.releases_json }}
+      has_gate_releases: ${{ steps.plan.outputs.has_gate_releases }}
+      gate_releases_json: ${{ steps.plan.outputs.gate_releases_json }}
       final_version: ${{ steps.plan.outputs.final_version }}
       current_version: ${{ steps.plan.outputs.current_version }}
     steps:
@@ -121,11 +123,11 @@ jobs:
   ci-gate:
     name: Quality Gates (${{ matrix.release.tag }})
     needs: [plan]
-    if: needs.plan.outputs.has_releases == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run == true)
+    if: needs.plan.outputs.has_gate_releases == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run == true)
     strategy:
       fail-fast: false
       matrix:
-        release: ${{ fromJSON(needs.plan.outputs.releases_json) }}
+        release: ${{ fromJSON(needs.plan.outputs.gate_releases_json) }}
     uses: ./.github/workflows/ci-reusable.yml
     with:
       ref: ${{ matrix.release.integratedSha }}
@@ -137,11 +139,11 @@ jobs:
   security-gate:
     name: Security Gates (${{ matrix.release.tag }})
     needs: [plan]
-    if: needs.plan.outputs.has_releases == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run == true)
+    if: needs.plan.outputs.has_gate_releases == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run == true)
     strategy:
       fail-fast: false
       matrix:
-        release: ${{ fromJSON(needs.plan.outputs.releases_json) }}
+        release: ${{ fromJSON(needs.plan.outputs.gate_releases_json) }}
     uses: ./.github/workflows/security.yml
     with:
       ref: ${{ matrix.release.integratedSha }}
@@ -158,8 +160,8 @@ jobs:
       always() &&
       needs.plan.result == 'success' &&
       needs.plan.outputs.has_releases == 'true' &&
-      needs.ci-gate.result == 'success' &&
-      needs.security-gate.result == 'success' &&
+      (needs.ci-gate.result == 'success' || (needs.plan.outputs.has_gate_releases != 'true' && needs.ci-gate.result == 'skipped')) &&
+      (needs.security-gate.result == 'success' || (needs.plan.outputs.has_gate_releases != 'true' && needs.security-gate.result == 'skipped')) &&
       !(github.event_name == 'workflow_dispatch' && inputs.dry_run == true)
     runs-on: ubuntu-latest
     timeout-minutes: 25
