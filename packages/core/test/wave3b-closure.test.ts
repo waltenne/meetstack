@@ -58,9 +58,54 @@ describe("Wave 3B: Redis overflow namespace isolation", () => {
     expect(cache.getStats().dirtyBacklog).toBe(0);
     cache.close();
   });
+
+  it("preserves pending invalidations on partial reconciliation failure and retries on next reconnect", async () => {
+    let status: "reconnecting" | "ready" = "reconnecting";
+    let failFirstDel = true;
+    const deletedKeys: string[] = [];
+
+    const fakeClient = {
+      get status() {
+        return status;
+      },
+      on: () => fakeClient,
+      connect: async () => undefined,
+      disconnect: () => undefined,
+      set: async () => "OK",
+      del: async (...keys: string[]) => {
+        if (failFirstDel) {
+          failFirstDel = false;
+          throw new Error("Transient Redis network blip");
+        }
+        deletedKeys.push(...keys);
+        return keys.length;
+      },
+      scan: async () => ["0", []],
+    } as unknown as Redis;
+
+    const cache = new RedisCache({ client: fakeClient, maxDirtyEntries: 50 });
+
+    // Prolonged outage: enqueue exact keys while Redis is down
+    await cache.set(cacheKeys.session("p1"), { a: 1 }, 60);
+    await cache.set(cacheKeys.session("p2"), { a: 2 }, 60);
+    expect(cache.getStats().dirtyBacklog).toBe(2);
+
+    // First reconnect attempt fails partially during DEL -> pending keys MUST remain in backlog
+    status = "ready";
+    await cache.set(cacheKeys.session("p3"), { a: 3 }, 60);
+    expect(cache.getStats().dirtyBacklog).toBeGreaterThanOrEqual(2);
+
+    // Second reconnect attempt succeeds -> all pending keys are flushed
+    await cache.set(cacheKeys.session("p4"), { a: 4 }, 60);
+    expect(deletedKeys).toContain("meetstack:session:p1");
+    expect(deletedKeys).toContain("meetstack:session:p2");
+    expect(cache.getStats().dirtyBacklog).toBe(0);
+    cache.close();
+  });
 });
 
-const DATABASE_URL = process.env.DATABASE_URL;
+const DATABASE_URL =
+  process.env.MEETSTACK_TEST_DATABASE_URL ?? process.env.DATABASE_URL;
 
 describe.skipIf(!DATABASE_URL)(
   "Wave 3B: PostgreSQL real concurrent RBAC optimistic locking",
