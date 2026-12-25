@@ -177,6 +177,7 @@ async function start() {
       : new InMemoryStorageFileRepository(),
     redisHealthCheck: env.REDIS_URL ? () => cache.checkHealth() : undefined,
     dbHealthCheck: database?.checkDbHealth,
+    getDbPoolStats: database?.getPoolStats,
     corsOrigin: env.CORS_ORIGIN,
   });
 

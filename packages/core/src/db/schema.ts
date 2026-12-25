@@ -62,6 +62,7 @@ export const sessions = pgTable(
     check("sessions_code_format", sql`${table.code} ~ '^[A-Z0-9]{6}$'`),
     check("sessions_version_positive", sql`${table.version} >= 0`),
     index("sessions_tool_id_idx").on(table.toolId),
+    index("sessions_expires_at_idx").on(table.expiresAt),
   ],
 );
 
@@ -146,6 +147,7 @@ export const presentations = pgTable(
       .defaultNow(),
   },
   (table) => [
+    index("presentations_deck_id_idx").on(table.deckId),
     check(
       "presentations_counts_valid",
       sql`${table.currentSlideIndex} >= 0 AND ${table.totalSlides} >= 0 AND ${table.reactionsCount} >= 0 AND (${table.totalSlides} = 0 OR ${table.currentSlideIndex} < ${table.totalSlides})`,
@@ -1098,5 +1100,6 @@ export const userRoles = pgTable(
     ),
     index("user_roles_user_idx").on(table.userId),
     index("user_roles_role_idx").on(table.roleId),
+    index("user_roles_user_workspace_idx").on(table.userId, table.workspaceId),
   ],
 );

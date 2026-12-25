@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, ne, sql } from "drizzle-orm";
 import type {
   PasswordResetIssuer,
   SystemRoleSlug,
@@ -551,19 +551,19 @@ export class PostgresIdentityRepository implements IdentityRepository {
     revokedAt: Date,
     exceptSessionId?: string,
   ): Promise<number> {
-    const active = await this.db
-      .select({ id: authSessions.id })
-      .from(authSessions)
-      .where(
-        and(eq(authSessions.userId, userId), isNull(authSessions.revokedAt)),
-      );
-    let count = 0;
-    for (const s of active) {
-      if (exceptSessionId && s.id === exceptSessionId) continue;
-      const ok = await this.revokeSession(s.id, reason, revokedAt);
-      if (ok) count += 1;
+    const conditions = [
+      eq(authSessions.userId, userId),
+      isNull(authSessions.revokedAt),
+    ];
+    if (exceptSessionId) {
+      conditions.push(ne(authSessions.id, exceptSessionId));
     }
-    return count;
+    const revoked = await this.db
+      .update(authSessions)
+      .set({ revokedAt, revokedReason: reason })
+      .where(and(...conditions))
+      .returning({ id: authSessions.id });
+    return revoked.length;
   }
 
   async createPasswordResetToken(input: {

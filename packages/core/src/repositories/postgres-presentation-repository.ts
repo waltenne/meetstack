@@ -5,6 +5,7 @@ import {
   PresentationSessionStateSchema,
 } from "@meetstack/contracts";
 import type { Database } from "../db/client.js";
+import { isPgUniqueViolation } from "../db/pg-errors.js";
 import { presentationDecks, presentations, sessions } from "../db/schema.js";
 import { SessionCodeConflictError } from "../errors.js";
 import {
@@ -103,17 +104,12 @@ export class PostgresPresentationRepository implements PresentationPersistence {
           .values({ sessionId: record.session.id, ...this.values(record) });
       });
     } catch (error) {
-      if (error instanceof SessionCodeConflictError) {
+      if (
+        error instanceof SessionCodeConflictError ||
+        isPgUniqueViolation(error, "sessions_code_unique")
+      ) {
         throw new PresentationCodeCollisionError("Session code already exists");
       }
-      const cause = (
-        error as { cause?: { code?: string; constraint?: string } }
-      ).cause;
-      if (
-        cause?.code === "23505" &&
-        cause.constraint === "sessions_code_unique"
-      )
-        throw new PresentationCodeCollisionError("Session code already exists");
       throw error;
     }
   }

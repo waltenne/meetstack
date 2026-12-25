@@ -83,6 +83,12 @@ export interface ServerOptions {
   featureAccessService?: FeatureAccessService;
   corsOrigin?: string | boolean;
   dbHealthCheck?: () => Promise<boolean>;
+  getDbPoolStats?: () => {
+    totalCount: number;
+    idleCount: number;
+    waitingCount: number;
+    poolErrors: number;
+  };
   sessionStore?: SessionStore;
   presentationService?: LivePresentationService;
   documentConverter?: DocumentConverter;
@@ -642,6 +648,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
       async (_req, reply) => {
         const mem = process.memoryUsage();
         const cacheStats = options.cache?.getStats();
+        const dbPoolStats = options.getDbPoolStats?.();
         const lines = [
           "# HELP meetstack_http_requests_total Total HTTP requests handled",
           "# TYPE meetstack_http_requests_total counter",
@@ -658,14 +665,51 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
           "# HELP meetstack_process_heap_used_bytes Process V8 heap used in bytes",
           "# TYPE meetstack_process_heap_used_bytes gauge",
           `meetstack_process_heap_used_bytes ${mem.heapUsed}`,
+          ...(dbPoolStats
+            ? [
+                "# HELP meetstack_db_pool_total_connections Total PostgreSQL pool connections",
+                "# TYPE meetstack_db_pool_total_connections gauge",
+                `meetstack_db_pool_total_connections ${dbPoolStats.totalCount}`,
+                "# HELP meetstack_db_pool_idle_connections Idle PostgreSQL pool connections",
+                "# TYPE meetstack_db_pool_idle_connections gauge",
+                `meetstack_db_pool_idle_connections ${dbPoolStats.idleCount}`,
+                "# HELP meetstack_db_pool_waiting_clients Clients waiting for a PostgreSQL connection",
+                "# TYPE meetstack_db_pool_waiting_clients gauge",
+                `meetstack_db_pool_waiting_clients ${dbPoolStats.waitingCount}`,
+                "# HELP meetstack_db_pool_errors_total Total PostgreSQL idle pool errors",
+                "# TYPE meetstack_db_pool_errors_total counter",
+                `meetstack_db_pool_errors_total ${dbPoolStats.poolErrors}`,
+              ]
+            : []),
           ...(cacheStats
             ? [
                 "# HELP meetstack_cache_hits_total Total cache hits",
                 "# TYPE meetstack_cache_hits_total counter",
                 `meetstack_cache_hits_total ${cacheStats.hits}`,
+                "# HELP meetstack_cache_local_hits_total Total local memory cache hits",
+                "# TYPE meetstack_cache_local_hits_total counter",
+                `meetstack_cache_local_hits_total ${cacheStats.localHits}`,
+                "# HELP meetstack_cache_remote_hits_total Total remote Redis cache hits",
+                "# TYPE meetstack_cache_remote_hits_total counter",
+                `meetstack_cache_remote_hits_total ${cacheStats.remoteHits}`,
                 "# HELP meetstack_cache_misses_total Total cache misses",
                 "# TYPE meetstack_cache_misses_total counter",
                 `meetstack_cache_misses_total ${cacheStats.misses}`,
+                "# HELP meetstack_cache_errors_total Total remote Redis errors",
+                "# TYPE meetstack_cache_errors_total counter",
+                `meetstack_cache_errors_total ${cacheStats.errors}`,
+                "# HELP meetstack_cache_evictions_total Total local cache evictions",
+                "# TYPE meetstack_cache_evictions_total counter",
+                `meetstack_cache_evictions_total ${cacheStats.evictions}`,
+                "# HELP meetstack_cache_memory_entries Current local memory cache entry count",
+                "# TYPE meetstack_cache_memory_entries gauge",
+                `meetstack_cache_memory_entries ${cacheStats.memoryEntries}`,
+                "# HELP meetstack_cache_memory_capacity Maximum local memory cache capacity",
+                "# TYPE meetstack_cache_memory_capacity gauge",
+                `meetstack_cache_memory_capacity ${cacheStats.maxMemoryEntries}`,
+                "# HELP meetstack_cache_remote_latency_ms Average remote Redis operation latency in ms",
+                "# TYPE meetstack_cache_remote_latency_ms gauge",
+                `meetstack_cache_remote_latency_ms ${cacheStats.avgRemoteLatencyMs}`,
               ]
             : []),
         ];

@@ -4,7 +4,6 @@ import {
   asc,
   desc,
   eq,
-  gt,
   inArray,
   isNotNull,
   isNull,
@@ -21,6 +20,7 @@ import type {
 import { z } from "zod";
 import { StorageAssetUrlSchema } from "@meetstack/contracts";
 import type { Database } from "../db/client.js";
+import { isPgUniqueViolation } from "../db/pg-errors.js";
 import {
   RaffleConflictError,
   RaffleCodeCollisionError,
@@ -113,19 +113,12 @@ export class PostgresRaffleRepository implements RafflePersistence {
         });
       });
     } catch (error) {
-      if (error instanceof SessionCodeConflictError) {
-        throw new RaffleCodeCollisionError();
-      }
-      const cause = error instanceof Error && error.cause ? error.cause : error;
       if (
-        typeof cause === "object" &&
-        cause !== null &&
-        "code" in cause &&
-        cause.code === "23505" &&
-        "constraint" in cause &&
-        cause.constraint === "sessions_code_unique"
-      )
+        error instanceof SessionCodeConflictError ||
+        isPgUniqueViolation(error, "sessions_code_unique")
+      ) {
         throw new RaffleCodeCollisionError("Session code already exists");
+      }
       throw error;
     }
   }
@@ -150,7 +143,7 @@ export class PostgresRaffleRepository implements RafflePersistence {
               eq(sessions.toolId, "live-raffle"),
               or(
                 isNull(sessions.expiresAt),
-                gt(sessions.expiresAt, new Date()),
+                sql`${sessions.expiresAt} > now()`,
               ),
             ),
           )
@@ -363,10 +356,23 @@ export class PostgresRaffleRepository implements RafflePersistence {
       const raffle = await this.lock(transaction, sessionId);
       if (raffle.state !== "registering" || !raffle.registrationsOpen)
         throw new RaffleConflictError("Registration is closed");
-      const [participant] = await transaction
-        .insert(participants)
-        .values({ ...values, raffleSessionId: raffle.id })
-        .returning();
+      let participant: typeof participants.$inferSelect | undefined;
+      try {
+        [participant] = await transaction
+          .insert(participants)
+          .values({ ...values, raffleSessionId: raffle.id })
+          .returning();
+      } catch (err) {
+        if (
+          isPgUniqueViolation(err, [
+            "participants_raffle_name_unique",
+            "participants_raffle_phone_unique",
+          ])
+        ) {
+          throw new RaffleConflictError("Participant already registered");
+        }
+        throw err;
+      }
       await transaction
         .update(raffleSessions)
         .set({
