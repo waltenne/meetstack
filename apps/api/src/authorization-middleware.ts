@@ -36,7 +36,8 @@ export function classifyHttpRoute(
   if (
     urlPath === "/health" ||
     urlPath === "/health/live" ||
-    urlPath === "/health/ready"
+    urlPath === "/health/ready" ||
+    urlPath === "/health/startup"
   ) {
     return { accessClass: "PUBLIC" };
   }
