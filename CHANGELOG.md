@@ -16,6 +16,22 @@ All notable changes to MeetStack are documented in this file following Semantic 
 
 - **Documentation governance**: root-level temporary reports moved to `docs/archive/` or removed; canonical documentation index updated; Makefile added `infra-status`, `infra-check`, and `storage-smoke` targets that were already referenced by documentation.
 
+## [0.4.1] - 2026-12-25
+
+### Changed
+
+- format Wave 5 gauge regression test ([#88](https://github.com/waltenne/meetstack/pull/88)) — by [@waltenne](https://github.com/waltenne)
+
+### Fixed
+
+- make httpRequestsInFlight gauge decrement idempotent ([#88](https://github.com/waltenne/meetstack/pull/88)) — by [@waltenne](https://github.com/waltenne)
+
+### Performance
+
+- Backend Engineering 2.0 Wave 5 — Observability, Performance & Backend Certification ([#88](https://github.com/waltenne/meetstack/pull/88)) — by [@waltenne](https://github.com/waltenne)
+
+[Full release notes](docs/releases/v0.4.1/release-notes.en.md) · [Compare v0.4.0...v0.4.1](https://github.com/waltenne/meetstack/compare/v0.4.0...v0.4.1) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.4.0...v0.4.1)
+
 ## [0.4.0] - 2026-12-25
 
 ### Added
