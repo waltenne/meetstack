@@ -46,6 +46,7 @@ export interface CacheOptions {
   client?: Redis;
   maxMemoryEntries?: number;
   maxPayloadBytes?: number;
+  maxDirtyEntries?: number;
   now?: () => number;
   strictMode?: boolean;
   tls?: ConnectionOptions;
@@ -53,13 +54,20 @@ export interface CacheOptions {
   commandTimeout?: number;
 }
 
+const OVERFLOW_SAFE_PATTERNS = [
+  "meetstack:session:*",
+  "meetstack:presence:*",
+] as const;
+
 export class RedisCache {
   private readonly client?: Redis;
   private readonly memory = new Map<
     string,
     { value: string; expiresAt: number }
   >();
+  private readonly dirtyExactKeys = new Set<string>();
   private readonly dirtyPatterns = new Set<string>();
+  private readonly maxDirtyEntries: number;
   private readonly inFlight = new Map<string, Promise<unknown>>();
   private readonly now: () => number;
   private readonly maxMemoryEntries: number;
@@ -88,10 +96,13 @@ export class RedisCache {
     this.now = options.now ?? Date.now;
     this.maxMemoryEntries = options.maxMemoryEntries ?? 10000;
     this.maxPayloadBytes = options.maxPayloadBytes ?? 1_048_576;
+    this.maxDirtyEntries = options.maxDirtyEntries ?? 5000;
     if (!Number.isInteger(this.maxMemoryEntries) || this.maxMemoryEntries < 1)
       throw new Error("Invalid memory cache limit");
     if (!Number.isInteger(this.maxPayloadBytes) || this.maxPayloadBytes < 1)
       throw new Error("Invalid max payload size");
+    if (!Number.isInteger(this.maxDirtyEntries) || this.maxDirtyEntries < 1)
+      throw new Error("Invalid max dirty entries limit");
     this.client =
       options.client ??
       (options.url
@@ -190,12 +201,55 @@ export class RedisCache {
     return [...found];
   }
 
+  private collapseDirtyToSafeNamespaces() {
+    this.dirtyExactKeys.clear();
+    this.dirtyPatterns.clear();
+    for (const safePattern of OVERFLOW_SAFE_PATTERNS) {
+      this.dirtyPatterns.add(safePattern);
+    }
+  }
+
+  private hasSafeOverflowCollapsed() {
+    return OVERFLOW_SAFE_PATTERNS.every((p) => this.dirtyPatterns.has(p));
+  }
+
+  private markDirtyKey(key: string) {
+    // Never enqueue rate-limit keys for bulk wipe on overflow; exact keys only if room
+    if (this.hasSafeOverflowCollapsed()) return;
+    if (this.dirtyExactKeys.size >= this.maxDirtyEntries) {
+      this.collapseDirtyToSafeNamespaces();
+      return;
+    }
+    this.dirtyExactKeys.add(key);
+  }
+
+  private markDirtyPattern(pattern: string) {
+    if (this.hasSafeOverflowCollapsed()) return;
+    if (!pattern.includes("*")) {
+      this.markDirtyKey(pattern);
+      return;
+    }
+    if (this.dirtyPatterns.size >= 1000) {
+      this.collapseDirtyToSafeNamespaces();
+      return;
+    }
+    this.dirtyPatterns.add(pattern);
+  }
+
   private async ready(): Promise<boolean> {
     if (this.client?.status !== "ready") return false;
     if (this.recovery) return this.recovery;
     this.recovery = (async () => {
       try {
-        for (const pattern of this.dirtyPatterns) {
+        if (this.dirtyExactKeys.size > 0) {
+          const exactBatch = [...this.dirtyExactKeys];
+          for (let offset = 0; offset < exactBatch.length; offset += 100) {
+            const chunk = exactBatch.slice(offset, offset + 100);
+            await this.client!.del(...chunk);
+            for (const k of chunk) this.dirtyExactKeys.delete(k);
+          }
+        }
+        for (const pattern of [...this.dirtyPatterns]) {
           const keys = await this.keys(pattern);
           for (let offset = 0; offset < keys.length; offset += 100)
             await this.client!.del(...keys.slice(offset, offset + 100));
@@ -289,6 +343,7 @@ export class RedisCache {
       misses: this.misses,
       errors: this.errors,
       evictions: this.evictions,
+      dirtyBacklog: this.dirtyExactKeys.size + this.dirtyPatterns.size,
       memoryEntries: this.memory.size,
       maxMemoryEntries: this.maxMemoryEntries,
       avgRemoteLatencyMs:
@@ -314,14 +369,14 @@ export class RedisCache {
       )) !== undefined
     )
       return;
-    if (this.client) this.dirtyPatterns.add(key);
+    if (this.client) this.markDirtyKey(key);
   }
 
   async del(key: string): Promise<void> {
     this.validateKey(key);
     this.memory.delete(key);
     if ((await this.remote(() => this.client!.del(key))) !== undefined) return;
-    if (this.client) this.dirtyPatterns.add(key);
+    if (this.client) this.markDirtyKey(key);
   }
 
   async invalidatePattern(pattern: string): Promise<void> {
@@ -337,7 +392,7 @@ export class RedisCache {
       return true;
     });
     if (deleted) return;
-    if (this.client) this.dirtyPatterns.add(pattern);
+    if (this.client) this.markDirtyPattern(pattern);
   }
 
   async heartbeat(
@@ -434,6 +489,7 @@ export class RedisCache {
   close(): void {
     this.client?.disconnect();
     this.memory.clear();
+    this.dirtyExactKeys.clear();
     this.dirtyPatterns.clear();
   }
 }

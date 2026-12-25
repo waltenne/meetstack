@@ -61,3 +61,4 @@ Hardware: 12 vCPU, 31 GiB RAM, Node.js `v24.15.0`, Linux.
 
 - **Wave 1 (PR #81)**: Foundation — DB integrity (`sessions_code_unique`), API/Realtime performance, security & observability (merged to `main`).
 - **Wave 2 (`perf/database-cache-engineering`)**: [Database & Cache Engineering](wave-02-database-cache/README.md) — Intelligent indexing (`0013`), N+1 elimination, centralized `23505` handling, Redis Cache 2.0 (`getOrSet`, `maxPayloadBytes`, O(1) incremental expiry), and DB/Cache `/metrics` observability.
+- **Wave 3 (`perf/realtime-security-engineering`)**: [Realtime & Security Engineering](wave-03-realtime-security/README.md) — Socket.IO `connectionStateRecovery`, Word Cloud state sync, RBAC atomic optimistic locking, Redis `dirtyExactKeys` batch-`DEL` closure, and realtime `/metrics` observability.
