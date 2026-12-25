@@ -16,6 +16,19 @@ All notable changes to MeetStack are documented in this file following Semantic 
 
 - **Documentation governance**: root-level temporary reports moved to `docs/archive/` or removed; canonical documentation index updated; Makefile added `infra-status`, `infra-check`, and `storage-smoke` targets that were already referenced by documentation.
 
+## [0.3.7] - 2026-12-25
+
+### Fixed
+
+- read MEETSTACK_TEST_DATABASE_URL/REDIS_URL in Wave 2 integration test and format files ([#82](https://github.com/waltenne/meetstack/pull/82)) — by [@waltenne](https://github.com/waltenne)
+- remediate independent audit findings (roles_slug_key, getOrSet single-flight, localSet cleanup, /metrics cache stats) ([#82](https://github.com/waltenne/meetstack/pull/82)) — by [@waltenne](https://github.com/waltenne)
+
+### Performance
+
+- Backend Engineering 2.0 Wave 2 — indexing, N+1 fixes, 23505 consolidation, Redis Cache 2.0 & observability ([#82](https://github.com/waltenne/meetstack/pull/82)) — by [@waltenne](https://github.com/waltenne)
+
+[Full release notes](docs/releases/v0.3.7/release-notes.en.md) · [Compare v0.3.6...v0.3.7](https://github.com/waltenne/meetstack/compare/v0.3.6...v0.3.7) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.3.6...v0.3.7)
+
 ## [0.3.6] - 2026-12-25
 
 ### Fixed

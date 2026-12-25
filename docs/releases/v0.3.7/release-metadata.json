@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0.0",
+  "version": "0.3.7",
+  "tag": "v0.3.7",
+  "integratedSha": "d5b2987bb2605d9803fa6013ea8b157df6fc2c91",
+  "publishedCodeSha": "d5b2987bb2605d9803fa6013ea8b157df6fc2c91",
+  "metadataCommit": "release-sync branch (generated from the published tag SHA)",
+  "previousVersion": "0.3.6",
+  "releaseType": "stable",
+  "generatedAt": "2026-12-25T00:00:00.000Z",
+  "pullRequests": [
+    {
+      "number": 82,
+      "mergedSha": "d5b2987bb2605d9803fa6013ea8b157df6fc2c91",
+      "impact": "patch",
+      "contributors": ["waltenne"]
+    }
+  ]
+}
