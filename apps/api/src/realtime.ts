@@ -31,6 +31,16 @@ import {
 } from "./auth-middleware.js";
 import { createSocketClientIpResolver } from "./socket-client-ip.js";
 
+function sanitizeSocketAuth(auth: unknown): unknown {
+  if (!auth || typeof auth !== "object" || Array.isArray(auth)) return auth;
+  const record = auth as Record<string, unknown>;
+  if (!("pid" in record) && !("offset" in record)) return auth;
+  const copy: Record<string, unknown> = { ...record };
+  delete copy.pid;
+  delete copy.offset;
+  return copy;
+}
+
 export interface RealtimeStats {
   activeConnections: number;
   totalConnections: number;
@@ -320,7 +330,9 @@ export function attachRealtime(
   }
   io.use((socket, next) => {
     void (async () => {
-      const auth = RaffleSocketAuthSchema.parse(socket.handshake.auth);
+      const auth = RaffleSocketAuthSchema.parse(
+        sanitizeSocketAuth(socket.handshake.auth),
+      );
       const quota = await limiter.consume(
         `socket:${socketClientIp(io, socket)}`,
         300,
@@ -427,7 +439,9 @@ export function attachPresentationRealtime(
 
   namespace.use((socket, next) => {
     void (async () => {
-      const auth = PresentationSocketAuthSchema.parse(socket.handshake.auth);
+      const auth = PresentationSocketAuthSchema.parse(
+        sanitizeSocketAuth(socket.handshake.auth),
+      );
       const quota = await limiter.consume(
         `presentation:socket:${socketClientIp(io, socket)}`,
         300,
@@ -477,8 +491,9 @@ export function attachPresentationRealtime(
         role === "host"
           ? await service.admin(
               code,
-              PresentationSocketAuthSchema.parse(socket.handshake.auth)
-                .hostToken,
+              PresentationSocketAuthSchema.parse(
+                sanitizeSocketAuth(socket.handshake.auth),
+              ).hostToken,
             )
           : await service.publicState(code);
       socket.emit(PresentationEvents.SNAPSHOT, state);
@@ -488,7 +503,7 @@ export function attachPresentationRealtime(
         async (input: unknown, ack) => {
           if (typeof ack !== "function") return;
           const token = PresentationSocketAuthSchema.parse(
-            socket.handshake.auth,
+            sanitizeSocketAuth(socket.handshake.auth),
           ).hostToken;
           try {
             if (role !== "host") throw new Error("Host authorization required");
@@ -542,7 +557,9 @@ export function attachPresentationRealtime(
           await service.renewPlaybackRuntime(
             code,
             socket.id,
-            PresentationSocketAuthSchema.parse(socket.handshake.auth).hostToken,
+            PresentationSocketAuthSchema.parse(
+              sanitizeSocketAuth(socket.handshake.auth),
+            ).hostToken,
           );
           if (typeof ack === "function") ack({ ok: true });
         } catch {
@@ -556,8 +573,9 @@ export function attachPresentationRealtime(
             .releasePlaybackRuntime(
               code,
               socket.id,
-              PresentationSocketAuthSchema.parse(socket.handshake.auth)
-                .hostToken,
+              PresentationSocketAuthSchema.parse(
+                sanitizeSocketAuth(socket.handshake.auth),
+              ).hostToken,
             )
             .catch(() => {});
       });
@@ -598,7 +616,7 @@ export function attachPresentationRealtime(
         }
         try {
           const auth = PresentationSocketAuthSchema.parse(
-            socket.handshake.auth,
+            sanitizeSocketAuth(socket.handshake.auth),
           );
           if (!auth.hostToken) return null;
           await service.authorize(code, auth.hostToken);
