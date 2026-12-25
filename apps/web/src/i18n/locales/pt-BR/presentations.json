@@ -117,5 +117,31 @@
   "errorInvalidFormat": "Formato não suportado. Por favor, envie um arquivo PDF (.pdf), PowerPoint (.pptx) ou Markdown (.md).",
   "errorFileTooLarge": "O arquivo excede o limite máximo permitido de 15 MiB.",
   "errorConversionFailed": "Falha no processamento",
-  "errorEmptyUrl": "Insira a URL da apresentação."
+  "errorEmptyUrl": "Insira a URL da apresentação.",
+  "asyncJobs": {
+    "panelTitle": "Importações em segundo plano",
+    "cancel": "Cancelar",
+    "retry": "Tentar novamente",
+    "openDeck": "Abrir",
+    "dismiss": "Dispensar",
+    "status": {
+      "QUEUED": "Na fila",
+      "PROCESSING": "Processando",
+      "COMPLETED": "Concluído",
+      "FAILED": "Falhou",
+      "CANCEL_REQUESTED": "Cancelando",
+      "CANCELLED": "Cancelado"
+    },
+    "stages": {
+      "queued": "Aguardando worker",
+      "starting": "Iniciando",
+      "downloading_staged_source": "Baixando arquivo do storage",
+      "reusing_cached_conversion": "Reutilizando conversão em cache",
+      "converting_pptx": "Convertendo PPTX",
+      "rendering_pdf": "Renderizando páginas",
+      "completed": "Pronto",
+      "cancelled": "Cancelado",
+      "failed": "Falhou"
+    }
+  }
 }

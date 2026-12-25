@@ -11,6 +11,7 @@ import type { PresentationDeck, PresentationLink } from "@meetstack/contracts";
 import { DEMO_PRESENTATION_DECK } from "./demo-deck.js";
 import { PresentationLibrary } from "./PresentationLibrary.js";
 import { PresentationCreateModal } from "./PresentationCreateModal.js";
+import { AsyncImportJobsPanel } from "./AsyncImportJobsPanel.js";
 import { DeckPreparationView } from "./DeckPreparationView.js";
 import { StageView } from "./StageView.js";
 import { RemoteControlView } from "./RemoteControlView.js";
@@ -115,6 +116,7 @@ export function PresentationShell({
   const [createInitialMode, setCreateInitialMode] = useState<"file" | "link">(
     "file",
   );
+  const [jobsRefreshSignal, setJobsRefreshSignal] = useState(0);
 
   // Sync decks to localStorage
   useEffect(() => {
@@ -530,6 +532,18 @@ export function PresentationShell({
         </div>
       )}
 
+      {/* ASYNC BACKGROUND IMPORT JOBS PANEL */}
+      <AsyncImportJobsPanel
+        refreshSignal={jobsRefreshSignal}
+        onDeckReady={(deck) => {
+          setDecks((prev) =>
+            prev.some((d) => d.id === deck.id)
+              ? prev.map((d) => (d.id === deck.id ? deck : d))
+              : [deck, ...prev],
+          );
+        }}
+      />
+
       {/* MODAL: CREATE PRESENTATION */}
       <PresentationCreateModal
         isOpen={isCreateModalOpen}
@@ -538,6 +552,7 @@ export function PresentationShell({
         enabledFormats={enabledFormats}
         onClose={() => setIsCreateModalOpen(false)}
         onCreated={handleDeckCreated}
+        onJobQueued={() => setJobsRefreshSignal((n) => n + 1)}
       />
     </div>
   );

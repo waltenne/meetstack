@@ -15,6 +15,10 @@ import {
   InMemoryIdentityRepository,
   PostgresRbacRepository,
   InMemoryRbacRepository,
+  PostgresBackgroundJobRepository,
+  InMemoryBackgroundJobRepository,
+  PostgresConversionCacheRepository,
+  InMemoryConversionCacheRepository,
   AuthorizationService,
   RbacService,
   IdentityService,
@@ -157,6 +161,21 @@ async function start() {
       ? new RbacService(rbacRepo, identityRepo, authorizationService)
       : null;
 
+  // Durable background jobs & conversion cache:
+  // PostgreSQL installations always use persistent repositories.
+  // InMemory fallback is explicit and restricted to non-production dev/test without PostgreSQL.
+  if (!database && env.NODE_ENV === "production") {
+    throw new Error(
+      "Durable background job persistence requires PostgreSQL in production (silent InMemory fallback is forbidden).",
+    );
+  }
+  const jobRepository = database
+    ? new PostgresBackgroundJobRepository(database.db)
+    : new InMemoryBackgroundJobRepository();
+  const conversionCacheRepository = database
+    ? new PostgresConversionCacheRepository(database.db)
+    : new InMemoryConversionCacheRepository();
+
   const server = buildServer({
     publicUrlResolver,
     sessionStore,
@@ -175,6 +194,8 @@ async function start() {
     storageRepository: database
       ? new PostgresStorageFileRepository(database.db)
       : new InMemoryStorageFileRepository(),
+    jobRepository,
+    conversionCacheRepository,
     redisHealthCheck: env.REDIS_URL ? () => cache.checkHealth() : undefined,
     dbHealthCheck: database?.checkDbHealth,
     getDbPoolStats: database?.getPoolStats,
@@ -207,9 +228,13 @@ async function start() {
     console.log(`[MeetStack API] Health endpoint at ${address}/health`);
     console.log(`[MeetStack API] Tools endpoint at ${address}/api/tools`);
     if (database) {
-      console.log(`[MeetStack API] PostgreSQL: connected`);
+      console.log(
+        `[MeetStack API] PostgreSQL: connected (durable background jobs & conversion cache enabled)`,
+      );
     } else {
-      console.log(`[MeetStack API] PostgreSQL: using in-memory fallback`);
+      console.log(
+        `[MeetStack API] PostgreSQL: using explicit non-durable in-memory fallback (dev/test only)`,
+      );
     }
     if (env.REDIS_URL) {
       console.log("[MeetStack API] Redis: configured");

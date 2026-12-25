@@ -30,6 +30,8 @@ import type {
   PresentationQaSubmitQuestionInput,
   PresentationQaReactInput,
   PresentationQaVisibilityInput,
+  BackgroundJob,
+  BackgroundJobAcceptedResponse,
 } from "@meetstack/contracts";
 import { PresentationEvents } from "@meetstack/contracts";
 
@@ -178,6 +180,88 @@ export const presentationApi = {
       throw new Error(
         err.message || `Erro ao converter documento: ${res.statusText}`,
       );
+    }
+    return res.json();
+  },
+
+  async importFileAsync(
+    file: File,
+    title: string,
+    idempotencyKey?: string,
+  ): Promise<BackgroundJobAcceptedResponse> {
+    const headers: Record<string, string> = {
+      "Content-Type":
+        file.type ||
+        (file.name.endsWith(".pptx")
+          ? "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+          : "application/pdf"),
+      Prefer: "respond-async",
+    };
+    if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
+    const res = await studioFetch(
+      `${getBaseUrl()}/api/presentations/import?title=${encodeURIComponent(title)}&async=true`,
+      {
+        method: "POST",
+        headers,
+        body: file,
+      },
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(
+        err.message || `Erro ao enfileirar conversão: ${res.statusText}`,
+      );
+    }
+    return res.json();
+  },
+
+  async listJobs(options?: {
+    status?: string;
+    type?: string;
+    limit?: number;
+  }): Promise<{ jobs: BackgroundJob[] }> {
+    const params = new URLSearchParams();
+    if (options?.status) params.set("status", options.status);
+    if (options?.type) params.set("type", options.type);
+    if (options?.limit) params.set("limit", String(options.limit));
+    const qs = params.toString();
+    const res = await studioFetch(
+      `${getBaseUrl()}/api/jobs${qs ? `?${qs}` : ""}`,
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || "Falha ao listar jobs");
+    }
+    return res.json();
+  },
+
+  async getJob(jobId: string): Promise<BackgroundJob> {
+    const res = await studioFetch(`${getBaseUrl()}/api/jobs/${jobId}`);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || "Falha ao consultar status do job");
+    }
+    return res.json();
+  },
+
+  async cancelJob(jobId: string): Promise<BackgroundJob> {
+    const res = await studioFetch(`${getBaseUrl()}/api/jobs/${jobId}/cancel`, {
+      method: "POST",
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || "Falha ao cancelar job");
+    }
+    return res.json();
+  },
+
+  async retryJob(jobId: string): Promise<BackgroundJob> {
+    const res = await studioFetch(`${getBaseUrl()}/api/jobs/${jobId}/retry`, {
+      method: "POST",
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || "Falha ao reexecutar job");
     }
     return res.json();
   },

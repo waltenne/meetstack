@@ -1103,3 +1103,132 @@ export const userRoles = pgTable(
     index("user_roles_user_workspace_idx").on(table.userId, table.workspaceId),
   ],
 );
+
+export const backgroundJobs = pgTable(
+  "background_jobs",
+  {
+    id: uuid("id").primaryKey(),
+    type: text("type").notNull(),
+    status: text("status", {
+      enum: [
+        "QUEUED",
+        "PROCESSING",
+        "COMPLETED",
+        "FAILED",
+        "CANCEL_REQUESTED",
+        "CANCELLED",
+      ],
+    })
+      .notNull()
+      .default("QUEUED"),
+    ownerId: text("owner_id").notNull(),
+    workspaceId: text("workspace_id").notNull().default("default"),
+    idempotencyKey: text("idempotency_key"),
+    progress: integer("progress"),
+    currentStage: text("current_stage"),
+    payload: jsonb("payload")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    result: jsonb("result").$type<Record<string, unknown> | null>(),
+    error: jsonb("error").$type<{
+      code: string;
+      message: string;
+      retryable: boolean;
+    } | null>(),
+    recoveryInfo: jsonb("recovery_info").$type<{
+      interruptedAt?: string;
+      recoveredCount: number;
+      lastWorkerId?: string;
+      reason?: string;
+    } | null>(),
+    attempts: integer("attempts").notNull().default(0),
+    maxAttempts: integer("max_attempts").notNull().default(3),
+    leaseOwner: text("lease_owner"),
+    leaseToken: uuid("lease_token"),
+    leaseExpiresAt: timestamp("lease_expires_at", { withTimezone: true }),
+    heartbeatAt: timestamp("heartbeat_at", { withTimezone: true }),
+    nextRunAt: timestamp("next_run_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("background_jobs_status_next_run_idx").on(
+      table.status,
+      table.nextRunAt,
+    ),
+    index("background_jobs_processing_lease_idx")
+      .on(table.status, table.leaseExpiresAt)
+      .where(sql`${table.status} IN ('PROCESSING', 'CANCEL_REQUESTED')`),
+    index("background_jobs_owner_workspace_idx").on(
+      table.ownerId,
+      table.workspaceId,
+      table.createdAt,
+    ),
+    index("background_jobs_active_owner_idx")
+      .on(table.ownerId, table.workspaceId)
+      .where(
+        sql`${table.status} IN ('QUEUED', 'PROCESSING', 'CANCEL_REQUESTED')`,
+      ),
+    uniqueIndex("background_jobs_idempotency_unique")
+      .on(table.workspaceId, table.ownerId, table.idempotencyKey)
+      .where(sql`${table.idempotencyKey} IS NOT NULL`),
+    index("background_jobs_expires_at_idx")
+      .on(table.expiresAt)
+      .where(sql`${table.expiresAt} IS NOT NULL`),
+    check(
+      "background_jobs_progress_valid",
+      sql`${table.progress} IS NULL OR (${table.progress} >= 0 AND ${table.progress} <= 100)`,
+    ),
+    check(
+      "background_jobs_attempts_valid",
+      sql`${table.attempts} >= 0 AND ${table.maxAttempts} > 0`,
+    ),
+  ],
+);
+
+export const conversionCache = pgTable(
+  "conversion_cache",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    contentHash: char("content_hash", { length: 64 }).notNull(),
+    format: text("format").notNull(),
+    converterVersion: text("converter_version").notNull(),
+    paramsHash: char("params_hash", { length: 64 }).notNull(),
+    workspaceId: text("workspace_id").notNull().default("default"),
+    ownerId: text("owner_id").notNull(),
+    artifactKeys: jsonb("artifact_keys").$type<string[]>().notNull(),
+    slideCount: integer("slide_count").notNull(),
+    metadata: jsonb("metadata")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    lastAccessedAt: timestamp("last_accessed_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("conversion_cache_scope_unique").on(
+      table.workspaceId,
+      table.ownerId,
+      table.contentHash,
+      table.format,
+      table.converterVersion,
+      table.paramsHash,
+    ),
+    index("conversion_cache_expires_at_idx").on(table.expiresAt),
+  ],
+);
