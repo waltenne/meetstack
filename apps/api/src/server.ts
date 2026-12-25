@@ -291,16 +291,64 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
   eventLoopDelay.enable();
   let httpRequestsTotal = 0;
   let httpErrorsTotal = 0;
+  let httpRequestsInFlight = 0;
+  const httpStatusClasses = { "2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0 };
+  const httpDurationsMs: number[] = [];
+  const MAX_DURATION_SAMPLES = 512;
+
+  type TrackedRequest = FastifyRequest & {
+    _startNs?: bigint;
+    _inFlightTracked?: boolean;
+  };
+  const releaseInFlight = (request: FastifyRequest): void => {
+    const tracked = request as TrackedRequest;
+    if (tracked._inFlightTracked) {
+      tracked._inFlightTracked = false;
+      httpRequestsInFlight--;
+    }
+  };
+
+  app.addHook("onRequest", async (request) => {
+    const tracked = request as TrackedRequest;
+    if (!tracked._inFlightTracked) {
+      tracked._inFlightTracked = true;
+      httpRequestsInFlight++;
+    }
+    tracked._startNs = process.hrtime.bigint();
+  });
+
+  app.addHook("onRequestAbort", (request, done) => {
+    releaseInFlight(request);
+    done();
+  });
 
   app.addHook("onSend", async (request, reply, payload) => {
     reply.header("x-request-id", request.id);
     return payload;
   });
 
-  app.addHook("onResponse", async (_request, reply) => {
+  app.addHook("onResponse", async (request, reply) => {
+    releaseInFlight(request);
     httpRequestsTotal++;
-    if (reply.statusCode >= 500) {
+    const code = reply.statusCode;
+    if (code >= 500) {
       httpErrorsTotal++;
+      httpStatusClasses["5xx"]++;
+    } else if (code >= 400) {
+      httpStatusClasses["4xx"]++;
+    } else if (code >= 300) {
+      httpStatusClasses["3xx"]++;
+    } else {
+      httpStatusClasses["2xx"]++;
+    }
+    const startNs = (request as FastifyRequest & { _startNs?: bigint })
+      ._startNs;
+    if (startNs) {
+      const durationMs = Number(process.hrtime.bigint() - startNs) / 1e6;
+      if (httpDurationsMs.length >= MAX_DURATION_SAMPLES) {
+        httpDurationsMs.shift();
+      }
+      httpDurationsMs.push(durationMs);
     }
   });
 
@@ -486,6 +534,20 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     options.documentConverter ?? new SandboxedDocumentConverter();
   const jobEngine = new BackgroundJobEngine(
     options.jobRepository ?? new InMemoryBackgroundJobRepository(),
+    {
+      onError: ({ operation, jobId, error }) => {
+        const message = error instanceof Error ? error.message : String(error);
+        app.log.warn(
+          {
+            component: "background-job-engine",
+            operation,
+            jobId,
+            errorMessage: message.slice(0, 200),
+          },
+          "BackgroundJobEngine transient error",
+        );
+      },
+    },
   );
   const conversionCache =
     options.conversionCacheRepository ??
@@ -692,6 +754,8 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
             .catch(() => "unavailable")
         : Promise.resolve("off"),
     ]);
+    const jobMetrics = jobEngine.getMetrics();
+    const converterStats = documentConverter.getStats?.();
     const isReady = ![databaseStatus, redisStatus, storageStatus].includes(
       "unavailable",
     );
@@ -704,6 +768,20 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
         database: databaseStatus,
         redis: redisStatus,
         storage: storageStatus,
+        backgroundJobs: {
+          status: jobMetrics.running ? "running" : "stopped",
+          active: jobMetrics.processing,
+          pollErrors: jobMetrics.pollErrors,
+          recoveryFailures: jobMetrics.recoveryFailures,
+          heartbeatFailures: jobMetrics.heartbeatFailures,
+        },
+        documentProcessing: converterStats
+          ? {
+              activeProcesses: converterStats.activeProcesses,
+              activePdf: converterStats.activePdfConversions,
+              activePptx: converterStats.activePptxConversions,
+            }
+          : undefined,
         uptime: process.uptime(),
         timestamp: new Date().toISOString(),
       },
@@ -724,12 +802,33 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
       timestamp: new Date().toISOString(),
     }));
 
+    // Startup probe (explicit startup readiness semantics)
+    app.get(
+      "/health/startup",
+      { config: { rateLimit: false } },
+      async (_req, reply) => {
+        const { isReady, payload } = await computeHealth();
+        return reply.code(isReady ? 200 : 503).send(payload);
+      },
+    );
+
     // Lightweight Prometheus-compatible metrics endpoint (no external collector required)
     app.get(
       "/metrics",
       { config: { rateLimit: false } },
       async (_req, reply) => {
         const mem = process.memoryUsage();
+        const cpu = process.cpuUsage();
+        const sortedDurations = [...httpDurationsMs].sort((a, b) => a - b);
+        const httpP95Ms =
+          sortedDurations.length > 0
+            ? sortedDurations[
+                Math.min(
+                  sortedDurations.length - 1,
+                  Math.floor(sortedDurations.length * 0.95),
+                )
+              ]!
+            : 0;
         const cacheStats = cache.getStats();
         const dbPoolStats = options.getDbPoolStats?.();
         const realtimeStats = io ? getRealtimeStats(io) : undefined;
@@ -740,18 +839,42 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
           "# HELP meetstack_http_requests_total Total HTTP requests handled",
           "# TYPE meetstack_http_requests_total counter",
           `meetstack_http_requests_total ${httpRequestsTotal}`,
+          "# HELP meetstack_http_requests_in_flight Current HTTP requests in flight",
+          "# TYPE meetstack_http_requests_in_flight gauge",
+          `meetstack_http_requests_in_flight ${httpRequestsInFlight}`,
           "# HELP meetstack_http_errors_total Total HTTP 5xx responses",
           "# TYPE meetstack_http_errors_total counter",
           `meetstack_http_errors_total ${httpErrorsTotal}`,
+          "# HELP meetstack_http_responses_by_class_total Total HTTP responses grouped by status class",
+          "# TYPE meetstack_http_responses_by_class_total counter",
+          `meetstack_http_responses_by_class_total{status_class="2xx"} ${httpStatusClasses["2xx"]}`,
+          `meetstack_http_responses_by_class_total{status_class="3xx"} ${httpStatusClasses["3xx"]}`,
+          `meetstack_http_responses_by_class_total{status_class="4xx"} ${httpStatusClasses["4xx"]}`,
+          `meetstack_http_responses_by_class_total{status_class="5xx"} ${httpStatusClasses["5xx"]}`,
+          "# HELP meetstack_http_request_duration_p95_ms Sliding-window HTTP request duration p95 in milliseconds",
+          "# TYPE meetstack_http_request_duration_p95_ms gauge",
+          `meetstack_http_request_duration_p95_ms ${httpP95Ms.toFixed(3)}`,
           "# HELP meetstack_event_loop_lag_p95_ms Event loop delay p95 in milliseconds",
           "# TYPE meetstack_event_loop_lag_p95_ms gauge",
           `meetstack_event_loop_lag_p95_ms ${(eventLoopDelay.percentile(95) / 1e6).toFixed(3)}`,
+          "# HELP meetstack_process_uptime_seconds Process uptime in seconds",
+          "# TYPE meetstack_process_uptime_seconds gauge",
+          `meetstack_process_uptime_seconds ${process.uptime().toFixed(2)}`,
+          "# HELP meetstack_process_cpu_user_seconds_total Total user CPU time spent in seconds",
+          "# TYPE meetstack_process_cpu_user_seconds_total counter",
+          `meetstack_process_cpu_user_seconds_total ${(cpu.user / 1e6).toFixed(3)}`,
+          "# HELP meetstack_process_cpu_system_seconds_total Total system CPU time spent in seconds",
+          "# TYPE meetstack_process_cpu_system_seconds_total counter",
+          `meetstack_process_cpu_system_seconds_total ${(cpu.system / 1e6).toFixed(3)}`,
           "# HELP meetstack_process_resident_memory_bytes Process RSS in bytes",
           "# TYPE meetstack_process_resident_memory_bytes gauge",
           `meetstack_process_resident_memory_bytes ${mem.rss}`,
           "# HELP meetstack_process_heap_used_bytes Process V8 heap used in bytes",
           "# TYPE meetstack_process_heap_used_bytes gauge",
           `meetstack_process_heap_used_bytes ${mem.heapUsed}`,
+          "# HELP meetstack_process_heap_total_bytes Process V8 heap total in bytes",
+          "# TYPE meetstack_process_heap_total_bytes gauge",
+          `meetstack_process_heap_total_bytes ${mem.heapTotal}`,
           ...(dbPoolStats
             ? [
                 "# HELP meetstack_db_pool_total_connections Total PostgreSQL pool connections",
@@ -833,6 +956,21 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
           "# HELP meetstack_jobs_cancelled_total Total background jobs cancelled",
           "# TYPE meetstack_jobs_cancelled_total counter",
           `meetstack_jobs_cancelled_total ${jobMetrics.cancelled}`,
+          "# HELP meetstack_jobs_recovered_total Total background jobs recovered after interruption",
+          "# TYPE meetstack_jobs_recovered_total counter",
+          `meetstack_jobs_recovered_total ${jobMetrics.recovered}`,
+          "# HELP meetstack_jobs_recovery_failures_total Total failed job recovery attempts",
+          "# TYPE meetstack_jobs_recovery_failures_total counter",
+          `meetstack_jobs_recovery_failures_total ${jobMetrics.recoveryFailures}`,
+          "# HELP meetstack_jobs_poll_errors_total Total transient job polling errors",
+          "# TYPE meetstack_jobs_poll_errors_total counter",
+          `meetstack_jobs_poll_errors_total ${jobMetrics.pollErrors}`,
+          "# HELP meetstack_jobs_lease_expirations_total Total jobs recovered due to lease expiration",
+          "# TYPE meetstack_jobs_lease_expirations_total counter",
+          `meetstack_jobs_lease_expirations_total ${jobMetrics.leaseExpirations}`,
+          "# HELP meetstack_jobs_heartbeat_failures_total Total failed job lease heartbeat renewals",
+          "# TYPE meetstack_jobs_heartbeat_failures_total counter",
+          `meetstack_jobs_heartbeat_failures_total ${jobMetrics.heartbeatFailures}`,
           "# HELP meetstack_jobs_retries_total Total background job retries",
           "# TYPE meetstack_jobs_retries_total counter",
           `meetstack_jobs_retries_total ${jobMetrics.retries}`,

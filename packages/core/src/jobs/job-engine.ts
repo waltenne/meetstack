@@ -36,6 +36,11 @@ export interface BackgroundJobEngineConfig {
   leaseDurationMs?: number;
   heartbeatIntervalMs?: number;
   recoveryIntervalMs?: number;
+  onError?: (context: {
+    operation: string;
+    jobId?: string;
+    error: unknown;
+  }) => void;
 }
 
 export interface BackgroundJobEngineMetrics {
@@ -49,6 +54,12 @@ export interface BackgroundJobEngineMetrics {
   activeConcurrency: number;
   avgWaitMs: number;
   avgProcessingMs: number;
+  recovered: number;
+  recoveryFailures: number;
+  pollErrors: number;
+  leaseExpirations: number;
+  heartbeatFailures: number;
+  running: boolean;
 }
 
 export class JobQuotaExceededError extends Error {
@@ -73,6 +84,11 @@ export class BackgroundJobEngine extends EventEmitter {
   private readonly leaseDurationMs: number;
   private readonly heartbeatIntervalMs: number;
   private readonly recoveryIntervalMs: number;
+  private readonly onError?: (context: {
+    operation: string;
+    jobId?: string;
+    error: unknown;
+  }) => void;
 
   private readonly handlers = new Map<BackgroundJobType, JobHandler>();
   private readonly activeByType = new Map<BackgroundJobType, number>();
@@ -96,6 +112,11 @@ export class BackgroundJobEngine extends EventEmitter {
     waitSamples: 0,
     totalProcessingMs: 0,
     processingSamples: 0,
+    recovered: 0,
+    recoveryFailures: 0,
+    pollErrors: 0,
+    leaseExpirations: 0,
+    heartbeatFailures: 0,
   };
 
   constructor(
@@ -135,6 +156,7 @@ export class BackgroundJobEngine extends EventEmitter {
       5_000,
       config.recoveryIntervalMs ?? 30_000,
     );
+    this.onError = config.onError;
   }
 
   registerHandler(type: BackgroundJobType, handler: JobHandler): void {
@@ -212,15 +234,27 @@ export class BackgroundJobEngine extends EventEmitter {
   }
 
   async recoverStaleJobs(reason = "worker_restart"): Promise<number> {
-    const staleBefore = new Date(Date.now() - this.staleProcessingMs);
-    const recovered = await this.repository.recoverStaleProcessing(
-      staleBefore,
-      reason,
-    );
-    for (const job of recovered) {
-      this.emitProgress(job);
+    try {
+      const staleBefore = new Date(Date.now() - this.staleProcessingMs);
+      const recovered = await this.repository.recoverStaleProcessing(
+        staleBefore,
+        reason,
+      );
+      if (recovered.length > 0) {
+        this.metrics.recovered += recovered.length;
+        if (reason === "lease_expired") {
+          this.metrics.leaseExpirations += recovered.length;
+        }
+      }
+      for (const job of recovered) {
+        this.emitProgress(job);
+      }
+      return recovered.length;
+    } catch (error) {
+      this.metrics.recoveryFailures++;
+      this.onError?.({ operation: "recover_stale_jobs", error });
+      throw error;
     }
-    return recovered.length;
   }
 
   start(): void {
@@ -283,6 +317,12 @@ export class BackgroundJobEngine extends EventEmitter {
               this.metrics.totalProcessingMs / this.metrics.processingSamples,
             )
           : 0,
+      recovered: this.metrics.recovered,
+      recoveryFailures: this.metrics.recoveryFailures,
+      pollErrors: this.metrics.pollErrors,
+      leaseExpirations: this.metrics.leaseExpirations,
+      heartbeatFailures: this.metrics.heartbeatFailures,
+      running: this.running,
     };
   }
 
@@ -314,8 +354,9 @@ export class BackgroundJobEngine extends EventEmitter {
         this.activePromises.add(promise);
         void promise.finally(() => this.activePromises.delete(promise));
       }
-    } catch {
-      // Transient DB or migration-in-progress error; next poll tick will retry safely
+    } catch (error) {
+      this.metrics.pollErrors++;
+      this.onError?.({ operation: "poll_claim_next", error });
     } finally {
       this.polling = false;
     }
@@ -359,8 +400,13 @@ export class BackgroundJobEngine extends EventEmitter {
                 controller.abort();
               }
             })
-            .catch(() => {
-              // Transient DB error; next heartbeat or lease expiry will handle
+            .catch((error) => {
+              this.metrics.heartbeatFailures++;
+              this.onError?.({
+                operation: "renew_lease",
+                jobId: job.id,
+                error,
+              });
             });
         }, this.heartbeatIntervalMs)
       : null;
