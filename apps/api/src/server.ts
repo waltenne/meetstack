@@ -555,7 +555,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     storageCleanupTimer.unref();
   }
 
-  void jobEngine.recoverStaleJobs("api_startup");
+  void jobEngine.recoverStaleJobs("api_startup").catch(() => {});
   jobEngine.start();
 
   registerStorageRoutes(app, {

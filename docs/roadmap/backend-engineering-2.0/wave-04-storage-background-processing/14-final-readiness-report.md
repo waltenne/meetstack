@@ -20,6 +20,16 @@
 
 - **None** (0 new runtime or dev dependencies added).
 
+## Wave 4B Durability & Integration Closure
+
+- **Migration 0014**: `packages/core/drizzle/0014_wave4_durable_background_jobs.sql` validated for fresh install, upgrade, and idempotent re-execution on real PostgreSQL 16.
+- **Postgres Runtime Wiring**: `apps/api/src/index.ts` wires `PostgresBackgroundJobRepository` and `PostgresConversionCacheRepository` with production fail-closed protection.
+- **Durable RustFS Staging**: Async imports stage source files to `staging/jobs/<wsHash>/<ownerHash>/<stagingId>/source.<ext>` with SHA-256 verification and compensation on enqueue failure or deduplication.
+- **Leasing, Fencing & Recovery**: `FOR UPDATE SKIP LOCKED`, `leaseToken` fencing, heartbeat renewal, and atomic lease-expiry recovery verified against real PostgreSQL 16 + RustFS (`apps/api/test/wave4b-durable-jobs.integration.test.ts` — PASS).
+- **Storage Lifecycle**: `StorageLifecycleManager` scheduled via `BackgroundJobEngine` (`"storage.cleanup"`) with mutual exclusion, prefix allowlist, active staging key protection, and safe `dryRun: true` default.
+- **Presentation Studio Async UI**: `AsyncImportJobsPanel` integrated in `PresentationShell` and `PresentationCreateModal` with real progress/indeterminate state, cancel/retry, reload recovery, and PT-BR/EN/ES i18n parity.
+- **CI Resilience**: Guarded `BackgroundJobEngine.tick()` and `recoverStaleJobs("api_startup")` against transient startup/migration errors, and aligned `wave4b-durable-jobs.integration.test.ts` with CI `MEETSTACK_TEST_*` env vars.
+
 ## Final Decision
 
-**GO WITH RESERVATIONS** — Safe to open Draft PR for CI homologation. Reservations (Drizzle SQL migration `0014_*`, S3 staging for cross-restart retries, and scheduled `StorageLifecycleManager` cron) are explicitly documented in `13-independent-audit.md`.
+**GO** — Wave 4 / 4B complete and ready for remote CI homologation on Draft PR #87 (no merge without explicit authorization).

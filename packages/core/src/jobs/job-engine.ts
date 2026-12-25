@@ -314,6 +314,8 @@ export class BackgroundJobEngine extends EventEmitter {
         this.activePromises.add(promise);
         void promise.finally(() => this.activePromises.delete(promise));
       }
+    } catch {
+      // Transient DB or migration-in-progress error; next poll tick will retry safely
     } finally {
       this.polling = false;
     }

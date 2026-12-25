@@ -12,11 +12,19 @@ import {
   databaseOptionsFromEnv,
 } from "@meetstack/core/server";
 
-const DATABASE_URL = process.env.DATABASE_URL;
-const S3_ENDPOINT = process.env.S3_ENDPOINT;
-const S3_BUCKET = process.env.S3_BUCKET;
-const S3_ACCESS_KEY_ID = process.env.S3_ACCESS_KEY_ID;
-const S3_SECRET_ACCESS_KEY = process.env.S3_SECRET_ACCESS_KEY;
+const DATABASE_URL =
+  process.env.MEETSTACK_TEST_DATABASE_URL || process.env.DATABASE_URL;
+const S3_ENDPOINT =
+  process.env.MEETSTACK_TEST_S3_ENDPOINT || process.env.S3_ENDPOINT;
+const S3_BUCKET =
+  process.env.MEETSTACK_TEST_S3_BUCKET ||
+  process.env.S3_BUCKET ||
+  "meetstack-wave4b-test";
+const S3_ACCESS_KEY_ID =
+  process.env.MEETSTACK_TEST_S3_ACCESS_KEY_ID || process.env.S3_ACCESS_KEY_ID;
+const S3_SECRET_ACCESS_KEY =
+  process.env.MEETSTACK_TEST_S3_SECRET_ACCESS_KEY ||
+  process.env.S3_SECRET_ACCESS_KEY;
 
 const hasRealInfra = Boolean(
   DATABASE_URL &&
@@ -169,7 +177,24 @@ describe.skipIf(!hasRealInfra)(
         expect(finalJob?.status).toBe("COMPLETED");
         expect(finalJob?.result?.deckId).toBe("recovered-deck");
 
-        // 9. Conversion cache persistence check
+        // 9. Cancel & Retry verification on durable PostgreSQL repository
+        const { job: cancelJob } = await jobRepo.create({
+          id: randomUUID(),
+          type: "presentation.import.pdf",
+          ownerId,
+          workspaceId,
+          payload: { stagingKey, title: "Cancel & Retry Test" },
+          maxAttempts: 2,
+        });
+        const cancelled = await jobRepo.requestCancel(cancelJob.id);
+        expect(cancelled?.status).toBe("CANCELLED");
+        const retried = await jobRepo.requeueForRetry(cancelJob.id);
+        expect(retried?.status).toBe("QUEUED");
+        await database.pool.query(`DELETE FROM background_jobs WHERE id = $1`, [
+          cancelJob.id,
+        ]);
+
+        // 10. Conversion cache persistence check
         const contentHash = "a".repeat(64);
         const paramsHash = "b".repeat(64);
         await cacheRepo.save({
