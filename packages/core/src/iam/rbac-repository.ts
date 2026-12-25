@@ -17,7 +17,7 @@ import {
   userRoles as userRolesTable,
   users as usersTable,
 } from "../db/schema.js";
-import { LastAdminProtectionError } from "./errors.js";
+import { IamError, LastAdminProtectionError } from "./errors.js";
 import {
   LAST_ADMIN_ADVISORY_LOCK_KEY,
   PERMISSION_CATALOG,
@@ -281,7 +281,17 @@ export class InMemoryRbacRepository implements RbacRepository {
     patch: UpdateRoleRepoInput,
   ): Promise<RoleRecord | null> {
     const row = this.rolesById.get(roleId);
-    if (!row) return null;
+    if (!row || row.isSystem) return null;
+    if (
+      patch.expectedVersion !== undefined &&
+      row.version !== patch.expectedVersion
+    ) {
+      throw new IamError(
+        "A role foi alterada por outro administrador.",
+        "ROLE_VERSION_CONFLICT",
+        409,
+      );
+    }
     if (patch.displayName !== undefined) {
       row.displayName = patch.displayName.trim();
     }
@@ -816,12 +826,35 @@ export class PostgresRbacRepository implements RbacRepository {
     if (patch.icon !== undefined) updateValues.icon = patch.icon;
     if (patch.color !== undefined) updateValues.color = patch.color;
     updateValues.version = sql`${rolesTable.version} + 1` as unknown as number;
+    const conditions = [
+      eq(rolesTable.id, roleId),
+      eq(rolesTable.isSystem, false),
+    ];
+    if (patch.expectedVersion !== undefined) {
+      conditions.push(eq(rolesTable.version, patch.expectedVersion));
+    }
     const [updated] = await this.db
       .update(rolesTable)
       .set(updateValues)
-      .where(eq(rolesTable.id, roleId))
+      .where(and(...conditions))
       .returning();
-    if (!updated) return null;
+    if (!updated) {
+      if (patch.expectedVersion !== undefined) {
+        const [exists] = await this.db
+          .select({ id: rolesTable.id })
+          .from(rolesTable)
+          .where(and(eq(rolesTable.id, roleId), eq(rolesTable.isSystem, false)))
+          .limit(1);
+        if (exists) {
+          throw new IamError(
+            "A role foi alterada por outro administrador.",
+            "ROLE_VERSION_CONFLICT",
+            409,
+          );
+        }
+      }
+      return null;
+    }
     const hydrated = await this.hydrateRoles([updated]);
     return hydrated[0] ?? null;
   }

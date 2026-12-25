@@ -42,6 +42,7 @@ import {
   attachPresentationRealtime,
   attachQuizRealtime,
   attachWordCloudRealtime,
+  getRealtimeStats,
 } from "./realtime.js";
 import { registerPresentationRoutes } from "./presentation-routes.js";
 import { registerPresentationImportRoutes } from "./presentation-import-routes.js";
@@ -649,6 +650,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
         const mem = process.memoryUsage();
         const cacheStats = cache.getStats();
         const dbPoolStats = options.getDbPoolStats?.();
+        const realtimeStats = io ? getRealtimeStats(io) : undefined;
         const lines = [
           "# HELP meetstack_http_requests_total Total HTTP requests handled",
           "# TYPE meetstack_http_requests_total counter",
@@ -701,6 +703,9 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
                 "# HELP meetstack_cache_evictions_total Total local cache evictions",
                 "# TYPE meetstack_cache_evictions_total counter",
                 `meetstack_cache_evictions_total ${cacheStats.evictions}`,
+                "# HELP meetstack_cache_dirty_backlog Pending Redis invalidation backlog entries",
+                "# TYPE meetstack_cache_dirty_backlog gauge",
+                `meetstack_cache_dirty_backlog ${cacheStats.dirtyBacklog}`,
                 "# HELP meetstack_cache_memory_entries Current local memory cache entry count",
                 "# TYPE meetstack_cache_memory_entries gauge",
                 `meetstack_cache_memory_entries ${cacheStats.memoryEntries}`,
@@ -710,6 +715,22 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
                 "# HELP meetstack_cache_remote_latency_ms Average remote Redis operation latency in ms",
                 "# TYPE meetstack_cache_remote_latency_ms gauge",
                 `meetstack_cache_remote_latency_ms ${cacheStats.avgRemoteLatencyMs}`,
+              ]
+            : []),
+          ...(realtimeStats
+            ? [
+                "# HELP meetstack_realtime_active_connections Active Socket.IO connections across all namespaces",
+                "# TYPE meetstack_realtime_active_connections gauge",
+                `meetstack_realtime_active_connections ${realtimeStats.activeConnections}`,
+                "# HELP meetstack_realtime_connections_total Total Socket.IO connections accepted",
+                "# TYPE meetstack_realtime_connections_total counter",
+                `meetstack_realtime_connections_total ${realtimeStats.totalConnections}`,
+                "# HELP meetstack_realtime_disconnections_total Total Socket.IO disconnections",
+                "# TYPE meetstack_realtime_disconnections_total counter",
+                `meetstack_realtime_disconnections_total ${realtimeStats.totalDisconnections}`,
+                "# HELP meetstack_realtime_active_rooms Active Socket.IO rooms across all namespaces",
+                "# TYPE meetstack_realtime_active_rooms gauge",
+                `meetstack_realtime_active_rooms ${realtimeStats.activeRooms}`,
               ]
             : []),
         ];

@@ -31,6 +31,38 @@ import {
 } from "./auth-middleware.js";
 import { createSocketClientIpResolver } from "./socket-client-ip.js";
 
+export interface RealtimeStats {
+  activeConnections: number;
+  totalConnections: number;
+  totalDisconnections: number;
+  activeRooms: number;
+}
+
+const realtimeCountersByServer = new WeakMap<
+  Server,
+  { totalConnections: number; totalDisconnections: number }
+>();
+
+export function getRealtimeStats(io: Server): RealtimeStats {
+  const counters = realtimeCountersByServer.get(io) ?? {
+    totalConnections: 0,
+    totalDisconnections: 0,
+  };
+  let activeConnections = 0;
+  let activeRooms = 0;
+  for (const nsp of io._nsps.values()) {
+    activeConnections += nsp.sockets.size;
+    // Subtract per-socket personal rooms (each socket joins a room equal to its own id)
+    activeRooms += Math.max(0, nsp.adapter.rooms.size - nsp.sockets.size);
+  }
+  return {
+    activeConnections,
+    totalConnections: counters.totalConnections,
+    totalDisconnections: counters.totalDisconnections,
+    activeRooms,
+  };
+}
+
 export interface RealtimeAuthOptions {
   identityService?: IdentityService;
   authorizationService?: AuthorizationService;
@@ -242,9 +274,22 @@ export function attachRealtime(
       credentials: true,
     },
     maxHttpBufferSize: 16384,
+    connectionStateRecovery: {
+      maxDisconnectionDuration: 2 * 60 * 1000,
+      skipMiddlewares: false,
+    },
     allowRequest: (request, callback) => {
       callback(null, isAllowedOrigin(request.headers.origin));
     },
+  });
+
+  const counters = { totalConnections: 0, totalDisconnections: 0 };
+  realtimeCountersByServer.set(io, counters);
+  io.engine.on("connection", (rawSocket: { on: (ev: string, fn: () => void) => void }) => {
+    counters.totalConnections++;
+    rawSocket.on("close", () => {
+      counters.totalDisconnections++;
+    });
   });
 
   clientIpByServer.set(io, createSocketClientIpResolver(trustProxy));
@@ -1417,10 +1462,39 @@ export function attachWordCloudRealtime(
     };
     if (auth.role === "host") {
       void socket.join(roomHost(auth.sessionId));
+      try {
+        const publicState = wordCloudService.getPublicState(auth.sessionId);
+        const hostState = wordCloudService.getHostState(
+          auth.sessionId,
+          auth.hostToken,
+        );
+        socket.emit("wordcloud:session:updated", {
+          publicState,
+          hostState,
+        });
+      } catch {
+        /* ignore */
+      }
     } else if (auth.role === "screen") {
       void socket.join(roomScreen(auth.sessionId));
+      try {
+        socket.emit(
+          "wordcloud:session:updated",
+          wordCloudService.getPublicState(auth.sessionId),
+        );
+      } catch {
+        /* ignore */
+      }
     } else {
       void socket.join(roomParticipants(auth.sessionId));
+      try {
+        socket.emit(
+          "wordcloud:session:updated",
+          wordCloudService.getPublicState(auth.sessionId, auth.participantId),
+        );
+      } catch {
+        /* ignore */
+      }
     }
   });
 
