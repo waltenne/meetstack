@@ -54,3 +54,13 @@ export class SessionExpiredError extends MeetStackError {
     super(`Session "${sessionId}" has expired.`, "SESSION_EXPIRED", 410);
   }
 }
+
+export class SessionCodeConflictError extends MeetStackError {
+  constructor(code: string) {
+    super(
+      `Session code "${code}" is already in use.`,
+      "SESSION_CODE_CONFLICT",
+      409,
+    );
+  }
+}

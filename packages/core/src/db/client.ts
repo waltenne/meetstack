@@ -7,7 +7,11 @@ export { schema };
 
 export function createDatabase(config: DatabaseOptions) {
   const pool = new Pool(resolveDatabaseConfig(config));
-  pool.on("error", () => undefined);
+  pool.on("error", (err) => {
+    if (process.env.NODE_ENV !== "test" && !process.env.VITEST) {
+      console.error("[MeetStack DB] Idle client error:", err.message);
+    }
+  });
   const db = drizzle(pool, { schema });
   return {
     db,

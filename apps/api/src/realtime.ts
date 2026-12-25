@@ -151,9 +151,22 @@ async function bindSocketIdentity(
   });
   socket.once("disconnect", unsubscribe);
   if (!iamAuth) return;
+  const HOST_AUTH_REVALIDATE_MS = 5_000;
+  let lastValidatedAt = Date.now();
   socket.use((_packet, next) => {
+    const now = Date.now();
+    if (
+      now < iamAuth.expiresAt &&
+      now - lastValidatedAt < HOST_AUTH_REVALIDATE_MS
+    ) {
+      next();
+      return;
+    }
     void validate().then(
-      () => next(),
+      () => {
+        lastValidatedAt = Date.now();
+        next();
+      },
       () => socket.disconnect(true),
     );
   });

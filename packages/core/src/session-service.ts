@@ -4,7 +4,7 @@ import {
   CreateSessionInputSchema,
   Session,
 } from "@meetstack/contracts";
-import { SessionNotFoundError } from "./errors.js";
+import { SessionCodeConflictError, SessionNotFoundError } from "./errors.js";
 import { InMemorySessionStore, SessionStore } from "./session-store.js";
 
 /**
@@ -38,27 +38,6 @@ export class SessionService {
     const validated = CreateSessionInputSchema.parse(input);
 
     const id = randomUUID();
-
-    // Generate unique public code with retry limit
-    let publicCode = "";
-    let attempts = 0;
-    const maxAttempts = 10;
-
-    while (attempts < maxAttempts) {
-      const candidate = generatePublicCode(6);
-      const existing = await this.store.findByPublicCode(candidate);
-      if (!existing) {
-        publicCode = candidate;
-        break;
-      }
-      attempts++;
-    }
-
-    if (!publicCode) {
-      // Fallback if collision rate is high: append random hex
-      publicCode = randomBytes(3).toString("hex").toUpperCase();
-    }
-
     const now = new Date();
     const createdAt = now.toISOString();
 
@@ -69,19 +48,40 @@ export class SessionService {
       ).toISOString();
     }
 
-    const session: Session = {
-      id,
-      publicCode,
-      toolId: validated.toolId,
-      status: "pending",
-      createdAt,
-      expiresAt,
-      version: 1,
-      metadata: validated.metadata || {},
-    };
+    const maxAttempts = 10;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      const candidate =
+        attempt < maxAttempts - 1
+          ? generatePublicCode(6)
+          : randomBytes(3).toString("hex").toUpperCase();
+      const existing = await this.store.findByPublicCode(candidate);
+      if (existing) {
+        continue;
+      }
 
-    await this.store.save(session);
-    return session;
+      const session: Session = {
+        id,
+        publicCode: candidate,
+        toolId: validated.toolId,
+        status: "pending",
+        createdAt,
+        expiresAt,
+        version: 1,
+        metadata: validated.metadata || {},
+      };
+
+      try {
+        await this.store.save(session);
+        return session;
+      } catch (err) {
+        if (err instanceof SessionCodeConflictError) {
+          continue;
+        }
+        throw err;
+      }
+    }
+
+    throw new SessionCodeConflictError("EXHAUSTED");
   }
 
   /**

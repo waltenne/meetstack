@@ -67,12 +67,9 @@ export class PostgresPresentationRepository implements PresentationPersistence {
     });
   }
 
-  private values(record: StoredPresentationSession) {
+  private mutationValues(record: StoredPresentationSession) {
     const state = PresentationSessionStateSchema.parse(record.state);
     return {
-      deckId: record.deck.id,
-      deckSnapshot: PresentationDeckSchema.parse(record.deck),
-      hostTokenHash: record.hostTokenHash,
       state,
       timerStartedAt:
         record.timerStartedAt === null ? null : new Date(record.timerStartedAt),
@@ -84,6 +81,15 @@ export class PostgresPresentationRepository implements PresentationPersistence {
         0,
       ),
       updatedAt: new Date(),
+    };
+  }
+
+  private values(record: StoredPresentationSession) {
+    return {
+      deckId: record.deck.id,
+      deckSnapshot: PresentationDeckSchema.parse(record.deck),
+      hostTokenHash: record.hostTokenHash,
+      ...this.mutationValues(record),
     };
   }
 
@@ -170,11 +176,13 @@ export class PostgresPresentationRepository implements PresentationPersistence {
         .for("update");
       const record = row ? this.record(row) : undefined;
       if (!record) throw new PresentationNotFoundError("Session not found");
+      const deckBefore = JSON.stringify(record.deck);
       update(record);
       record.session.version++;
+      const deckChanged = JSON.stringify(record.deck) !== deckBefore;
       await transaction
         .update(presentations)
-        .set(this.values(record))
+        .set(deckChanged ? this.values(record) : this.mutationValues(record))
         .where(eq(presentations.sessionId, record.session.id));
       await transaction
         .update(sessions)

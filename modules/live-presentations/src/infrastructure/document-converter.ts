@@ -23,6 +23,8 @@ export interface DocumentConverter {
 
 export class SandboxedDocumentConverter implements DocumentConverter {
   private active = false;
+  private pdfToolsVerified = false;
+  private libreOfficeVerified = false;
   private bwrapAvailable: boolean | null = null;
 
   private async checkBwrap(): Promise<boolean> {
@@ -190,10 +192,15 @@ export class SandboxedDocumentConverter implements DocumentConverter {
     const deadline = Date.now() + 300_000;
     try {
       try {
-        await this.run(probe, "/usr/bin/pdfinfo", ["-v"]);
-        await this.run(probe, "/usr/bin/pdftoppm", ["-v"]);
-        if (source === "pptx")
+        if (!this.pdfToolsVerified) {
+          await this.run(probe, "/usr/bin/pdfinfo", ["-v"]);
+          await this.run(probe, "/usr/bin/pdftoppm", ["-v"]);
+          this.pdfToolsVerified = true;
+        }
+        if (source === "pptx" && !this.libreOfficeVerified) {
           await this.run(probe, "/usr/bin/libreoffice", ["--version"]);
+          this.libreOfficeVerified = true;
+        }
       } catch {
         throw new DocumentConversionError(
           503,

@@ -62,6 +62,9 @@ export class RedisCache {
   private readonly now: () => number;
   private readonly maxMemoryEntries: number;
   private recovery?: Promise<boolean>;
+  private hits = 0;
+  private misses = 0;
+  private errors = 0;
   readonly strictMode: boolean;
 
   constructor(options: CacheOptions = {}) {
@@ -127,10 +130,20 @@ export class RedisCache {
   }
 
   private localSet(key: string, value: string, ttlSeconds: number) {
-    for (const [storedKey, entry] of this.memory)
-      if (entry.expiresAt <= this.now()) this.memory.delete(storedKey);
-    if (!this.memory.has(key) && this.memory.size >= this.maxMemoryEntries)
-      this.memory.delete(this.memory.keys().next().value!);
+    if (!this.memory.has(key) && this.memory.size >= this.maxMemoryEntries) {
+      const now = this.now();
+      let evicted = false;
+      for (const [storedKey, entry] of this.memory) {
+        if (entry.expiresAt <= now) {
+          this.memory.delete(storedKey);
+          evicted = true;
+          if (this.memory.size < this.maxMemoryEntries) break;
+        }
+      }
+      if (!evicted && this.memory.size >= this.maxMemoryEntries) {
+        this.memory.delete(this.memory.keys().next().value!);
+      }
+    }
     this.memory.set(key, { value, expiresAt: this.now() + ttlSeconds * 1000 });
   }
 
@@ -182,6 +195,7 @@ export class RedisCache {
     try {
       return await operation();
     } catch {
+      this.errors++;
       if (this.strictMode) throw new RedisUnavailableError();
       return undefined;
     }
@@ -190,10 +204,31 @@ export class RedisCache {
   async get<T>(key: string): Promise<T | null> {
     this.validateKey(key);
     const value = await this.remote(() => this.client!.get(key));
-    if (value !== undefined)
-      return value === null ? null : (JSON.parse(value) as T);
+    if (value !== undefined) {
+      if (value === null) {
+        this.misses++;
+        return null;
+      }
+      this.hits++;
+      return JSON.parse(value) as T;
+    }
     const local = this.localGet(key);
-    return local === null ? null : (JSON.parse(local) as T);
+    if (local === null) {
+      this.misses++;
+      return null;
+    }
+    this.hits++;
+    return JSON.parse(local) as T;
+  }
+
+  getStats() {
+    return {
+      hits: this.hits,
+      misses: this.misses,
+      errors: this.errors,
+      memoryEntries: this.memory.size,
+      remoteStatus: this.client?.status ?? "in-memory",
+    };
   }
 
   async set<T>(key: string, value: T, ttlSeconds = 60): Promise<void> {
@@ -310,6 +345,20 @@ export class RedisCache {
     } catch {
       return false;
     }
+  }
+
+  async quit(timeoutMs = 2000): Promise<void> {
+    if (this.client && this.client.status === "ready") {
+      try {
+        await Promise.race([
+          this.client.quit(),
+          new Promise<void>((resolve) => setTimeout(resolve, timeoutMs)),
+        ]);
+      } catch {
+        /* fall back to disconnect */
+      }
+    }
+    this.close();
   }
 
   close(): void {
