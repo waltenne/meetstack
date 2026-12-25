@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { RedisCache, RedisUnavailableError, cacheKeys } from "../src/cache/redis.js";
+import {
+  RedisCache,
+  RedisUnavailableError,
+  cacheKeys,
+} from "../src/cache/redis.js";
 import { createDatabase } from "../src/db/client.js";
 import { getPgErrorInfo, isPgUniqueViolation } from "../src/db/pg-errors.js";
 import { SessionCodeConflictError } from "../src/errors.js";
@@ -12,7 +16,9 @@ import { PostgresSessionRepository } from "../src/repositories/postgres-session-
 describe("Wave 2: pg-errors helper", () => {
   it("extracts code and constraint from direct and Drizzle-wrapped errors", () => {
     const direct = { code: "23505", constraint: "sessions_code_unique" };
-    const wrapped = { cause: { code: "23505", constraint: "roles_slug_unique" } };
+    const wrapped = {
+      cause: { code: "23505", constraint: "roles_slug_unique" },
+    };
 
     expect(getPgErrorInfo(direct)).toEqual({
       code: "23505",
@@ -20,7 +26,9 @@ describe("Wave 2: pg-errors helper", () => {
     });
     expect(isPgUniqueViolation(direct, "sessions_code_unique")).toBe(true);
     expect(isPgUniqueViolation(direct, "other_constraint")).toBe(false);
-    expect(isPgUniqueViolation(wrapped, ["roles_slug_unique", "other"])).toBe(true);
+    expect(isPgUniqueViolation(wrapped, ["roles_slug_unique", "other"])).toBe(
+      true,
+    );
     expect(isPgUniqueViolation(new Error("generic"))).toBe(false);
   });
 });
@@ -81,8 +89,9 @@ describe("Wave 2: RedisCache 2.0", () => {
   });
 });
 
-const DATABASE_URL = process.env.DATABASE_URL;
-const REDIS_URL = process.env.REDIS_URL;
+const DATABASE_URL =
+  process.env.MEETSTACK_TEST_DATABASE_URL ?? process.env.DATABASE_URL;
+const REDIS_URL = process.env.MEETSTACK_TEST_REDIS_URL ?? process.env.REDIS_URL;
 
 describe.skipIf(!DATABASE_URL)("Wave 2: PostgreSQL real integration", () => {
   it("verifies Wave 2 indexes, concurrent uniqueness, and atomic bulk revoke", async () => {
@@ -165,19 +174,22 @@ describe.skipIf(!DATABASE_URL)("Wave 2: PostgreSQL real integration", () => {
       });
       const s1 = await iamRepo.createSession({
         userId: user.id,
-        tokenHash: randomUUID().replace(/-/g, "") + randomUUID().replace(/-/g, ""),
+        tokenHash:
+          randomUUID().replace(/-/g, "") + randomUUID().replace(/-/g, ""),
         csrfSecret: "csrf1",
         expiresAt: new Date(Date.now() + 3600_000),
       });
       await iamRepo.createSession({
         userId: user.id,
-        tokenHash: randomUUID().replace(/-/g, "") + randomUUID().replace(/-/g, ""),
+        tokenHash:
+          randomUUID().replace(/-/g, "") + randomUUID().replace(/-/g, ""),
         csrfSecret: "csrf2",
         expiresAt: new Date(Date.now() + 3600_000),
       });
       await iamRepo.createSession({
         userId: user.id,
-        tokenHash: randomUUID().replace(/-/g, "") + randomUUID().replace(/-/g, ""),
+        tokenHash:
+          randomUUID().replace(/-/g, "") + randomUUID().replace(/-/g, ""),
         csrfSecret: "csrf3",
         expiresAt: new Date(Date.now() + 3600_000),
       });
@@ -200,36 +212,39 @@ describe.skipIf(!DATABASE_URL)("Wave 2: PostgreSQL real integration", () => {
   });
 });
 
-describe.skipIf(!REDIS_URL)("Wave 2: Redis real integration & resilience", () => {
-  it("tracks remote hits, latency, and degrades gracefully when unavailable", async () => {
-    const cache = new RedisCache({ url: REDIS_URL! });
-    try {
-      expect(await cache.checkHealth(3000)).toBe(true);
-      const key = cacheKeys.session(`redis-w2-${randomUUID()}`);
-      await cache.set(key, { status: "live" }, 30);
-      const val = await cache.get<{ status: string }>(key);
-      expect(val).toEqual({ status: "live" });
-      const stats = cache.getStats();
-      expect(stats.remoteHits).toBeGreaterThanOrEqual(1);
-      expect(stats.avgRemoteLatencyMs).toBeGreaterThan(0);
-      await cache.del(key);
-    } finally {
-      await cache.quit();
-    }
+describe.skipIf(!REDIS_URL)(
+  "Wave 2: Redis real integration & resilience",
+  () => {
+    it("tracks remote hits, latency, and degrades gracefully when unavailable", async () => {
+      const cache = new RedisCache({ url: REDIS_URL! });
+      try {
+        expect(await cache.checkHealth(3000)).toBe(true);
+        const key = cacheKeys.session(`redis-w2-${randomUUID()}`);
+        await cache.set(key, { status: "live" }, 30);
+        const val = await cache.get<{ status: string }>(key);
+        expect(val).toEqual({ status: "live" });
+        const stats = cache.getStats();
+        expect(stats.remoteHits).toBeGreaterThanOrEqual(1);
+        expect(stats.avgRemoteLatencyMs).toBeGreaterThan(0);
+        await cache.del(key);
+      } finally {
+        await cache.quit();
+      }
 
-    // Strict mode against closed/unreachable port throws RedisUnavailableError
-    const strictBroken = new RedisCache({
-      url: "redis://127.0.0.1:1",
-      strictMode: true,
-      connectTimeout: 200,
-      commandTimeout: 200,
+      // Strict mode against closed/unreachable port throws RedisUnavailableError
+      const strictBroken = new RedisCache({
+        url: "redis://127.0.0.1:1",
+        strictMode: true,
+        connectTimeout: 200,
+        commandTimeout: 200,
+      });
+      try {
+        await expect(strictBroken.get(cacheKeys.session("x"))).rejects.toThrow(
+          RedisUnavailableError,
+        );
+      } finally {
+        strictBroken.close();
+      }
     });
-    try {
-      await expect(strictBroken.get(cacheKeys.session("x"))).rejects.toThrow(
-        RedisUnavailableError,
-      );
-    } finally {
-      strictBroken.close();
-    }
-  });
-});
+  },
+);
