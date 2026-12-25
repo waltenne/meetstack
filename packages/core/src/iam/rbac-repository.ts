@@ -749,7 +749,9 @@ export class PostgresRbacRepository implements RbacRepository {
           })
           .returning();
       } catch (err) {
-        if (isPgUniqueViolation(err, "roles_slug_unique")) {
+        if (
+          isPgUniqueViolation(err, ["roles_slug_unique", "roles_slug_key"])
+        ) {
           throw new Error(`ROLE_ALREADY_EXISTS:${slug}`, { cause: err });
         }
         throw err;

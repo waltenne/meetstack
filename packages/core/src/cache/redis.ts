@@ -151,8 +151,6 @@ export class RedisCache {
       if (entry.expiresAt <= now) {
         this.memory.delete(storedKey);
         this.evictions++;
-      } else {
-        break;
       }
     }
     if (!this.memory.has(key) && this.memory.size >= this.maxMemoryEntries) {
@@ -264,11 +262,13 @@ export class RedisCache {
     factory: () => Promise<T>,
     ttlSeconds = 60,
   ): Promise<T> {
-    const cached = await this.get<T>(key);
-    if (cached !== null) return cached;
+    this.validateKey(key);
+    this.ttl(ttlSeconds);
     const existing = this.inFlight.get(key) as Promise<T> | undefined;
     if (existing) return existing;
     const promise = (async () => {
+      const cached = await this.get<T>(key);
+      if (cached !== null) return cached;
       const value = await factory();
       if (value !== undefined && value !== null) {
         await this.set(key, value, ttlSeconds);

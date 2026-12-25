@@ -647,7 +647,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
       { config: { rateLimit: false } },
       async (_req, reply) => {
         const mem = process.memoryUsage();
-        const cacheStats = options.cache?.getStats();
+        const cacheStats = cache.getStats();
         const dbPoolStats = options.getDbPoolStats?.();
         const lines = [
           "# HELP meetstack_http_requests_total Total HTTP requests handled",
