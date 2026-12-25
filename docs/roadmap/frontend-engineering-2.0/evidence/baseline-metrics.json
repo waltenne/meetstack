@@ -1,0 +1,326 @@
+{
+  "capturedAt": "2026-12-25T22:57:18.116Z",
+  "topology": "vite preview (apps/web/dist) WITHOUT backend API (offline/standalone frontend lab baseline)",
+  "sha": "599fb08a6a337da7cf08bb8bd4d7c1e29fada0f0",
+  "results": [
+    {
+      "name": "home-desktop-light",
+      "path": "/",
+      "viewport": "1440x900",
+      "theme": "light",
+      "loadMs": 1666,
+      "requestCount": 15,
+      "contentLengthBytes": 54614,
+      "domNodes": 254,
+      "hasOverflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Bem-vindo ao MeetStack.",
+      "dcl": 463,
+      "loadEvent": 471,
+      "mem": {
+        "usedJSHeapMB": 10.68,
+        "totalJSHeapMB": 17.36
+      },
+      "consoleErrorsCount": 8,
+      "consoleErrorsSample": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "pageErrorsCount": 0,
+      "failedRequestsCount": 0,
+      "screenshot": "evidence/screenshots/home-desktop-light.png"
+    },
+    {
+      "name": "home-desktop-dark",
+      "path": "/",
+      "viewport": "1440x900",
+      "theme": "dark",
+      "loadMs": 1590,
+      "requestCount": 15,
+      "contentLengthBytes": 54614,
+      "domNodes": 262,
+      "hasOverflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Bem-vindo ao MeetStack.",
+      "dcl": 389,
+      "loadEvent": 391,
+      "mem": {
+        "usedJSHeapMB": 10.68,
+        "totalJSHeapMB": 18.41
+      },
+      "consoleErrorsCount": 8,
+      "consoleErrorsSample": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "pageErrorsCount": 0,
+      "failedRequestsCount": 0,
+      "screenshot": "evidence/screenshots/home-desktop-dark.png"
+    },
+    {
+      "name": "home-mobile-light",
+      "path": "/",
+      "viewport": "390x844",
+      "theme": "light",
+      "loadMs": 1489,
+      "requestCount": 15,
+      "contentLengthBytes": 54614,
+      "domNodes": 258,
+      "hasOverflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "h1": "Bem-vindo ao MeetStack.",
+      "dcl": 287,
+      "loadEvent": 289,
+      "mem": {
+        "usedJSHeapMB": 10.68,
+        "totalJSHeapMB": 18.41
+      },
+      "consoleErrorsCount": 8,
+      "consoleErrorsSample": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "pageErrorsCount": 0,
+      "failedRequestsCount": 0,
+      "screenshot": "evidence/screenshots/home-mobile-light.png"
+    },
+    {
+      "name": "docs-desktop-light",
+      "path": "/docs",
+      "viewport": "1440x900",
+      "theme": "light",
+      "loadMs": 1660,
+      "requestCount": 22,
+      "contentLengthBytes": 58173,
+      "domNodes": 797,
+      "hasOverflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Central de documentação",
+      "dcl": 457,
+      "loadEvent": 460,
+      "mem": {
+        "usedJSHeapMB": 11.35,
+        "totalJSHeapMB": 18.41
+      },
+      "consoleErrorsCount": 6,
+      "consoleErrorsSample": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "pageErrorsCount": 0,
+      "failedRequestsCount": 0,
+      "screenshot": "evidence/screenshots/docs-desktop-light.png"
+    },
+    {
+      "name": "settings-desktop-light",
+      "path": "/settings",
+      "viewport": "1440x900",
+      "theme": "light",
+      "loadMs": 1563,
+      "requestCount": 28,
+      "contentLengthBytes": 58980,
+      "domNodes": 116,
+      "hasOverflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": null,
+      "dcl": 360,
+      "loadEvent": 363,
+      "mem": {
+        "usedJSHeapMB": 12.11,
+        "totalJSHeapMB": 15.35
+      },
+      "consoleErrorsCount": 7,
+      "consoleErrorsSample": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "pageErrorsCount": 0,
+      "failedRequestsCount": 0,
+      "screenshot": "evidence/screenshots/settings-desktop-light.png"
+    },
+    {
+      "name": "presentations-desktop-light",
+      "path": "/presentations",
+      "viewport": "1440x900",
+      "theme": "light",
+      "loadMs": 2184,
+      "requestCount": 15,
+      "contentLengthBytes": 54614,
+      "domNodes": 254,
+      "hasOverflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Bem-vindo ao MeetStack.",
+      "dcl": 982,
+      "loadEvent": 984,
+      "mem": {
+        "usedJSHeapMB": 10.68,
+        "totalJSHeapMB": 17.36
+      },
+      "consoleErrorsCount": 8,
+      "consoleErrorsSample": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "pageErrorsCount": 0,
+      "failedRequestsCount": 0,
+      "screenshot": "evidence/screenshots/presentations-desktop-light.png"
+    },
+    {
+      "name": "quiz-desktop-light",
+      "path": "/quiz",
+      "viewport": "1440x900",
+      "theme": "light",
+      "loadMs": 1740,
+      "requestCount": 15,
+      "contentLengthBytes": 54614,
+      "domNodes": 254,
+      "hasOverflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Bem-vindo ao MeetStack.",
+      "dcl": 539,
+      "loadEvent": 539,
+      "mem": {
+        "usedJSHeapMB": 10.68,
+        "totalJSHeapMB": 17.36
+      },
+      "consoleErrorsCount": 8,
+      "consoleErrorsSample": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "pageErrorsCount": 0,
+      "failedRequestsCount": 0,
+      "screenshot": "evidence/screenshots/quiz-desktop-light.png"
+    },
+    {
+      "name": "wordcloud-desktop-light",
+      "path": "/word-cloud",
+      "viewport": "1440x900",
+      "theme": "light",
+      "loadMs": 1717,
+      "requestCount": 37,
+      "contentLengthBytes": 61196,
+      "domNodes": 198,
+      "hasOverflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": null,
+      "dcl": 516,
+      "loadEvent": 519,
+      "mem": {
+        "usedJSHeapMB": 12.11,
+        "totalJSHeapMB": 18.41
+      },
+      "consoleErrorsCount": 8,
+      "consoleErrorsSample": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "pageErrorsCount": 0,
+      "failedRequestsCount": 0,
+      "screenshot": "evidence/screenshots/wordcloud-desktop-light.png"
+    },
+    {
+      "name": "raffle-desktop-light",
+      "path": "/raffle",
+      "viewport": "1440x900",
+      "theme": "light",
+      "loadMs": 1550,
+      "requestCount": 15,
+      "contentLengthBytes": 54614,
+      "domNodes": 202,
+      "hasOverflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Sorteios ao vivo",
+      "dcl": 348,
+      "loadEvent": 351,
+      "mem": {
+        "usedJSHeapMB": 10.68,
+        "totalJSHeapMB": 18.41
+      },
+      "consoleErrorsCount": 8,
+      "consoleErrorsSample": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "pageErrorsCount": 0,
+      "failedRequestsCount": 0,
+      "screenshot": "evidence/screenshots/raffle-desktop-light.png"
+    },
+    {
+      "name": "racer-desktop-light",
+      "path": "/mascot-racer",
+      "viewport": "1440x900",
+      "theme": "light",
+      "loadMs": 1692,
+      "requestCount": 15,
+      "contentLengthBytes": 54614,
+      "domNodes": 204,
+      "hasOverflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Mascot Racer",
+      "dcl": 489,
+      "loadEvent": 492,
+      "mem": {
+        "usedJSHeapMB": 10.68,
+        "totalJSHeapMB": 17.36
+      },
+      "consoleErrorsCount": 8,
+      "consoleErrorsSample": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "pageErrorsCount": 0,
+      "failedRequestsCount": 0,
+      "screenshot": "evidence/screenshots/racer-desktop-light.png"
+    },
+    {
+      "name": "home-stage-1080p-dark",
+      "path": "/",
+      "viewport": "1920x1080",
+      "theme": "dark",
+      "loadMs": 1615,
+      "requestCount": 15,
+      "contentLengthBytes": 54614,
+      "domNodes": 262,
+      "hasOverflowX": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "h1": "Bem-vindo ao MeetStack.",
+      "dcl": 413,
+      "loadEvent": 416,
+      "mem": {
+        "usedJSHeapMB": 10.68,
+        "totalJSHeapMB": 18.41
+      },
+      "consoleErrorsCount": 8,
+      "consoleErrorsSample": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "pageErrorsCount": 0,
+      "failedRequestsCount": 0,
+      "screenshot": "evidence/screenshots/home-stage-1080p-dark.png"
+    }
+  ]
+}
