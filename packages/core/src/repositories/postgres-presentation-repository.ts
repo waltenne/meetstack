@@ -6,6 +6,7 @@ import {
 } from "@meetstack/contracts";
 import type { Database } from "../db/client.js";
 import { presentationDecks, presentations, sessions } from "../db/schema.js";
+import { SessionCodeConflictError } from "../errors.js";
 import {
   PresentationCodeCollisionError,
   PresentationNotFoundError,
@@ -102,6 +103,9 @@ export class PostgresPresentationRepository implements PresentationPersistence {
           .values({ sessionId: record.session.id, ...this.values(record) });
       });
     } catch (error) {
+      if (error instanceof SessionCodeConflictError) {
+        throw new PresentationCodeCollisionError("Session code already exists");
+      }
       const cause = (
         error as { cause?: { code?: string; constraint?: string } }
       ).cause;
