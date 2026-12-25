@@ -296,14 +296,29 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
   const httpDurationsMs: number[] = [];
   const MAX_DURATION_SAMPLES = 512;
 
+  type TrackedRequest = FastifyRequest & {
+    _startNs?: bigint;
+    _inFlightTracked?: boolean;
+  };
+  const releaseInFlight = (request: FastifyRequest): void => {
+    const tracked = request as TrackedRequest;
+    if (tracked._inFlightTracked) {
+      tracked._inFlightTracked = false;
+      httpRequestsInFlight--;
+    }
+  };
+
   app.addHook("onRequest", async (request) => {
-    httpRequestsInFlight++;
-    (request as FastifyRequest & { _startNs?: bigint })._startNs =
-      process.hrtime.bigint();
+    const tracked = request as TrackedRequest;
+    if (!tracked._inFlightTracked) {
+      tracked._inFlightTracked = true;
+      httpRequestsInFlight++;
+    }
+    tracked._startNs = process.hrtime.bigint();
   });
 
-  app.addHook("onRequestAbort", (_request, done) => {
-    httpRequestsInFlight = Math.max(0, httpRequestsInFlight - 1);
+  app.addHook("onRequestAbort", (request, done) => {
+    releaseInFlight(request);
     done();
   });
 
@@ -313,7 +328,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
   });
 
   app.addHook("onResponse", async (request, reply) => {
-    httpRequestsInFlight = Math.max(0, httpRequestsInFlight - 1);
+    releaseInFlight(request);
     httpRequestsTotal++;
     const code = reply.statusCode;
     if (code >= 500) {

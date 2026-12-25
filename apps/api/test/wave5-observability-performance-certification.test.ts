@@ -135,4 +135,54 @@ describe("Wave 5 — Observability, Health/Readiness, Performance & Resilience C
       await app.close();
     }
   });
+
+  it("tracks meetstack_http_requests_in_flight idempotently across 2xx, 4xx, and concurrent requests", async () => {
+    const app = await buildServer();
+    try {
+      const boot = await app.inject({
+        method: "POST",
+        url: "/api/auth/bootstrap",
+        payload: {
+          name: "Gauge Admin",
+          email: "gauge-admin@meetstack.local",
+          password: "Wave5StrongPassword!123",
+        },
+      });
+      expect(boot.statusCode).toBe(201);
+      const login = await app.inject({
+        method: "POST",
+        url: "/api/auth/login",
+        payload: {
+          email: "gauge-admin@meetstack.local",
+          password: "Wave5StrongPassword!123",
+        },
+        headers: { authorization: `Bearer ${boot.json().csrfToken}` },
+      });
+      expect(login.statusCode).toBe(200);
+      const cookie = login.headers["set-cookie"];
+      const cookieHeader = Array.isArray(cookie)
+        ? cookie.map((c) => c.split(";")[0]).join("; ")
+        : String(cookie || "").split(";")[0];
+
+      // Fire concurrent 2xx and 4xx requests before scraping /metrics
+      await Promise.all([
+        app.inject({ method: "GET", url: "/api/tools" }),
+        app.inject({ method: "GET", url: "/health/live" }),
+        app.inject({ method: "GET", url: "/api/non-existent-route-wave5" }),
+      ]);
+
+      const metricsRes = await app.inject({
+        method: "GET",
+        url: "/metrics",
+        headers: { cookie: cookieHeader },
+      });
+      expect(metricsRes.statusCode).toBe(200);
+      // Only the active /metrics scrape itself should be in flight
+      expect(metricsRes.body).toMatch(
+        /^meetstack_http_requests_in_flight 1$/m,
+      );
+    } finally {
+      await app.close();
+    }
+  });
 });
