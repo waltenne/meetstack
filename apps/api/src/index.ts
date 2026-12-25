@@ -181,6 +181,8 @@ async function start() {
   });
 
   server.addHook("onClose", async () => {
+    clearInterval(tunnelInterval);
+    await cache.quit();
     await database?.close();
   });
 
@@ -223,12 +225,28 @@ async function start() {
     return;
   }
 
+  let isShuttingDown = false;
   const signals = ["SIGINT", "SIGTERM"];
   for (const signal of signals) {
     process.once(signal, async () => {
+      if (isShuttingDown) return;
+      isShuttingDown = true;
       console.log(`[MeetStack API] Received ${signal}, closing gracefully...`);
-      await server.close();
-      process.exitCode = 0;
+      const forceTimer = setTimeout(() => {
+        console.error(
+          "[MeetStack API] Graceful shutdown timed out, forcing exit.",
+        );
+        process.exit(1);
+      }, 10_000);
+      forceTimer.unref();
+      try {
+        await server.close();
+        clearTimeout(forceTimer);
+        process.exitCode = 0;
+      } catch {
+        clearTimeout(forceTimer);
+        process.exitCode = 1;
+      }
     });
   }
 }

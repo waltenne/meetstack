@@ -452,10 +452,17 @@ export class PostgresIdentityRepository implements IdentityRepository {
       if (err instanceof LastAdminProtectionError) {
         throw err;
       }
-      const pgCode =
-        (err as { code?: string; cause?: { code?: string } })?.code ??
-        (err as { cause?: { code?: string } })?.cause?.code;
+      const pgErr = err as {
+        code?: string;
+        constraint?: string;
+        cause?: { code?: string; constraint?: string };
+      };
+      const pgCode = pgErr?.code ?? pgErr?.cause?.code;
+      const pgConstraint = pgErr?.constraint ?? pgErr?.cause?.constraint ?? "";
       if (pgCode === "23505") {
+        if (pgConstraint.includes("username")) {
+          throw new UsernameAlreadyExistsError();
+        }
         throw new EmailAlreadyExistsError();
       }
       throw err;

@@ -891,7 +891,7 @@ export function registerPresentationImportRoutes(
         const body = z
           .object({
             title: z.string().min(1).max(200),
-            slideCount: z.number().int().positive().default(1),
+            slideCount: z.number().int().positive().max(500).default(1),
             slidevVersion: z.string().default("53.2.0"),
             hasBridge: z.boolean().default(true),
             runtimeBaseUrl: z.string().trim().max(2048).optional(),
@@ -932,6 +932,21 @@ export function registerPresentationImportRoutes(
               return reply.code(400).send({
                 code: "INVALID_RUNTIME_URL",
                 message: "Protocolo de runtime Slidev não permitido",
+              });
+            }
+            const host = parsedUrl.hostname
+              .replace(/^\[|\]$/g, "")
+              .toLowerCase();
+            if (
+              host.startsWith("169.254.") ||
+              host === "metadata.google.internal" ||
+              host === "fd00:ec2::254" ||
+              host === "::ffff:a9fe:a9fe"
+            ) {
+              return reply.code(400).send({
+                code: "INVALID_RUNTIME_URL",
+                message:
+                  "URL de metadados de nuvem bloqueada por política SSRF",
               });
             }
             if (parsedUrl.username || parsedUrl.password) {

@@ -1,7 +1,8 @@
 import { SessionSchema, type Session } from "@meetstack/contracts";
-import { and, eq, gt, isNull, or } from "drizzle-orm";
+import { and, eq, isNull, or, sql } from "drizzle-orm";
 import type { Database } from "../db/client.js";
 import { sessions } from "../db/schema.js";
+import { SessionCodeConflictError } from "../errors.js";
 import type { SessionStore } from "../session-store.js";
 
 export class PostgresSessionRepository implements SessionStore {
@@ -22,10 +23,24 @@ export class PostgresSessionRepository implements SessionStore {
       expiresAt: session.expiresAt ? new Date(session.expiresAt) : null,
       updatedAt: new Date(),
     };
-    await this.db
-      .insert(sessions)
-      .values(values)
-      .onConflictDoUpdate({ target: sessions.id, set: values });
+    try {
+      await this.db
+        .insert(sessions)
+        .values(values)
+        .onConflictDoUpdate({ target: sessions.id, set: values });
+    } catch (error) {
+      const pgErr = error as {
+        code?: string;
+        constraint?: string;
+        cause?: { code?: string; constraint?: string };
+      };
+      const code = pgErr.code ?? pgErr.cause?.code;
+      const constraint = pgErr.constraint ?? pgErr.cause?.constraint;
+      if (code === "23505" && constraint === "sessions_code_unique") {
+        throw new SessionCodeConflictError(session.publicCode);
+      }
+      throw error;
+    }
   }
 
   private toSession(row: typeof sessions.$inferSelect): Session {
@@ -87,6 +102,6 @@ export class PostgresSessionRepository implements SessionStore {
   }
 
   private unexpired() {
-    return or(isNull(sessions.expiresAt), gt(sessions.expiresAt, new Date()));
+    return or(isNull(sessions.expiresAt), sql`${sessions.expiresAt} > now()`);
   }
 }

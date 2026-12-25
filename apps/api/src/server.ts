@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { monitorEventLoopDelay } from "node:perf_hooks";
 import fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
@@ -230,6 +232,8 @@ export function resolveTrustProxy(raw?: string): string[] {
   return entries.length > 0 ? entries : [...DEFAULT_TRUST_PROXY];
 }
 
+const CORRELATION_ID_RE = /^[a-zA-Z0-9._-]{1,128}$/;
+
 export function buildServer(options: ServerOptions = {}): FastifyInstance {
   const enableLogger =
     process.env.NODE_ENV !== "test" &&
@@ -239,6 +243,18 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     // Module error handlers must be registered in their own plugin scope.
     allowErrorHandlerOverride: false,
     trustProxy: resolveTrustProxy(process.env.TRUST_PROXY),
+    keepAliveTimeout: 65_000,
+    requestTimeout: 310_000,
+    connectionTimeout: 10_000,
+    genReqId(req) {
+      const incoming =
+        req.headers["x-request-id"] ?? req.headers["x-correlation-id"];
+      const candidate = Array.isArray(incoming) ? incoming[0] : incoming;
+      if (typeof candidate === "string" && CORRELATION_ID_RE.test(candidate)) {
+        return candidate;
+      }
+      return randomUUID();
+    },
     logger: enableLogger
       ? {
           level: process.env.LOG_LEVEL || "info",
@@ -249,6 +265,30 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
           serializers: FASTIFY_LOGGER_SERIALIZERS,
         }
       : false,
+  });
+
+  // Ensure Node HTTP headersTimeout > keepAliveTimeout to avoid 502 races behind proxies
+  app.server.headersTimeout = 66_000;
+
+  const eventLoopDelay = monitorEventLoopDelay({ resolution: 20 });
+  eventLoopDelay.enable();
+  let httpRequestsTotal = 0;
+  let httpErrorsTotal = 0;
+
+  app.addHook("onSend", async (request, reply, payload) => {
+    reply.header("x-request-id", request.id);
+    return payload;
+  });
+
+  app.addHook("onResponse", async (_request, reply) => {
+    httpRequestsTotal++;
+    if (reply.statusCode >= 500) {
+      httpErrorsTotal++;
+    }
+  });
+
+  app.addHook("onClose", async () => {
+    eventLoopDelay.disable();
   });
   app.register(rateLimit, {
     max: Number(process.env.RATE_LIMIT_MAX || 1200),
@@ -442,7 +482,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     raffle: raffleService,
   });
   app.addHook("onClose", async () => {
-    cache.close();
+    await cache.quit();
     options.storage?.close();
   });
 
@@ -549,18 +589,20 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
       databaseStatus = isHealthy ? "healthy" : "unavailable";
     }
 
-    const redisStatus = options.redisHealthCheck
-      ? await options
-          .redisHealthCheck()
-          .then((healthy) => (healthy ? "healthy" : "unavailable"))
-          .catch(() => "unavailable")
-      : "in-memory";
-    const storageStatus = options.storage
-      ? await options.storage
-          .ensureBucket()
-          .then(() => "healthy")
-          .catch(() => "unavailable")
-      : "off";
+    const [redisStatus, storageStatus] = await Promise.all([
+      options.redisHealthCheck
+        ? options
+            .redisHealthCheck()
+            .then((healthy) => (healthy ? "healthy" : "unavailable"))
+            .catch(() => "unavailable")
+        : Promise.resolve("in-memory"),
+      options.storage
+        ? options.storage
+            .ensureBucket()
+            .then(() => "healthy")
+            .catch(() => "unavailable")
+        : Promise.resolve("off"),
+    ]);
     const isReady = ![databaseStatus, redisStatus, storageStatus].includes(
       "unavailable",
     );
@@ -587,8 +629,51 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
       service: "meetstack-api",
       version: APP_VERSION,
       uptime: process.uptime(),
+      eventLoopLagP95Ms: Number(
+        (eventLoopDelay.percentile(95) / 1e6).toFixed(2),
+      ),
       timestamp: new Date().toISOString(),
     }));
+
+    // Lightweight Prometheus-compatible metrics endpoint (no external collector required)
+    app.get(
+      "/metrics",
+      { config: { rateLimit: false } },
+      async (_req, reply) => {
+        const mem = process.memoryUsage();
+        const cacheStats = options.cache?.getStats();
+        const lines = [
+          "# HELP meetstack_http_requests_total Total HTTP requests handled",
+          "# TYPE meetstack_http_requests_total counter",
+          `meetstack_http_requests_total ${httpRequestsTotal}`,
+          "# HELP meetstack_http_errors_total Total HTTP 5xx responses",
+          "# TYPE meetstack_http_errors_total counter",
+          `meetstack_http_errors_total ${httpErrorsTotal}`,
+          "# HELP meetstack_event_loop_lag_p95_ms Event loop delay p95 in milliseconds",
+          "# TYPE meetstack_event_loop_lag_p95_ms gauge",
+          `meetstack_event_loop_lag_p95_ms ${(eventLoopDelay.percentile(95) / 1e6).toFixed(3)}`,
+          "# HELP meetstack_process_resident_memory_bytes Process RSS in bytes",
+          "# TYPE meetstack_process_resident_memory_bytes gauge",
+          `meetstack_process_resident_memory_bytes ${mem.rss}`,
+          "# HELP meetstack_process_heap_used_bytes Process V8 heap used in bytes",
+          "# TYPE meetstack_process_heap_used_bytes gauge",
+          `meetstack_process_heap_used_bytes ${mem.heapUsed}`,
+          ...(cacheStats
+            ? [
+                "# HELP meetstack_cache_hits_total Total cache hits",
+                "# TYPE meetstack_cache_hits_total counter",
+                `meetstack_cache_hits_total ${cacheStats.hits}`,
+                "# HELP meetstack_cache_misses_total Total cache misses",
+                "# TYPE meetstack_cache_misses_total counter",
+                `meetstack_cache_misses_total ${cacheStats.misses}`,
+              ]
+            : []),
+        ];
+        return reply
+          .type("text/plain; version=0.0.4; charset=utf-8")
+          .send(`${lines.join("\n")}\n`);
+      },
+    );
 
     // Readiness endpoint (503 when any configured dependency is unavailable)
     app.get("/health/ready", async (_req, reply) => {

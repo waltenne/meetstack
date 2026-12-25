@@ -564,52 +564,61 @@ export class InMemoryRbacRepository implements RbacRepository {
 
 export class PostgresRbacRepository implements RbacRepository {
   private seeded = false;
+  private seedingPromise: Promise<void> | null = null;
 
   constructor(private readonly db: Database) {}
 
   async ensureSeeded(): Promise<void> {
     if (this.seeded) return;
-    await this.db.transaction(async (tx) => {
-      for (const seed of SYSTEM_ROLE_SEEDS) {
-        await tx
-          .insert(rolesTable)
-          .values({
-            slug: seed.slug,
-            displayName: seed.displayName,
-            description: seed.description,
-            isSystem: true,
-            scopeType: seed.scopeType,
-          })
-          .onConflictDoNothing({ target: rolesTable.slug });
-      }
-      for (const perm of PERMISSION_CATALOG) {
-        await tx
-          .insert(permissionsTable)
-          .values({
-            key: perm.key,
-            module: perm.module,
-            description: perm.description,
-            isSystem: true,
-          })
-          .onConflictDoNothing({ target: permissionsTable.key });
-      }
-      const roleRows = await tx.select().from(rolesTable);
-      const permRows = await tx.select().from(permissionsTable);
-      const roleIdBySlug = new Map(roleRows.map((r) => [r.slug, r.id]));
-      const permIdByKey = new Map(permRows.map((p) => [p.key, p.id]));
+    if (this.seedingPromise) return this.seedingPromise;
+    this.seedingPromise = this.db
+      .transaction(async (tx) => {
+        if (SYSTEM_ROLE_SEEDS.length > 0) {
+          await tx
+            .insert(rolesTable)
+            .values(
+              SYSTEM_ROLE_SEEDS.map((seed) => ({
+                slug: seed.slug,
+                displayName: seed.displayName,
+                description: seed.description,
+                isSystem: true,
+                scopeType: seed.scopeType,
+              })),
+            )
+            .onConflictDoNothing({ target: rolesTable.slug });
+        }
+        if (PERMISSION_CATALOG.length > 0) {
+          await tx
+            .insert(permissionsTable)
+            .values(
+              PERMISSION_CATALOG.map((perm) => ({
+                key: perm.key,
+                module: perm.module,
+                description: perm.description,
+                isSystem: true,
+              })),
+            )
+            .onConflictDoNothing({ target: permissionsTable.key });
+        }
+        const roleRows = await tx.select().from(rolesTable);
+        const permRows = await tx.select().from(permissionsTable);
+        const roleIdBySlug = new Map(roleRows.map((r) => [r.slug, r.id]));
+        const permIdByKey = new Map(permRows.map((p) => [p.key, p.id]));
 
-      for (const seed of SYSTEM_ROLE_SEEDS) {
-        const rId = roleIdBySlug.get(seed.slug);
-        if (!rId) continue;
-        for (const pKey of seed.permissions) {
-          const pId = permIdByKey.get(pKey);
-          if (!pId) continue;
+        const rolePermValues: { roleId: string; permissionId: string }[] = [];
+        for (const seed of SYSTEM_ROLE_SEEDS) {
+          const rId = roleIdBySlug.get(seed.slug);
+          if (!rId) continue;
+          for (const pKey of seed.permissions) {
+            const pId = permIdByKey.get(pKey);
+            if (!pId) continue;
+            rolePermValues.push({ roleId: rId, permissionId: pId });
+          }
+        }
+        if (rolePermValues.length > 0) {
           await tx
             .insert(rolePermissionsTable)
-            .values({
-              roleId: rId,
-              permissionId: pId,
-            })
+            .values(rolePermValues)
             .onConflictDoNothing({
               target: [
                 rolePermissionsTable.roleId,
@@ -617,9 +626,14 @@ export class PostgresRbacRepository implements RbacRepository {
               ],
             });
         }
-      }
-    });
-    this.seeded = true;
+      })
+      .then(() => {
+        this.seeded = true;
+      })
+      .finally(() => {
+        this.seedingPromise = null;
+      });
+    return this.seedingPromise;
   }
 
   async listPermissions(): Promise<PermissionDescriptor[]> {
