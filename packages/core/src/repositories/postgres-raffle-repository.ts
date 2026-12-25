@@ -26,6 +26,7 @@ import {
   RaffleCodeCollisionError,
   type RafflePersistence,
 } from "../raffle-persistence.js";
+import { SessionCodeConflictError } from "../errors.js";
 import { PostgresSessionRepository } from "./postgres-session-repository.js";
 import {
   auditLogs,
@@ -112,6 +113,9 @@ export class PostgresRaffleRepository implements RafflePersistence {
         });
       });
     } catch (error) {
+      if (error instanceof SessionCodeConflictError) {
+        throw new RaffleCodeCollisionError();
+      }
       const cause = error instanceof Error && error.cause ? error.cause : error;
       if (
         typeof cause === "object" &&
