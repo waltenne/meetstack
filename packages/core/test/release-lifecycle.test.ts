@@ -276,7 +276,8 @@ describe("Official Conventional Commits and SemVer policy", () => {
       [["docs!: update", "ci: b"], "major"],
       [["refactor: a", "test: b"], "none"],
       [["perf: a", "docs: b"], "patch"],
-      [["refactor: a", "revert: b", "style: c", "build: d"], "none"],
+      [["refactor: a", "style: c", "build: d"], "none"],
+      [["revert: b"], "patch"],
     ];
     for (const [messages, expected] of cases) {
       expect(classifyCommits(messages).impact).toBe(expected);
@@ -292,8 +293,9 @@ describe("Official Conventional Commits and SemVer policy", () => {
     expect(nonConventional.impact).toBe("patch");
   });
 
-  it("increments MAJOR for breaking changes in 0.x and suppresses bumps for NONE", () => {
+  it("increments MAJOR for breaking changes in 0.x and post-1.0, and suppresses bumps for NONE", () => {
     expect(nextVersionFromImpact("0.2.0", "major")).toBe("1.0.0");
+    expect(nextVersionFromImpact("1.2.0", "major")).toBe("2.0.0");
     expect(nextVersionFromImpact("0.2.0", "minor")).toBe("0.3.0");
     expect(nextVersionFromImpact("0.2.0", "patch")).toBe("0.2.1");
     expect(nextVersionFromImpact("0.2.0", "none")).toBe("0.2.0");

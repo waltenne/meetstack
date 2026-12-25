@@ -91,11 +91,11 @@ describe("Release SemVer Engine", () => {
     expect(plan.tag).toBe("v1.0.0");
   });
 
-  it("applies patch only to fix/perf and NONE to other non-breaking types", () => {
+  it("applies patch to fix/perf/revert and NONE to other non-breaking types", () => {
     expect(detectBumpFromCommits(["fix(api): bug"])).toBe("patch");
     expect(detectBumpFromCommits(["perf(web): faster"])).toBe("patch");
     expect(detectBumpFromCommits(["refactor(core): reorganize"])).toBeNull();
-    expect(detectBumpFromCommits(["revert: undo change"])).toBeNull();
+    expect(detectBumpFromCommits(["revert: undo change"])).toBe("patch");
     expect(
       detectBumpFromCommits(["docs: guide", "ci: workflow", "test: add"]),
     ).toBeNull();

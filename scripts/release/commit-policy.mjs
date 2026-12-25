@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /**
- * Official MeetStack Conventional Commits classifier and SemVer policy.
+ * Official MeetStack Conventional Commits classifier and SemVer 2.0.0 policy.
  *
  * Priority: MAJOR > MINOR > PATCH > NONE.
- * Breaking changes always bump MAJOR, including during the 0.x series.
+ * Uniform policy (including 0.x.y): Breaking changes ALWAYS bump MAJOR.
+ * First stable 1.0.0 publication requires explicit maintainer approval
+ * (evaluated separately from semantic version calculation).
  */
 
 export const VALID_CONVENTIONAL_TYPES = [
@@ -127,7 +129,8 @@ export function classifyCommitMessage(rawMessage) {
   if (conventional) {
     if (breaking) impact = "major";
     else if (rawType === "feat") impact = "minor";
-    else if (rawType === "fix" || rawType === "perf") impact = "patch";
+    else if (rawType === "fix" || rawType === "perf" || rawType === "revert")
+      impact = "patch";
   }
 
   const validationErrors = [];
@@ -276,25 +279,225 @@ export function classifyCommits(inputs = []) {
   };
 }
 
-export function nextVersionFromImpact(currentVersion, impact) {
-  const match = /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(
-    String(currentVersion || "").trim(),
-  );
+export const RELEASE_CHANNELS = ["stable", "rc", "beta", "alpha"];
+
+export function nextVersionFromImpact(currentVersion, impact, options = {}) {
+  const { channel = "stable" } = options || {};
+  if (!RELEASE_CHANNELS.includes(channel)) {
+    throw new CommitPolicyError(
+      "INVALID_RELEASE_CHANNEL",
+      `Unknown release channel "${channel}". Allowed: ${RELEASE_CHANNELS.join(", ")}`,
+    );
+  }
+  const match =
+    /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:alpha|beta|rc)\.(0|[1-9]\d*)))?$/.exec(
+      String(currentVersion || "").trim(),
+    );
+  const PRERELEASE_ORDER = { alpha: 1, beta: 2, rc: 3 };
+
   if (!match) {
     throw new CommitPolicyError(
       "INVALID_STABLE_VERSION",
-      `Cannot compute next version from "${currentVersion}": expected stable X.Y.Z.`,
+      `Cannot compute next version from "${currentVersion}": expected stable X.Y.Z or prerelease X.Y.Z-(alpha|beta|rc).N.`,
     );
   }
   const major = Number(match[1]);
   const minor = Number(match[2]);
   const patch = Number(match[3]);
-  if (impact === "major") return `${major + 1}.0.0`;
-  if (impact === "minor") return `${major}.${minor + 1}.0`;
-  if (impact === "patch") return `${major}.${minor}.${patch + 1}`;
+  const currentPre = match[4] || null;
+  const currentPreChannel = currentPre ? currentPre.split(".")[0] : null;
+  const currentPreNum = currentPre ? Number(match[5]) : 0;
+
+  if (!IMPACT_ORDER.includes(impact)) {
+    throw new CommitPolicyError(
+      "INVALID_IMPACT",
+      `Unknown release impact "${impact}".`,
+    );
+  }
+
+  // Promoting an existing prerelease to stable keeps its base X.Y.Z
+  if (currentPre && channel === "stable") {
+    return `${major}.${minor}.${patch}`;
+  }
+
+  // Advancing within or across prerelease channels
+  if (currentPre && channel !== "stable") {
+    if (PRERELEASE_ORDER[channel] < PRERELEASE_ORDER[currentPreChannel]) {
+      throw new CommitPolicyError(
+        "PRERELEASE_REGRESSION",
+        `Cannot regress prerelease channel from "${currentPreChannel}" to "${channel}".`,
+      );
+    }
+    if (impact === "none" && currentPreChannel === channel) {
+      return `${major}.${minor}.${patch}-${currentPreChannel}.${currentPreNum}`;
+    }
+    // Escalate base version if impact exceeds current prerelease base
+    if (impact === "minor" && patch > 0) {
+      return `${major}.${minor + 1}.0-${channel}.1`;
+    }
+    if (impact === "major" && (minor > 0 || patch > 0)) {
+      return `${major + 1}.0.0-${channel}.1`;
+    }
+    if (currentPreChannel === channel) {
+      return `${major}.${minor}.${patch}-${channel}.${currentPreNum + 1}`;
+    }
+    return `${major}.${minor}.${patch}-${channel}.1`;
+  }
+
   if (impact === "none") return `${major}.${minor}.${patch}`;
-  throw new CommitPolicyError(
-    "INVALID_IMPACT",
-    `Unknown release impact "${impact}".`,
-  );
+
+  let nextMajor = major;
+  let nextMinor = minor;
+  let nextPatch = patch;
+
+  if (impact === "major") {
+    // Uniform SemVer policy: breaking changes always bump MAJOR (including 0.x.y -> 1.0.0)
+    nextMajor = major + 1;
+    nextMinor = 0;
+    nextPatch = 0;
+  } else if (impact === "minor") {
+    nextMinor = minor + 1;
+    nextPatch = 0;
+  } else if (impact === "patch") {
+    nextPatch = patch + 1;
+  }
+
+  const base = `${nextMajor}.${nextMinor}.${nextPatch}`;
+  return channel === "stable" ? base : `${base}-${channel}.1`;
+}
+
+/**
+ * Compute OCI image tags for a release version and commit SHA.
+ * Exact version tags are immutable; channel tags advance per policy.
+ * Pre-releases never receive `latest` or `stable`.
+ */
+export function computeOciTags(version, sha, { channel = "stable" } = {}) {
+  const normalized = String(version || "")
+    .trim()
+    .replace(/^v/, "");
+  const match =
+    /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(alpha|beta|rc)\.(0|[1-9]\d*))?$/.exec(
+      normalized,
+    );
+  if (!match) {
+    throw new CommitPolicyError(
+      "INVALID_VERSION_FOR_OCI",
+      `Cannot compute OCI tags for invalid version "${version}".`,
+    );
+  }
+  const major = match[1];
+  const minor = match[2];
+  const preChannel = match[4] || null;
+  const shortSha = String(sha || "")
+    .trim()
+    .slice(0, 7);
+  const tags = [normalized];
+
+  if (preChannel) {
+    tags.push(preChannel);
+  } else if (channel === "stable") {
+    tags.push(`${major}.${minor}`, "stable", "latest");
+  } else {
+    tags.push(channel);
+  }
+
+  if (shortSha) {
+    tags.push(`sha-${shortSha}`);
+  }
+  return [...new Set(tags)];
+}
+
+/**
+ * Validate that application version and OCI label version match the release target.
+ */
+export function validateVersionConsistency({
+  releaseVersion,
+  appVersion,
+  ociVersion,
+}) {
+  const norm = (v) =>
+    String(v || "")
+      .trim()
+      .replace(/^v/, "");
+  const expected = norm(releaseVersion);
+  const mismatches = [];
+  if (appVersion !== undefined && norm(appVersion) !== expected) {
+    mismatches.push(
+      `appVersion (${norm(appVersion)}) !== releaseVersion (${expected})`,
+    );
+  }
+  if (ociVersion !== undefined && norm(ociVersion) !== expected) {
+    mismatches.push(
+      `ociVersion (${norm(ociVersion)}) !== releaseVersion (${expected})`,
+    );
+  }
+  return {
+    consistent: mismatches.length === 0,
+    expected,
+    mismatches,
+  };
+}
+
+/**
+ * Evaluate publication eligibility separately from semantic version calculation.
+ * Never silently downgrades a MAJOR bump; blocks only stable 1.0.0 publication
+ * when explicit maintainer approval is absent.
+ */
+export function evaluateReleasePublicationGate({
+  currentVersion,
+  nextVersion,
+  impact,
+  channel = "stable",
+  breakingChanges = [],
+  maintainerMajorApproval = false,
+}) {
+  const norm = (v) =>
+    String(v || "")
+      .trim()
+      .replace(/^v/, "");
+  const cur = norm(currentVersion);
+  const next = norm(nextVersion);
+  const isFirstStableMajor =
+    cur.startsWith("0.") && next === "1.0.0" && channel === "stable";
+
+  if (impact === "none") {
+    return {
+      currentVersion: cur,
+      nextVersion: cur,
+      impact: "none",
+      channel,
+      breakingChanges,
+      requiresApproval: false,
+      publishEligible: false,
+      prereleaseAllowed: false,
+      blockReason: "NO RELEASE: no releasable commits detected.",
+    };
+  }
+
+  if (isFirstStableMajor && !maintainerMajorApproval) {
+    return {
+      currentVersion: cur,
+      nextVersion: "1.0.0",
+      impact: "major",
+      channel,
+      breakingChanges,
+      requiresApproval: true,
+      publishEligible: false,
+      prereleaseAllowed: true,
+      blockReason:
+        "First stable 1.0.0 release requires explicit maintainer approval. Semantic calculation (MAJOR -> 1.0.0) is preserved; prereleases remain permitted.",
+    };
+  }
+
+  return {
+    currentVersion: cur,
+    nextVersion: next,
+    impact,
+    channel,
+    breakingChanges,
+    requiresApproval: isFirstStableMajor,
+    publishEligible: true,
+    prereleaseAllowed: true,
+    blockReason: null,
+  };
 }
