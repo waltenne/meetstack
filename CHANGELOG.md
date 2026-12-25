@@ -16,6 +16,22 @@ All notable changes to MeetStack are documented in this file following Semantic 
 
 - **Documentation governance**: root-level temporary reports moved to `docs/archive/` or removed; canonical documentation index updated; Makefile added `infra-status`, `infra-check`, and `storage-smoke` targets that were already referenced by documentation.
 
+## [0.4.0] - 2026-12-25
+
+### Added
+
+- complete Wave 4B durable jobs, RustFS staging, leasing, lifecycle & Studio async UI ([#87](https://github.com/waltenne/meetstack/pull/87)) — by [@waltenne](https://github.com/waltenne)
+
+### Fixed
+
+- guard job engine startup against transient DB errors and align CI test env vars ([#87](https://github.com/waltenne/meetstack/pull/87)) — by [@waltenne](https://github.com/waltenne)
+
+### Performance
+
+- Backend Engineering 2.0 Wave 4 — Storage & Background Processing ([#87](https://github.com/waltenne/meetstack/pull/87)) — by [@waltenne](https://github.com/waltenne)
+
+[Full release notes](docs/releases/v0.4.0/release-notes.en.md) · [Compare v0.3.8...v0.4.0](https://github.com/waltenne/meetstack/compare/v0.3.8...v0.4.0) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.3.8...v0.4.0)
+
 ## [0.3.8] - 2026-12-25
 
 ### Fixed
