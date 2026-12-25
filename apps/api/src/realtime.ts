@@ -285,12 +285,15 @@ export function attachRealtime(
 
   const counters = { totalConnections: 0, totalDisconnections: 0 };
   realtimeCountersByServer.set(io, counters);
-  io.engine.on("connection", (rawSocket: { on: (ev: string, fn: () => void) => void }) => {
-    counters.totalConnections++;
-    rawSocket.on("close", () => {
-      counters.totalDisconnections++;
-    });
-  });
+  io.engine.on(
+    "connection",
+    (rawSocket: { on: (ev: string, fn: () => void) => void }) => {
+      counters.totalConnections++;
+      rawSocket.on("close", () => {
+        counters.totalDisconnections++;
+      });
+    },
+  );
 
   clientIpByServer.set(io, createSocketClientIpResolver(trustProxy));
   if (authOptions) {

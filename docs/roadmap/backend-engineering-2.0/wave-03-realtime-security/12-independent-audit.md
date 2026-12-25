@@ -3,6 +3,7 @@
 ## Scope
 
 Review of Wave 3 changes:
+
 - `packages/core/src/iam/rbac-repository.ts` (atomic optimistic locking)
 - `packages/core/src/cache/redis.ts` (bounded `dirtyExactKeys` + batch `DEL` recovery)
 - `apps/api/src/realtime.ts` (`connectionStateRecovery`, `getRealtimeStats`, Word Cloud state sync)

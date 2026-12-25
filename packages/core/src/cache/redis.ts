@@ -46,12 +46,18 @@ export interface CacheOptions {
   client?: Redis;
   maxMemoryEntries?: number;
   maxPayloadBytes?: number;
+  maxDirtyEntries?: number;
   now?: () => number;
   strictMode?: boolean;
   tls?: ConnectionOptions;
   connectTimeout?: number;
   commandTimeout?: number;
 }
+
+const OVERFLOW_SAFE_PATTERNS = [
+  "meetstack:session:*",
+  "meetstack:presence:*",
+] as const;
 
 export class RedisCache {
   private readonly client?: Redis;
@@ -61,7 +67,7 @@ export class RedisCache {
   >();
   private readonly dirtyExactKeys = new Set<string>();
   private readonly dirtyPatterns = new Set<string>();
-  private readonly maxDirtyEntries = 5000;
+  private readonly maxDirtyEntries: number;
   private readonly inFlight = new Map<string, Promise<unknown>>();
   private readonly now: () => number;
   private readonly maxMemoryEntries: number;
@@ -90,10 +96,13 @@ export class RedisCache {
     this.now = options.now ?? Date.now;
     this.maxMemoryEntries = options.maxMemoryEntries ?? 10000;
     this.maxPayloadBytes = options.maxPayloadBytes ?? 1_048_576;
+    this.maxDirtyEntries = options.maxDirtyEntries ?? 5000;
     if (!Number.isInteger(this.maxMemoryEntries) || this.maxMemoryEntries < 1)
       throw new Error("Invalid memory cache limit");
     if (!Number.isInteger(this.maxPayloadBytes) || this.maxPayloadBytes < 1)
       throw new Error("Invalid max payload size");
+    if (!Number.isInteger(this.maxDirtyEntries) || this.maxDirtyEntries < 1)
+      throw new Error("Invalid max dirty entries limit");
     this.client =
       options.client ??
       (options.url
@@ -192,27 +201,36 @@ export class RedisCache {
     return [...found];
   }
 
+  private collapseDirtyToSafeNamespaces() {
+    this.dirtyExactKeys.clear();
+    this.dirtyPatterns.clear();
+    for (const safePattern of OVERFLOW_SAFE_PATTERNS) {
+      this.dirtyPatterns.add(safePattern);
+    }
+  }
+
+  private hasSafeOverflowCollapsed() {
+    return OVERFLOW_SAFE_PATTERNS.every((p) => this.dirtyPatterns.has(p));
+  }
+
   private markDirtyKey(key: string) {
-    if (this.dirtyPatterns.has("meetstack:*")) return;
+    // Never enqueue rate-limit keys for bulk wipe on overflow; exact keys only if room
+    if (this.hasSafeOverflowCollapsed()) return;
     if (this.dirtyExactKeys.size >= this.maxDirtyEntries) {
-      this.dirtyExactKeys.clear();
-      this.dirtyPatterns.clear();
-      this.dirtyPatterns.add("meetstack:*");
+      this.collapseDirtyToSafeNamespaces();
       return;
     }
     this.dirtyExactKeys.add(key);
   }
 
   private markDirtyPattern(pattern: string) {
-    if (this.dirtyPatterns.has("meetstack:*")) return;
+    if (this.hasSafeOverflowCollapsed()) return;
     if (!pattern.includes("*")) {
       this.markDirtyKey(pattern);
       return;
     }
     if (this.dirtyPatterns.size >= 1000) {
-      this.dirtyExactKeys.clear();
-      this.dirtyPatterns.clear();
-      this.dirtyPatterns.add("meetstack:*");
+      this.collapseDirtyToSafeNamespaces();
       return;
     }
     this.dirtyPatterns.add(pattern);

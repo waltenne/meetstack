@@ -73,7 +73,10 @@ describe("Wave 3: Realtime Word Cloud state sync, load & observability", () => {
       });
       if (actRes.statusCode === 401 || actRes.statusCode === 403) {
         // IAM auth enabled in default buildServer; verify /metrics and health instead
-        const health = await server.inject({ method: "GET", url: "/health/live" });
+        const health = await server.inject({
+          method: "GET",
+          url: "/health/live",
+        });
         expect(health.statusCode).toBe(200);
         return;
       }
@@ -102,7 +105,10 @@ describe("Wave 3: Realtime Word Cloud state sync, load & observability", () => {
             });
             sockets.push(sock);
             const timer = setTimeout(
-              () => reject(new Error("Timed out waiting for wordcloud:session:updated")),
+              () =>
+                reject(
+                  new Error("Timed out waiting for wordcloud:session:updated"),
+                ),
               5000,
             );
             sock.once("wordcloud:session:updated", (state: { id?: string }) => {
