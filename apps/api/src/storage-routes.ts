@@ -186,6 +186,11 @@ export function registerStorageRoutes(
         const hash = createHash("sha256");
         let sizeBytes = 0;
         let prefix = Buffer.alloc(0);
+        const abortController = new AbortController();
+        const onRequestClose = () => {
+          if (!request.raw.complete) abortController.abort();
+        };
+        request.raw.once("close", onRequestClose);
         try {
           await pipeline(
             Readable.from(request.body.iterator({ destroyOnReturn: false })),
@@ -204,12 +209,18 @@ export function registerStorageRoutes(
               },
             }),
             createWriteStream(path, { mode: 0o600, flags: "wx" }),
-            { signal: AbortSignal.timeout(60_000) },
+            {
+              signal: AbortSignal.any([
+                AbortSignal.timeout(60_000),
+                abortController.signal,
+              ]),
+            },
           );
           if (!matchesType(prefix, contentType))
             throw new StorageRequestError(415);
           const id = randomUUID();
           const key = `sessions/${input.sessionCode}/${id}`;
+          const sha256 = hash.digest("hex");
           const file: StorageFile = {
             ...input,
             id,
@@ -217,7 +228,7 @@ export function registerStorageRoutes(
             ownerTokenHash,
             contentType,
             sizeBytes,
-            sha256: hash.digest("hex"),
+            sha256,
             status: "uploaded",
             createdAt: new Date(),
             updatedAt: new Date(),
@@ -225,6 +236,8 @@ export function registerStorageRoutes(
           await storage().upload(key, createReadStream(path), {
             contentType,
             contentLength: sizeBytes,
+            metadata: { sha256, tool: input.tool },
+            signal: abortController.signal,
           });
           try {
             await repository.create(file);
@@ -234,6 +247,7 @@ export function registerStorageRoutes(
           }
           return reply.code(201).send(metadata(file));
         } finally {
+          request.raw.off("close", onRequestClose);
           await rm(directory, { recursive: true, force: true });
         }
       },
@@ -265,7 +279,16 @@ export function registerStorageRoutes(
             .send();
         }
       }
-      const download = await storage().download(file.key, { range });
+      const downloadAbort = new AbortController();
+      const onClose = () => {
+        if (!reply.raw.writableEnded) downloadAbort.abort();
+      };
+      request.raw.once("close", onClose);
+      reply.raw.once("finish", () => request.raw.off("close", onClose));
+      const download = await storage().download(file.key, {
+        range,
+        signal: downloadAbort.signal,
+      });
       reply
         .header("Cache-Control", "public, max-age=0, must-revalidate")
         .header("X-Content-Type-Options", "nosniff")

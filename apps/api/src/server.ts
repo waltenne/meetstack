@@ -29,8 +29,15 @@ import {
   AuthorizationService,
   RbacService,
   type RbacRepository,
+  BackgroundJobEngine,
+  InMemoryBackgroundJobRepository,
+  InMemoryConversionCacheRepository,
 } from "@meetstack/core/server";
-import { LivePresentationService } from "@meetstack/module-live-presentations/server";
+import {
+  LivePresentationService,
+  SandboxedDocumentConverter,
+  type DocumentConverter,
+} from "@meetstack/module-live-presentations/server";
 import {
   LiveRaffleService,
   InMemoryLiveRaffleRepository,
@@ -46,7 +53,7 @@ import {
 } from "./realtime.js";
 import { registerPresentationRoutes } from "./presentation-routes.js";
 import { registerPresentationImportRoutes } from "./presentation-import-routes.js";
-import type { DocumentConverter } from "@meetstack/module-live-presentations/server";
+import { registerJobRoutes, attachJobRealtime } from "./job-routes.js";
 import { registerRaffleRoutes } from "./raffle-routes.js";
 import { registerRaffleProtocolRoutes } from "./raffle-protocol-routes.js";
 import { registerStorageRoutes } from "./storage-routes.js";
@@ -96,6 +103,8 @@ export interface ServerOptions {
   cache?: RedisCache;
   storage?: S3StorageAdapter;
   storageRepository?: StorageFileRepository;
+  jobRepository?: import("@meetstack/core/server").BackgroundJobRepository;
+  conversionCacheRepository?: import("@meetstack/core/server").ConversionCacheRepository;
   redisHealthCheck?: () => Promise<boolean>;
   publicUrlResolver?: PublicUrlResolver;
   settingsService?: SettingsService;
@@ -472,14 +481,29 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     ),
     moduleSettings,
   );
+  const documentConverter =
+    options.documentConverter ?? new SandboxedDocumentConverter();
+  const jobEngine = new BackgroundJobEngine(
+    options.jobRepository ?? new InMemoryBackgroundJobRepository(),
+  );
+  const conversionCache =
+    options.conversionCacheRepository ?? new InMemoryConversionCacheRepository();
+
   registerPresentationImportRoutes(
     app,
     presentationService,
     limiter,
     options.storage,
-    options.documentConverter,
+    documentConverter,
     moduleSettings,
+    jobEngine,
+    conversionCache,
   );
+  registerJobRoutes(app, jobEngine, limiter);
+  const detachJobRealtime = io ? attachJobRealtime(io, jobEngine) : undefined;
+  void jobEngine.recoverStaleJobs("api_startup");
+  jobEngine.start();
+
   registerStorageRoutes(app, {
     storage: options.storage,
     repository:
@@ -489,6 +513,9 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     raffle: raffleService,
   });
   app.addHook("onClose", async () => {
+    detachJobRealtime?.();
+    await jobEngine.stop();
+    await documentConverter.shutdown?.();
     await cache.quit();
     options.storage?.close();
   });
@@ -651,6 +678,9 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
         const cacheStats = cache.getStats();
         const dbPoolStats = options.getDbPoolStats?.();
         const realtimeStats = io ? getRealtimeStats(io) : undefined;
+        const jobMetrics = jobEngine.getMetrics();
+        const storageStats = options.storage?.getStats?.();
+        const converterStats = documentConverter.getStats?.();
         const lines = [
           "# HELP meetstack_http_requests_total Total HTTP requests handled",
           "# TYPE meetstack_http_requests_total counter",
@@ -731,6 +761,56 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
                 "# HELP meetstack_realtime_active_rooms Active Socket.IO rooms across all namespaces",
                 "# TYPE meetstack_realtime_active_rooms gauge",
                 `meetstack_realtime_active_rooms ${realtimeStats.activeRooms}`,
+              ]
+            : []),
+          "# HELP meetstack_jobs_queued_total Total background jobs enqueued",
+          "# TYPE meetstack_jobs_queued_total counter",
+          `meetstack_jobs_queued_total ${jobMetrics.queued}`,
+          "# HELP meetstack_jobs_processing Active background jobs currently processing",
+          "# TYPE meetstack_jobs_processing gauge",
+          `meetstack_jobs_processing ${jobMetrics.processing}`,
+          "# HELP meetstack_jobs_completed_total Total background jobs completed",
+          "# TYPE meetstack_jobs_completed_total counter",
+          `meetstack_jobs_completed_total ${jobMetrics.completed}`,
+          "# HELP meetstack_jobs_failed_total Total background jobs failed",
+          "# TYPE meetstack_jobs_failed_total counter",
+          `meetstack_jobs_failed_total ${jobMetrics.failed}`,
+          "# HELP meetstack_jobs_cancelled_total Total background jobs cancelled",
+          "# TYPE meetstack_jobs_cancelled_total counter",
+          `meetstack_jobs_cancelled_total ${jobMetrics.cancelled}`,
+          "# HELP meetstack_jobs_retries_total Total background job retries",
+          "# TYPE meetstack_jobs_retries_total counter",
+          `meetstack_jobs_retries_total ${jobMetrics.retries}`,
+          "# HELP meetstack_jobs_avg_wait_ms Average background job queue wait time in ms",
+          "# TYPE meetstack_jobs_avg_wait_ms gauge",
+          `meetstack_jobs_avg_wait_ms ${jobMetrics.avgWaitMs}`,
+          "# HELP meetstack_jobs_avg_processing_ms Average background job processing time in ms",
+          "# TYPE meetstack_jobs_avg_processing_ms gauge",
+          `meetstack_jobs_avg_processing_ms ${jobMetrics.avgProcessingMs}`,
+          ...(storageStats
+            ? [
+                "# HELP meetstack_storage_bytes_uploaded_total Total bytes uploaded to object storage",
+                "# TYPE meetstack_storage_bytes_uploaded_total counter",
+                `meetstack_storage_bytes_uploaded_total ${storageStats.bytesUploaded}`,
+                "# HELP meetstack_storage_bytes_downloaded_total Total bytes downloaded from object storage",
+                "# TYPE meetstack_storage_bytes_downloaded_total counter",
+                `meetstack_storage_bytes_downloaded_total ${storageStats.bytesDownloaded}`,
+                "# HELP meetstack_storage_failures_total Total object storage operation failures",
+                "# TYPE meetstack_storage_failures_total counter",
+                `meetstack_storage_failures_total ${storageStats.failures}`,
+                "# HELP meetstack_storage_aborted_transfers_total Total aborted storage transfers",
+                "# TYPE meetstack_storage_aborted_transfers_total counter",
+                `meetstack_storage_aborted_transfers_total ${storageStats.abortedTransfers}`,
+              ]
+            : []),
+          ...(converterStats
+            ? [
+                "# HELP meetstack_converter_active_processes Active document conversion subprocesses",
+                "# TYPE meetstack_converter_active_processes gauge",
+                `meetstack_converter_active_processes ${converterStats.activeProcesses}`,
+                "# HELP meetstack_converter_avg_duration_ms Average document conversion duration in ms",
+                "# TYPE meetstack_converter_avg_duration_ms gauge",
+                `meetstack_converter_avg_duration_ms ${converterStats.avgConversionMs}`,
               ]
             : []),
         ];

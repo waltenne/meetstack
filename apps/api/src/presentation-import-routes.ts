@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream, existsSync } from "node:fs";
 import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -12,17 +12,22 @@ import {
   getPresentationCapabilities,
 } from "@meetstack/contracts";
 import {
+  computeConversionParamsHash,
   PresentationNotFoundError,
+  type BackgroundJobEngine,
+  type ConversionCacheRepository,
   type S3StorageAdapter,
   type ModuleSettingsService,
 } from "@meetstack/core/server";
 import {
+  DOCUMENT_CONVERTER_VERSION,
   DocumentConversionError,
   SandboxedDocumentConverter,
   type DocumentConverter,
   type LivePresentationService,
 } from "@meetstack/module-live-presentations/server";
 import type { CriticalRateLimiter } from "./critical-rate-limiter.js";
+import { resolveJobScope } from "./job-routes.js";
 import {
   assertSafePublicUrl,
   safeFetchWithRedirectValidation,
@@ -228,7 +233,190 @@ export function registerPresentationImportRoutes(
   storage?: S3StorageAdapter,
   converter: DocumentConverter = new SandboxedDocumentConverter(),
   moduleSettings?: ModuleSettingsService,
+  jobEngine?: BackgroundJobEngine,
+  conversionCache?: ConversionCacheRepository,
 ) {
+  if (jobEngine && storage) {
+    const handleDocumentImportJob = async (ctx: {
+      job: {
+        id: string;
+        ownerId: string;
+        workspaceId: string;
+        payload: Record<string, unknown>;
+      };
+      signal: AbortSignal;
+      updateProgress: (
+        progress: number | null,
+        currentStage: string | null,
+      ) => Promise<void>;
+    }) => {
+      const directory = String(ctx.job.payload.directory || "");
+      const title = String(ctx.job.payload.title || "Apresentação");
+      const source = ctx.job.payload.source as "pdf" | "pptx";
+      const contentHash = String(ctx.job.payload.contentHash || "");
+      const deckId = (
+        typeof ctx.job.payload.deckId === "string"
+          ? ctx.job.payload.deckId
+          : randomUUID()
+      ) as ReturnType<typeof randomUUID>;
+      const uploaded: string[] = [];
+      let committed = false;
+
+      try {
+        const paramsHash = computeConversionParamsHash({
+          maxDimension: 1920,
+          source,
+        });
+        if (conversionCache && contentHash) {
+          const cached = await conversionCache.lookup({
+            workspaceId: ctx.job.workspaceId,
+            ownerId: ctx.job.ownerId,
+            contentHash,
+            format: source,
+            converterVersion: DOCUMENT_CONVERTER_VERSION,
+            paramsHash,
+          });
+          if (cached && cached.artifactKeys.length > 0) {
+            await ctx.updateProgress(90, "reusing_cached_conversion");
+            const slides = [
+              createEntranceSlide(title) as any,
+              ...cached.artifactKeys.map((key, idx) => {
+                const slideId =
+                  key.split("/").pop()?.replace(/\.png$/, "") || randomUUID();
+                return {
+                  id: slideId,
+                  order: idx + 1,
+                  title: `${title} — ${idx + 1}`,
+                  visualType: "image" as const,
+                  imageUrl: `/api/presentations/decks/${cached.metadata.deckId ?? deckId}/slides/${slideId}/image`,
+                  pageNumber: idx + 1,
+                  sourceType: source,
+                  steps: [],
+                  content: "",
+                };
+              }),
+            ];
+            const result = await service.createDeck(
+              {
+                title,
+                source,
+                conversionStatus: "completed",
+                offlineReady: true,
+                slides,
+              },
+              deckId,
+            );
+            committed = true;
+            return {
+              deckId: result.id,
+              title: result.deck.title,
+              slideCount: result.deck.slides.length,
+              cacheHit: true,
+            };
+          }
+        }
+
+        const slides: {
+          id: string;
+          order: number;
+          title: string;
+          visualType: "image" | "markdown";
+          imageUrl?: string;
+          pageNumber?: number;
+          sourceType?: "pdf" | "pptx";
+          kind?: "title";
+          block?: string;
+          minute?: string;
+          content?: string;
+          showAudienceQr?: boolean;
+          steps?: [];
+        }[] = [createEntranceSlide(title) as any];
+
+        const pageCount = await converter.convert(
+          directory,
+          source,
+          async (path, pageNumber) => {
+            const slideId = randomUUID();
+            const key = `presentations/${deckId}/${slideId}.png`;
+            uploaded.push(key);
+            await storage.upload(key, createReadStream(path), {
+              contentType: "image/png",
+              contentLength: (await stat(path)).size,
+              signal: ctx.signal,
+            });
+            slides.push({
+              id: slideId,
+              order: pageNumber,
+              title: `${title} — ${pageNumber}`,
+              visualType: "image",
+              imageUrl: `/api/presentations/decks/${deckId}/slides/${slideId}/image`,
+              pageNumber,
+              sourceType: source,
+              steps: [],
+              content: "",
+            });
+          },
+          {
+            signal: ctx.signal,
+            onProgress: async (page, totalPages, stage) => {
+              const pct =
+                totalPages > 0
+                  ? Math.min(99, Math.round((page / totalPages) * 100))
+                  : null;
+              await ctx.updateProgress(pct, stage);
+            },
+          },
+        );
+
+        const result = await service.createDeck(
+          {
+            title,
+            source,
+            conversionStatus: "completed",
+            offlineReady: true,
+            slides,
+          },
+          deckId,
+        );
+        committed = true;
+
+        if (conversionCache && contentHash) {
+          await conversionCache.save({
+            workspaceId: ctx.job.workspaceId,
+            ownerId: ctx.job.ownerId,
+            contentHash,
+            format: source,
+            converterVersion: DOCUMENT_CONVERTER_VERSION,
+            paramsHash,
+            artifactKeys: uploaded,
+            slideCount: pageCount,
+            metadata: { deckId: result.id },
+            expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          });
+        }
+
+        return {
+          deckId: result.id,
+          title: result.deck.title,
+          slideCount: result.deck.slides.length,
+          cacheHit: false,
+        };
+      } finally {
+        if (!committed && uploaded.length > 0) {
+          await Promise.allSettled(uploaded.map((key) => storage.delete(key)));
+        }
+        if (directory) {
+          await rm(directory, { recursive: true, force: true });
+        }
+      }
+    };
+
+    jobEngine.registerHandler("presentation.import.pdf", handleDocumentImportJob);
+    jobEngine.registerHandler(
+      "presentation.import.pptx",
+      handleDocumentImportJob,
+    );
+  }
   app.register(async (routes) => {
     routes.addContentTypeParser(
       [...formats.keys()],
@@ -277,9 +465,15 @@ export function registerPresentationImportRoutes(
             .header("Retry-After", quota.retryAfterSeconds)
             .code(429)
             .send({ message: "Limite de importações excedido" });
-        const { title } = z
-          .object({ title: z.string().trim().min(2).max(150) })
+        const { title, async: asyncMode } = z
+          .object({
+            title: z.string().trim().min(2).max(150),
+            async: z.enum(["true", "false"]).optional(),
+          })
           .parse(request.query);
+        const preferAsync =
+          asyncMode === "true" ||
+          String(request.headers.prefer || "").includes("respond-async");
         const contentType = request.headers["content-type"]
           ?.split(";")[0]
           ?.trim()
@@ -308,9 +502,11 @@ export function registerPresentationImportRoutes(
         const id = randomUUID();
         const uploaded: string[] = [];
         let committed = false;
+        let handedOffToJob = false;
         try {
           let bytes = 0;
           let prefix = Buffer.alloc(0);
+          const hash = createHash("sha256");
           await pipeline(
             Readable.from(request.body.iterator({ destroyOnReturn: false })),
             new Transform({
@@ -327,6 +523,7 @@ export function registerPresentationImportRoutes(
                     prefix,
                     chunk.subarray(0, 8 - prefix.length),
                   ]);
+                hash.update(chunk);
                 callback(null, chunk);
               },
             }),
@@ -341,6 +538,38 @@ export function registerPresentationImportRoutes(
               : prefix.subarray(0, 4).equals(Buffer.from([80, 75, 3, 4])))
           )
             return reply.code(415).send({ message: "Formato inválido" });
+
+          const contentHash = hash.digest("hex");
+          if (preferAsync && jobEngine) {
+            const scope = resolveJobScope(request);
+            const idempotencyHeader =
+              typeof request.headers["idempotency-key"] === "string"
+                ? request.headers["idempotency-key"].trim().slice(0, 128)
+                : undefined;
+            const { job, deduplicated } = await jobEngine.enqueue({
+              type:
+                source === "pptx"
+                  ? "presentation.import.pptx"
+                  : "presentation.import.pdf",
+              ownerId: scope.ownerId,
+              workspaceId: scope.workspaceId,
+              idempotencyKey: idempotencyHeader,
+              payload: {
+                directory,
+                title,
+                source,
+                contentHash,
+                deckId: id,
+              },
+            });
+            handedOffToJob = !deduplicated;
+            return reply.code(202).send({
+              jobId: job.id,
+              status: job.status,
+              pollUrl: `/api/jobs/${job.id}`,
+              cancelUrl: `/api/jobs/${job.id}/cancel`,
+            });
+          }
           const slides: {
             id: string;
             order: number;
@@ -393,14 +622,16 @@ export function registerPresentationImportRoutes(
           committed = true;
           return reply.code(201).send(result);
         } finally {
-          if (!committed) {
+          if (!committed && !handedOffToJob) {
             const cleanup = await Promise.allSettled(
               uploaded.map((key) => storage.delete(key)),
             );
             if (cleanup.some((result) => result.status === "rejected"))
               request.log.error("Presentation artifact cleanup failed");
           }
-          await rm(directory, { recursive: true, force: true });
+          if (!handedOffToJob) {
+            await rm(directory, { recursive: true, force: true });
+          }
         }
       },
     );
@@ -836,10 +1067,21 @@ export function registerPresentationImportRoutes(
                 message: `Tipo de arquivo não permitido no pacote Slidev: ${disallowed.slice(0, 5).join(", ")}`,
               });
             }
+            const streamThresholdBytes = 256 * 1024;
             for (const rel of distFiles) {
               const key = `presentations/slidev/${deckId}/${rel}`;
               uploaded.push(key);
-              await storage.upload(key, readFileSync(join(extractDir, rel)));
+              const fullPath = join(extractDir, rel);
+              const fileStat = await stat(fullPath);
+              const ext = runtimeExtension(rel);
+              const body =
+                fileStat.size > streamThresholdBytes
+                  ? createReadStream(fullPath)
+                  : readFileSync(fullPath);
+              await storage.upload(key, body, {
+                contentType: ext ? slidevRuntimeTypes[ext] : undefined,
+                contentLength: fileStat.size,
+              });
             }
 
             const runtimeUrl = `/api/presentations/decks/${deckId}/runtime/`;

@@ -223,6 +223,8 @@ export function classifyHttpRoute(
     // Import & Deck CRUD
     if (
       urlPath.startsWith("/api/presentations/import") ||
+      urlPath === "/api/jobs" ||
+      urlPath.startsWith("/api/jobs/") ||
       (method === "POST" && urlPath === "/api/presentations/decks") ||
       (method === "POST" && urlPath === "/api/presentations/sessions")
     ) {
