@@ -16,6 +16,20 @@ All notable changes to MeetStack are documented in this file following Semantic 
 
 - **Documentation governance**: root-level temporary reports moved to `docs/archive/` or removed; canonical documentation index updated; Makefile added `infra-status`, `infra-check`, and `storage-smoke` targets that were already referenced by documentation.
 
+## [0.3.8] - 2026-12-25
+
+### Fixed
+
+- strip Socket.IO connectionStateRecovery pid/offset before strict Zod auth parsing ([#84](https://github.com/waltenne/meetstack/pull/84)) — by [@waltenne](https://github.com/waltenne)
+- reconcile Wave 3B tests, Redis partial-reconciliation test, and Wave 3 docs ([#84](https://github.com/waltenne/meetstack/pull/84)) — by [@waltenne](https://github.com/waltenne)
+- Wave 3B closure — isolate Redis overflow namespaces, add real PG16 RBAC optimistic locking tests & format ([#84](https://github.com/waltenne/meetstack/pull/84)) — by [@waltenne](https://github.com/waltenne)
+
+### Performance
+
+- Backend Engineering 2.0 Wave 3 — Socket.IO recovery, Word Cloud sync, RBAC locking, Redis resilience & metrics ([#84](https://github.com/waltenne/meetstack/pull/84)) — by [@waltenne](https://github.com/waltenne)
+
+[Full release notes](docs/releases/v0.3.8/release-notes.en.md) · [Compare v0.3.7...v0.3.8](https://github.com/waltenne/meetstack/compare/v0.3.7...v0.3.8) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.3.7...v0.3.8)
+
 ## [0.3.7] - 2026-12-25
 
 ### Fixed
