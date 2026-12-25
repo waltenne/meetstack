@@ -16,7 +16,7 @@
 
 4. **`PostgresRaffleRepository.getSnapshot`** (`packages/core/src/repositories/postgres-raffle-repository.ts`):
    - **Before**: Compared `sessions.expiresAt` against client `new Date()`.
-   - **After**: Uses database `now()` (`sql\`${sessions.expiresAt} > now()\``) for clock consistency with `PostgresSessionRepository` and `PostgresPresentationRepository`.
+   - **After**: Uses database `now()` (`sql\`${sessions.expiresAt} > now()\``) for clock consistency with `PostgresSessionRepository`and`PostgresPresentationRepository`.
 
 ## Connection Pool Assessment
 

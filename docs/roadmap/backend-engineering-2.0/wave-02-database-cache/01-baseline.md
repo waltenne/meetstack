@@ -15,8 +15,8 @@
 
 ## Baseline `EXPLAIN (ANALYZE, BUFFERS)` Findings
 
-| Query | Baseline Plan | Buffers (Shared) | Execution Time | Root Cause |
-| --- | --- | --- | --- | --- |
-| Active `sessions` (`expires_at IS NULL OR expires_at > now()`) | `Seq Scan on sessions` (4,500 rows removed by filter) | 69 hit | 0.390 ms | No index on `sessions.expires_at` |
-| `presentations` by `deck_id` | `Seq Scan on presentations` (999 rows removed by filter) | 16 hit | 0.085 ms | Unindexed FK `presentations.deck_id` |
-| `user_roles` by `(user_id, workspace_id)` | `Bitmap Index Scan` on `(user_id, role_id, workspace_id)` | 9 hit | 0.067 ms | `role_id` sits between `user_id` and `workspace_id` |
+| Query                                                          | Baseline Plan                                             | Buffers (Shared) | Execution Time | Root Cause                                          |
+| -------------------------------------------------------------- | --------------------------------------------------------- | ---------------- | -------------- | --------------------------------------------------- |
+| Active `sessions` (`expires_at IS NULL OR expires_at > now()`) | `Seq Scan on sessions` (4,500 rows removed by filter)     | 69 hit           | 0.390 ms       | No index on `sessions.expires_at`                   |
+| `presentations` by `deck_id`                                   | `Seq Scan on presentations` (999 rows removed by filter)  | 16 hit           | 0.085 ms       | Unindexed FK `presentations.deck_id`                |
+| `user_roles` by `(user_id, workspace_id)`                      | `Bitmap Index Scan` on `(user_id, role_id, workspace_id)` | 9 hit            | 0.067 ms       | `role_id` sits between `user_id` and `workspace_id` |
