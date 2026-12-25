@@ -16,6 +16,19 @@ All notable changes to MeetStack are documented in this file following Semantic 
 
 - **Documentation governance**: root-level temporary reports moved to `docs/archive/` or removed; canonical documentation index updated; Makefile added `infra-status`, `infra-check`, and `storage-smoke` targets that were already referenced by documentation.
 
+## [0.3.6] - 2026-12-25
+
+### Fixed
+
+- map SessionCodeConflictError to PresentationCodeCollisionError in PostgresPresentationRepository ([#81](https://github.com/waltenne/meetstack/pull/81)) — by [@waltenne](https://github.com/waltenne)
+- map SessionCodeConflictError to RaffleCodeCollisionError in PostgresRaffleRepository ([#81](https://github.com/waltenne/meetstack/pull/81)) — by [@waltenne](https://github.com/waltenne)
+
+### Performance
+
+- implement Backend Engineering 2.0 optimizations, sessions_code_unique fix, and hardening ([#81](https://github.com/waltenne/meetstack/pull/81)) — by [@waltenne](https://github.com/waltenne)
+
+[Full release notes](docs/releases/v0.3.6/release-notes.en.md) · [Compare v0.3.5...v0.3.6](https://github.com/waltenne/meetstack/compare/v0.3.5...v0.3.6) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.3.5...v0.3.6)
+
 ## [0.3.5] - 2026-12-24
 
 ### Maintenance
