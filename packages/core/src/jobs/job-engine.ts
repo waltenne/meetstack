@@ -33,6 +33,9 @@ export interface BackgroundJobEngineConfig {
   baseBackoffMs?: number;
   maxBackoffMs?: number;
   staleProcessingMs?: number;
+  leaseDurationMs?: number;
+  heartbeatIntervalMs?: number;
+  recoveryIntervalMs?: number;
 }
 
 export interface BackgroundJobEngineMetrics {
@@ -59,12 +62,17 @@ export class BackgroundJobEngine extends EventEmitter {
   private readonly workerId: string;
   private readonly pollIntervalMs: number;
   private readonly globalConcurrency: number;
-  private readonly concurrencyByType: Partial<Record<BackgroundJobType, number>>;
+  private readonly concurrencyByType: Partial<
+    Record<BackgroundJobType, number>
+  >;
   private readonly maxActiveJobsPerOwner: number;
   private readonly defaultTimeoutMs: number;
   private readonly baseBackoffMs: number;
   private readonly maxBackoffMs: number;
   private readonly staleProcessingMs: number;
+  private readonly leaseDurationMs: number;
+  private readonly heartbeatIntervalMs: number;
+  private readonly recoveryIntervalMs: number;
 
   private readonly handlers = new Map<BackgroundJobType, JobHandler>();
   private readonly activeByType = new Map<BackgroundJobType, number>();
@@ -72,6 +80,7 @@ export class BackgroundJobEngine extends EventEmitter {
   private readonly activePromises = new Set<Promise<void>>();
 
   private timer: NodeJS.Timeout | null = null;
+  private recoveryTimer: NodeJS.Timeout | null = null;
   private running = false;
   private shuttingDown = false;
   private polling = false;
@@ -107,12 +116,24 @@ export class BackgroundJobEngine extends EventEmitter {
       ...config.concurrencyByType,
     };
     this.maxActiveJobsPerOwner = Math.max(1, config.maxActiveJobsPerOwner ?? 5);
-    this.defaultTimeoutMs = Math.max(10_000, config.defaultTimeoutMs ?? 300_000);
+    this.defaultTimeoutMs = Math.max(
+      10_000,
+      config.defaultTimeoutMs ?? 300_000,
+    );
     this.baseBackoffMs = Math.max(200, config.baseBackoffMs ?? 2_000);
     this.maxBackoffMs = Math.max(1_000, config.maxBackoffMs ?? 60_000);
     this.staleProcessingMs = Math.max(
       30_000,
       config.staleProcessingMs ?? 360_000,
+    );
+    this.leaseDurationMs = Math.max(5_000, config.leaseDurationMs ?? 30_000);
+    this.heartbeatIntervalMs = Math.max(
+      1_000,
+      config.heartbeatIntervalMs ?? Math.floor(this.leaseDurationMs / 3),
+    );
+    this.recoveryIntervalMs = Math.max(
+      5_000,
+      config.recoveryIntervalMs ?? 30_000,
     );
   }
 
@@ -210,6 +231,10 @@ export class BackgroundJobEngine extends EventEmitter {
       void this.tick();
     }, this.pollIntervalMs);
     this.timer.unref();
+    this.recoveryTimer = setInterval(() => {
+      void this.recoverStaleJobs("lease_expired").catch(() => {});
+    }, this.recoveryIntervalMs);
+    this.recoveryTimer.unref();
     void this.tick();
   }
 
@@ -219,6 +244,10 @@ export class BackgroundJobEngine extends EventEmitter {
     if (this.timer) {
       clearInterval(this.timer);
       this.timer = null;
+    }
+    if (this.recoveryTimer) {
+      clearInterval(this.recoveryTimer);
+      this.recoveryTimer = null;
     }
     for (const controller of this.activeControllers.values()) {
       controller.abort();
@@ -275,7 +304,11 @@ export class BackgroundJobEngine extends EventEmitter {
       while (!this.shuttingDown) {
         const allowed = this.getAllowedTypes();
         if (allowed.length === 0) break;
-        const job = await this.repository.claimNext(allowed, this.workerId);
+        const job = await this.repository.claimNext(
+          allowed,
+          this.workerId,
+          this.leaseDurationMs,
+        );
         if (!job) break;
         const promise = this.executeJob(job);
         this.activePromises.add(promise);
@@ -312,6 +345,25 @@ export class BackgroundJobEngine extends EventEmitter {
     }, this.defaultTimeoutMs);
     timeout.unref();
 
+    const leaseToken = job.leaseToken ?? null;
+    let leaseLost = false;
+    const heartbeatTimer = leaseToken
+      ? setInterval(() => {
+          void this.repository
+            .renewLease(job.id, leaseToken, this.leaseDurationMs)
+            .then((ok) => {
+              if (!ok) {
+                leaseLost = true;
+                controller.abort();
+              }
+            })
+            .catch(() => {
+              // Transient DB error; next heartbeat or lease expiry will handle
+            });
+        }, this.heartbeatIntervalMs)
+      : null;
+    heartbeatTimer?.unref();
+
     this.emitProgress(job);
 
     try {
@@ -323,36 +375,60 @@ export class BackgroundJobEngine extends EventEmitter {
             job.id,
             progress,
             currentStage,
+            leaseToken,
           );
           if (updated) this.emitProgress(updated);
         },
       });
 
+      if (leaseLost) {
+        return;
+      }
+
       if (controller.signal.aborted) {
-        const cancelled = await this.repository.markCancelled(job.id);
-        this.metrics.cancelled++;
-        if (cancelled) this.emitProgress(cancelled);
+        const cancelled = await this.repository.markCancelled(
+          job.id,
+          leaseToken,
+        );
+        if (cancelled) {
+          this.metrics.cancelled++;
+          this.emitProgress(cancelled);
+        }
         return;
       }
 
-      const completed = await this.repository.markCompleted(job.id, result);
-      this.metrics.completed++;
-      this.metrics.totalProcessingMs += Date.now() - startTime;
-      this.metrics.processingSamples++;
-      if (completed) this.emitProgress(completed);
+      const completed = await this.repository.markCompleted(
+        job.id,
+        result,
+        leaseToken,
+      );
+      if (completed) {
+        this.metrics.completed++;
+        this.metrics.totalProcessingMs += Date.now() - startTime;
+        this.metrics.processingSamples++;
+        this.emitProgress(completed);
+      }
     } catch (err) {
+      if (leaseLost) {
+        return;
+      }
       const current = await this.repository.findById(job.id);
-      if (
-        controller.signal.aborted &&
-        current?.status === "CANCEL_REQUESTED"
-      ) {
-        const cancelled = await this.repository.markCancelled(job.id);
-        this.metrics.cancelled++;
-        if (cancelled) this.emitProgress(cancelled);
+      if (controller.signal.aborted && current?.status === "CANCEL_REQUESTED") {
+        const cancelled = await this.repository.markCancelled(
+          job.id,
+          leaseToken,
+        );
+        if (cancelled) {
+          this.metrics.cancelled++;
+          this.emitProgress(cancelled);
+        }
         return;
       }
 
-      const structuredError = this.classifyError(err, controller.signal.aborted);
+      const structuredError = this.classifyError(
+        err,
+        controller.signal.aborted,
+      );
       const backoffMs = Math.min(
         this.maxBackoffMs,
         this.baseBackoffMs * Math.pow(2, Math.max(0, job.attempts - 1)) +
@@ -365,15 +441,17 @@ export class BackgroundJobEngine extends EventEmitter {
         job.id,
         structuredError,
         nextRunAt,
+        leaseToken,
       );
       if (updated?.status === "QUEUED") {
         this.metrics.retries++;
-      } else {
+      } else if (updated) {
         this.metrics.failed++;
       }
       if (updated) this.emitProgress(updated);
     } finally {
       clearTimeout(timeout);
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
       this.activeControllers.delete(job.id);
       this.activeByType.set(
         job.type,
@@ -395,7 +473,8 @@ export class BackgroundJobEngine extends EventEmitter {
     }
     if (err instanceof Error) {
       const statusCode =
-        "statusCode" in err && typeof (err as { statusCode?: unknown }).statusCode === "number"
+        "statusCode" in err &&
+        typeof (err as { statusCode?: unknown }).statusCode === "number"
           ? (err as { statusCode: number }).statusCode
           : 500;
       const code =
@@ -404,7 +483,8 @@ export class BackgroundJobEngine extends EventEmitter {
           : statusCode >= 500
             ? "INTERNAL_ERROR"
             : "PROCESSING_ERROR";
-      const retryable = statusCode === 503 || statusCode === 429 || statusCode >= 500;
+      const retryable =
+        statusCode === 503 || statusCode === 429 || statusCode >= 500;
       return {
         code: code.slice(0, 64),
         message: err.message.slice(0, 500) || "Falha ao processar job",

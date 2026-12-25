@@ -270,7 +270,9 @@ export class S3StorageAdapter {
     }
   }
 
-  async deleteBatch(keys: string[]): Promise<{ deleted: number; errors: number }> {
+  async deleteBatch(
+    keys: string[],
+  ): Promise<{ deleted: number; errors: number }> {
     if (keys.length === 0) return { deleted: 0, errors: 0 };
     for (const k of keys) this.key(k);
     let deleted = 0;

@@ -32,6 +32,7 @@ import {
   BackgroundJobEngine,
   InMemoryBackgroundJobRepository,
   InMemoryConversionCacheRepository,
+  StorageLifecycleManager,
 } from "@meetstack/core/server";
 import {
   LivePresentationService,
@@ -487,7 +488,8 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     options.jobRepository ?? new InMemoryBackgroundJobRepository(),
   );
   const conversionCache =
-    options.conversionCacheRepository ?? new InMemoryConversionCacheRepository();
+    options.conversionCacheRepository ??
+    new InMemoryConversionCacheRepository();
 
   registerPresentationImportRoutes(
     app,
@@ -500,7 +502,59 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     conversionCache,
   );
   registerJobRoutes(app, jobEngine, limiter);
-  const detachJobRealtime = io ? attachJobRealtime(io, jobEngine) : undefined;
+  const detachJobRealtime = io
+    ? attachJobRealtime(io, jobEngine, 400, identityService)
+    : undefined;
+
+  // Register scheduled StorageLifecycleManager cleanup job (dry-run by default unless explicitly enabled)
+  const storageLifecycle = new StorageLifecycleManager(options.storage);
+  const cleanupDryRun =
+    process.env.MEETSTACK_STORAGE_CLEANUP_DRY_RUN !== "false";
+  jobEngine.registerHandler("storage.cleanup", async (ctx) => {
+    const activeStagingKeys =
+      await jobEngine.repository.listActiveStagingKeys();
+    const report = await storageLifecycle.runMaintenance(activeStagingKeys, {
+      dryRun:
+        typeof ctx.job.payload.dryRun === "boolean"
+          ? ctx.job.payload.dryRun
+          : cleanupDryRun,
+      maxObjectsPerRun:
+        typeof ctx.job.payload.maxObjectsPerRun === "number"
+          ? ctx.job.payload.maxObjectsPerRun
+          : 500,
+    });
+    const purgedCache = await conversionCache.purgeExpired(new Date());
+    const purgedJobs = await jobEngine.repository.purgeExpired(
+      new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+    );
+    return {
+      ...report,
+      purgedConversionCache: purgedCache,
+      purgedExpiredJobs: purgedJobs,
+    };
+  });
+
+  let storageCleanupTimer: NodeJS.Timeout | null = null;
+  if (!process.env.VITEST && options.storage) {
+    const intervalMs = Math.max(
+      60_000,
+      Number(process.env.MEETSTACK_STORAGE_CLEANUP_INTERVAL_MS || 3_600_000),
+    );
+    storageCleanupTimer = setInterval(() => {
+      void jobEngine
+        .enqueue({
+          type: "storage.cleanup",
+          ownerId: "system",
+          workspaceId: "default",
+          idempotencyKey: `storage-cleanup:${Math.floor(Date.now() / intervalMs)}`,
+          payload: { dryRun: cleanupDryRun },
+          maxAttempts: 1,
+        })
+        .catch(() => {});
+    }, intervalMs);
+    storageCleanupTimer.unref();
+  }
+
   void jobEngine.recoverStaleJobs("api_startup");
   jobEngine.start();
 
@@ -513,6 +567,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     raffle: raffleService,
   });
   app.addHook("onClose", async () => {
+    if (storageCleanupTimer) clearInterval(storageCleanupTimer);
     detachJobRealtime?.();
     await jobEngine.stop();
     await documentConverter.shutdown?.();

@@ -8,11 +8,48 @@ import {
 } from "@meetstack/contracts";
 import type {
   BackgroundJobEngine,
+  IdentityService,
   StoredBackgroundJob,
 } from "@meetstack/core/server";
 import type { CriticalRateLimiter } from "./critical-rate-limiter.js";
 
 const TERMINAL_STATUSES = new Set(["COMPLETED", "FAILED", "CANCELLED"]);
+
+/**
+ * Linear-time Bearer token extraction (avoids polynomial ReDoS on uncontrolled Authorization headers).
+ */
+function extractBearerToken(header: string | undefined): string | undefined {
+  if (!header || header.length > 4096) return undefined;
+  const trimmed = header.trim();
+  if (trimmed.length <= 7) return undefined;
+  if (trimmed.slice(0, 7).toLowerCase() !== "bearer ") return undefined;
+  const token = trimmed.slice(7).trim();
+  return token.length > 0 ? token : undefined;
+}
+
+function parseSessionCookie(
+  cookieHeader: string | undefined,
+): string | undefined {
+  if (!cookieHeader || cookieHeader.length > 8192) return undefined;
+  let fallback: string | undefined;
+  for (const part of cookieHeader.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx <= 0) continue;
+    const name = part.slice(0, idx).trim();
+    if (name === "__Host-meetstack_session" || name === "meetstack_session") {
+      const val = part.slice(idx + 1).trim();
+      if (!val) continue;
+      try {
+        const decoded = decodeURIComponent(val);
+        if (name === "__Host-meetstack_session") return decoded;
+        fallback = decoded;
+      } catch {
+        continue;
+      }
+    }
+  }
+  return fallback;
+}
 
 export function resolveJobScope(request: FastifyRequest): {
   ownerId: string;
@@ -23,19 +60,18 @@ export function resolveJobScope(request: FastifyRequest): {
       auth?: { userId?: string; workspaceId?: string };
     }
   ).auth;
+
+  // Always derive workspaceId from server-authenticated context; never trust client headers.
   const workspaceId =
     auth?.workspaceId && auth.workspaceId.trim().length > 0
       ? auth.workspaceId.trim().slice(0, 128)
-      : typeof request.headers["x-workspace-id"] === "string" &&
-          request.headers["x-workspace-id"].trim().length > 0
-        ? request.headers["x-workspace-id"].trim().slice(0, 128)
-        : "default";
+      : "default";
 
   if (auth?.userId) {
     return { ownerId: auth.userId, workspaceId };
   }
 
-  const bearer = request.headers.authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+  const bearer = extractBearerToken(request.headers.authorization);
   if (bearer) {
     const hash = createHash("sha256").update(bearer).digest("hex");
     return { ownerId: `token:${hash.slice(0, 32)}`, workspaceId };
@@ -155,27 +191,58 @@ export function attachJobRealtime(
   io: SocketIOServer,
   engine: BackgroundJobEngine,
   throttleMs = 400,
+  identityService?: IdentityService,
 ) {
   const nsp = io.of("/jobs");
   const lastEmittedAt = new Map<string, number>();
 
-  nsp.use((socket, next) => {
-    const auth = socket.handshake.auth as
-      | { ownerId?: string; workspaceId?: string; token?: string }
-      | undefined;
-    if (!auth?.ownerId || !auth?.token) {
+  nsp.use(async (socket, next) => {
+    try {
+      const auth = socket.handshake.auth as { token?: string } | undefined;
+      const cookieToken = parseSessionCookie(socket.handshake.headers.cookie);
+      const bearerToken = extractBearerToken(
+        socket.handshake.headers.authorization,
+      );
+      const sessionToken = cookieToken || auth?.token || bearerToken;
+
+      if (!sessionToken) {
+        return next(new Error("UNAUTHORIZED"));
+      }
+
+      if (identityService) {
+        const ctx = await identityService.authenticateSession(sessionToken);
+        if (
+          !ctx ||
+          ctx.user.status !== "active" ||
+          ctx.user.mustChangePassword
+        ) {
+          return next(new Error("UNAUTHORIZED"));
+        }
+        socket.data.verifiedOwnerId = ctx.user.id;
+        socket.data.verifiedWorkspaceId = "default";
+        return next();
+      }
+
+      if (process.env.NODE_ENV === "production") {
+        return next(new Error("UNAUTHORIZED"));
+      }
+
+      // Non-IAM test/dev mode: never trust client-supplied ownerId/workspaceId;
+      // derive ownerId deterministically from the presented token.
+      const hash = createHash("sha256").update(sessionToken).digest("hex");
+      socket.data.verifiedOwnerId = `token:${hash.slice(0, 32)}`;
+      socket.data.verifiedWorkspaceId = "default";
+      return next();
+    } catch {
       return next(new Error("UNAUTHORIZED"));
     }
-    return next();
   });
 
   nsp.on("connection", (socket) => {
-    const handshakeAuth = socket.handshake.auth as {
-      ownerId: string;
-      workspaceId?: string;
-    };
-    const verifiedOwnerId = handshakeAuth.ownerId;
-    const verifiedWorkspaceId = handshakeAuth.workspaceId || "default";
+    const verifiedOwnerId = String(socket.data.verifiedOwnerId || "");
+    const verifiedWorkspaceId = String(
+      socket.data.verifiedWorkspaceId || "default",
+    );
 
     socket.on("job:subscribe", async (payload: unknown) => {
       const parsed = z.object({ jobId: z.string().uuid() }).safeParse(payload);

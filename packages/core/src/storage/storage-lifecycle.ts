@@ -7,8 +7,11 @@ export interface StorageCleanupReport {
   abortedMultipartUploads: number;
   removedTempDirs: number;
   removedOrphanObjects: number;
+  removedStagingObjects: number;
   skippedReferencedObjects: number;
   errors: number;
+  dryRun: boolean;
+  skippedConcurrent?: boolean;
 }
 
 export interface StorageLifecycleOptions {
@@ -16,19 +19,28 @@ export interface StorageLifecycleOptions {
   multipartMaxAgeMs?: number;
   /** Minimum age in ms before a meetstack-* temp dir in tmpdir() is removed (default: 2h) */
   tempDirMaxAgeMs?: number;
-  /** Dry-run mode reports counts without deleting anything */
+  /** Minimum age in ms before an unreferenced staging object is removed (default: 24h) */
+  stagingMaxAgeMs?: number;
+  /** Maximum objects deleted per run to bound execution time (default: 500) */
+  maxObjectsPerRun?: number;
+  /** Dry-run mode reports counts without deleting anything (default: true for safety) */
   dryRun?: boolean;
 }
+
+const ALLOWED_CLEANUP_PREFIXES = ["tmp/", "staging/jobs/"] as const;
 
 const MEETSTACK_TEMP_PREFIXES = [
   "meetstack-upload-",
   "meetstack-import-",
+  "meetstack-job-",
   "meetstack-gslides-",
   "meetstack-slidev-up-",
   "meetstack-converter-probe-",
 ];
 
 export class StorageLifecycleManager {
+  private running = false;
+
   constructor(private readonly storage?: S3StorageAdapter) {}
 
   async cleanupIncompleteMultipartUploads(
@@ -98,7 +110,15 @@ export class StorageLifecycleManager {
     options: StorageLifecycleOptions & { minAgeMs?: number } = {},
   ): Promise<{ removed: number; skipped: number; errors: number }> {
     if (!this.storage) return { removed: 0, skipped: 0, errors: 0 };
+    if (
+      !ALLOWED_CLEANUP_PREFIXES.some((allowed) => prefix.startsWith(allowed))
+    ) {
+      throw new Error(
+        `Prefixo não autorizado para limpeza automática: "${prefix}". Permitidos: ${ALLOWED_CLEANUP_PREFIXES.join(", ")}`,
+      );
+    }
     const minAgeMs = options.minAgeMs ?? 60 * 60 * 1000;
+    const maxObjects = Math.max(1, options.maxObjectsPerRun ?? 500);
     const cutoff = Date.now() - minAgeMs;
     let continuationToken: string | undefined;
     let removed = 0;
@@ -109,6 +129,7 @@ export class StorageLifecycleManager {
     do {
       const page = await this.storage.listObjects(prefix, continuationToken);
       for (const obj of page.objects) {
+        if (toDelete.length >= maxObjects) break;
         if (referencedKeys.has(obj.key)) {
           skipped++;
           continue;
@@ -120,7 +141,8 @@ export class StorageLifecycleManager {
         }
         toDelete.push(obj.key);
       }
-      continuationToken = page.nextContinuationToken;
+      continuationToken =
+        toDelete.length >= maxObjects ? undefined : page.nextContinuationToken;
     } while (continuationToken);
 
     if (options.dryRun) {
@@ -139,17 +161,47 @@ export class StorageLifecycleManager {
     referencedKeys: Set<string>,
     options: StorageLifecycleOptions = {},
   ): Promise<StorageCleanupReport> {
-    const [multipart, tempDirs, orphans] = await Promise.all([
-      this.cleanupIncompleteMultipartUploads(options),
-      this.cleanupExpiredTempDirectories(options),
-      this.cleanupOrphanObjects("tmp/", referencedKeys, options),
-    ]);
-    return {
-      abortedMultipartUploads: multipart.aborted,
-      removedTempDirs: tempDirs.removed,
-      removedOrphanObjects: orphans.removed,
-      skippedReferencedObjects: orphans.skipped,
-      errors: multipart.errors + tempDirs.errors + orphans.errors,
-    };
+    const dryRun = options.dryRun ?? true;
+    if (this.running) {
+      return {
+        abortedMultipartUploads: 0,
+        removedTempDirs: 0,
+        removedOrphanObjects: 0,
+        removedStagingObjects: 0,
+        skippedReferencedObjects: 0,
+        errors: 0,
+        dryRun,
+        skippedConcurrent: true,
+      };
+    }
+    this.running = true;
+    try {
+      const effectiveOptions = { ...options, dryRun };
+      const [multipart, tempDirs, tmpOrphans, stagingOrphans] =
+        await Promise.all([
+          this.cleanupIncompleteMultipartUploads(effectiveOptions),
+          this.cleanupExpiredTempDirectories(effectiveOptions),
+          this.cleanupOrphanObjects("tmp/", referencedKeys, effectiveOptions),
+          this.cleanupOrphanObjects("staging/jobs/", referencedKeys, {
+            ...effectiveOptions,
+            minAgeMs: options.stagingMaxAgeMs ?? 24 * 60 * 60 * 1000,
+          }),
+        ]);
+      return {
+        abortedMultipartUploads: multipart.aborted,
+        removedTempDirs: tempDirs.removed,
+        removedOrphanObjects: tmpOrphans.removed,
+        removedStagingObjects: stagingOrphans.removed,
+        skippedReferencedObjects: tmpOrphans.skipped + stagingOrphans.skipped,
+        errors:
+          multipart.errors +
+          tempDirs.errors +
+          tmpOrphans.errors +
+          stagingOrphans.errors,
+        dryRun,
+      };
+    } finally {
+      this.running = false;
+    }
   }
 }

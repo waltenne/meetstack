@@ -215,6 +215,26 @@ export const presentationApi = {
     return res.json();
   },
 
+  async listJobs(options?: {
+    status?: string;
+    type?: string;
+    limit?: number;
+  }): Promise<{ jobs: BackgroundJob[] }> {
+    const params = new URLSearchParams();
+    if (options?.status) params.set("status", options.status);
+    if (options?.type) params.set("type", options.type);
+    if (options?.limit) params.set("limit", String(options.limit));
+    const qs = params.toString();
+    const res = await studioFetch(
+      `${getBaseUrl()}/api/jobs${qs ? `?${qs}` : ""}`,
+    );
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || "Falha ao listar jobs");
+    }
+    return res.json();
+  },
+
   async getJob(jobId: string): Promise<BackgroundJob> {
     const res = await studioFetch(`${getBaseUrl()}/api/jobs/${jobId}`);
     if (!res.ok) {

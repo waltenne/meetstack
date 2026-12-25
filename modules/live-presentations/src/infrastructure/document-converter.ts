@@ -82,7 +82,10 @@ export class SandboxedDocumentConverter implements DocumentConverter {
       480,
       Math.min(2560, config.defaultMaxDimension ?? 1920),
     );
-    this.defaultDeadlineMs = Math.max(30_000, config.defaultDeadlineMs ?? 300_000);
+    this.defaultDeadlineMs = Math.max(
+      30_000,
+      config.defaultDeadlineMs ?? 300_000,
+    );
   }
 
   getStats(): DocumentConverterStats {

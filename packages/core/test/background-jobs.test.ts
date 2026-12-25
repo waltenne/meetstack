@@ -170,7 +170,8 @@ describe("Wave 4 — BackgroundJobEngine, ConversionCache & StorageLifecycle", (
       workspaceId: "ws-1",
       payload: {},
     });
-    await repo.claimNext(["presentation.import.pptx"], "dead-worker");
+    await repo.claimNext(["presentation.import.pptx"], "dead-worker", 1);
+    await new Promise((r) => setTimeout(r, 15));
     const recovered = await repo.recoverStaleProcessing(
       new Date(Date.now() + 60_000),
       "worker_crash",

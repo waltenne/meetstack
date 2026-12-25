@@ -1,5 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { Readable } from "node:stream";
 import { describe, expect, it } from "vitest";
 import type { S3StorageAdapter } from "@meetstack/core/server";
 import type { DocumentConverter } from "@meetstack/module-live-presentations/server";
@@ -8,13 +9,22 @@ import { buildServer } from "../src/server.js";
 function createFakeStorage() {
   const objects = new Map<string, Buffer>();
   const storage = {
-    upload: async (key: string) => {
-      objects.set(key, Buffer.from("png-data"));
+    upload: async (key: string, body: Buffer | Readable) => {
+      if (Buffer.isBuffer(body)) {
+        objects.set(key, body);
+      } else {
+        const chunks: Buffer[] = [];
+        for await (const chunk of body) {
+          chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        }
+        objects.set(key, Buffer.concat(chunks));
+      }
       return { key, etag: '"etag"' };
     },
     download: async (key: string) => {
-      if (!objects.has(key)) throw new Error("not found");
-      return { body: objects.get(key)!, contentLength: 8 };
+      const buf = objects.get(key);
+      if (!buf) throw new Error("not found");
+      return { body: Readable.from([buf]), contentLength: buf.length };
     },
     delete: async (key: string) => {
       objects.delete(key);
@@ -151,7 +161,9 @@ describe("Wave 4 — Async Presentation Import Jobs, Isolation & Metrics", () =>
       expect(metricsRes.statusCode).toBe(200);
       expect(metricsRes.body).toContain("meetstack_jobs_queued_total");
       expect(metricsRes.body).toContain("meetstack_jobs_completed_total 1");
-      expect(metricsRes.body).toContain("meetstack_storage_bytes_uploaded_total");
+      expect(metricsRes.body).toContain(
+        "meetstack_storage_bytes_uploaded_total",
+      );
       expect(metricsRes.body).toContain("meetstack_converter_active_processes");
     } finally {
       await app.close();

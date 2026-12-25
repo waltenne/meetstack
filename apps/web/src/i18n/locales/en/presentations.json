@@ -117,5 +117,31 @@
   "errorInvalidFormat": "Unsupported format. Please upload a PDF (.pdf), PowerPoint (.pptx) or Markdown (.md) file.",
   "errorFileTooLarge": "The file exceeds the maximum allowed size of 15 MiB.",
   "errorConversionFailed": "Processing failed",
-  "errorEmptyUrl": "Please enter presentation URL."
+  "errorEmptyUrl": "Please enter presentation URL.",
+  "asyncJobs": {
+    "panelTitle": "Background imports",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "openDeck": "Open",
+    "dismiss": "Dismiss",
+    "status": {
+      "QUEUED": "Queued",
+      "PROCESSING": "Processing",
+      "COMPLETED": "Completed",
+      "FAILED": "Failed",
+      "CANCEL_REQUESTED": "Cancelling",
+      "CANCELLED": "Cancelled"
+    },
+    "stages": {
+      "queued": "Waiting for worker",
+      "starting": "Starting",
+      "downloading_staged_source": "Downloading staged file",
+      "reusing_cached_conversion": "Reusing cached conversion",
+      "converting_pptx": "Converting PPTX",
+      "rendering_pdf": "Rendering pages",
+      "completed": "Ready",
+      "cancelled": "Cancelled",
+      "failed": "Failed"
+    }
+  }
 }

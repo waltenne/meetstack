@@ -2,14 +2,14 @@
 
 ## Inventory of File & Document Flows
 
-| Flow | Entrypoint | Storage / Converter | Baseline Bottlenecks Identified |
-| :--- | :--- | :--- | :--- |
-| Generic Upload | `POST /api/storage/upload` | `S3StorageAdapter.upload` | No `AbortSignal` propagation on client disconnect; SHA-256 not stored in S3 object metadata. |
-| Generic Download | `GET /api/storage/files/:id` | `S3StorageAdapter.download` | No `AbortSignal` on S3 stream when HTTP client aborts connection. |
-| PDF / PPTX Import | `POST /api/presentations/import` | `SandboxedDocumentConverter` | 100% synchronous HTTP (blocks up to 300s); global `active` boolean lock rejects all concurrent conversions with 503; fixed `/tmp/lo-profile` for LibreOffice; no cooperative cancellation or progress reporting. |
-| Slidev ZIP Import | `POST /api/presentations/import/slidev` | `zip-guard` + `S3StorageAdapter` | `readFileSync()` loaded every extracted `dist/` asset into RAM before S3 upload. |
-| Google Slides Import | `POST /api/presentations/import/external` | `safeFetchWithRedirectValidation` | Synchronous conversion; `arrayBuffer()` loads full PDF in memory. |
-| Storage Maintenance | `POST /api/storage/reconcile` | `S3StorageAdapter` | No `listObjects`, `listMultipartUploads`, `abortMultipartUpload`, `deleteBatch`, or expired temp-dir cleanup. |
+| Flow                 | Entrypoint                                | Storage / Converter               | Baseline Bottlenecks Identified                                                                                                                                                                                  |
+| :------------------- | :---------------------------------------- | :-------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Generic Upload       | `POST /api/storage/upload`                | `S3StorageAdapter.upload`         | No `AbortSignal` propagation on client disconnect; SHA-256 not stored in S3 object metadata.                                                                                                                     |
+| Generic Download     | `GET /api/storage/files/:id`              | `S3StorageAdapter.download`       | No `AbortSignal` on S3 stream when HTTP client aborts connection.                                                                                                                                                |
+| PDF / PPTX Import    | `POST /api/presentations/import`          | `SandboxedDocumentConverter`      | 100% synchronous HTTP (blocks up to 300s); global `active` boolean lock rejects all concurrent conversions with 503; fixed `/tmp/lo-profile` for LibreOffice; no cooperative cancellation or progress reporting. |
+| Slidev ZIP Import    | `POST /api/presentations/import/slidev`   | `zip-guard` + `S3StorageAdapter`  | `readFileSync()` loaded every extracted `dist/` asset into RAM before S3 upload.                                                                                                                                 |
+| Google Slides Import | `POST /api/presentations/import/external` | `safeFetchWithRedirectValidation` | Synchronous conversion; `arrayBuffer()` loads full PDF in memory.                                                                                                                                                |
+| Storage Maintenance  | `POST /api/storage/reconcile`             | `S3StorageAdapter`                | No `listObjects`, `listMultipartUploads`, `abortMultipartUpload`, `deleteBatch`, or expired temp-dir cleanup.                                                                                                    |
 
 ## Baseline Summary
 

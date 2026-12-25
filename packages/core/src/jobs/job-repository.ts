@@ -1,4 +1,5 @@
-import { and, desc, eq, inArray, lte, sql } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
+import { and, desc, eq, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import type {
   BackgroundJob,
   BackgroundJobError,
@@ -12,6 +13,11 @@ import { backgroundJobs } from "../db/schema.js";
 export interface StoredBackgroundJob extends BackgroundJob {
   payload: Record<string, unknown>;
   nextRunAt: string;
+  leaseOwner?: string | null;
+  leaseToken?: string | null;
+  leaseExpiresAt?: string | null;
+  heartbeatAt?: string | null;
+  expiresAt?: string | null;
 }
 
 export interface CreateBackgroundJobInput {
@@ -22,7 +28,10 @@ export interface CreateBackgroundJobInput {
   idempotencyKey?: string | null;
   payload: Record<string, unknown>;
   maxAttempts?: number;
+  expiresAt?: Date | null;
 }
+
+const DEFAULT_LEASE_DURATION_MS = 30_000;
 
 export interface BackgroundJobRepository {
   create(input: CreateBackgroundJobInput): Promise<{
@@ -43,28 +52,42 @@ export interface BackgroundJobRepository {
   claimNext(
     allowedTypes: BackgroundJobType[],
     workerId: string,
+    leaseDurationMs?: number,
   ): Promise<StoredBackgroundJob | undefined>;
+  renewLease(
+    id: string,
+    leaseToken: string,
+    leaseDurationMs?: number,
+  ): Promise<boolean>;
   updateProgress(
     id: string,
     progress: number | null,
     currentStage: string | null,
+    leaseToken?: string | null,
   ): Promise<StoredBackgroundJob | undefined>;
   markCompleted(
     id: string,
     result: Record<string, unknown>,
+    leaseToken?: string | null,
   ): Promise<StoredBackgroundJob | undefined>;
   markFailedOrRetry(
     id: string,
     error: BackgroundJobError,
     nextRunAt?: Date,
+    leaseToken?: string | null,
   ): Promise<StoredBackgroundJob | undefined>;
   requestCancel(id: string): Promise<StoredBackgroundJob | undefined>;
-  markCancelled(id: string): Promise<StoredBackgroundJob | undefined>;
+  markCancelled(
+    id: string,
+    leaseToken?: string | null,
+  ): Promise<StoredBackgroundJob | undefined>;
   requeueForRetry(id: string): Promise<StoredBackgroundJob | undefined>;
   recoverStaleProcessing(
     staleBefore: Date,
     reason: string,
   ): Promise<StoredBackgroundJob[]>;
+  purgeExpired(before: Date): Promise<number>;
+  listActiveStagingKeys(): Promise<Set<string>>;
 }
 
 function rowToJob(
@@ -85,6 +108,13 @@ function rowToJob(
     result: row.result ?? null,
     error: row.error ?? null,
     recoveryInfo: row.recoveryInfo ?? null,
+    leaseOwner: row.leaseOwner ?? null,
+    leaseToken: row.leaseToken ?? null,
+    leaseExpiresAt: row.leaseExpiresAt
+      ? row.leaseExpiresAt.toISOString()
+      : null,
+    heartbeatAt: row.heartbeatAt ? row.heartbeatAt.toISOString() : null,
+    expiresAt: row.expiresAt ? row.expiresAt.toISOString() : null,
     nextRunAt: row.nextRunAt.toISOString(),
     createdAt: row.createdAt.toISOString(),
     startedAt: row.startedAt ? row.startedAt.toISOString() : null,
@@ -93,9 +123,7 @@ function rowToJob(
   };
 }
 
-export class InMemoryBackgroundJobRepository
-  implements BackgroundJobRepository
-{
+export class InMemoryBackgroundJobRepository implements BackgroundJobRepository {
   private readonly jobs = new Map<string, StoredBackgroundJob>();
 
   async create(input: CreateBackgroundJobInput) {
@@ -126,6 +154,11 @@ export class InMemoryBackgroundJobRepository
       result: null,
       error: null,
       recoveryInfo: null,
+      leaseOwner: null,
+      leaseToken: null,
+      leaseExpiresAt: null,
+      heartbeatAt: null,
+      expiresAt: input.expiresAt ? input.expiresAt.toISOString() : null,
       nextRunAt: now,
       createdAt: now,
       startedAt: null,
@@ -180,7 +213,11 @@ export class InMemoryBackgroundJobRepository
     return count;
   }
 
-  async claimNext(allowedTypes: BackgroundJobType[], workerId: string) {
+  async claimNext(
+    allowedTypes: BackgroundJobType[],
+    workerId: string,
+    leaseDurationMs = DEFAULT_LEASE_DURATION_MS,
+  ) {
     if (allowedTypes.length === 0) return undefined;
     const nowMs = Date.now();
     const candidates = [...this.jobs.values()]
@@ -195,11 +232,16 @@ export class InMemoryBackgroundJobRepository
     const next = candidates[0];
     if (!next) return undefined;
 
-    const now = new Date().toISOString();
+    const now = new Date(nowMs).toISOString();
+    const leaseExpiresAt = new Date(nowMs + leaseDurationMs).toISOString();
     const updated: StoredBackgroundJob = {
       ...next,
       status: "PROCESSING",
       attempts: next.attempts + 1,
+      leaseOwner: workerId,
+      leaseToken: randomUUID(),
+      leaseExpiresAt,
+      heartbeatAt: now,
       startedAt: next.startedAt ?? now,
       updatedAt: now,
       currentStage: "starting",
@@ -214,13 +256,40 @@ export class InMemoryBackgroundJobRepository
     return structuredClone(updated);
   }
 
+  async renewLease(
+    id: string,
+    leaseToken: string,
+    leaseDurationMs = DEFAULT_LEASE_DURATION_MS,
+  ) {
+    const job = this.jobs.get(id);
+    if (
+      !job ||
+      job.leaseToken !== leaseToken ||
+      (job.status !== "PROCESSING" && job.status !== "CANCEL_REQUESTED")
+    ) {
+      return false;
+    }
+    const nowMs = Date.now();
+    const now = new Date(nowMs).toISOString();
+    job.heartbeatAt = now;
+    job.leaseExpiresAt = new Date(nowMs + leaseDurationMs).toISOString();
+    job.updatedAt = now;
+    this.jobs.set(id, structuredClone(job));
+    return true;
+  }
+
   async updateProgress(
     id: string,
     progress: number | null,
     currentStage: string | null,
+    leaseToken?: string | null,
   ) {
     const job = this.jobs.get(id);
-    if (!job || (job.status !== "PROCESSING" && job.status !== "CANCEL_REQUESTED"))
+    if (
+      !job ||
+      (job.status !== "PROCESSING" && job.status !== "CANCEL_REQUESTED") ||
+      (leaseToken && job.leaseToken !== leaseToken)
+    )
       return undefined;
     const updated: StoredBackgroundJob = {
       ...job,
@@ -232,9 +301,18 @@ export class InMemoryBackgroundJobRepository
     return structuredClone(updated);
   }
 
-  async markCompleted(id: string, result: Record<string, unknown>) {
+  async markCompleted(
+    id: string,
+    result: Record<string, unknown>,
+    leaseToken?: string | null,
+  ) {
     const job = this.jobs.get(id);
-    if (!job || job.status === "CANCELLED") return undefined;
+    if (
+      !job ||
+      job.status === "CANCELLED" ||
+      (leaseToken && job.leaseToken !== leaseToken)
+    )
+      return undefined;
     const now = new Date().toISOString();
     const updated: StoredBackgroundJob = {
       ...job,
@@ -243,6 +321,9 @@ export class InMemoryBackgroundJobRepository
       currentStage: "completed",
       result: structuredClone(result),
       error: null,
+      leaseOwner: null,
+      leaseToken: null,
+      leaseExpiresAt: null,
       completedAt: now,
       updatedAt: now,
     };
@@ -254,9 +335,10 @@ export class InMemoryBackgroundJobRepository
     id: string,
     error: BackgroundJobError,
     nextRunAt?: Date,
+    leaseToken?: string | null,
   ) {
     const job = this.jobs.get(id);
-    if (!job) return undefined;
+    if (!job || (leaseToken && job.leaseToken !== leaseToken)) return undefined;
     const now = new Date().toISOString();
     const shouldRetry =
       error.retryable && job.attempts < job.maxAttempts && Boolean(nextRunAt);
@@ -265,7 +347,11 @@ export class InMemoryBackgroundJobRepository
       status: shouldRetry ? "QUEUED" : "FAILED",
       currentStage: shouldRetry ? "retry_scheduled" : "failed",
       error: structuredClone(error),
-      nextRunAt: shouldRetry && nextRunAt ? nextRunAt.toISOString() : job.nextRunAt,
+      leaseOwner: null,
+      leaseToken: null,
+      leaseExpiresAt: null,
+      nextRunAt:
+        shouldRetry && nextRunAt ? nextRunAt.toISOString() : job.nextRunAt,
       completedAt: shouldRetry ? null : now,
       updatedAt: now,
     };
@@ -303,14 +389,17 @@ export class InMemoryBackgroundJobRepository
     return structuredClone(updated);
   }
 
-  async markCancelled(id: string) {
+  async markCancelled(id: string, leaseToken?: string | null) {
     const job = this.jobs.get(id);
-    if (!job) return undefined;
+    if (!job || (leaseToken && job.leaseToken !== leaseToken)) return undefined;
     const now = new Date().toISOString();
     const updated: StoredBackgroundJob = {
       ...job,
       status: "CANCELLED",
       currentStage: "cancelled",
+      leaseOwner: null,
+      leaseToken: null,
+      leaseExpiresAt: null,
       completedAt: now,
       updatedAt: now,
     };
@@ -342,16 +431,20 @@ export class InMemoryBackgroundJobRepository
 
   async recoverStaleProcessing(staleBefore: Date, reason: string) {
     const recovered: StoredBackgroundJob[] = [];
-    const now = new Date().toISOString();
+    const nowDate = new Date();
+    const now = nowDate.toISOString();
     for (const job of this.jobs.values()) {
-      if (
-        (job.status === "PROCESSING" || job.status === "CANCEL_REQUESTED") &&
-        new Date(job.updatedAt).getTime() <= staleBefore.getTime()
-      ) {
+      const isProcessing =
+        job.status === "PROCESSING" || job.status === "CANCEL_REQUESTED";
+      if (!isProcessing) continue;
+      const leaseExpired = job.leaseExpiresAt
+        ? new Date(job.leaseExpiresAt).getTime() <= nowDate.getTime()
+        : new Date(job.updatedAt).getTime() <= staleBefore.getTime();
+      if (leaseExpired) {
         const info: BackgroundJobRecoveryInfo = {
           interruptedAt: now,
           recoveredCount: (job.recoveryInfo?.recoveredCount ?? 0) + 1,
-          lastWorkerId: job.recoveryInfo?.lastWorkerId,
+          lastWorkerId: job.leaseOwner ?? job.recoveryInfo?.lastWorkerId,
           reason,
         };
         const updated: StoredBackgroundJob =
@@ -360,6 +453,9 @@ export class InMemoryBackgroundJobRepository
                 ...job,
                 status: "CANCELLED",
                 currentStage: "cancelled_after_recovery",
+                leaseOwner: null,
+                leaseToken: null,
+                leaseExpiresAt: null,
                 completedAt: now,
                 updatedAt: now,
                 recoveryInfo: info,
@@ -369,6 +465,9 @@ export class InMemoryBackgroundJobRepository
                   ...job,
                   status: "QUEUED",
                   currentStage: "recovered_requeued",
+                  leaseOwner: null,
+                  leaseToken: null,
+                  leaseExpiresAt: null,
                   nextRunAt: now,
                   updatedAt: now,
                   recoveryInfo: info,
@@ -377,6 +476,9 @@ export class InMemoryBackgroundJobRepository
                   ...job,
                   status: "FAILED",
                   currentStage: "failed_after_recovery",
+                  leaseOwner: null,
+                  leaseToken: null,
+                  leaseExpiresAt: null,
                   error: {
                     code: "JOB_INTERRUPTED",
                     message: "Processamento interrompido após reinicialização",
@@ -392,11 +494,46 @@ export class InMemoryBackgroundJobRepository
     }
     return recovered;
   }
+
+  async purgeExpired(before: Date) {
+    let deleted = 0;
+    const beforeMs = before.getTime();
+    for (const [id, job] of this.jobs.entries()) {
+      const isTerminal =
+        job.status === "COMPLETED" ||
+        job.status === "FAILED" ||
+        job.status === "CANCELLED";
+      if (!isTerminal) continue;
+      const exp = job.expiresAt
+        ? new Date(job.expiresAt).getTime()
+        : job.completedAt
+          ? new Date(job.completedAt).getTime()
+          : Number.POSITIVE_INFINITY;
+      if (exp <= beforeMs) {
+        this.jobs.delete(id);
+        deleted++;
+      }
+    }
+    return deleted;
+  }
+
+  async listActiveStagingKeys() {
+    const keys = new Set<string>();
+    for (const job of this.jobs.values()) {
+      const keep =
+        job.status === "QUEUED" ||
+        job.status === "PROCESSING" ||
+        job.status === "CANCEL_REQUESTED" ||
+        (job.status === "FAILED" && job.attempts < job.maxAttempts);
+      if (keep && typeof job.payload.stagingKey === "string") {
+        keys.add(job.payload.stagingKey);
+      }
+    }
+    return keys;
+  }
 }
 
-export class PostgresBackgroundJobRepository
-  implements BackgroundJobRepository
-{
+export class PostgresBackgroundJobRepository implements BackgroundJobRepository {
   constructor(private readonly db: Database) {}
 
   async create(input: CreateBackgroundJobInput) {
@@ -435,6 +572,7 @@ export class PostgresBackgroundJobRepository
         recoveryInfo: null,
         attempts: 0,
         maxAttempts: input.maxAttempts ?? 3,
+        expiresAt: input.expiresAt ?? null,
         nextRunAt: now,
         createdAt: now,
         updatedAt: now,
@@ -497,7 +635,11 @@ export class PostgresBackgroundJobRepository
     return row?.count ?? 0;
   }
 
-  async claimNext(allowedTypes: BackgroundJobType[], workerId: string) {
+  async claimNext(
+    allowedTypes: BackgroundJobType[],
+    workerId: string,
+    leaseDurationMs = DEFAULT_LEASE_DURATION_MS,
+  ) {
     if (allowedTypes.length === 0) return undefined;
     return this.db.transaction(async (tx) => {
       const candidates = await tx
@@ -518,11 +660,17 @@ export class PostgresBackgroundJobRepository
       if (!next) return undefined;
 
       const now = new Date();
+      const leaseToken = randomUUID();
+      const leaseExpiresAt = new Date(now.getTime() + leaseDurationMs);
       const [updated] = await tx
         .update(backgroundJobs)
         .set({
           status: "PROCESSING",
           attempts: next.attempts + 1,
+          leaseOwner: workerId,
+          leaseToken,
+          leaseExpiresAt,
+          heartbeatAt: now,
           startedAt: next.startedAt ?? now,
           updatedAt: now,
           currentStage: "starting",
@@ -540,26 +688,62 @@ export class PostgresBackgroundJobRepository
     });
   }
 
+  async renewLease(
+    id: string,
+    leaseToken: string,
+    leaseDurationMs = DEFAULT_LEASE_DURATION_MS,
+  ) {
+    const now = new Date();
+    const leaseExpiresAt = new Date(now.getTime() + leaseDurationMs);
+    const [updated] = await this.db
+      .update(backgroundJobs)
+      .set({
+        heartbeatAt: now,
+        leaseExpiresAt,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(backgroundJobs.id, id),
+          eq(backgroundJobs.leaseToken, leaseToken),
+          inArray(backgroundJobs.status, ["PROCESSING", "CANCEL_REQUESTED"]),
+        ),
+      )
+      .returning({ id: backgroundJobs.id });
+    return Boolean(updated);
+  }
+
   async updateProgress(
     id: string,
     progress: number | null,
     currentStage: string | null,
+    leaseToken?: string | null,
   ) {
+    const conditions = [
+      eq(backgroundJobs.id, id),
+      inArray(backgroundJobs.status, ["PROCESSING", "CANCEL_REQUESTED"]),
+    ];
+    if (leaseToken) {
+      conditions.push(eq(backgroundJobs.leaseToken, leaseToken));
+    }
     const [updated] = await this.db
       .update(backgroundJobs)
       .set({ progress, currentStage, updatedAt: new Date() })
-      .where(
-        and(
-          eq(backgroundJobs.id, id),
-          inArray(backgroundJobs.status, ["PROCESSING", "CANCEL_REQUESTED"]),
-        ),
-      )
+      .where(and(...conditions))
       .returning();
     return updated ? rowToJob(updated) : undefined;
   }
 
-  async markCompleted(id: string, result: Record<string, unknown>) {
+  async markCompleted(
+    id: string,
+    result: Record<string, unknown>,
+    leaseToken?: string | null,
+  ) {
     const now = new Date();
+    const conditions = [eq(backgroundJobs.id, id)];
+    if (leaseToken) {
+      conditions.push(eq(backgroundJobs.leaseToken, leaseToken));
+    }
     const [updated] = await this.db
       .update(backgroundJobs)
       .set({
@@ -568,10 +752,13 @@ export class PostgresBackgroundJobRepository
         currentStage: "completed",
         result,
         error: null,
+        leaseOwner: null,
+        leaseToken: null,
+        leaseExpiresAt: null,
         completedAt: now,
         updatedAt: now,
       })
-      .where(eq(backgroundJobs.id, id))
+      .where(and(...conditions))
       .returning();
     return updated ? rowToJob(updated) : undefined;
   }
@@ -580,25 +767,34 @@ export class PostgresBackgroundJobRepository
     id: string,
     error: BackgroundJobError,
     nextRunAt?: Date,
+    leaseToken?: string | null,
   ) {
     const existing = await this.findById(id);
     if (!existing) return undefined;
+    if (leaseToken && existing.leaseToken !== leaseToken) return undefined;
     const now = new Date();
     const shouldRetry =
       error.retryable &&
       existing.attempts < existing.maxAttempts &&
       Boolean(nextRunAt);
+    const conditions = [eq(backgroundJobs.id, id)];
+    if (leaseToken) {
+      conditions.push(eq(backgroundJobs.leaseToken, leaseToken));
+    }
     const [updated] = await this.db
       .update(backgroundJobs)
       .set({
         status: shouldRetry ? "QUEUED" : "FAILED",
         currentStage: shouldRetry ? "retry_scheduled" : "failed",
         error,
+        leaseOwner: null,
+        leaseToken: null,
+        leaseExpiresAt: null,
         nextRunAt: shouldRetry && nextRunAt ? nextRunAt : undefined,
         completedAt: shouldRetry ? null : now,
         updatedAt: now,
       })
-      .where(eq(backgroundJobs.id, id))
+      .where(and(...conditions))
       .returning();
     return updated ? rowToJob(updated) : undefined;
   }
@@ -635,17 +831,24 @@ export class PostgresBackgroundJobRepository
     return updated ? rowToJob(updated) : undefined;
   }
 
-  async markCancelled(id: string) {
+  async markCancelled(id: string, leaseToken?: string | null) {
     const now = new Date();
+    const conditions = [eq(backgroundJobs.id, id)];
+    if (leaseToken) {
+      conditions.push(eq(backgroundJobs.leaseToken, leaseToken));
+    }
     const [updated] = await this.db
       .update(backgroundJobs)
       .set({
         status: "CANCELLED",
         currentStage: "cancelled",
+        leaseOwner: null,
+        leaseToken: null,
+        leaseExpiresAt: null,
         completedAt: now,
         updatedAt: now,
       })
-      .where(eq(backgroundJobs.id, id))
+      .where(and(...conditions))
       .returning();
     return updated ? rowToJob(updated) : undefined;
   }
@@ -677,23 +880,29 @@ export class PostgresBackgroundJobRepository
   }
 
   async recoverStaleProcessing(staleBefore: Date, reason: string) {
+    const now = new Date();
     const stale = await this.db
       .select()
       .from(backgroundJobs)
       .where(
         and(
           inArray(backgroundJobs.status, ["PROCESSING", "CANCEL_REQUESTED"]),
-          lte(backgroundJobs.updatedAt, staleBefore),
+          or(
+            lte(backgroundJobs.leaseExpiresAt, now),
+            and(
+              isNull(backgroundJobs.leaseExpiresAt),
+              lte(backgroundJobs.updatedAt, staleBefore),
+            ),
+          ),
         ),
       );
 
     const recovered: StoredBackgroundJob[] = [];
-    const now = new Date();
     for (const row of stale) {
       const info: BackgroundJobRecoveryInfo = {
         interruptedAt: now.toISOString(),
         recoveredCount: (row.recoveryInfo?.recoveredCount ?? 0) + 1,
-        lastWorkerId: row.recoveryInfo?.lastWorkerId,
+        lastWorkerId: row.leaseOwner ?? row.recoveryInfo?.lastWorkerId,
         reason,
       };
       const [updated] = await this.db
@@ -703,6 +912,9 @@ export class PostgresBackgroundJobRepository
             ? {
                 status: "CANCELLED",
                 currentStage: "cancelled_after_recovery",
+                leaseOwner: null,
+                leaseToken: null,
+                leaseExpiresAt: null,
                 completedAt: now,
                 updatedAt: now,
                 recoveryInfo: info,
@@ -711,6 +923,9 @@ export class PostgresBackgroundJobRepository
               ? {
                   status: "QUEUED",
                   currentStage: "recovered_requeued",
+                  leaseOwner: null,
+                  leaseToken: null,
+                  leaseExpiresAt: null,
                   nextRunAt: now,
                   updatedAt: now,
                   recoveryInfo: info,
@@ -718,6 +933,9 @@ export class PostgresBackgroundJobRepository
               : {
                   status: "FAILED",
                   currentStage: "failed_after_recovery",
+                  leaseOwner: null,
+                  leaseToken: null,
+                  leaseExpiresAt: null,
                   error: {
                     code: "JOB_INTERRUPTED",
                     message: "Processamento interrompido após reinicialização",
@@ -728,10 +946,63 @@ export class PostgresBackgroundJobRepository
                   recoveryInfo: info,
                 },
         )
-        .where(eq(backgroundJobs.id, row.id))
+        .where(
+          and(
+            eq(backgroundJobs.id, row.id),
+            inArray(backgroundJobs.status, ["PROCESSING", "CANCEL_REQUESTED"]),
+            row.leaseToken
+              ? eq(backgroundJobs.leaseToken, row.leaseToken)
+              : isNull(backgroundJobs.leaseToken),
+          ),
+        )
         .returning();
       if (updated) recovered.push(rowToJob(updated));
     }
     return recovered;
+  }
+
+  async purgeExpired(before: Date) {
+    const deleted = await this.db
+      .delete(backgroundJobs)
+      .where(
+        and(
+          inArray(backgroundJobs.status, ["COMPLETED", "FAILED", "CANCELLED"]),
+          or(
+            lte(backgroundJobs.expiresAt, before),
+            and(
+              isNull(backgroundJobs.expiresAt),
+              lte(backgroundJobs.completedAt, before),
+            ),
+          ),
+        ),
+      )
+      .returning({ id: backgroundJobs.id });
+    return deleted.length;
+  }
+
+  async listActiveStagingKeys() {
+    const rows = await this.db
+      .select({ payload: backgroundJobs.payload })
+      .from(backgroundJobs)
+      .where(
+        or(
+          inArray(backgroundJobs.status, [
+            "QUEUED",
+            "PROCESSING",
+            "CANCEL_REQUESTED",
+          ]),
+          and(
+            eq(backgroundJobs.status, "FAILED"),
+            sql`${backgroundJobs.attempts} < ${backgroundJobs.maxAttempts}`,
+          ),
+        ),
+      );
+    const keys = new Set<string>();
+    for (const row of rows) {
+      if (typeof row.payload?.stagingKey === "string") {
+        keys.add(row.payload.stagingKey);
+      }
+    }
+    return keys;
   }
 }

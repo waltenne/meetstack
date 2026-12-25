@@ -44,9 +44,7 @@ export interface ConversionCacheRepository {
   purgeExpired(now?: Date): Promise<number>;
 }
 
-export class InMemoryConversionCacheRepository
-  implements ConversionCacheRepository
-{
+export class InMemoryConversionCacheRepository implements ConversionCacheRepository {
   private readonly entries = new Map<string, ConversionCacheEntry>();
 
   private compositeKey(key: ConversionCacheKey): string {
@@ -98,9 +96,7 @@ export class InMemoryConversionCacheRepository
   }
 }
 
-export class PostgresConversionCacheRepository
-  implements ConversionCacheRepository
-{
+export class PostgresConversionCacheRepository implements ConversionCacheRepository {
   constructor(private readonly db: Database) {}
 
   async lookup(key: ConversionCacheKey) {

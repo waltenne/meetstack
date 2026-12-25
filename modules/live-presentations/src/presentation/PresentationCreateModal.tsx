@@ -22,6 +22,7 @@ interface PresentationCreateModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreated: (deck: PresentationDeck) => void;
+  onJobQueued?: (jobId: string) => void;
   initialMode?: "file" | "link" | "slidev";
   /**
    * Enables experimental link imports. Slidev availability comes from the
@@ -44,6 +45,7 @@ export function PresentationCreateModal({
   isOpen,
   onClose,
   onCreated,
+  onJobQueued,
   initialMode = "file",
   betaImportModes = true,
   enabledFormats = { pdf: true, pptx: true, markdown: true },
@@ -72,6 +74,7 @@ export function PresentationCreateModal({
   const [fileTitle, setFileTitle] = useState("");
   const [isProcessingFile, setIsProcessingFile] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
+  const useBackgroundImport = true;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -199,8 +202,24 @@ export function PresentationCreateModal({
 
     const titleToUse =
       fileTitle.trim() || selectedFile.name.replace(/\.[^/.]+$/, "");
+    const lowerName = selectedFile.name.toLowerCase();
+    const isAsyncEligible =
+      useBackgroundImport &&
+      Boolean(onJobQueued) &&
+      (lowerName.endsWith(".pdf") || lowerName.endsWith(".pptx"));
 
     try {
+      if (isAsyncEligible) {
+        const queued = await presentationApi.importFileAsync(
+          selectedFile,
+          titleToUse,
+        );
+        onJobQueued?.(queued.jobId);
+        setSelectedFile(null);
+        setFileTitle("");
+        onClose();
+        return;
+      }
       const result = await presentationApi.importFile(selectedFile, titleToUse);
       setPreparedDeck(result.deck);
       setEditableTitle(result.deck.title);

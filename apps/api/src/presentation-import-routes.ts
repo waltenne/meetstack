@@ -226,6 +226,23 @@ export async function resolveExternalPresentationUrl(rawUrl: string): Promise<{
   );
 }
 
+function buildStagingKey(
+  workspaceId: string,
+  ownerId: string,
+  stagingId: string,
+  source: "pdf" | "pptx",
+): string {
+  const safeWorkspace = createHash("sha256")
+    .update(workspaceId)
+    .digest("hex")
+    .slice(0, 16);
+  const safeOwner = createHash("sha256")
+    .update(ownerId)
+    .digest("hex")
+    .slice(0, 16);
+  return `staging/jobs/${safeWorkspace}/${safeOwner}/${stagingId}/source.${source}`;
+}
+
 export function registerPresentationImportRoutes(
   app: FastifyInstance,
   service: LivePresentationService,
@@ -250,7 +267,11 @@ export function registerPresentationImportRoutes(
         currentStage: string | null,
       ) => Promise<void>;
     }) => {
-      const directory = String(ctx.job.payload.directory || "");
+      const stagingKey =
+        typeof ctx.job.payload.stagingKey === "string"
+          ? ctx.job.payload.stagingKey
+          : "";
+      const legacyDirectory = String(ctx.job.payload.directory || "");
       const title = String(ctx.job.payload.title || "Apresentação");
       const source = ctx.job.payload.source as "pdf" | "pptx";
       const contentHash = String(ctx.job.payload.contentHash || "");
@@ -261,8 +282,23 @@ export function registerPresentationImportRoutes(
       ) as ReturnType<typeof randomUUID>;
       const uploaded: string[] = [];
       let committed = false;
+      let workDir = "";
 
       try {
+        // Execution idempotency: if a previous attempt already committed this deckId
+        // before crashing right before markCompleted, return it without duplicating.
+        const existingDeck = await service.getDeck(deckId).catch(() => null);
+        if (existingDeck && existingDeck.conversionStatus === "completed") {
+          committed = true;
+          return {
+            deckId: existingDeck.id,
+            title: existingDeck.title,
+            slideCount: existingDeck.slides.length,
+            cacheHit: false,
+            idempotentReplay: true,
+          };
+        }
+
         const paramsHash = computeConversionParamsHash({
           maxDimension: 1920,
           source,
@@ -282,7 +318,10 @@ export function registerPresentationImportRoutes(
               createEntranceSlide(title) as any,
               ...cached.artifactKeys.map((key, idx) => {
                 const slideId =
-                  key.split("/").pop()?.replace(/\.png$/, "") || randomUUID();
+                  key
+                    .split("/")
+                    .pop()
+                    ?.replace(/\.png$/, "") || randomUUID();
                 return {
                   id: slideId,
                   order: idx + 1,
@@ -331,6 +370,52 @@ export function registerPresentationImportRoutes(
           showAudienceQr?: boolean;
           steps?: [];
         }[] = [createEntranceSlide(title) as any];
+
+        let directory = legacyDirectory;
+        if (stagingKey) {
+          await ctx.updateProgress(5, "downloading_staged_source");
+          workDir = await mkdtemp(join(tmpdir(), "meetstack-job-"));
+          const sourcePath = join(workDir, `source.${source}`);
+          const downloaded = await storage.download(stagingKey, {
+            signal: ctx.signal,
+          });
+          if (!downloaded) {
+            throw Object.assign(
+              new Error("Arquivo de staging não encontrado no storage"),
+              { statusCode: 404, code: "STAGING_OBJECT_MISSING" },
+            );
+          }
+          const verifyHash = createHash("sha256");
+          await pipeline(
+            downloaded.body,
+            new Transform({
+              transform(chunk: Buffer, _encoding, callback) {
+                verifyHash.update(chunk);
+                callback(null, chunk);
+              },
+            }),
+            createWriteStream(sourcePath, { mode: 0o600 }),
+            { signal: ctx.signal },
+          );
+          const actualHash = verifyHash.digest("hex");
+          if (contentHash && actualHash !== contentHash) {
+            throw Object.assign(
+              new Error(
+                "Integridade do arquivo de staging comprometida (SHA-256)",
+              ),
+              { statusCode: 422, code: "STAGING_CHECKSUM_MISMATCH" },
+            );
+          }
+          directory = workDir;
+        } else if (
+          !directory ||
+          !existsSync(join(directory, `source.${source}`))
+        ) {
+          throw Object.assign(
+            new Error("Arquivo de origem indisponível para processamento"),
+            { statusCode: 410, code: "SOURCE_FILE_MISSING" },
+          );
+        }
 
         const pageCount = await converter.convert(
           directory,
@@ -405,13 +490,22 @@ export function registerPresentationImportRoutes(
         if (!committed && uploaded.length > 0) {
           await Promise.allSettled(uploaded.map((key) => storage.delete(key)));
         }
-        if (directory) {
-          await rm(directory, { recursive: true, force: true });
+        if (workDir) {
+          await rm(workDir, { recursive: true, force: true });
+        }
+        if (legacyDirectory) {
+          await rm(legacyDirectory, { recursive: true, force: true });
+        }
+        if (committed && stagingKey) {
+          await storage.delete(stagingKey).catch(() => {});
         }
       }
     };
 
-    jobEngine.registerHandler("presentation.import.pdf", handleDocumentImportJob);
+    jobEngine.registerHandler(
+      "presentation.import.pdf",
+      handleDocumentImportJob,
+    );
     jobEngine.registerHandler(
       "presentation.import.pptx",
       handleDocumentImportJob,
@@ -546,29 +640,61 @@ export function registerPresentationImportRoutes(
               typeof request.headers["idempotency-key"] === "string"
                 ? request.headers["idempotency-key"].trim().slice(0, 128)
                 : undefined;
-            const { job, deduplicated } = await jobEngine.enqueue({
-              type:
-                source === "pptx"
-                  ? "presentation.import.pptx"
-                  : "presentation.import.pdf",
-              ownerId: scope.ownerId,
-              workspaceId: scope.workspaceId,
-              idempotencyKey: idempotencyHeader,
-              payload: {
-                directory,
-                title,
+            const stagingId = randomUUID();
+            const stagingKey = buildStagingKey(
+              scope.workspaceId,
+              scope.ownerId,
+              stagingId,
+              source,
+            );
+            const sourcePath = join(directory, `source.${source}`);
+            // Durable staging in RustFS BEFORE returning 202 Accepted
+            await storage.upload(stagingKey, createReadStream(sourcePath), {
+              contentType: contentType!,
+              contentLength: bytes,
+              metadata: {
+                sha256: contentHash,
+                workspaceId: scope.workspaceId,
+                ownerId: scope.ownerId,
                 source,
-                contentHash,
                 deckId: id,
               },
             });
-            handedOffToJob = !deduplicated;
-            return reply.code(202).send({
-              jobId: job.id,
-              status: job.status,
-              pollUrl: `/api/jobs/${job.id}`,
-              cancelUrl: `/api/jobs/${job.id}/cancel`,
-            });
+            try {
+              const { job, deduplicated } = await jobEngine.enqueue({
+                type:
+                  source === "pptx"
+                    ? "presentation.import.pptx"
+                    : "presentation.import.pdf",
+                ownerId: scope.ownerId,
+                workspaceId: scope.workspaceId,
+                idempotencyKey: idempotencyHeader,
+                payload: {
+                  stagingKey,
+                  title,
+                  source,
+                  contentHash,
+                  byteLength: bytes,
+                  deckId: id,
+                },
+              });
+              if (deduplicated) {
+                // Compensate duplicate upload immediately so no orphan staging object remains
+                await storage.delete(stagingKey).catch(() => {});
+              }
+              // Local /tmp directory is always cleaned up in finally (source is durable in RustFS)
+              handedOffToJob = false;
+              return reply.code(202).send({
+                jobId: job.id,
+                status: job.status,
+                pollUrl: `/api/jobs/${job.id}`,
+                cancelUrl: `/api/jobs/${job.id}/cancel`,
+              });
+            } catch (enqueueErr) {
+              // Compensate staging object if PostgreSQL enqueue fails (non-atomic boundary)
+              await storage.delete(stagingKey).catch(() => {});
+              throw enqueueErr;
+            }
           }
           const slides: {
             id: string;
