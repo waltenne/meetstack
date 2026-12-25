@@ -178,9 +178,7 @@ describe("Wave 5 — Observability, Health/Readiness, Performance & Resilience C
       });
       expect(metricsRes.statusCode).toBe(200);
       // Only the active /metrics scrape itself should be in flight
-      expect(metricsRes.body).toMatch(
-        /^meetstack_http_requests_in_flight 1$/m,
-      );
+      expect(metricsRes.body).toMatch(/^meetstack_http_requests_in_flight 1$/m);
     } finally {
       await app.close();
     }
