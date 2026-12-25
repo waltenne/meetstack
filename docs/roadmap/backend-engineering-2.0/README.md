@@ -56,3 +56,8 @@ Hardware: 12 vCPU, 31 GiB RAM, Node.js `v24.15.0`, Linux.
 - **No PgBouncer / Kafka / RabbitMQ / Microservices**: Local-First single-instance and low-cost meetup hardware requirements are met cleanly with tuned `pg.Pool` + PostgreSQL 16 + Redis 7.
 - **No Mandatory External Observability Stack**: `/metrics` exposes standard Prometheus text format directly with zero external collector requirement.
 - **No Unindexed Mass-Indexing Migration**: Deferred schema migration changes to a dedicated DB migration PR so `perf/backend-engineering-2.0` remains zero-downtime and backward-compatible with v0.3.5 schemas.
+
+## Waves
+
+- **Wave 1 (PR #81)**: Foundation — DB integrity (`sessions_code_unique`), API/Realtime performance, security & observability (merged to `main`).
+- **Wave 2 (`perf/database-cache-engineering`)**: [Database & Cache Engineering](wave-02-database-cache/README.md) — Intelligent indexing (`0013`), N+1 elimination, centralized `23505` handling, Redis Cache 2.0 (`getOrSet`, `maxPayloadBytes`, O(1) incremental expiry), and DB/Cache `/metrics` observability.

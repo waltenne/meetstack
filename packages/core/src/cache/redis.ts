@@ -45,6 +45,7 @@ export interface CacheOptions {
   url?: string;
   client?: Redis;
   maxMemoryEntries?: number;
+  maxPayloadBytes?: number;
   now?: () => number;
   strictMode?: boolean;
   tls?: ConnectionOptions;
@@ -59,12 +60,19 @@ export class RedisCache {
     { value: string; expiresAt: number }
   >();
   private readonly dirtyPatterns = new Set<string>();
+  private readonly inFlight = new Map<string, Promise<unknown>>();
   private readonly now: () => number;
   private readonly maxMemoryEntries: number;
+  private readonly maxPayloadBytes: number;
   private recovery?: Promise<boolean>;
   private hits = 0;
+  private localHits = 0;
+  private remoteHits = 0;
   private misses = 0;
   private errors = 0;
+  private evictions = 0;
+  private remoteOps = 0;
+  private remoteLatencyTotalMs = 0;
   readonly strictMode: boolean;
 
   constructor(options: CacheOptions = {}) {
@@ -79,8 +87,11 @@ export class RedisCache {
       : undefined;
     this.now = options.now ?? Date.now;
     this.maxMemoryEntries = options.maxMemoryEntries ?? 10000;
+    this.maxPayloadBytes = options.maxPayloadBytes ?? 1_048_576;
     if (!Number.isInteger(this.maxMemoryEntries) || this.maxMemoryEntries < 1)
       throw new Error("Invalid memory cache limit");
+    if (!Number.isInteger(this.maxPayloadBytes) || this.maxPayloadBytes < 1)
+      throw new Error("Invalid max payload size");
     this.client =
       options.client ??
       (options.url
@@ -124,27 +135,42 @@ export class RedisCache {
     if (!entry) return null;
     if (entry.expiresAt <= this.now()) {
       this.memory.delete(key);
+      this.evictions++;
       return null;
     }
     return entry.value;
   }
 
   private localSet(key: string, value: string, ttlSeconds: number) {
+    const now = this.now();
+    // Bounded O(1) incremental cleanup of up to 8 expired entries at the head
+    let checked = 0;
+    for (const [storedKey, entry] of this.memory) {
+      if (checked >= 8) break;
+      checked++;
+      if (entry.expiresAt <= now) {
+        this.memory.delete(storedKey);
+        this.evictions++;
+      }
+    }
     if (!this.memory.has(key) && this.memory.size >= this.maxMemoryEntries) {
-      const now = this.now();
       let evicted = false;
       for (const [storedKey, entry] of this.memory) {
         if (entry.expiresAt <= now) {
           this.memory.delete(storedKey);
+          this.evictions++;
           evicted = true;
           if (this.memory.size < this.maxMemoryEntries) break;
         }
       }
       if (!evicted && this.memory.size >= this.maxMemoryEntries) {
         this.memory.delete(this.memory.keys().next().value!);
+        this.evictions++;
       }
     }
-    this.memory.set(key, { value, expiresAt: this.now() + ttlSeconds * 1000 });
+    // Refresh insertion order for FIFO/LRU approximation
+    this.memory.delete(key);
+    this.memory.set(key, { value, expiresAt: now + ttlSeconds * 1000 });
   }
 
   private async keys(pattern: string): Promise<string[]> {
@@ -192,8 +218,12 @@ export class RedisCache {
       if (this.strictMode) throw new RedisUnavailableError();
       return undefined;
     }
+    const startedAt = performance.now();
     try {
-      return await operation();
+      const result = await operation();
+      this.remoteOps++;
+      this.remoteLatencyTotalMs += performance.now() - startedAt;
+      return result;
     } catch {
       this.errors++;
       if (this.strictMode) throw new RedisUnavailableError();
@@ -210,6 +240,7 @@ export class RedisCache {
         return null;
       }
       this.hits++;
+      this.remoteHits++;
       return JSON.parse(value) as T;
     }
     const local = this.localGet(key);
@@ -218,15 +249,52 @@ export class RedisCache {
       return null;
     }
     this.hits++;
+    this.localHits++;
     return JSON.parse(local) as T;
+  }
+
+  /**
+   * Stampede-safe single-flight cache read-through helper.
+   * Concurrent callers for the same key share a single in-flight factory promise.
+   */
+  async getOrSet<T>(
+    key: string,
+    factory: () => Promise<T>,
+    ttlSeconds = 60,
+  ): Promise<T> {
+    this.validateKey(key);
+    this.ttl(ttlSeconds);
+    const existing = this.inFlight.get(key) as Promise<T> | undefined;
+    if (existing) return existing;
+    const promise = (async () => {
+      const cached = await this.get<T>(key);
+      if (cached !== null) return cached;
+      const value = await factory();
+      if (value !== undefined && value !== null) {
+        await this.set(key, value, ttlSeconds);
+      }
+      return value;
+    })().finally(() => {
+      this.inFlight.delete(key);
+    });
+    this.inFlight.set(key, promise);
+    return promise;
   }
 
   getStats() {
     return {
       hits: this.hits,
+      localHits: this.localHits,
+      remoteHits: this.remoteHits,
       misses: this.misses,
       errors: this.errors,
+      evictions: this.evictions,
       memoryEntries: this.memory.size,
+      maxMemoryEntries: this.maxMemoryEntries,
+      avgRemoteLatencyMs:
+        this.remoteOps > 0
+          ? Number((this.remoteLatencyTotalMs / this.remoteOps).toFixed(3))
+          : 0,
       remoteStatus: this.client?.status ?? "in-memory",
     };
   }
@@ -237,6 +305,8 @@ export class RedisCache {
     const encoded = JSON.stringify(value);
     if (encoded === undefined)
       throw new Error("Cache value must be JSON serializable");
+    if (Buffer.byteLength(encoded, "utf8") > this.maxPayloadBytes)
+      throw new Error("Cache payload exceeds maxPayloadBytes");
     if (!this.strictMode) this.localSet(key, encoded, ttlSeconds);
     if (
       (await this.remote(() =>

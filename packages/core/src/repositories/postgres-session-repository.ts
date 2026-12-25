@@ -1,6 +1,7 @@
 import { SessionSchema, type Session } from "@meetstack/contracts";
 import { and, eq, isNull, or, sql } from "drizzle-orm";
 import type { Database } from "../db/client.js";
+import { isPgUniqueViolation } from "../db/pg-errors.js";
 import { sessions } from "../db/schema.js";
 import { SessionCodeConflictError } from "../errors.js";
 import type { SessionStore } from "../session-store.js";
@@ -29,14 +30,7 @@ export class PostgresSessionRepository implements SessionStore {
         .values(values)
         .onConflictDoUpdate({ target: sessions.id, set: values });
     } catch (error) {
-      const pgErr = error as {
-        code?: string;
-        constraint?: string;
-        cause?: { code?: string; constraint?: string };
-      };
-      const code = pgErr.code ?? pgErr.cause?.code;
-      const constraint = pgErr.constraint ?? pgErr.cause?.constraint;
-      if (code === "23505" && constraint === "sessions_code_unique") {
+      if (isPgUniqueViolation(error, "sessions_code_unique")) {
         throw new SessionCodeConflictError(session.publicCode);
       }
       throw error;

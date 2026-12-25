@@ -9,6 +9,7 @@ import type {
   SystemRoleSlug,
 } from "@meetstack/contracts";
 import type { Database } from "../db/client.js";
+import { isPgUniqueViolation } from "../db/pg-errors.js";
 import {
   permissions as permissionsTable,
   rolePermissions as rolePermissionsTable,
@@ -735,31 +736,41 @@ export class PostgresRbacRepository implements RbacRepository {
       if (existing.length > 0) {
         throw new Error(`ROLE_ALREADY_EXISTS:${slug}`);
       }
-      const [created] = await tx
-        .insert(rolesTable)
-        .values({
-          slug,
-          displayName: input.displayName.trim(),
-          description: input.description,
-          isSystem: false,
-          scopeType: input.scopeType,
-        })
-        .returning();
+      let created: typeof rolesTable.$inferSelect | undefined;
+      try {
+        [created] = await tx
+          .insert(rolesTable)
+          .values({
+            slug,
+            displayName: input.displayName.trim(),
+            description: input.description,
+            isSystem: false,
+            scopeType: input.scopeType,
+          })
+          .returning();
+      } catch (err) {
+        if (isPgUniqueViolation(err, ["roles_slug_unique", "roles_slug_key"])) {
+          throw new Error(`ROLE_ALREADY_EXISTS:${slug}`, { cause: err });
+        }
+        throw err;
+      }
       if (!created) throw new Error("Failed to create role");
 
       if (input.permissions.length > 0) {
         const permRows = await tx
-          .select()
+          .select({ id: permissionsTable.id })
           .from(permissionsTable)
           .where(inArray(permissionsTable.key, input.permissions));
-        for (const p of permRows) {
+        if (permRows.length > 0) {
           await tx
             .insert(rolePermissionsTable)
-            .values({
-              roleId: created.id,
-              permissionId: p.id,
-              grantedBy: input.grantedBy,
-            })
+            .values(
+              permRows.map((p) => ({
+                roleId: created.id,
+                permissionId: p.id,
+                grantedBy: input.grantedBy,
+              })),
+            )
             .onConflictDoNothing();
         }
       }
@@ -842,17 +853,19 @@ export class PostgresRbacRepository implements RbacRepository {
 
       if (permissionKeys.length > 0) {
         const permRows = await tx
-          .select()
+          .select({ id: permissionsTable.id })
           .from(permissionsTable)
           .where(inArray(permissionsTable.key, permissionKeys));
-        for (const p of permRows) {
+        if (permRows.length > 0) {
           await tx
             .insert(rolePermissionsTable)
-            .values({
-              roleId,
-              permissionId: p.id,
-              grantedBy,
-            })
+            .values(
+              permRows.map((p) => ({
+                roleId,
+                permissionId: p.id,
+                grantedBy,
+              })),
+            )
             .onConflictDoNothing();
         }
       }
@@ -1007,15 +1020,18 @@ export class PostgresRbacRepository implements RbacRepository {
           ),
         );
 
-      for (const rid of new Set(roleIds)) {
+      const uniqueRoleIds = [...new Set(roleIds)];
+      if (uniqueRoleIds.length > 0) {
         await tx
           .insert(userRolesTable)
-          .values({
-            userId,
-            roleId: rid,
-            workspaceId,
-            assignedBy,
-          })
+          .values(
+            uniqueRoleIds.map((rid) => ({
+              userId,
+              roleId: rid,
+              workspaceId,
+              assignedBy,
+            })),
+          )
           .onConflictDoNothing();
       }
       await this.syncPrimaryUserRoleTx(tx, userId);

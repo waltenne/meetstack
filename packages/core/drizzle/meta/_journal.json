@@ -92,6 +92,13 @@
       "when": 1797021003000,
       "tag": "0012_iam_username_and_password_changed",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798000000000,
+      "tag": "0013_wave2_performance_indexes",
+      "breakpoints": true
     }
   ]
 }

@@ -5,9 +5,18 @@ import * as schema from "./schema.js";
 
 export { schema };
 
+export interface DbPoolStats {
+  totalCount: number;
+  idleCount: number;
+  waitingCount: number;
+  poolErrors: number;
+}
+
 export function createDatabase(config: DatabaseOptions) {
   const pool = new Pool(resolveDatabaseConfig(config));
+  let poolErrors = 0;
   pool.on("error", (err) => {
+    poolErrors++;
     if (process.env.NODE_ENV !== "test" && !process.env.VITEST) {
       console.error("[MeetStack DB] Idle client error:", err.message);
     }
@@ -17,6 +26,12 @@ export function createDatabase(config: DatabaseOptions) {
     db,
     pool,
     checkDbHealth: () => checkDbHealth(pool),
+    getPoolStats: (): DbPoolStats => ({
+      totalCount: pool.totalCount,
+      idleCount: pool.idleCount,
+      waitingCount: pool.waitingCount,
+      poolErrors,
+    }),
     close: () => pool.end(),
   };
 }
