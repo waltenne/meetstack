@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import {
   classifyCommits,
+  evaluateReleasePublicationGate,
   nextVersionFromImpact,
   sanitizeUntrustedText,
 } from "./commit-policy.mjs";
@@ -587,9 +588,18 @@ export function buildPreviewSummary({
   const pr = normalizePullRequest(pullRequest);
   const impact = String(pullRequest.impact || "none").toUpperCase();
   const eligible = impact !== "NONE";
-  const estimated = eligible
-    ? `v${nextVersionFromImpact(currentVersion, pullRequest.impact)}`
-    : "N/A";
+  const estimatedVersion = eligible
+    ? nextVersionFromImpact(currentVersion, pullRequest.impact)
+    : null;
+  const estimated = estimatedVersion ? `v${estimatedVersion}` : "N/A";
+  const gate = evaluateReleasePublicationGate({
+    currentVersion,
+    nextVersion: estimatedVersion || currentVersion,
+    impact: pullRequest.impact || "none",
+    channel: "stable",
+    breakingChanges: pullRequest.breakingChanges || [],
+    maintainerMajorApproval: Boolean(pullRequest.maintainerMajorApproval),
+  });
   const lines = [
     `Pull Request: #${pr.number}`,
     `Current Version: v${String(currentVersion).replace(/^v/, "")}`,
@@ -600,6 +610,13 @@ export function buildPreviewSummary({
     `Release Eligible: ${eligible ? "YES" : "NO"}`,
     `Breaking Changes: ${pullRequest.breaking ? "YES" : "NO"}`,
   ];
+  if (gate.requiresApproval) {
+    lines.push(`Approval Required: YES`);
+    lines.push(`Publication Eligible: ${gate.publishEligible ? "YES" : "NO"}`);
+    if (gate.blockReason) {
+      lines.push(`Block Reason: ${gate.blockReason}`);
+    }
+  }
   if ((pullRequest.nonConventional || []).length) {
     lines.push(
       `Non-conventional Commits: ${pullRequest.nonConventional.length} (reported, not inferred as a version bump)`,

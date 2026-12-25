@@ -119,8 +119,8 @@ export function findLatestStableTag(tags) {
 /**
  * Classify commit messages into a SemVer bump level.
  * Official policy: MAJOR > MINOR > PATCH > NONE. Breaking changes always bump
- * MAJOR, including during the 0.x series. Only feat bumps MINOR and only
- * fix/perf bump PATCH.
+ * MAJOR, including during the 0.x series. feat bumps MINOR; fix/perf/revert
+ * bump PATCH.
  * @param {Array<string | object>} commits
  * @returns {"major" | "minor" | "patch" | null}
  */

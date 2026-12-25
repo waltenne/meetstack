@@ -5,7 +5,11 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { compareSemver, parseSemver } from "../release-semver.mjs";
-import { sanitizeUntrustedText } from "./commit-policy.mjs";
+import {
+  computeOciTags,
+  evaluateReleasePublicationGate,
+  sanitizeUntrustedText,
+} from "./commit-policy.mjs";
 import {
   buildPreviewSummary,
   classifyPullRequest,
@@ -1540,6 +1544,15 @@ export async function executePlan(args, existingPlan = null) {
   }
 
   const published = [];
+  const approvalSha = String(
+    process.env.MEETSTACK_MAJOR_APPROVAL_SHA || "",
+  ).trim();
+  const approvalVersion = String(
+    process.env.MEETSTACK_MAJOR_APPROVAL_VERSION || "",
+  )
+    .trim()
+    .replace(/^v/, "");
+
   for (const release of prepared.preparedReleases) {
     if (!isAncestorOfMain(root, release.integratedSha)) {
       throw new ReleaseCliError(
@@ -1547,6 +1560,28 @@ export async function executePlan(args, existingPlan = null) {
         `Release ${release.tag} targets ${release.integratedSha}, which is not reachable from main.`,
       );
     }
+    const channel = release.channel || "stable";
+    const maintainerMajorApproval =
+      Boolean(approvalSha) &&
+      approvalSha === release.integratedSha &&
+      approvalVersion === String(release.version).replace(/^v/, "");
+    const gate = evaluateReleasePublicationGate({
+      currentVersion: plan.currentVersion,
+      nextVersion: release.version,
+      impact: release.impact || "patch",
+      channel,
+      breakingChanges: release.breakingChanges || [],
+      maintainerMajorApproval,
+    });
+    if (!gate.publishEligible) {
+      throw new ReleaseCliError(
+        "RELEASE_PUBLICATION_BLOCKED",
+        `Publication blocked for ${release.tag} (${release.integratedSha}): ${gate.blockReason}`,
+      );
+    }
+    const ociTags = computeOciTags(release.version, release.integratedSha, {
+      channel,
+    });
     const tagResult = await ensureTag(client, {
       tag: release.tag,
       sha: release.integratedSha,
@@ -1559,7 +1594,8 @@ export async function executePlan(args, existingPlan = null) {
       version: release.version,
       tag: release.tag,
       integratedSha: release.integratedSha,
-      tag: tagResult,
+      ociTags,
+      tagResult,
       release: releaseResult,
       pullRequests: release.pullRequests.map((pr) => pr.number),
     });
