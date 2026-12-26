@@ -1,0 +1,284 @@
+{
+  "label": "wave4-final",
+  "timestamp": "2026-12-26T23:09:03.778Z",
+  "structural": {
+    "entryScripts": [
+      "/assets/index-BaVwxT9_.js"
+    ],
+    "modulePreloads": [
+      "/assets/vendor-react-TLlLw-1n.js",
+      "/assets/vendor-i18n-FBl2Mkub.js",
+      "/assets/vendor-zod-TNNFeQid.js",
+      "/assets/vendor-icons-CrEd7EF4.js"
+    ],
+    "stylesheets": [
+      "/assets/index-Bq6FIhpU.css"
+    ],
+    "initialJsCount": 5,
+    "initialJs": {
+      "raw": 933737,
+      "gzip": 260712,
+      "brotli": 241158
+    },
+    "initialJsAssets": [
+      {
+        "url": "/assets/index-BaVwxT9_.js",
+        "isEntry": true,
+        "isModulePreload": false,
+        "raw": 508177,
+        "gzip": 129919,
+        "brotli": 116703
+      },
+      {
+        "url": "/assets/vendor-react-TLlLw-1n.js",
+        "isEntry": false,
+        "isModulePreload": true,
+        "raw": 223829,
+        "gzip": 69483,
+        "brotli": 65954
+      },
+      {
+        "url": "/assets/vendor-i18n-FBl2Mkub.js",
+        "isEntry": false,
+        "isModulePreload": true,
+        "raw": 59274,
+        "gzip": 19542,
+        "brotli": 19256
+      },
+      {
+        "url": "/assets/vendor-zod-TNNFeQid.js",
+        "isEntry": false,
+        "isModulePreload": true,
+        "raw": 96684,
+        "gzip": 27402,
+        "brotli": 26192
+      },
+      {
+        "url": "/assets/vendor-icons-CrEd7EF4.js",
+        "isEntry": false,
+        "isModulePreload": true,
+        "raw": 45773,
+        "gzip": 14366,
+        "brotli": 13053
+      }
+    ],
+    "initialCssCount": 1,
+    "initialCss": {
+      "raw": 199367,
+      "gzip": 28278,
+      "brotli": 24008
+    },
+    "initialCssAssets": [
+      {
+        "url": "/assets/index-Bq6FIhpU.css",
+        "raw": 199367,
+        "gzip": 28278,
+        "brotli": 24008
+      }
+    ],
+    "totalChunks": {
+      "js": 201,
+      "css": 3
+    }
+  },
+  "runtime": {
+    "cold": {
+      "vitals": {
+        "fcp": 388,
+        "lcp": 408,
+        "cls": 0.0013157823350694443
+      },
+      "requestCount": 15,
+      "jsRequestCount": 8,
+      "cssRequestCount": 1,
+      "totalTransferBytes": 288883,
+      "jsTransferBytes": 256424,
+      "jsDecodedBytes": 967899,
+      "cssTransferBytes": 24308,
+      "cssDecodedBytes": 199367,
+      "loadedJsUrls": [
+        "/assets/index-BaVwxT9_.js",
+        "/assets/vendor-react-TLlLw-1n.js",
+        "/assets/vendor-i18n-FBl2Mkub.js",
+        "/assets/vendor-zod-TNNFeQid.js",
+        "/assets/vendor-icons-CrEd7EF4.js",
+        "/assets/common-CRfPtIpX.js",
+        "/assets/navigation-C9EzbDOI.js",
+        "/assets/settings-D9b7-p46.js"
+      ],
+      "scriptEvalMs": 115.66,
+      "taskDurationMs": 236.93,
+      "jsHeapUsedBytes": 8691384
+    },
+    "warm": {
+      "vitals": {
+        "fcp": 88,
+        "lcp": 104,
+        "cls": 0
+      },
+      "requestCount": 15,
+      "jsRequestCount": 8,
+      "cssRequestCount": 1,
+      "totalTransferBytes": 6827,
+      "jsTransferBytes": 0,
+      "jsDecodedBytes": 967899,
+      "cssTransferBytes": 0,
+      "cssDecodedBytes": 199367,
+      "loadedJsUrls": [
+        "/assets/index-BaVwxT9_.js",
+        "/assets/vendor-react-TLlLw-1n.js",
+        "/assets/vendor-i18n-FBl2Mkub.js",
+        "/assets/vendor-zod-TNNFeQid.js",
+        "/assets/vendor-icons-CrEd7EF4.js",
+        "/assets/common-CRfPtIpX.js",
+        "/assets/navigation-C9EzbDOI.js",
+        "/assets/settings-D9b7-p46.js"
+      ],
+      "scriptEvalMs": 47.47,
+      "taskDurationMs": 80.99,
+      "jsHeapUsedBytes": 17514552
+    },
+    "navigations": {
+      "/raffle": {
+        "vitals": {
+          "fcp": 108,
+          "lcp": 152,
+          "cls": 0.000520321249961853
+        },
+        "requestCount": 16,
+        "jsRequestCount": 8,
+        "cssRequestCount": 1,
+        "totalTransferBytes": 7151,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 967899,
+        "cssTransferBytes": 0,
+        "cssDecodedBytes": 199367,
+        "loadedJsUrls": [
+          "/assets/vendor-i18n-FBl2Mkub.js",
+          "/assets/vendor-react-TLlLw-1n.js",
+          "/assets/index-BaVwxT9_.js",
+          "/assets/vendor-icons-CrEd7EF4.js",
+          "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/common-CRfPtIpX.js",
+          "/assets/navigation-C9EzbDOI.js",
+          "/assets/settings-D9b7-p46.js"
+        ],
+        "scriptEvalMs": 87.94,
+        "taskDurationMs": 130.28,
+        "jsHeapUsedBytes": 8806092
+      },
+      "/quiz": {
+        "vitals": {
+          "fcp": 108,
+          "lcp": 152,
+          "cls": 0.0004992133246527777
+        },
+        "requestCount": 15,
+        "jsRequestCount": 8,
+        "cssRequestCount": 1,
+        "totalTransferBytes": 6827,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 967899,
+        "cssTransferBytes": 0,
+        "cssDecodedBytes": 199367,
+        "loadedJsUrls": [
+          "/assets/vendor-i18n-FBl2Mkub.js",
+          "/assets/vendor-react-TLlLw-1n.js",
+          "/assets/index-BaVwxT9_.js",
+          "/assets/vendor-icons-CrEd7EF4.js",
+          "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/common-CRfPtIpX.js",
+          "/assets/navigation-C9EzbDOI.js",
+          "/assets/settings-D9b7-p46.js"
+        ],
+        "scriptEvalMs": 86.01,
+        "taskDurationMs": 126.19,
+        "jsHeapUsedBytes": 8770708
+      },
+      "/wordcloud": {
+        "vitals": {
+          "fcp": 108,
+          "lcp": 168,
+          "cls": 0.0004992133246527777
+        },
+        "requestCount": 15,
+        "jsRequestCount": 8,
+        "cssRequestCount": 1,
+        "totalTransferBytes": 6827,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 967899,
+        "cssTransferBytes": 0,
+        "cssDecodedBytes": 199367,
+        "loadedJsUrls": [
+          "/assets/vendor-react-TLlLw-1n.js",
+          "/assets/index-BaVwxT9_.js",
+          "/assets/vendor-i18n-FBl2Mkub.js",
+          "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/vendor-icons-CrEd7EF4.js",
+          "/assets/common-CRfPtIpX.js",
+          "/assets/navigation-C9EzbDOI.js",
+          "/assets/settings-D9b7-p46.js"
+        ],
+        "scriptEvalMs": 88.33,
+        "taskDurationMs": 133.17,
+        "jsHeapUsedBytes": 8790328
+      },
+      "/presentations": {
+        "vitals": {
+          "fcp": 104,
+          "lcp": 164,
+          "cls": 0.0004992133246527777
+        },
+        "requestCount": 15,
+        "jsRequestCount": 8,
+        "cssRequestCount": 1,
+        "totalTransferBytes": 6827,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 967899,
+        "cssTransferBytes": 0,
+        "cssDecodedBytes": 199367,
+        "loadedJsUrls": [
+          "/assets/index-BaVwxT9_.js",
+          "/assets/vendor-i18n-FBl2Mkub.js",
+          "/assets/vendor-react-TLlLw-1n.js",
+          "/assets/vendor-icons-CrEd7EF4.js",
+          "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/common-CRfPtIpX.js",
+          "/assets/navigation-C9EzbDOI.js",
+          "/assets/settings-D9b7-p46.js"
+        ],
+        "scriptEvalMs": 85.22,
+        "taskDurationMs": 127.75,
+        "jsHeapUsedBytes": 8750684
+      },
+      "/mascot-racer": {
+        "vitals": {
+          "fcp": 108,
+          "lcp": 180,
+          "cls": 0.0005191320710712008
+        },
+        "requestCount": 16,
+        "jsRequestCount": 8,
+        "cssRequestCount": 1,
+        "totalTransferBytes": 7151,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 967899,
+        "cssTransferBytes": 0,
+        "cssDecodedBytes": 199367,
+        "loadedJsUrls": [
+          "/assets/vendor-i18n-FBl2Mkub.js",
+          "/assets/vendor-react-TLlLw-1n.js",
+          "/assets/index-BaVwxT9_.js",
+          "/assets/vendor-icons-CrEd7EF4.js",
+          "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/common-CRfPtIpX.js",
+          "/assets/navigation-C9EzbDOI.js",
+          "/assets/settings-D9b7-p46.js"
+        ],
+        "scriptEvalMs": 87.18,
+        "taskDurationMs": 160.21,
+        "jsHeapUsedBytes": 10189960
+      }
+    }
+  }
+}

@@ -70,14 +70,36 @@ export function MascotRacerThreeCanvas({
   const tapeRef = useRef<{ group: THREE.Group; ribbons: THREE.Mesh[] } | null>(
     null,
   );
+  const contextLostCleanupRef = useRef<(() => void) | null>(null);
 
-  // Add tape group to the 3D scene when it's created
+  // Dispose tape group geometries/materials and detach WebGL listener on unmount.
   useEffect(() => {
-    if (tapeRef.current) {
-      // The tape group will be added by the useFrame animation logic
-      // when breakProgress reaches certain points
-    }
-  }, [tapeRef]);
+    return () => {
+      if (contextLostCleanupRef.current) {
+        contextLostCleanupRef.current();
+        contextLostCleanupRef.current = null;
+      }
+      if (tapeRef.current) {
+        tapeRef.current.group.traverse((obj) => {
+          const mesh = obj as THREE.Mesh;
+          if (mesh.geometry) {
+            mesh.geometry.dispose();
+          }
+          if (mesh.material) {
+            const mats = Array.isArray(mesh.material)
+              ? mesh.material
+              : [mesh.material];
+            for (const mat of mats) {
+              mat.dispose();
+            }
+          }
+        });
+        tapeRef.current = null;
+      }
+      racerWorldPositionsRef.current.clear();
+      nameplateRefs.current.clear();
+    };
+  }, []);
 
   useEffect(() => {
     if (status !== "countdown") {
@@ -146,10 +168,16 @@ export function MascotRacerThreeCanvas({
         }}
         gl={{ antialias: false, powerPreference: "high-performance" }}
         onCreated={({ gl }) => {
-          gl.domElement.addEventListener("webglcontextlost", (e) => {
+          const canvas = gl.domElement;
+          const handleContextLost = (e: Event) => {
             e.preventDefault();
             onWebGLContextLost?.();
-          });
+          };
+          contextLostCleanupRef.current?.();
+          canvas.addEventListener("webglcontextlost", handleContextLost);
+          contextLostCleanupRef.current = () => {
+            canvas.removeEventListener("webglcontextlost", handleContextLost);
+          };
         }}
       >
         <color attach="background" args={[manifest.skyColor]} />

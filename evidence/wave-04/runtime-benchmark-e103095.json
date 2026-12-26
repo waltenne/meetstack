@@ -1,0 +1,263 @@
+{
+  "label": "e103095",
+  "timestamp": "2026-12-26T23:07:36.266Z",
+  "structural": {
+    "entryScripts": [
+      "/assets/index-BRBuvxww.js"
+    ],
+    "modulePreloads": [
+      "/assets/vendor-react-TLlLw-1n.js",
+      "/assets/vendor-i18n-FBl2Mkub.js",
+      "/assets/vendor-zod-TNNFeQid.js",
+      "/assets/vendor-icons-CrEd7EF4.js"
+    ],
+    "stylesheets": [
+      "/assets/index-Bq6FIhpU.css"
+    ],
+    "initialJsCount": 5,
+    "initialJs": {
+      "raw": 1100959,
+      "gzip": 322647,
+      "brotli": 288166
+    },
+    "initialJsAssets": [
+      {
+        "url": "/assets/index-BRBuvxww.js",
+        "isEntry": true,
+        "isModulePreload": false,
+        "raw": 675399,
+        "gzip": 191854,
+        "brotli": 163711
+      },
+      {
+        "url": "/assets/vendor-react-TLlLw-1n.js",
+        "isEntry": false,
+        "isModulePreload": true,
+        "raw": 223829,
+        "gzip": 69483,
+        "brotli": 65954
+      },
+      {
+        "url": "/assets/vendor-i18n-FBl2Mkub.js",
+        "isEntry": false,
+        "isModulePreload": true,
+        "raw": 59274,
+        "gzip": 19542,
+        "brotli": 19256
+      },
+      {
+        "url": "/assets/vendor-zod-TNNFeQid.js",
+        "isEntry": false,
+        "isModulePreload": true,
+        "raw": 96684,
+        "gzip": 27402,
+        "brotli": 26192
+      },
+      {
+        "url": "/assets/vendor-icons-CrEd7EF4.js",
+        "isEntry": false,
+        "isModulePreload": true,
+        "raw": 45773,
+        "gzip": 14366,
+        "brotli": 13053
+      }
+    ],
+    "initialCssCount": 1,
+    "initialCss": {
+      "raw": 199367,
+      "gzip": 28278,
+      "brotli": 24008
+    },
+    "initialCssAssets": [
+      {
+        "url": "/assets/index-Bq6FIhpU.css",
+        "raw": 199367,
+        "gzip": 28278,
+        "brotli": 24008
+      }
+    ],
+    "totalChunks": {
+      "js": 171,
+      "css": 3
+    }
+  },
+  "runtime": {
+    "cold": {
+      "vitals": {
+        "fcp": 428,
+        "lcp": 496,
+        "cls": 0.0018118743896484374
+      },
+      "requestCount": 12,
+      "jsRequestCount": 5,
+      "cssRequestCount": 1,
+      "totalTransferBytes": 322125,
+      "jsTransferBytes": 289666,
+      "jsDecodedBytes": 1100959,
+      "cssTransferBytes": 24308,
+      "cssDecodedBytes": 199367,
+      "loadedJsUrls": [
+        "/assets/index-BRBuvxww.js",
+        "/assets/vendor-react-TLlLw-1n.js",
+        "/assets/vendor-i18n-FBl2Mkub.js",
+        "/assets/vendor-zod-TNNFeQid.js",
+        "/assets/vendor-icons-CrEd7EF4.js"
+      ],
+      "scriptEvalMs": 148.64,
+      "taskDurationMs": 324.39,
+      "jsHeapUsedBytes": 8868148
+    },
+    "warm": {
+      "vitals": {
+        "fcp": 96,
+        "lcp": 108,
+        "cls": 0
+      },
+      "requestCount": 12,
+      "jsRequestCount": 5,
+      "cssRequestCount": 1,
+      "totalTransferBytes": 6827,
+      "jsTransferBytes": 0,
+      "jsDecodedBytes": 1100959,
+      "cssTransferBytes": 0,
+      "cssDecodedBytes": 199367,
+      "loadedJsUrls": [
+        "/assets/index-BRBuvxww.js",
+        "/assets/vendor-react-TLlLw-1n.js",
+        "/assets/vendor-i18n-FBl2Mkub.js",
+        "/assets/vendor-zod-TNNFeQid.js",
+        "/assets/vendor-icons-CrEd7EF4.js"
+      ],
+      "scriptEvalMs": 45.67,
+      "taskDurationMs": 84.71,
+      "jsHeapUsedBytes": 17596344
+    },
+    "navigations": {
+      "/raffle": {
+        "vitals": {
+          "fcp": 120,
+          "lcp": 172,
+          "cls": 0.000520321249961853
+        },
+        "requestCount": 13,
+        "jsRequestCount": 5,
+        "cssRequestCount": 1,
+        "totalTransferBytes": 7151,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1100959,
+        "cssTransferBytes": 0,
+        "cssDecodedBytes": 199367,
+        "loadedJsUrls": [
+          "/assets/vendor-react-TLlLw-1n.js",
+          "/assets/index-BRBuvxww.js",
+          "/assets/vendor-i18n-FBl2Mkub.js",
+          "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/vendor-icons-CrEd7EF4.js"
+        ],
+        "scriptEvalMs": 89.57,
+        "taskDurationMs": 138.86,
+        "jsHeapUsedBytes": 10228656
+      },
+      "/quiz": {
+        "vitals": {
+          "fcp": 116,
+          "lcp": 176,
+          "cls": 0.0004992133246527777
+        },
+        "requestCount": 12,
+        "jsRequestCount": 5,
+        "cssRequestCount": 1,
+        "totalTransferBytes": 6827,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1100959,
+        "cssTransferBytes": 0,
+        "cssDecodedBytes": 199367,
+        "loadedJsUrls": [
+          "/assets/vendor-react-TLlLw-1n.js",
+          "/assets/index-BRBuvxww.js",
+          "/assets/vendor-i18n-FBl2Mkub.js",
+          "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/vendor-icons-CrEd7EF4.js"
+        ],
+        "scriptEvalMs": 87.84,
+        "taskDurationMs": 129.39,
+        "jsHeapUsedBytes": 8972328
+      },
+      "/wordcloud": {
+        "vitals": {
+          "fcp": 124,
+          "lcp": 140,
+          "cls": 0
+        },
+        "requestCount": 12,
+        "jsRequestCount": 5,
+        "cssRequestCount": 1,
+        "totalTransferBytes": 6827,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1100959,
+        "cssTransferBytes": 0,
+        "cssDecodedBytes": 199367,
+        "loadedJsUrls": [
+          "/assets/vendor-react-TLlLw-1n.js",
+          "/assets/index-BRBuvxww.js",
+          "/assets/vendor-i18n-FBl2Mkub.js",
+          "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/vendor-icons-CrEd7EF4.js"
+        ],
+        "scriptEvalMs": 83.03,
+        "taskDurationMs": 116.84,
+        "jsHeapUsedBytes": 10205736
+      },
+      "/presentations": {
+        "vitals": {
+          "fcp": 112,
+          "lcp": 156,
+          "cls": 0.0004992133246527777
+        },
+        "requestCount": 12,
+        "jsRequestCount": 5,
+        "cssRequestCount": 1,
+        "totalTransferBytes": 6827,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1100959,
+        "cssTransferBytes": 0,
+        "cssDecodedBytes": 199367,
+        "loadedJsUrls": [
+          "/assets/index-BRBuvxww.js",
+          "/assets/vendor-i18n-FBl2Mkub.js",
+          "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/vendor-react-TLlLw-1n.js",
+          "/assets/vendor-icons-CrEd7EF4.js"
+        ],
+        "scriptEvalMs": 85.84,
+        "taskDurationMs": 124,
+        "jsHeapUsedBytes": 10215256
+      },
+      "/mascot-racer": {
+        "vitals": {
+          "fcp": 112,
+          "lcp": 160,
+          "cls": 0.0005191320710712008
+        },
+        "requestCount": 13,
+        "jsRequestCount": 5,
+        "cssRequestCount": 1,
+        "totalTransferBytes": 7151,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 1100959,
+        "cssTransferBytes": 0,
+        "cssDecodedBytes": 199367,
+        "loadedJsUrls": [
+          "/assets/index-BRBuvxww.js",
+          "/assets/vendor-react-TLlLw-1n.js",
+          "/assets/vendor-i18n-FBl2Mkub.js",
+          "/assets/vendor-icons-CrEd7EF4.js",
+          "/assets/vendor-zod-TNNFeQid.js"
+        ],
+        "scriptEvalMs": 83.17,
+        "taskDurationMs": 121.63,
+        "jsHeapUsedBytes": 10269044
+      }
+    }
+  }
+}
