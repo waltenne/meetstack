@@ -21,6 +21,7 @@ import {
   CalendarPlus,
   Trash2,
 } from "lucide-react";
+import { Button, Select, Textarea } from "@meetstack/ui";
 import { crmApi } from "./client.js";
 import type {
   ActivityType,
@@ -389,11 +390,11 @@ export function CrmShell() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <select
+          <Select
             aria-label="Filtrar por edição do evento"
             value={selectedEventId}
             onChange={(e) => setSelectedEventId(e.target.value)}
-            className="px-3 py-2 rounded-xl bg-card border border-border text-sm text-foreground"
+            className="rounded-xl bg-card border-border text-sm text-foreground"
           >
             <option value="">Todas as edições</option>
             {events.map((ev) => (
@@ -401,15 +402,17 @@ export function CrmShell() {
                 {ev.label}
               </option>
             ))}
-          </select>
-          <button
+          </Select>
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => setShowEventsModal(true)}
-            className="px-3 py-2 rounded-xl bg-card border border-border text-xs font-semibold flex items-center gap-1.5 hover:border-primary/40"
+            className="rounded-xl bg-card border-border text-xs font-semibold gap-1.5 hover:border-primary/40"
           >
             <CalendarPlus className="w-3.5 h-3.5 text-primary" />
             <span>Edições ({events.length})</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -620,7 +623,7 @@ export function CrmShell() {
               <label className="text-[11px] font-mono text-muted-foreground">
                 Organização
               </label>
-              <select
+              <Select
                 value={newContactOrgId}
                 onChange={(e) => setNewContactOrgId(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm"
@@ -631,7 +634,7 @@ export function CrmShell() {
                     {o.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div className="flex items-end">
               <button
@@ -847,7 +850,7 @@ export function CrmShell() {
               <label className="text-[11px] font-mono text-muted-foreground">
                 Contato *
               </label>
-              <select
+              <Select
                 value={relContactId}
                 onChange={(e) => setRelContactId(e.target.value)}
                 required
@@ -859,13 +862,13 @@ export function CrmShell() {
                     {c.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div className="space-y-1">
               <label className="text-[11px] font-mono text-muted-foreground">
                 Edição *
               </label>
-              <select
+              <Select
                 value={relEventId || selectedEventId}
                 onChange={(e) => setRelEventId(e.target.value)}
                 required
@@ -876,13 +879,13 @@ export function CrmShell() {
                     {ev.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div className="space-y-1">
               <label className="text-[11px] font-mono text-muted-foreground">
                 Papel *
               </label>
-              <select
+              <Select
                 value={relRole}
                 onChange={(e) => setRelRole(e.target.value as RelationshipRole)}
                 className="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm"
@@ -892,7 +895,7 @@ export function CrmShell() {
                     {v}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div className="space-y-1">
               <label className="text-[11px] font-mono text-muted-foreground">
@@ -1030,7 +1033,7 @@ export function CrmShell() {
               <label className="text-[11px] font-mono text-muted-foreground">
                 Organização *
               </label>
-              <select
+              <Select
                 value={newSpOrgId}
                 onChange={(e) => setNewSpOrgId(e.target.value)}
                 required
@@ -1042,13 +1045,13 @@ export function CrmShell() {
                     {o.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div className="space-y-1">
               <label className="text-[11px] font-mono text-muted-foreground">
                 Edição *
               </label>
-              <select
+              <Select
                 value={newSpEventId || selectedEventId}
                 onChange={(e) => setNewSpEventId(e.target.value)}
                 required
@@ -1059,7 +1062,7 @@ export function CrmShell() {
                     {ev.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div className="space-y-1">
               <label className="text-[11px] font-mono text-muted-foreground">
@@ -1257,7 +1260,7 @@ export function CrmShell() {
                                 Próx.: {sp.nextAction}
                               </div>
                             )}
-                            <select
+                            <Select
                               aria-label="Mover etapa"
                               value={sp.stage}
                               onChange={async (e) => {
@@ -1284,7 +1287,7 @@ export function CrmShell() {
                                   {v}
                                 </option>
                               ))}
-                            </select>
+                            </Select>
                           </div>
                         );
                       })}
@@ -1322,7 +1325,7 @@ export function CrmShell() {
                           {sp.nextAction && ` · Próx.: ${sp.nextAction}`}
                         </div>
                       </div>
-                      <select
+                      <Select
                         aria-label="Etapa do patrocínio"
                         value={sp.stage}
                         onChange={async (e) => {
@@ -1348,7 +1351,7 @@ export function CrmShell() {
                             {v}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
 
                     {sp.stage === "confirmed" && (
@@ -1504,7 +1507,7 @@ export function CrmShell() {
                 <label className="text-[11px] font-mono text-muted-foreground">
                   Contato vinculado
                 </label>
-                <select
+                <Select
                   value={actContactId}
                   onChange={(e) => setActContactId(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm"
@@ -1515,7 +1518,7 @@ export function CrmShell() {
                       {c.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
 
@@ -1778,7 +1781,7 @@ export function CrmShell() {
                   placeholder="Cargo"
                   className="w-full px-3 py-2 rounded-lg bg-background border border-border"
                 />
-                <select
+                <Select
                   value={editContactForm.organizationId}
                   onChange={(e) =>
                     setEditContactForm((p) => ({
@@ -1794,7 +1797,7 @@ export function CrmShell() {
                       {o.name}
                     </option>
                   ))}
-                </select>
+                </Select>
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -1993,7 +1996,7 @@ export function CrmShell() {
                   placeholder="Site"
                   className="w-full px-3 py-2 rounded-lg bg-background border border-border"
                 />
-                <textarea
+                <Textarea
                   value={editOrgForm.notes}
                   onChange={(e) =>
                     setEditOrgForm((p) => ({ ...p, notes: e.target.value }))
@@ -2134,7 +2137,7 @@ export function CrmShell() {
               Colunas aceitas:{" "}
               <code>nome,email,telefone,cargo,organizacao</code>
             </p>
-            <textarea
+            <Textarea
               rows={5}
               value={csvText}
               onChange={(e) => setCsvText(e.target.value)}
