@@ -19,32 +19,3 @@ export const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
   },
 );
 Skeleton.displayName = "Skeleton";
-
-export interface LoadingStateProps extends React.HTMLAttributes<HTMLDivElement> {
-  label?: string;
-  rows?: number;
-}
-
-export const LoadingState = React.forwardRef<HTMLDivElement, LoadingStateProps>(
-  ({ className, label = "Loading...", rows = 3, ...props }, ref) => {
-    return (
-      <div
-        ref={ref}
-        role="status"
-        aria-busy="true"
-        aria-live="polite"
-        className={cn("space-y-3", className)}
-        {...props}
-      >
-        <span className="sr-only">{label}</span>
-        {Array.from({ length: rows }).map((_, idx) => (
-          <Skeleton
-            key={idx}
-            className={cn("h-4 w-full", idx === rows - 1 && "w-3/4")}
-          />
-        ))}
-      </div>
-    );
-  },
-);
-LoadingState.displayName = "LoadingState";
