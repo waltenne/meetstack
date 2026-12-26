@@ -11,6 +11,8 @@ describe("Wave 1 — Documentation Link Security (TD-12 / FE-13)", () => {
   it("blocks protocol-relative and dangerous URLs", () => {
     expect(sanitizeDocUrl("//evil.example/payload")).toBeNull();
     expect(sanitizeDocUrl("  //evil.example/x")).toBeNull();
+    expect(sanitizeDocUrl("/\\evil.example/payload")).toBeNull();
+    expect(sanitizeDocUrl("java\tscript:alert(1)")).toBeNull();
     expect(sanitizeDocUrl("javascript:alert(1)")).toBeNull();
     expect(
       sanitizeDocUrl("data:text/html,<script>alert(1)</script>"),

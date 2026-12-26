@@ -3,9 +3,10 @@ import React, { useMemo, useState } from "react";
 export function sanitizeDocUrl(value: string): string | null {
   const input = value.trim();
   if (!input) return null;
+  if (/[\u0000-\u001f\u007f]/.test(input)) return null;
   if (/^(javascript|data|vbscript):/i.test(input)) return null;
-  // Block protocol-relative URLs (e.g. //evil.example/path) — TD-12 / FE-13
-  if (input.startsWith("//")) return null;
+  // Block protocol-relative URLs (e.g. //evil.example/path, /\evil.example) — TD-12 / FE-13
+  if (/^\/[\\/]/.test(input)) return null;
   return /^(https?:|mailto:|\?doc=|#|\/|\.\/)/i.test(input) ? input : null;
 }
 
