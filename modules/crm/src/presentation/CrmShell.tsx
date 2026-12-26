@@ -21,7 +21,7 @@ import {
   CalendarPlus,
   Trash2,
 } from "lucide-react";
-import { Button, Select, Textarea } from "@meetstack/ui";
+import { Input, Button, Select, Textarea } from "@meetstack/ui";
 import { crmApi } from "./client.js";
 import type {
   ActivityType,
@@ -586,7 +586,7 @@ export function CrmShell() {
               <label className="text-[11px] font-mono text-muted-foreground">
                 Nome *
               </label>
-              <input
+              <Input
                 type="text"
                 value={newContactName}
                 onChange={(e) => setNewContactName(e.target.value)}
@@ -599,7 +599,7 @@ export function CrmShell() {
               <label className="text-[11px] font-mono text-muted-foreground">
                 E-mail
               </label>
-              <input
+              <Input
                 type="email"
                 value={newContactEmail}
                 onChange={(e) => setNewContactEmail(e.target.value)}
@@ -611,7 +611,7 @@ export function CrmShell() {
               <label className="text-[11px] font-mono text-muted-foreground">
                 Telefone
               </label>
-              <input
+              <Input
                 type="tel"
                 value={newContactPhone}
                 onChange={(e) => setNewContactPhone(e.target.value)}
@@ -691,7 +691,7 @@ export function CrmShell() {
           )}
 
           <div className="flex flex-wrap items-center gap-2">
-            <input
+            <Input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -771,7 +771,7 @@ export function CrmShell() {
               <label className="text-[11px] font-mono text-muted-foreground">
                 Nome da organização *
               </label>
-              <input
+              <Input
                 type="text"
                 value={newOrgName}
                 onChange={(e) => setNewOrgName(e.target.value)}
@@ -784,7 +784,7 @@ export function CrmShell() {
               <label className="text-[11px] font-mono text-muted-foreground">
                 Site (opcional)
               </label>
-              <input
+              <Input
                 type="text"
                 value={newOrgWebsite}
                 onChange={(e) => setNewOrgWebsite(e.target.value)}
@@ -901,7 +901,7 @@ export function CrmShell() {
               <label className="text-[11px] font-mono text-muted-foreground">
                 Próximo passo
               </label>
-              <input
+              <Input
                 type="text"
                 value={relNextStep}
                 onChange={(e) => setRelNextStep(e.target.value)}
@@ -939,7 +939,7 @@ export function CrmShell() {
                   <label className="text-[11px] font-mono text-muted-foreground">
                     Nome do novo contato *
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={inlineRelContactName}
                     onChange={(e) => setInlineRelContactName(e.target.value)}
@@ -951,7 +951,7 @@ export function CrmShell() {
                   <label className="text-[11px] font-mono text-muted-foreground">
                     E-mail
                   </label>
-                  <input
+                  <Input
                     type="email"
                     value={inlineRelContactEmail}
                     onChange={(e) => setInlineRelContactEmail(e.target.value)}
@@ -1068,7 +1068,7 @@ export function CrmShell() {
               <label className="text-[11px] font-mono text-muted-foreground">
                 Valor Proposto ({newSpCurrency})
               </label>
-              <input
+              <Input
                 type="number"
                 min={0}
                 value={newSpAmount}
@@ -1082,7 +1082,7 @@ export function CrmShell() {
               <label className="text-[11px] font-mono text-muted-foreground">
                 Próximo passo
               </label>
-              <input
+              <Input
                 type="text"
                 value={newSpNextAction}
                 onChange={(e) => setNewSpNextAction(e.target.value)}
@@ -1390,7 +1390,7 @@ export function CrmShell() {
                           </label>
                         ))}
                         <div className="flex gap-2">
-                          <input
+                          <Input
                             type="text"
                             value={deliverableInput[sp.id] || ""}
                             onChange={(e) =>
@@ -1471,7 +1471,7 @@ export function CrmShell() {
                 <label className="text-[11px] font-mono text-muted-foreground">
                   Assunto *
                 </label>
-                <input
+                <Input
                   type="text"
                   value={actSubject}
                   onChange={(e) => setActSubject(e.target.value)}
@@ -1484,7 +1484,7 @@ export function CrmShell() {
                 <label className="text-[11px] font-mono text-muted-foreground">
                   Responsável *
                 </label>
-                <input
+                <Input
                   type="text"
                   value={actOwner}
                   onChange={(e) => setActOwner(e.target.value)}
@@ -1496,7 +1496,7 @@ export function CrmShell() {
                 <label className="text-[11px] font-mono text-muted-foreground">
                   Prazo
                 </label>
-                <input
+                <Input
                   type="date"
                   value={actDueDate}
                   onChange={(e) => setActDueDate(e.target.value)}
@@ -1584,7 +1584,7 @@ export function CrmShell() {
                     <div className="flex flex-wrap items-center gap-1.5">
                       {rescheduleId === a.id ? (
                         <>
-                          <input
+                          <Input
                             type="date"
                             value={rescheduleDate}
                             onChange={(e) => setRescheduleDate(e.target.value)}
@@ -1742,7 +1742,7 @@ export function CrmShell() {
 
             {editingContact ? (
               <div className="space-y-2.5 text-xs">
-                <input
+                <Input
                   type="text"
                   value={editContactForm.name}
                   onChange={(e) =>
@@ -1751,7 +1751,7 @@ export function CrmShell() {
                   placeholder="Nome"
                   className="w-full px-3 py-2 rounded-lg bg-background border border-border"
                 />
-                <input
+                <Input
                   type="email"
                   value={editContactForm.email}
                   onChange={(e) =>
@@ -1760,7 +1760,7 @@ export function CrmShell() {
                   placeholder="E-mail"
                   className="w-full px-3 py-2 rounded-lg bg-background border border-border"
                 />
-                <input
+                <Input
                   type="tel"
                   value={editContactForm.phone}
                   onChange={(e) =>
@@ -1769,7 +1769,7 @@ export function CrmShell() {
                   placeholder="Telefone"
                   className="w-full px-3 py-2 rounded-lg bg-background border border-border"
                 />
-                <input
+                <Input
                   type="text"
                   value={editContactForm.roleTitle}
                   onChange={(e) =>
@@ -1978,7 +1978,7 @@ export function CrmShell() {
 
             {editingOrg ? (
               <div className="space-y-2.5 text-xs">
-                <input
+                <Input
                   type="text"
                   value={editOrgForm.name}
                   onChange={(e) =>
@@ -1987,7 +1987,7 @@ export function CrmShell() {
                   placeholder="Nome"
                   className="w-full px-3 py-2 rounded-lg bg-background border border-border"
                 />
-                <input
+                <Input
                   type="text"
                   value={editOrgForm.website}
                   onChange={(e) =>
@@ -2205,7 +2205,7 @@ export function CrmShell() {
               <label className="text-xs font-mono text-muted-foreground">
                 Motivo do encerramento (opcional)
               </label>
-              <input
+              <Input
                 type="text"
                 value={lostPrompt.reason}
                 onChange={(e) =>
@@ -2256,7 +2256,7 @@ export function CrmShell() {
                 <label className="font-mono text-muted-foreground">
                   Resultado *
                 </label>
-                <input
+                <Input
                   type="text"
                   value={completeModal.outcome}
                   onChange={(e) =>
@@ -2272,7 +2272,7 @@ export function CrmShell() {
                 <label className="font-mono text-muted-foreground">
                   Agendar próximo acompanhamento (opcional)
                 </label>
-                <input
+                <Input
                   type="text"
                   value={completeModal.nextSubject}
                   onChange={(e) =>
@@ -2290,7 +2290,7 @@ export function CrmShell() {
                   <label className="font-mono text-muted-foreground">
                     Prazo do próximo acompanhamento
                   </label>
-                  <input
+                  <Input
                     type="date"
                     value={completeModal.nextDueDate}
                     onChange={(e) =>
@@ -2366,7 +2366,7 @@ export function CrmShell() {
               }}
               className="grid grid-cols-1 sm:grid-cols-3 gap-2"
             >
-              <input
+              <Input
                 type="text"
                 value={newEventName}
                 onChange={(e) => setNewEventName(e.target.value)}
@@ -2374,7 +2374,7 @@ export function CrmShell() {
                 required
                 className="sm:col-span-2 px-3 py-2 rounded-xl bg-background border border-border text-xs"
               />
-              <input
+              <Input
                 type="text"
                 value={newEventEdition}
                 onChange={(e) => setNewEventEdition(e.target.value)}
