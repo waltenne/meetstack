@@ -22,7 +22,7 @@
     }
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node -e \"const fs=require('fs');fs.copyFileSync('src/presentation/quiz-motion.css','dist/src/presentation/quiz-motion.css')\"",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

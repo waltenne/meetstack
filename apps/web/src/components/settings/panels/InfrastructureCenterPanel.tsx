@@ -54,6 +54,15 @@ export function InfrastructureCenterPanel() {
   }, [fetchInfra]);
 
   useEffect(() => {
+    if (!selectedService) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedService(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedService]);
+
+  useEffect(() => {
     if (!autoRefresh) return;
     const id = window.setInterval(() => {
       if (document.visibilityState === "visible") {
@@ -231,9 +240,17 @@ export function InfrastructureCenterPanel() {
                 return (
                   <tr
                     key={svc.key}
+                    tabIndex={0}
+                    role="button"
                     onClick={() => setSelectedService(svc)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedService(svc);
+                      }
+                    }}
                     data-testid={`infra-service-row-${svc.key}`}
-                    className="hover:bg-muted/30 cursor-pointer transition-colors"
+                    className="hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer transition-colors"
                   >
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2.5 font-medium text-foreground">
@@ -282,13 +299,19 @@ export function InfrastructureCenterPanel() {
       {selectedService && (
         <div
           className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="infra-service-sheet-title"
           data-testid="infra-service-sheet"
         >
-          <div className="w-full max-w-md bg-background border-l border-border h-full p-6 space-y-5 shadow-2xl">
+          <div className="w-full max-w-md bg-background border-l border-border h-full overflow-y-auto p-6 space-y-5 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2">
                 {serviceIcon(selectedService.key)}
-                <h3 className="text-base font-bold text-foreground">
+                <h3
+                  id="infra-service-sheet-title"
+                  className="text-base font-bold text-foreground"
+                >
                   {selectedService.name}
                 </h3>
               </div>

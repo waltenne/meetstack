@@ -109,7 +109,7 @@
     --color-primary-dark: hsl(var(--primary));
     --color-text: hsl(80 14% 94%);
     --color-text-secondary: hsl(127 5% 65%);
-    --color-button-text: hsl(var(--primary-foreground));
+    --color-button-text: #ffffff;
     --color-card-hover: hsl(137 7% 18%);
   }
 
@@ -221,7 +221,7 @@
     --color-primary-dark: hsl(var(--primary));
     --color-text: hsl(240 5% 95%);
     --color-text-secondary: hsl(240 4% 68%);
-    --color-button-text: hsl(var(--primary-foreground));
+    --color-button-text: #ffffff;
     --color-card-hover: hsl(240 5% 16%);
   }
 
@@ -333,7 +333,7 @@
     --color-primary-dark: hsl(var(--primary));
     --color-text: hsl(210 20% 94%);
     --color-text-secondary: hsl(214 12% 68%);
-    --color-button-text: hsl(var(--primary-foreground));
+    --color-button-text: #ffffff;
     --color-card-hover: hsl(216 16% 17%);
   }
 
@@ -445,7 +445,7 @@
     --color-primary-dark: hsl(var(--primary));
     --color-text: hsl(213 30% 94%);
     --color-text-secondary: hsl(216 18% 68%);
-    --color-button-text: hsl(var(--primary-foreground));
+    --color-button-text: #ffffff;
     --color-card-hover: hsl(222 28% 16%);
   }
 
@@ -557,7 +557,7 @@
     --color-primary-dark: hsl(var(--primary));
     --color-text: hsl(40 18% 94%);
     --color-text-secondary: hsl(32 8% 68%);
-    --color-button-text: hsl(var(--primary-foreground));
+    --color-button-text: #ffffff;
     --color-card-hover: hsl(30 8% 17%);
   }
 
@@ -669,8 +669,7 @@
     --color-primary-dark: hsl(var(--primary));
     --color-text: hsl(0 0% 96%);
     --color-text-secondary: hsl(0 0% 70%);
-    --color-button-text: hsl(var(--primary-foreground));
+    --color-button-text: #ffffff;
     --color-card-hover: hsl(0 0% 14%);
   }
-
 }

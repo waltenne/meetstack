@@ -21,6 +21,15 @@ export function AuditLogPanel() {
   );
 
   useEffect(() => {
+    if (!selectedEvent) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedEvent(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedEvent]);
+
+  useEffect(() => {
     setLoading(true);
     fetch("/api/settings/audit", { headers: ADMIN_HEADERS })
       .then((res) =>

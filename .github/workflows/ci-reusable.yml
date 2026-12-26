@@ -197,6 +197,9 @@ jobs:
           MEETSTACK_BUILD_VERSION: ${{ inputs.build_version }}
         run: pnpm build
 
+      - name: Validate Production Web CSS Bundle
+        run: node --test scripts/ci/build-checks/validate-web-css.test.mjs
+
       - name: Bundle compiled workspace for downstream jobs
         id: workspace
         run: |
