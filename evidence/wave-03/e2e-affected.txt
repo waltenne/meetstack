@@ -1,464 +1,1188 @@
 
-Running 26 tests using 1 worker
+Running 21 tests using 1 worker
 
-[1/26] [chromium] › e2e/live-engagement-v22.spec.ts:10:5 › Live Engagement 2.2 — Word Cloud & Quiz Fixes E2E › Full Word Cloud flow: Hub -> Create -> Publish -> Session -> Stage & 2 Participants -> Merge -> Bubble/Ranking -> Finish & Export @mocked-functional
+[1/21] [chromium] › e2e/live-engagement-v22.spec.ts:10:5 › Live Engagement 2.2 — Word Cloud & Quiz Fixes E2E › Full Word Cloud flow: Hub -> Create -> Publish -> Session -> Stage & 2 Participants -> Merge -> Bubble/Ranking -> Finish & Export @mocked-functional
 [chromium] › e2e/live-engagement-v22.spec.ts:10:5 › Live Engagement 2.2 — Word Cloud & Quiz Fixes E2E › Full Word Cloud flow: Hub -> Create -> Publish -> Session -> Stage & 2 Participants -> Merge -> Bubble/Ranking -> Finish & Export @mocked-functional
-{"level":30,"time":1798310996689,"pid":1181796,"hostname":"wal-desktop","reqId":"e7877e6b-c827-4b72-a080-06d441095eed","req":{"method":"POST","url":"/api/auth/bootstrap","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324166979,"pid":82757,"hostname":"wal-desktop","reqId":"e9689777-cbb5-4ffd-bf6d-d2e5d402cdc8","req":{"method":"POST","url":"/api/auth/bootstrap","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310996730,"pid":1181796,"hostname":"wal-desktop","reqId":"e7877e6b-c827-4b72-a080-06d441095eed","res":{"statusCode":201},"responseTime":39.80206299999986,"msg":"request completed"}
+{"level":30,"time":1798324167020,"pid":82757,"hostname":"wal-desktop","reqId":"e9689777-cbb5-4ffd-bf6d-d2e5d402cdc8","res":{"statusCode":201},"responseTime":40.027136000000155,"msg":"request completed"}
 
-{"level":30,"time":1798310997370,"pid":1181796,"hostname":"wal-desktop","reqId":"163c66ad-b847-41ca-8ce8-69a3540264e6","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168002,"pid":82757,"hostname":"wal-desktop","reqId":"55921c8a-2232-4819-bdee-0dc8058e5192","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310997372,"pid":1181796,"hostname":"wal-desktop","reqId":"163c66ad-b847-41ca-8ce8-69a3540264e6","res":{"statusCode":401},"responseTime":1.3403779999998733,"msg":"request completed"}
+{"level":30,"time":1798324168003,"pid":82757,"hostname":"wal-desktop","reqId":"55921c8a-2232-4819-bdee-0dc8058e5192","res":{"statusCode":401},"responseTime":0.5992609999998422,"msg":"request completed"}
 
-{"level":30,"time":1798310997375,"pid":1181796,"hostname":"wal-desktop","reqId":"a6f27d15-98a9-4d4f-bffc-0ad6002c9b27","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168004,"pid":82757,"hostname":"wal-desktop","reqId":"0cbcb55a-af72-49fc-9268-26f47e0aac27","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310997377,"pid":1181796,"hostname":"wal-desktop","reqId":"a6f27d15-98a9-4d4f-bffc-0ad6002c9b27","res":{"statusCode":200},"responseTime":0.6337450000000899,"msg":"request completed"}
+{"level":30,"time":1798324168005,"pid":82757,"hostname":"wal-desktop","reqId":"0cbcb55a-af72-49fc-9268-26f47e0aac27","res":{"statusCode":200},"responseTime":0.6120849999997517,"msg":"request completed"}
 
-{"level":30,"time":1798310997470,"pid":1181796,"hostname":"wal-desktop","reqId":"bcb71d9e-bf76-4ab5-a49f-d8ebe0e7dea5","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168015,"pid":82757,"hostname":"wal-desktop","reqId":"c5e88483-0a89-4199-afab-f32fd5f44feb","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310997473,"pid":1181796,"hostname":"wal-desktop","reqId":"bcb71d9e-bf76-4ab5-a49f-d8ebe0e7dea5","res":{"statusCode":200},"responseTime":2.4251279999998587,"msg":"request completed"}
+{"level":30,"time":1798324168017,"pid":82757,"hostname":"wal-desktop","reqId":"c5e88483-0a89-4199-afab-f32fd5f44feb","res":{"statusCode":200},"responseTime":1.4294130000002951,"msg":"request completed"}
 
-{"level":30,"time":1798310997803,"pid":1181796,"hostname":"wal-desktop","reqId":"f03bc676-239f-49f0-8680-b8507dee64e8","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168188,"pid":82757,"hostname":"wal-desktop","reqId":"82511d19-e404-48ef-9c30-442825b7064c","req":{"method":"POST","url":"/api/auth/login","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310997803,"pid":1181796,"hostname":"wal-desktop","reqId":"f03bc676-239f-49f0-8680-b8507dee64e8","res":{"statusCode":401},"responseTime":0.3797610000001441,"msg":"request completed"}
+{"level":30,"time":1798324168219,"pid":82757,"hostname":"wal-desktop","reqId":"82511d19-e404-48ef-9c30-442825b7064c","res":{"statusCode":200},"responseTime":31.042292999999972,"msg":"request completed"}
 
-{"level":30,"time":1798310998371,"pid":1181796,"hostname":"wal-desktop","reqId":"7f34ca84-5ed9-4846-839a-10fa6c4cb70d","req":{"method":"POST","url":"/api/auth/login","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168223,"pid":82757,"hostname":"wal-desktop","reqId":"fa8da82a-4ae2-49bb-b810-3b7ad4a18fea","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310998404,"pid":1181796,"hostname":"wal-desktop","reqId":"7f34ca84-5ed9-4846-839a-10fa6c4cb70d","res":{"statusCode":200},"responseTime":33.399083000000246,"msg":"request completed"}
+{"level":30,"time":1798324168224,"pid":82757,"hostname":"wal-desktop","reqId":"fa8da82a-4ae2-49bb-b810-3b7ad4a18fea","res":{"statusCode":200},"responseTime":0.8736739999999372,"msg":"request completed"}
 
-{"level":30,"time":1798310998410,"pid":1181796,"hostname":"wal-desktop","reqId":"822d86a7-3c42-47f5-97ac-ef7c07f4d471","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168227,"pid":82757,"hostname":"wal-desktop","reqId":"b183003e-13d8-4df9-9048-3754d8c20b90","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310998411,"pid":1181796,"hostname":"wal-desktop","reqId":"822d86a7-3c42-47f5-97ac-ef7c07f4d471","res":{"statusCode":200},"responseTime":0.9198620000001938,"msg":"request completed"}
+{"level":30,"time":1798324168228,"pid":82757,"hostname":"wal-desktop","reqId":"b183003e-13d8-4df9-9048-3754d8c20b90","res":{"statusCode":200},"responseTime":0.49421399999982896,"msg":"request completed"}
 
-{"level":30,"time":1798310998414,"pid":1181796,"hostname":"wal-desktop","reqId":"eefc28c8-ab0d-4aae-89be-3252537a4211","req":{"method":"GET","url":"/api/auth/me/permissions?workspaceId=default","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168236,"pid":82757,"hostname":"wal-desktop","reqId":"425fb667-b1fa-461a-b408-b01c02049075","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310998415,"pid":1181796,"hostname":"wal-desktop","reqId":"eefc28c8-ab0d-4aae-89be-3252537a4211","res":{"statusCode":200},"responseTime":0.7661729999999807,"msg":"request completed"}
+{"level":30,"time":1798324168237,"pid":82757,"hostname":"wal-desktop","reqId":"425fb667-b1fa-461a-b408-b01c02049075","res":{"statusCode":200},"responseTime":0.6569589999999152,"msg":"request completed"}
 
-{"level":30,"time":1798310998422,"pid":1181796,"hostname":"wal-desktop","reqId":"3afdd496-0218-4068-8c83-e8cb1a0282eb","req":{"method":"GET","url":"/api/word-clouds/metrics","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168244,"pid":82757,"hostname":"wal-desktop","reqId":"f3be6b36-ac08-44fc-930d-b5353989b3ae","req":{"method":"GET","url":"/api/auth/me/permissions","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310998423,"pid":1181796,"hostname":"wal-desktop","reqId":"3afdd496-0218-4068-8c83-e8cb1a0282eb","res":{"statusCode":200},"responseTime":0.8756979999998293,"msg":"request completed"}
+{"level":30,"time":1798324168245,"pid":82757,"hostname":"wal-desktop","reqId":"f3be6b36-ac08-44fc-930d-b5353989b3ae","res":{"statusCode":200},"responseTime":0.8410630000003039,"msg":"request completed"}
 
-{"level":30,"time":1798310998424,"pid":1181796,"hostname":"wal-desktop","reqId":"932b73c4-29e4-46a7-8aff-17a1a5ef54a9","req":{"method":"GET","url":"/api/word-clouds?status=all","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168246,"pid":82757,"hostname":"wal-desktop","reqId":"99e72ce6-ebeb-4a72-b64a-66de215b5ea0","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310998426,"pid":1181796,"hostname":"wal-desktop","reqId":"932b73c4-29e4-46a7-8aff-17a1a5ef54a9","res":{"statusCode":200},"responseTime":1.649695999999949,"msg":"request completed"}
+{"level":30,"time":1798324168247,"pid":82757,"hostname":"wal-desktop","reqId":"99e72ce6-ebeb-4a72-b64a-66de215b5ea0","res":{"statusCode":200},"responseTime":0.8153449999999793,"msg":"request completed"}
 
-{"level":30,"time":1798310998597,"pid":1181796,"hostname":"wal-desktop","reqId":"0638b0c7-abf7-406f-bffc-2e314bcea2a6","req":{"method":"POST","url":"/api/word-clouds","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168248,"pid":82757,"hostname":"wal-desktop","reqId":"01eac228-669a-46ec-8d83-273898d8d2d0","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310998606,"pid":1181796,"hostname":"wal-desktop","reqId":"0638b0c7-abf7-406f-bffc-2e314bcea2a6","res":{"statusCode":201},"responseTime":8.685019999999895,"msg":"request completed"}
+{"level":30,"time":1798324168248,"pid":82757,"hostname":"wal-desktop","reqId":"01eac228-669a-46ec-8d83-273898d8d2d0","res":{"statusCode":200},"responseTime":0.387854999999945,"msg":"request completed"}
 
-{"level":30,"time":1798310998613,"pid":1181796,"hostname":"wal-desktop","reqId":"afd2fd1b-5b18-4758-bb10-d6c12421846b","req":{"method":"GET","url":"/api/word-clouds/25c9a11e-5f4e-4920-9638-f49cfcae1f8e","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168249,"pid":82757,"hostname":"wal-desktop","reqId":"ae8965b3-4dad-4e49-9ea5-57cf67fd4ecc","req":{"method":"GET","url":"/api/settings/preferences","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310998614,"pid":1181796,"hostname":"wal-desktop","reqId":"afd2fd1b-5b18-4758-bb10-d6c12421846b","res":{"statusCode":200},"responseTime":0.936102000000119,"msg":"request completed"}
+{"level":30,"time":1798324168250,"pid":82757,"hostname":"wal-desktop","reqId":"ae8965b3-4dad-4e49-9ea5-57cf67fd4ecc","res":{"statusCode":200},"responseTime":1.2236479999996845,"msg":"request completed"}
 
-{"level":30,"time":1798310998676,"pid":1181796,"hostname":"wal-desktop","reqId":"464c694f-83ee-472b-bdff-50e926d3de7a","req":{"method":"POST","url":"/api/word-clouds/25c9a11e-5f4e-4920-9638-f49cfcae1f8e/publish","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168251,"pid":82757,"hostname":"wal-desktop","reqId":"3ca2e7e4-5037-4532-8214-36fbee694bd2","req":{"method":"GET","url":"/api/settings/workspace","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310998681,"pid":1181796,"hostname":"wal-desktop","reqId":"464c694f-83ee-472b-bdff-50e926d3de7a","res":{"statusCode":200},"responseTime":4.601670000000013,"msg":"request completed"}
+{"level":30,"time":1798324168252,"pid":82757,"hostname":"wal-desktop","reqId":"3ca2e7e4-5037-4532-8214-36fbee694bd2","res":{"statusCode":200},"responseTime":0.8896640000002662,"msg":"request completed"}
 
-{"level":30,"time":1798310998711,"pid":1181796,"hostname":"wal-desktop","reqId":"409168f5-c49b-4c47-aa27-0f7bbc17d5c2","req":{"method":"POST","url":"/api/word-clouds/25c9a11e-5f4e-4920-9638-f49cfcae1f8e/sessions","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168253,"pid":82757,"hostname":"wal-desktop","reqId":"2d73e58f-7b75-4334-8974-33dfc5ce1448","req":{"method":"GET","url":"/api/auth/me/permissions?workspaceId=default","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310998716,"pid":1181796,"hostname":"wal-desktop","reqId":"409168f5-c49b-4c47-aa27-0f7bbc17d5c2","res":{"statusCode":201},"responseTime":5.08246999999983,"msg":"request completed"}
+{"level":30,"time":1798324168253,"pid":82757,"hostname":"wal-desktop","reqId":"2d73e58f-7b75-4334-8974-33dfc5ce1448","res":{"statusCode":200},"responseTime":0.3539930000001732,"msg":"request completed"}
 
-{"level":30,"time":1798310998730,"pid":1181796,"hostname":"wal-desktop","reqId":"7e05b3b9-702c-43d3-8d48-f77786b2eb8b","req":{"method":"GET","url":"/api/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168271,"pid":82757,"hostname":"wal-desktop","reqId":"42e58de3-c502-495d-8ae7-eacec630f0e5","req":{"method":"GET","url":"/api/word-clouds/metrics","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310998731,"pid":1181796,"hostname":"wal-desktop","reqId":"7e05b3b9-702c-43d3-8d48-f77786b2eb8b","res":{"statusCode":200},"responseTime":1.1394920000002458,"msg":"request completed"}
+{"level":30,"time":1798324168272,"pid":82757,"hostname":"wal-desktop","reqId":"42e58de3-c502-495d-8ae7-eacec630f0e5","res":{"statusCode":200},"responseTime":0.8507710000003499,"msg":"request completed"}
 
-{"level":30,"time":1798310998733,"pid":1181796,"hostname":"wal-desktop","reqId":"c13106cc-f12d-411a-8a99-52dcb49e8cc1","req":{"method":"GET","url":"/api/tunnel","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168273,"pid":82757,"hostname":"wal-desktop","reqId":"aa9d9273-0ca5-47f8-b7b5-f497505a4d52","req":{"method":"GET","url":"/api/word-clouds?status=all","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310998734,"pid":1181796,"hostname":"wal-desktop","reqId":"c13106cc-f12d-411a-8a99-52dcb49e8cc1","res":{"statusCode":200},"responseTime":0.9051030000000537,"msg":"request completed"}
+{"level":30,"time":1798324168275,"pid":82757,"hostname":"wal-desktop","reqId":"aa9d9273-0ca5-47f8-b7b5-f497505a4d52","res":{"statusCode":200},"responseTime":1.7288340000000062,"msg":"request completed"}
 
-{"level":30,"time":1798310999053,"pid":1181796,"hostname":"wal-desktop","reqId":"f4adcea9-ff15-4192-a3e8-e9598ee33efc","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168403,"pid":82757,"hostname":"wal-desktop","reqId":"cb6d1b98-eb78-4dd9-a99c-5b915a4d61c3","req":{"method":"POST","url":"/api/word-clouds","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999054,"pid":1181796,"hostname":"wal-desktop","reqId":"f4adcea9-ff15-4192-a3e8-e9598ee33efc","res":{"statusCode":401},"responseTime":0.5802949999997509,"msg":"request completed"}
+{"level":30,"time":1798324168412,"pid":82757,"hostname":"wal-desktop","reqId":"cb6d1b98-eb78-4dd9-a99c-5b915a4d61c3","res":{"statusCode":201},"responseTime":8.81755000000021,"msg":"request completed"}
 
-{"level":30,"time":1798310999060,"pid":1181796,"hostname":"wal-desktop","reqId":"1d97f6de-5d82-4f93-b384-b3f1a517b762","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168419,"pid":82757,"hostname":"wal-desktop","reqId":"69407bfb-7ba2-413e-9b19-411d51463f46","req":{"method":"GET","url":"/api/word-clouds/b93eacd8-9ac1-45c1-9739-b7f9e9a771cf","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999061,"pid":1181796,"hostname":"wal-desktop","reqId":"1d97f6de-5d82-4f93-b384-b3f1a517b762","res":{"statusCode":200},"responseTime":0.5847539999999753,"msg":"request completed"}
+{"level":30,"time":1798324168420,"pid":82757,"hostname":"wal-desktop","reqId":"69407bfb-7ba2-413e-9b19-411d51463f46","res":{"statusCode":200},"responseTime":0.9878380000000107,"msg":"request completed"}
 
-{"level":30,"time":1798310999073,"pid":1181796,"hostname":"wal-desktop","reqId":"de892a6b-ebd1-409f-b5be-04825901568e","req":{"method":"GET","url":"/api/public/word-cloud-sessions/63ZKHA","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168484,"pid":82757,"hostname":"wal-desktop","reqId":"f015252e-fd2e-45a5-aaf5-23c36af89cd6","req":{"method":"POST","url":"/api/word-clouds/b93eacd8-9ac1-45c1-9739-b7f9e9a771cf/publish","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999074,"pid":1181796,"hostname":"wal-desktop","reqId":"de892a6b-ebd1-409f-b5be-04825901568e","res":{"statusCode":200},"responseTime":0.8865390000000843,"msg":"request completed"}
+{"level":30,"time":1798324168488,"pid":82757,"hostname":"wal-desktop","reqId":"f015252e-fd2e-45a5-aaf5-23c36af89cd6","res":{"statusCode":200},"responseTime":4.427200000000084,"msg":"request completed"}
 
-{"level":30,"time":1798310999076,"pid":1181796,"hostname":"wal-desktop","reqId":"6e364baa-3879-439a-8abe-4720e1a9430b","req":{"method":"GET","url":"/api/tunnel","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168519,"pid":82757,"hostname":"wal-desktop","reqId":"12aaba96-b381-424e-b403-7e25f1f62867","req":{"method":"POST","url":"/api/word-clouds/b93eacd8-9ac1-45c1-9739-b7f9e9a771cf/sessions","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999076,"pid":1181796,"hostname":"wal-desktop","reqId":"6e364baa-3879-439a-8abe-4720e1a9430b","res":{"statusCode":401},"responseTime":0.4531680000000051,"msg":"request completed"}
+{"level":30,"time":1798324168524,"pid":82757,"hostname":"wal-desktop","reqId":"12aaba96-b381-424e-b403-7e25f1f62867","res":{"statusCode":201},"responseTime":5.258675000000039,"msg":"request completed"}
 
-{"level":30,"time":1798310999077,"pid":1181796,"hostname":"wal-desktop","reqId":"20c68276-a176-421c-96f7-0cc63f36bb0f","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168537,"pid":82757,"hostname":"wal-desktop","reqId":"15a1bca7-884a-4dd5-8ed4-5feb0cd27b70","req":{"method":"GET","url":"/api/word-cloud-sessions/1daea327-1cb5-4788-9b21-fe804deabb51","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999078,"pid":1181796,"hostname":"wal-desktop","reqId":"20c68276-a176-421c-96f7-0cc63f36bb0f","res":{"statusCode":200},"responseTime":0.4865909999998621,"msg":"request completed"}
+{"level":30,"time":1798324168538,"pid":82757,"hostname":"wal-desktop","reqId":"15a1bca7-884a-4dd5-8ed4-5feb0cd27b70","res":{"statusCode":200},"responseTime":1.026339999999891,"msg":"request completed"}
 
-{"level":30,"time":1798310999113,"pid":1181796,"hostname":"wal-desktop","reqId":"44eaa3c0-ae62-4101-87c9-d134e2eeafcc","req":{"method":"GET","url":"/api/tunnel","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168539,"pid":82757,"hostname":"wal-desktop","reqId":"85140515-703f-4bd6-81d4-b1c3f1c97def","req":{"method":"GET","url":"/api/tunnel","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999114,"pid":1181796,"hostname":"wal-desktop","reqId":"44eaa3c0-ae62-4101-87c9-d134e2eeafcc","res":{"statusCode":401},"responseTime":0.4796080000000984,"msg":"request completed"}
+{"level":30,"time":1798324168540,"pid":82757,"hostname":"wal-desktop","reqId":"85140515-703f-4bd6-81d4-b1c3f1c97def","res":{"statusCode":200},"responseTime":0.7806899999995949,"msg":"request completed"}
 
-{"level":30,"time":1798310999161,"pid":1181796,"hostname":"wal-desktop","reqId":"2abb4628-904d-4db9-ad2b-af0a12ab9fb7","req":{"method":"POST","url":"/api/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/open","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168833,"pid":82757,"hostname":"wal-desktop","reqId":"5fbf7759-4abb-4901-82cf-bbd3da664800","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999163,"pid":1181796,"hostname":"wal-desktop","reqId":"2abb4628-904d-4db9-ad2b-af0a12ab9fb7","res":{"statusCode":200},"responseTime":2.002907999999934,"msg":"request completed"}
+{"level":30,"time":1798324168834,"pid":82757,"hostname":"wal-desktop","reqId":"5fbf7759-4abb-4901-82cf-bbd3da664800","res":{"statusCode":401},"responseTime":0.5360829999999623,"msg":"request completed"}
 
-{"level":30,"time":1798310999469,"pid":1181796,"hostname":"wal-desktop","reqId":"74f0e1b0-354c-457d-9c50-b183c0286d63","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168842,"pid":82757,"hostname":"wal-desktop","reqId":"3e32fd60-1b51-48d1-b7ed-3416ab0d60fc","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999470,"pid":1181796,"hostname":"wal-desktop","reqId":"74f0e1b0-354c-457d-9c50-b183c0286d63","res":{"statusCode":401},"responseTime":0.5762679999997999,"msg":"request completed"}
+{"level":30,"time":1798324168842,"pid":82757,"hostname":"wal-desktop","reqId":"3e32fd60-1b51-48d1-b7ed-3416ab0d60fc","res":{"statusCode":200},"responseTime":0.4421670000001541,"msg":"request completed"}
 
-{"level":30,"time":1798310999490,"pid":1181796,"hostname":"wal-desktop","reqId":"6c1a0a2f-fc08-4361-bbb6-4cc08b73140a","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168855,"pid":82757,"hostname":"wal-desktop","reqId":"ec3b1862-ea7d-42c3-9763-1018cdb9ab2b","req":{"method":"GET","url":"/api/public/word-cloud-sessions/NEYLTB","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999491,"pid":1181796,"hostname":"wal-desktop","reqId":"6c1a0a2f-fc08-4361-bbb6-4cc08b73140a","res":{"statusCode":200},"responseTime":0.40468699999928504,"msg":"request completed"}
+{"level":30,"time":1798324168856,"pid":82757,"hostname":"wal-desktop","reqId":"ec3b1862-ea7d-42c3-9763-1018cdb9ab2b","res":{"statusCode":200},"responseTime":0.8506499999998596,"msg":"request completed"}
 
-{"level":30,"time":1798310999503,"pid":1181796,"hostname":"wal-desktop","reqId":"a74272a3-d3f3-4d4e-b17d-3a16e85d0ceb","req":{"method":"GET","url":"/api/public/word-cloud-sessions/63ZKHA","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168857,"pid":82757,"hostname":"wal-desktop","reqId":"cc6b16d3-e9a6-431c-b9e5-e040a4e44b7c","req":{"method":"GET","url":"/api/tunnel","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999505,"pid":1181796,"hostname":"wal-desktop","reqId":"a74272a3-d3f3-4d4e-b17d-3a16e85d0ceb","res":{"statusCode":200},"responseTime":1.260468000000401,"msg":"request completed"}
+{"level":30,"time":1798324168857,"pid":82757,"hostname":"wal-desktop","reqId":"cc6b16d3-e9a6-431c-b9e5-e040a4e44b7c","res":{"statusCode":401},"responseTime":0.4012510000002294,"msg":"request completed"}
 
-{"level":30,"time":1798310999507,"pid":1181796,"hostname":"wal-desktop","reqId":"6fcc073f-b5d5-470f-9e63-d20569bc632a","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168858,"pid":82757,"hostname":"wal-desktop","reqId":"e0fb0fe3-9d1f-4236-9d5f-f8e5a11dda3f","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999508,"pid":1181796,"hostname":"wal-desktop","reqId":"6fcc073f-b5d5-470f-9e63-d20569bc632a","res":{"statusCode":200},"responseTime":0.4832539999997607,"msg":"request completed"}
+{"level":30,"time":1798324168859,"pid":82757,"hostname":"wal-desktop","reqId":"e0fb0fe3-9d1f-4236-9d5f-f8e5a11dda3f","res":{"statusCode":200},"responseTime":0.4393109999996341,"msg":"request completed"}
 
-{"level":30,"time":1798310999578,"pid":1181796,"hostname":"wal-desktop","reqId":"6f3925d3-ad0d-484e-a42c-13a1f200ef23","req":{"method":"POST","url":"/api/public/word-cloud-sessions/63ZKHA/join","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168872,"pid":82757,"hostname":"wal-desktop","reqId":"baa5bcf5-69b2-4885-95d6-d738349bdf6b","req":{"method":"GET","url":"/api/tunnel","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999580,"pid":1181796,"hostname":"wal-desktop","reqId":"6f3925d3-ad0d-484e-a42c-13a1f200ef23","res":{"statusCode":201},"responseTime":1.8959769999992204,"msg":"request completed"}
+{"level":30,"time":1798324168873,"pid":82757,"hostname":"wal-desktop","reqId":"baa5bcf5-69b2-4885-95d6-d738349bdf6b","res":{"statusCode":401},"responseTime":0.4797770000000128,"msg":"request completed"}
 
-{"level":30,"time":1798310999596,"pid":1181796,"hostname":"wal-desktop","reqId":"ee442aac-13e8-4bf4-80ec-e3848e821aa5","req":{"method":"GET","url":"/api/public/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/state?participantId=6ba3d3eb-6d45-4e1d-9fc2-76ae37335584","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324168926,"pid":82757,"hostname":"wal-desktop","reqId":"6a721ca2-b348-45b7-9534-3e68bef5f6ee","req":{"method":"POST","url":"/api/word-cloud-sessions/1daea327-1cb5-4788-9b21-fe804deabb51/open","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999598,"pid":1181796,"hostname":"wal-desktop","reqId":"ee442aac-13e8-4bf4-80ec-e3848e821aa5","res":{"statusCode":200},"responseTime":1.5087929999999687,"msg":"request completed"}
+{"level":30,"time":1798324168929,"pid":82757,"hostname":"wal-desktop","reqId":"6a721ca2-b348-45b7-9534-3e68bef5f6ee","res":{"statusCode":200},"responseTime":2.792061999999987,"msg":"request completed"}
 
-{"level":30,"time":1798310999644,"pid":1181796,"hostname":"wal-desktop","reqId":"f75ef0d2-02f8-41e8-bf68-fbfc20bd36cb","req":{"method":"POST","url":"/api/public/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/responses","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324169221,"pid":82757,"hostname":"wal-desktop","reqId":"b066a077-36c2-4d02-82e9-af4a75b05c04","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999646,"pid":1181796,"hostname":"wal-desktop","reqId":"f75ef0d2-02f8-41e8-bf68-fbfc20bd36cb","res":{"statusCode":201},"responseTime":2.1829850000003717,"msg":"request completed"}
+{"level":30,"time":1798324169221,"pid":82757,"hostname":"wal-desktop","reqId":"b066a077-36c2-4d02-82e9-af4a75b05c04","res":{"statusCode":401},"responseTime":0.6790390000001025,"msg":"request completed"}
 
-{"level":30,"time":1798310999937,"pid":1181796,"hostname":"wal-desktop","reqId":"6c944012-1f0c-44a6-bf3d-9af85414c9ca","req":{"method":"GET","url":"/api/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324169228,"pid":82757,"hostname":"wal-desktop","reqId":"a5c95e65-6484-4958-923c-1f19cfacc0d9","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999938,"pid":1181796,"hostname":"wal-desktop","reqId":"6c944012-1f0c-44a6-bf3d-9af85414c9ca","res":{"statusCode":200},"responseTime":0.8323869999994713,"msg":"request completed"}
+{"level":30,"time":1798324169229,"pid":82757,"hostname":"wal-desktop","reqId":"a5c95e65-6484-4958-923c-1f19cfacc0d9","res":{"statusCode":200},"responseTime":0.5663290000002235,"msg":"request completed"}
 
-{"level":30,"time":1798310999977,"pid":1181796,"hostname":"wal-desktop","reqId":"0fbd19dc-f5fd-415d-810b-50be8614db4a","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324169238,"pid":82757,"hostname":"wal-desktop","reqId":"1654aead-0acb-4068-807a-d0edbf9177d1","req":{"method":"GET","url":"/api/public/word-cloud-sessions/NEYLTB","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999977,"pid":1181796,"hostname":"wal-desktop","reqId":"0fbd19dc-f5fd-415d-810b-50be8614db4a","res":{"statusCode":401},"responseTime":0.41065900000012334,"msg":"request completed"}
+{"level":30,"time":1798324169239,"pid":82757,"hostname":"wal-desktop","reqId":"1654aead-0acb-4068-807a-d0edbf9177d1","res":{"statusCode":200},"responseTime":0.8402719999999135,"msg":"request completed"}
 
-{"level":30,"time":1798310999983,"pid":1181796,"hostname":"wal-desktop","reqId":"a44882b6-382d-4644-8b15-6773ed5155c6","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324169240,"pid":82757,"hostname":"wal-desktop","reqId":"f8e8de4e-bee0-41f4-963e-f00bcc730f5d","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999983,"pid":1181796,"hostname":"wal-desktop","reqId":"a44882b6-382d-4644-8b15-6773ed5155c6","res":{"statusCode":200},"responseTime":0.4432300000007672,"msg":"request completed"}
+{"level":30,"time":1798324169240,"pid":82757,"hostname":"wal-desktop","reqId":"f8e8de4e-bee0-41f4-963e-f00bcc730f5d","res":{"statusCode":200},"responseTime":0.3272319999996398,"msg":"request completed"}
 
-{"level":30,"time":1798310999993,"pid":1181796,"hostname":"wal-desktop","reqId":"3b74ec67-5661-4738-8e19-7138e1ba6c9d","req":{"method":"GET","url":"/api/public/word-cloud-sessions/63ZKHA","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324169287,"pid":82757,"hostname":"wal-desktop","reqId":"4d62ec23-f990-48cc-b0c2-adc802664b16","req":{"method":"POST","url":"/api/public/word-cloud-sessions/NEYLTB/join","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999993,"pid":1181796,"hostname":"wal-desktop","reqId":"3b74ec67-5661-4738-8e19-7138e1ba6c9d","res":{"statusCode":200},"responseTime":0.5426750000005995,"msg":"request completed"}
+{"level":30,"time":1798324169289,"pid":82757,"hostname":"wal-desktop","reqId":"4d62ec23-f990-48cc-b0c2-adc802664b16","res":{"statusCode":201},"responseTime":1.8762889999998151,"msg":"request completed"}
 
-{"level":30,"time":1798310999994,"pid":1181796,"hostname":"wal-desktop","reqId":"2412e5a3-4baf-450f-bfbc-c30eacf886ed","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324169300,"pid":82757,"hostname":"wal-desktop","reqId":"995f23cb-0bdd-4067-b99b-ff6aa9a37176","req":{"method":"GET","url":"/api/public/word-cloud-sessions/1daea327-1cb5-4788-9b21-fe804deabb51/state?participantId=9316bdb1-f62b-474f-b744-ed6a89f003b8","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798310999994,"pid":1181796,"hostname":"wal-desktop","reqId":"2412e5a3-4baf-450f-bfbc-c30eacf886ed","res":{"statusCode":200},"responseTime":0.228357999999389,"msg":"request completed"}
+{"level":30,"time":1798324169301,"pid":82757,"hostname":"wal-desktop","reqId":"995f23cb-0bdd-4067-b99b-ff6aa9a37176","res":{"statusCode":200},"responseTime":0.9766769999996541,"msg":"request completed"}
 
-{"level":30,"time":1798311000046,"pid":1181796,"hostname":"wal-desktop","reqId":"820b2a91-9c13-4298-96c0-ccbfe69561a4","req":{"method":"POST","url":"/api/public/word-cloud-sessions/63ZKHA/join","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324169351,"pid":82757,"hostname":"wal-desktop","reqId":"4563a7df-0d59-4c78-8b37-d5c5d86cf223","req":{"method":"POST","url":"/api/public/word-cloud-sessions/1daea327-1cb5-4788-9b21-fe804deabb51/responses","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311000047,"pid":1181796,"hostname":"wal-desktop","reqId":"820b2a91-9c13-4298-96c0-ccbfe69561a4","res":{"statusCode":201},"responseTime":1.1888950000002296,"msg":"request completed"}
+{"level":30,"time":1798324169354,"pid":82757,"hostname":"wal-desktop","reqId":"4563a7df-0d59-4c78-8b37-d5c5d86cf223","res":{"statusCode":201},"responseTime":2.3382830000000467,"msg":"request completed"}
 
-{"level":30,"time":1798311000060,"pid":1181796,"hostname":"wal-desktop","reqId":"a26759c5-4bb5-4060-8d35-1f5939e5d22e","req":{"method":"GET","url":"/api/public/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/state?participantId=48da1206-1225-4801-a3c3-e0583c1a8311","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324169666,"pid":82757,"hostname":"wal-desktop","reqId":"0f71968b-8b3a-4e47-91c5-767bcca68596","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311000061,"pid":1181796,"hostname":"wal-desktop","reqId":"a26759c5-4bb5-4060-8d35-1f5939e5d22e","res":{"statusCode":200},"responseTime":1.079359000000295,"msg":"request completed"}
+{"level":30,"time":1798324169667,"pid":82757,"hostname":"wal-desktop","reqId":"0f71968b-8b3a-4e47-91c5-767bcca68596","res":{"statusCode":401},"responseTime":0.32839400000011665,"msg":"request completed"}
 
-{"level":30,"time":1798311000112,"pid":1181796,"hostname":"wal-desktop","reqId":"8bfaef9f-db6a-4aeb-8cb1-548da20a4e37","req":{"method":"POST","url":"/api/public/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/responses","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324169672,"pid":82757,"hostname":"wal-desktop","reqId":"4f2d95b3-9170-4d26-a160-76f8bebf25de","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311000114,"pid":1181796,"hostname":"wal-desktop","reqId":"8bfaef9f-db6a-4aeb-8cb1-548da20a4e37","res":{"statusCode":201},"responseTime":1.6801129999994373,"msg":"request completed"}
+{"level":30,"time":1798324169673,"pid":82757,"hostname":"wal-desktop","reqId":"4f2d95b3-9170-4d26-a160-76f8bebf25de","res":{"statusCode":200},"responseTime":0.5288989999999103,"msg":"request completed"}
 
-{"level":30,"time":1798311000278,"pid":1181796,"hostname":"wal-desktop","reqId":"8d0b3b04-67a3-431e-9e36-280606f5dafd","req":{"method":"GET","url":"/api/public/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/state","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324169686,"pid":82757,"hostname":"wal-desktop","reqId":"ade6dc4c-a9f6-40a3-b8b4-6709a4fb2952","req":{"method":"GET","url":"/api/public/word-cloud-sessions/NEYLTB","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311000279,"pid":1181796,"hostname":"wal-desktop","reqId":"8d0b3b04-67a3-431e-9e36-280606f5dafd","res":{"statusCode":200},"responseTime":0.5664299999998548,"msg":"request completed"}
+{"level":30,"time":1798324169687,"pid":82757,"hostname":"wal-desktop","reqId":"ade6dc4c-a9f6-40a3-b8b4-6709a4fb2952","res":{"statusCode":200},"responseTime":0.48528699999997116,"msg":"request completed"}
 
-{"level":30,"time":1798311000326,"pid":1181796,"hostname":"wal-desktop","reqId":"40b29d21-0c0b-42d7-ae88-be207a2b2f9e","req":{"method":"PATCH","url":"/api/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/visualization","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324169687,"pid":82757,"hostname":"wal-desktop","reqId":"6ba65823-af60-46e5-8104-5a38c97b22e9","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311000334,"pid":1181796,"hostname":"wal-desktop","reqId":"40b29d21-0c0b-42d7-ae88-be207a2b2f9e","res":{"statusCode":200},"responseTime":7.370490999999674,"msg":"request completed"}
+{"level":30,"time":1798324169688,"pid":82757,"hostname":"wal-desktop","reqId":"6ba65823-af60-46e5-8104-5a38c97b22e9","res":{"statusCode":200},"responseTime":0.36901999999963664,"msg":"request completed"}
 
-{"level":30,"time":1798311000378,"pid":1181796,"hostname":"wal-desktop","reqId":"395a26b8-81ce-4bc4-a7c2-e99e0640778e","req":{"method":"PATCH","url":"/api/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/visualization","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324169736,"pid":82757,"hostname":"wal-desktop","reqId":"781852a1-fed2-4629-bfd9-e5e2e102fcdb","req":{"method":"POST","url":"/api/public/word-cloud-sessions/NEYLTB/join","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311000379,"pid":1181796,"hostname":"wal-desktop","reqId":"395a26b8-81ce-4bc4-a7c2-e99e0640778e","res":{"statusCode":200},"responseTime":1.0669260000004215,"msg":"request completed"}
+{"level":30,"time":1798324169738,"pid":82757,"hostname":"wal-desktop","reqId":"781852a1-fed2-4629-bfd9-e5e2e102fcdb","res":{"statusCode":201},"responseTime":1.2446469999999863,"msg":"request completed"}
 
-{"level":30,"time":1798311000413,"pid":1181796,"hostname":"wal-desktop","reqId":"697cc33d-903c-42c9-962b-ce8aa5d5cc74","req":{"method":"POST","url":"/api/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/finish","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324169741,"pid":82757,"hostname":"wal-desktop","reqId":"bdd551e1-5712-46c0-86c8-d1fa32611029","req":{"method":"GET","url":"/api/word-cloud-sessions/1daea327-1cb5-4788-9b21-fe804deabb51","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311000414,"pid":1181796,"hostname":"wal-desktop","reqId":"697cc33d-903c-42c9-962b-ce8aa5d5cc74","res":{"statusCode":200},"responseTime":0.8608709999998609,"msg":"request completed"}
+{"level":30,"time":1798324169742,"pid":82757,"hostname":"wal-desktop","reqId":"bdd551e1-5712-46c0-86c8-d1fa32611029","res":{"statusCode":200},"responseTime":0.6914129999995566,"msg":"request completed"}
 
-{"level":30,"time":1798311000430,"pid":1181796,"hostname":"wal-desktop","reqId":"2d61aa83-febe-45ae-a2ee-5ec72b49623f","req":{"method":"GET","url":"/api/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/results","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324169750,"pid":82757,"hostname":"wal-desktop","reqId":"f93f5b3f-9dbe-4e31-96c1-7b781238eac7","req":{"method":"GET","url":"/api/public/word-cloud-sessions/1daea327-1cb5-4788-9b21-fe804deabb51/state?participantId=c396ea40-4014-41fb-896d-70fce5ccfc19","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311000431,"pid":1181796,"hostname":"wal-desktop","reqId":"2d61aa83-febe-45ae-a2ee-5ec72b49623f","res":{"statusCode":200},"responseTime":0.8054769999998825,"msg":"request completed"}
+{"level":30,"time":1798324169752,"pid":82757,"hostname":"wal-desktop","reqId":"f93f5b3f-9dbe-4e31-96c1-7b781238eac7","res":{"statusCode":200},"responseTime":1.0507949999996526,"msg":"request completed"}
 
-[2/26] [chromium] › e2e/live-engagement-v22.spec.ts:110:5 › Live Engagement 2.2 — Word Cloud & Quiz Fixes E2E › Quiz Builder has zero outer page scrollbar at 1440x900 and supports True/False @mocked-functional
+{"level":30,"time":1798324169801,"pid":82757,"hostname":"wal-desktop","reqId":"c47d3142-621b-4102-a775-121b940bd8ce","req":{"method":"POST","url":"/api/public/word-cloud-sessions/1daea327-1cb5-4788-9b21-fe804deabb51/responses","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324169803,"pid":82757,"hostname":"wal-desktop","reqId":"c47d3142-621b-4102-a775-121b940bd8ce","res":{"statusCode":201},"responseTime":1.5181290000000445,"msg":"request completed"}
+
+{"level":30,"time":1798324170060,"pid":82757,"hostname":"wal-desktop","reqId":"afeba250-d52f-4d89-bf3d-8f52652160f7","req":{"method":"GET","url":"/api/public/word-cloud-sessions/1daea327-1cb5-4788-9b21-fe804deabb51/state","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324170061,"pid":82757,"hostname":"wal-desktop","reqId":"afeba250-d52f-4d89-bf3d-8f52652160f7","res":{"statusCode":200},"responseTime":0.9975759999997535,"msg":"request completed"}
+
+{"level":30,"time":1798324170101,"pid":82757,"hostname":"wal-desktop","reqId":"a0082803-d006-46ac-ba92-0385e1981e20","req":{"method":"PATCH","url":"/api/word-cloud-sessions/1daea327-1cb5-4788-9b21-fe804deabb51/visualization","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324170108,"pid":82757,"hostname":"wal-desktop","reqId":"a0082803-d006-46ac-ba92-0385e1981e20","res":{"statusCode":200},"responseTime":7.138409000000138,"msg":"request completed"}
+
+{"level":30,"time":1798324170152,"pid":82757,"hostname":"wal-desktop","reqId":"a6473507-ba12-4fca-ab14-cf4f388dd85d","req":{"method":"PATCH","url":"/api/word-cloud-sessions/1daea327-1cb5-4788-9b21-fe804deabb51/visualization","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324170153,"pid":82757,"hostname":"wal-desktop","reqId":"a6473507-ba12-4fca-ab14-cf4f388dd85d","res":{"statusCode":200},"responseTime":1.1693269999996119,"msg":"request completed"}
+
+{"level":30,"time":1798324170186,"pid":82757,"hostname":"wal-desktop","reqId":"5e726c96-b826-4248-b69e-a7b63d2f69d5","req":{"method":"POST","url":"/api/word-cloud-sessions/1daea327-1cb5-4788-9b21-fe804deabb51/finish","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324170187,"pid":82757,"hostname":"wal-desktop","reqId":"5e726c96-b826-4248-b69e-a7b63d2f69d5","res":{"statusCode":200},"responseTime":0.9273039999998218,"msg":"request completed"}
+
+{"level":30,"time":1798324170204,"pid":82757,"hostname":"wal-desktop","reqId":"e9d02dcd-2fbe-4aa8-97be-d2804c08316c","req":{"method":"GET","url":"/api/word-cloud-sessions/1daea327-1cb5-4788-9b21-fe804deabb51/results","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324170205,"pid":82757,"hostname":"wal-desktop","reqId":"e9d02dcd-2fbe-4aa8-97be-d2804c08316c","res":{"statusCode":200},"responseTime":0.9610869999996794,"msg":"request completed"}
+
+[2/21] [chromium] › e2e/live-engagement-v22.spec.ts:110:5 › Live Engagement 2.2 — Word Cloud & Quiz Fixes E2E › Quiz Builder has zero outer page scrollbar at 1440x900 and supports True/False @mocked-functional
 [chromium] › e2e/live-engagement-v22.spec.ts:110:5 › Live Engagement 2.2 — Word Cloud & Quiz Fixes E2E › Quiz Builder has zero outer page scrollbar at 1440x900 and supports True/False @mocked-functional
-{"level":30,"time":1798311000799,"pid":1181796,"hostname":"wal-desktop","reqId":"8c89bd27-31b8-4975-8e0e-e499cf9fa8b1","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324170584,"pid":82757,"hostname":"wal-desktop","reqId":"6af579de-9452-451e-8cf5-8e66bfce0632","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311000799,"pid":1181796,"hostname":"wal-desktop","reqId":"8c89bd27-31b8-4975-8e0e-e499cf9fa8b1","res":{"statusCode":401},"responseTime":0.4209179999998014,"msg":"request completed"}
+{"level":30,"time":1798324170584,"pid":82757,"hostname":"wal-desktop","reqId":"6af579de-9452-451e-8cf5-8e66bfce0632","res":{"statusCode":401},"responseTime":0.33981500000027154,"msg":"request completed"}
 
-{"level":30,"time":1798311000801,"pid":1181796,"hostname":"wal-desktop","reqId":"0da7a958-76a8-4938-8ab8-827d553f88c5","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324170586,"pid":82757,"hostname":"wal-desktop","reqId":"ac7b764b-8e18-484a-a15b-de087db70911","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311000801,"pid":1181796,"hostname":"wal-desktop","reqId":"0da7a958-76a8-4938-8ab8-827d553f88c5","res":{"statusCode":200},"responseTime":0.30075200000010227,"msg":"request completed"}
+{"level":30,"time":1798324170586,"pid":82757,"hostname":"wal-desktop","reqId":"ac7b764b-8e18-484a-a15b-de087db70911","res":{"statusCode":200},"responseTime":0.29857799999990675,"msg":"request completed"}
 
-{"level":30,"time":1798311000809,"pid":1181796,"hostname":"wal-desktop","reqId":"7a54b003-f2fe-4241-8b37-d68dba5b6e89","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324170593,"pid":82757,"hostname":"wal-desktop","reqId":"f0d4036b-f28c-4a44-bf2d-b86a7945e726","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311000810,"pid":1181796,"hostname":"wal-desktop","reqId":"7a54b003-f2fe-4241-8b37-d68dba5b6e89","res":{"statusCode":200},"responseTime":0.5036820000004809,"msg":"request completed"}
+{"level":30,"time":1798324170594,"pid":82757,"hostname":"wal-desktop","reqId":"f0d4036b-f28c-4a44-bf2d-b86a7945e726","res":{"statusCode":200},"responseTime":0.3728979999996227,"msg":"request completed"}
 
-{"level":30,"time":1798311000947,"pid":1181796,"hostname":"wal-desktop","reqId":"befa871c-b6be-4a55-af49-a877fb8c9025","req":{"method":"POST","url":"/api/auth/login","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324170723,"pid":82757,"hostname":"wal-desktop","reqId":"b4417a38-3666-4905-a826-a70aa3ba1a61","req":{"method":"POST","url":"/api/auth/login","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311000978,"pid":1181796,"hostname":"wal-desktop","reqId":"befa871c-b6be-4a55-af49-a877fb8c9025","res":{"statusCode":200},"responseTime":30.963684999999714,"msg":"request completed"}
+{"level":30,"time":1798324170754,"pid":82757,"hostname":"wal-desktop","reqId":"b4417a38-3666-4905-a826-a70aa3ba1a61","res":{"statusCode":200},"responseTime":30.840345999999954,"msg":"request completed"}
 
-{"level":30,"time":1798311001129,"pid":1181796,"hostname":"wal-desktop","reqId":"8c7de996-f511-4ccb-a17e-0fc5b044d5f3","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324170757,"pid":82757,"hostname":"wal-desktop","reqId":"0ecc49fc-2734-4dbb-a4ed-979adb04d34a","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311001130,"pid":1181796,"hostname":"wal-desktop","reqId":"8c7de996-f511-4ccb-a17e-0fc5b044d5f3","res":{"statusCode":200},"responseTime":0.447186999999758,"msg":"request completed"}
+{"level":30,"time":1798324170757,"pid":82757,"hostname":"wal-desktop","reqId":"0ecc49fc-2734-4dbb-a4ed-979adb04d34a","res":{"statusCode":200},"responseTime":0.3478900000000067,"msg":"request completed"}
 
-{"level":30,"time":1798311001132,"pid":1181796,"hostname":"wal-desktop","reqId":"4e09b262-15c0-45ce-ae7d-3e510c4204d3","req":{"method":"GET","url":"/api/auth/me/permissions?workspaceId=default","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324170760,"pid":82757,"hostname":"wal-desktop","reqId":"a9eb9abf-776f-4199-87a1-1029e8d097cd","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311001133,"pid":1181796,"hostname":"wal-desktop","reqId":"4e09b262-15c0-45ce-ae7d-3e510c4204d3","res":{"statusCode":200},"responseTime":0.35313999999925727,"msg":"request completed"}
+{"level":30,"time":1798324170761,"pid":82757,"hostname":"wal-desktop","reqId":"a9eb9abf-776f-4199-87a1-1029e8d097cd","res":{"statusCode":200},"responseTime":0.5244009999996706,"msg":"request completed"}
 
-{"level":30,"time":1798311001145,"pid":1181796,"hostname":"wal-desktop","reqId":"eccb381c-3043-4541-9353-3eea547ee5a5","req":{"method":"GET","url":"/api/quizzes/metrics","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324170769,"pid":82757,"hostname":"wal-desktop","reqId":"3f50ff63-31a8-400f-bff7-470fdf57620b","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311001146,"pid":1181796,"hostname":"wal-desktop","reqId":"eccb381c-3043-4541-9353-3eea547ee5a5","res":{"statusCode":200},"responseTime":0.7097180000000662,"msg":"request completed"}
+{"level":30,"time":1798324170769,"pid":82757,"hostname":"wal-desktop","reqId":"3f50ff63-31a8-400f-bff7-470fdf57620b","res":{"statusCode":200},"responseTime":0.5633630000002086,"msg":"request completed"}
 
-{"level":30,"time":1798311001147,"pid":1181796,"hostname":"wal-desktop","reqId":"c61a28b1-420a-47d2-b35d-76def3ac90ff","req":{"method":"GET","url":"/api/quizzes?status=active&sortBy=updatedAt&sortOrder=desc&page=1&pageSize=10","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324170773,"pid":82757,"hostname":"wal-desktop","reqId":"ae3a10c9-a8d2-4e54-80a3-da9c13287364","req":{"method":"GET","url":"/api/auth/me/permissions","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311001149,"pid":1181796,"hostname":"wal-desktop","reqId":"c61a28b1-420a-47d2-b35d-76def3ac90ff","res":{"statusCode":200},"responseTime":1.6753740000003745,"msg":"request completed"}
+{"level":30,"time":1798324170774,"pid":82757,"hostname":"wal-desktop","reqId":"ae3a10c9-a8d2-4e54-80a3-da9c13287364","res":{"statusCode":200},"responseTime":0.3978339999994205,"msg":"request completed"}
 
-  1) [chromium] › e2e/live-engagement-v22.spec.ts:110:5 › Live Engagement 2.2 — Word Cloud & Quiz Fixes E2E › Quiz Builder has zero outer page scrollbar at 1440x900 and supports True/False @mocked-functional 
+{"level":30,"time":1798324170774,"pid":82757,"hostname":"wal-desktop","reqId":"a537bf0f-1dc0-4e2b-9ffc-30bb60e0de7f","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-    Error: expect(locator).toHaveCount(expected) failed
+{"level":30,"time":1798324170775,"pid":82757,"hostname":"wal-desktop","reqId":"a537bf0f-1dc0-4e2b-9ffc-30bb60e0de7f","res":{"statusCode":200},"responseTime":0.3027060000003985,"msg":"request completed"}
 
-    Locator:  getByRole('dialog').locator('form').locator('input[autocomplete="username"], input[name="email"]')
-    Expected: 0
-    Received: 1
-    Timeout:  5000ms
+{"level":30,"time":1798324170776,"pid":82757,"hostname":"wal-desktop","reqId":"83941a5a-92f6-4fe9-afd4-de907b3937eb","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-    Call log:
-      - Expect "toHaveCount" getByRole('dialog').locator('form').locator('input[autocomplete="username"], input[name="email"]') with timeout 5000ms
-      - waiting for getByRole('dialog').locator('form').locator('input[autocomplete="username"], input[name="email"]')
-        14 × locator resolved to 1 element
-           - unexpected value "1"
+{"level":30,"time":1798324170776,"pid":82757,"hostname":"wal-desktop","reqId":"83941a5a-92f6-4fe9-afd4-de907b3937eb","res":{"statusCode":200},"responseTime":0.3008829999998852,"msg":"request completed"}
 
+{"level":30,"time":1798324170777,"pid":82757,"hostname":"wal-desktop","reqId":"599b4d5d-b273-4ff4-8ddd-c8ce0c728efe","req":{"method":"GET","url":"/api/settings/preferences","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-       at helpers/engagement.ts:145
+{"level":30,"time":1798324170777,"pid":82757,"hostname":"wal-desktop","reqId":"599b4d5d-b273-4ff4-8ddd-c8ce0c728efe","res":{"statusCode":200},"responseTime":0.23096199999963574,"msg":"request completed"}
 
-      143 |       await passwordInput.fill(user.password);
-      144 |       await loginSubmit.click();
-    > 145 |       await expect(emailInput).toHaveCount(0);
-          |                                ^
-      146 |       await expect(page).toHaveURL(destination);
-      147 |     },
-      148 |   };
-        at Object.login (/home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/helpers/engagement.ts:145:32)
-        at /home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/live-engagement-v22.spec.ts:120:7
+{"level":30,"time":1798324170777,"pid":82757,"hostname":"wal-desktop","reqId":"4799ec05-b744-476a-86fa-abb88c2fb4d4","req":{"method":"GET","url":"/api/settings/workspace","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-    Error Context: test-results/live-engagement-v22-Live-E-7bd7b-900-and-supports-True-False-chromium/error-context.md
+{"level":30,"time":1798324170778,"pid":82757,"hostname":"wal-desktop","reqId":"4799ec05-b744-476a-86fa-abb88c2fb4d4","res":{"statusCode":200},"responseTime":0.2200220000004265,"msg":"request completed"}
 
-    Error Context: test-results/live-engagement-v22-Live-E-7bd7b-900-and-supports-True-False-chromium/error-context.md
+{"level":30,"time":1798324170780,"pid":82757,"hostname":"wal-desktop","reqId":"71a47f37-d1f9-4b81-a337-778458a4e048","req":{"method":"GET","url":"/api/auth/me/permissions?workspaceId=default","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
+{"level":30,"time":1798324170780,"pid":82757,"hostname":"wal-desktop","reqId":"71a47f37-d1f9-4b81-a337-778458a4e048","res":{"statusCode":200},"responseTime":0.3046999999996842,"msg":"request completed"}
 
-[3/26] [chromium] › e2e/mascot-racer-v31-ready-check.spec.ts:12:5 › Mascot Racer 3.1 — Live Lobby, Ready Check, Timeout & Authoritative Start Gate › enforces mascot selection, Ready Check timeout auto-assignment, 409 premature start gate, persistence & next round @mocked-functional
+{"level":30,"time":1798324170795,"pid":82757,"hostname":"wal-desktop","reqId":"5b087857-f126-42e1-89bf-47a8902f44d3","req":{"method":"GET","url":"/api/quizzes/metrics","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324170796,"pid":82757,"hostname":"wal-desktop","reqId":"5b087857-f126-42e1-89bf-47a8902f44d3","res":{"statusCode":200},"responseTime":0.6432729999996809,"msg":"request completed"}
+
+{"level":30,"time":1798324170802,"pid":82757,"hostname":"wal-desktop","reqId":"07709292-c116-4241-8057-b92d6696f79a","req":{"method":"GET","url":"/api/quizzes?status=active&sortBy=updatedAt&sortOrder=desc&page=1&pageSize=10","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324170804,"pid":82757,"hostname":"wal-desktop","reqId":"07709292-c116-4241-8057-b92d6696f79a","res":{"statusCode":200},"responseTime":1.7406249999994543,"msg":"request completed"}
+
+{"level":30,"time":1798324170981,"pid":82757,"hostname":"wal-desktop","reqId":"101ca049-c94f-45de-a161-a2ca415dc25f","req":{"method":"POST","url":"/api/quizzes","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324170990,"pid":82757,"hostname":"wal-desktop","reqId":"101ca049-c94f-45de-a161-a2ca415dc25f","res":{"statusCode":201},"responseTime":9.31848699999955,"msg":"request completed"}
+
+{"level":30,"time":1798324171030,"pid":82757,"hostname":"wal-desktop","reqId":"1268aaf2-8b4f-4b18-95c1-2b4edf56adf7","req":{"method":"GET","url":"/api/quizzes/dc19628a-e9bb-4592-bef5-ab15606a8890","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324171031,"pid":82757,"hostname":"wal-desktop","reqId":"1268aaf2-8b4f-4b18-95c1-2b4edf56adf7","res":{"statusCode":200},"responseTime":0.7920609999991939,"msg":"request completed"}
+
+{"level":30,"time":1798324171034,"pid":82757,"hostname":"wal-desktop","reqId":"80f19074-0413-4926-bce1-f4cbce4ccfb6","req":{"method":"PATCH","url":"/api/quizzes/dc19628a-e9bb-4592-bef5-ab15606a8890","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324171042,"pid":82757,"hostname":"wal-desktop","reqId":"80f19074-0413-4926-bce1-f4cbce4ccfb6","res":{"statusCode":200},"responseTime":7.428312000000005,"msg":"request completed"}
+
+[3/21] [chromium] › e2e/mascot-racer-v31-ready-check.spec.ts:12:5 › Mascot Racer 3.1 — Live Lobby, Ready Check, Timeout & Authoritative Start Gate › enforces mascot selection, Ready Check timeout auto-assignment, 409 premature start gate, persistence & next round @mocked-functional
 [chromium] › e2e/mascot-racer-v31-ready-check.spec.ts:12:5 › Mascot Racer 3.1 — Live Lobby, Ready Check, Timeout & Authoritative Start Gate › enforces mascot selection, Ready Check timeout auto-assignment, 409 premature start gate, persistence & next round @mocked-functional
-{"level":30,"time":1798311007388,"pid":1182794,"hostname":"wal-desktop","reqId":"ad668607-6acc-422e-b74a-7e9a6615b016","req":{"method":"POST","url":"/api/auth/bootstrap","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324171222,"pid":82757,"hostname":"wal-desktop","reqId":"0e91d049-944f-4fae-b25e-41ee602cdced","req":{"method":"POST","url":"/api/auth/bootstrap","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311007428,"pid":1182794,"hostname":"wal-desktop","reqId":"ad668607-6acc-422e-b74a-7e9a6615b016","res":{"statusCode":201},"responseTime":40.21186999999986,"msg":"request completed"}
+{"level":30,"time":1798324171241,"pid":82757,"hostname":"wal-desktop","reqId":"0e91d049-944f-4fae-b25e-41ee602cdced","res":{"statusCode":201},"responseTime":18.850864,"msg":"request completed"}
 
-{"level":30,"time":1798311007885,"pid":1182794,"hostname":"wal-desktop","reqId":"e5f76c80-f14d-4210-8710-14fb97d3998b","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324171558,"pid":82757,"hostname":"wal-desktop","reqId":"ce0e28fa-c2f8-4daa-9735-10a307770e0f","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311007885,"pid":1182794,"hostname":"wal-desktop","reqId":"e5f76c80-f14d-4210-8710-14fb97d3998b","res":{"statusCode":401},"responseTime":0.6416100000001279,"msg":"request completed"}
+{"level":30,"time":1798324171558,"pid":82757,"hostname":"wal-desktop","reqId":"ce0e28fa-c2f8-4daa-9735-10a307770e0f","res":{"statusCode":401},"responseTime":0.2944500000003245,"msg":"request completed"}
 
-{"level":30,"time":1798311007887,"pid":1182794,"hostname":"wal-desktop","reqId":"50819a37-a6d7-4363-9dd8-30b54f37c81d","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324171559,"pid":82757,"hostname":"wal-desktop","reqId":"cdc4066b-e68f-47ab-b543-26384a746e73","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311007888,"pid":1182794,"hostname":"wal-desktop","reqId":"50819a37-a6d7-4363-9dd8-30b54f37c81d","res":{"statusCode":200},"responseTime":0.4546700000000783,"msg":"request completed"}
+{"level":30,"time":1798324171559,"pid":82757,"hostname":"wal-desktop","reqId":"cdc4066b-e68f-47ab-b543-26384a746e73","res":{"statusCode":200},"responseTime":0.31548000000020693,"msg":"request completed"}
 
-{"level":30,"time":1798311007894,"pid":1182794,"hostname":"wal-desktop","reqId":"9ea96348-fc20-4f0e-9403-303525c2f25c","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324171567,"pid":82757,"hostname":"wal-desktop","reqId":"9519dd19-185f-47c9-b15b-9f46ebe10815","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311007896,"pid":1182794,"hostname":"wal-desktop","reqId":"9ea96348-fc20-4f0e-9403-303525c2f25c","res":{"statusCode":200},"responseTime":1.7346860000000106,"msg":"request completed"}
+{"level":30,"time":1798324171567,"pid":82757,"hostname":"wal-desktop","reqId":"9519dd19-185f-47c9-b15b-9f46ebe10815","res":{"statusCode":200},"responseTime":0.627132999999958,"msg":"request completed"}
 
-{"level":30,"time":1798311007913,"pid":1182794,"hostname":"wal-desktop","reqId":"0387e4e3-9a2f-4fef-90ff-0fc0ddec3fff","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324171588,"pid":82757,"hostname":"wal-desktop","reqId":"8622b36c-c741-49af-a879-7960da633d9c","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311007913,"pid":1182794,"hostname":"wal-desktop","reqId":"0387e4e3-9a2f-4fef-90ff-0fc0ddec3fff","res":{"statusCode":401},"responseTime":0.48048900000003414,"msg":"request completed"}
+{"level":30,"time":1798324171588,"pid":82757,"hostname":"wal-desktop","reqId":"8622b36c-c741-49af-a879-7960da633d9c","res":{"statusCode":401},"responseTime":0.2768370000003415,"msg":"request completed"}
 
-{"level":30,"time":1798311008051,"pid":1182794,"hostname":"wal-desktop","reqId":"f78c78db-38d0-452f-bda4-04bfcf04dc6e","req":{"method":"POST","url":"/api/auth/login","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324171690,"pid":82757,"hostname":"wal-desktop","reqId":"b9683194-a00a-42c4-ba58-7d26fce1b1d8","req":{"method":"POST","url":"/api/auth/login","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311008085,"pid":1182794,"hostname":"wal-desktop","reqId":"f78c78db-38d0-452f-bda4-04bfcf04dc6e","res":{"statusCode":200},"responseTime":33.47908200000006,"msg":"request completed"}
+{"level":30,"time":1798324171711,"pid":82757,"hostname":"wal-desktop","reqId":"b9683194-a00a-42c4-ba58-7d26fce1b1d8","res":{"statusCode":200},"responseTime":20.586881000000176,"msg":"request completed"}
 
-  2) [chromium] › e2e/mascot-racer-v31-ready-check.spec.ts:12:5 › Mascot Racer 3.1 — Live Lobby, Ready Check, Timeout & Authoritative Start Gate › enforces mascot selection, Ready Check timeout auto-assignment, 409 premature start gate, persistence & next round @mocked-functional 
+{"level":30,"time":1798324171714,"pid":82757,"hostname":"wal-desktop","reqId":"bb59dd16-5956-492f-be53-b674af074d9e","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-    Error: expect(locator).toHaveCount(expected) failed
+{"level":30,"time":1798324171715,"pid":82757,"hostname":"wal-desktop","reqId":"bb59dd16-5956-492f-be53-b674af074d9e","res":{"statusCode":200},"responseTime":0.38313599999946746,"msg":"request completed"}
 
-    Locator:  getByRole('dialog').locator('form').locator('input[autocomplete="username"], input[name="email"]')
-    Expected: 0
-    Received: 1
-    Timeout:  5000ms
+{"level":30,"time":1798324171719,"pid":82757,"hostname":"wal-desktop","reqId":"a30d7585-5798-4ed6-8b06-437bb8a1e002","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-    Call log:
-      - Expect "toHaveCount" getByRole('dialog').locator('form').locator('input[autocomplete="username"], input[name="email"]') with timeout 5000ms
-      - waiting for getByRole('dialog').locator('form').locator('input[autocomplete="username"], input[name="email"]')
-        14 × locator resolved to 1 element
-           - unexpected value "1"
+{"level":30,"time":1798324171719,"pid":82757,"hostname":"wal-desktop","reqId":"a30d7585-5798-4ed6-8b06-437bb8a1e002","res":{"statusCode":200},"responseTime":0.39213399999971443,"msg":"request completed"}
 
+{"level":30,"time":1798324171720,"pid":82757,"hostname":"wal-desktop","reqId":"8eb50a34-4644-4ad5-a590-aac92161fd8a","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-       at helpers/engagement.ts:145
+{"level":30,"time":1798324171720,"pid":82757,"hostname":"wal-desktop","reqId":"8eb50a34-4644-4ad5-a590-aac92161fd8a","res":{"statusCode":200},"responseTime":0.38356800000019575,"msg":"request completed"}
 
-      143 |       await passwordInput.fill(user.password);
-      144 |       await loginSubmit.click();
-    > 145 |       await expect(emailInput).toHaveCount(0);
-          |                                ^
-      146 |       await expect(page).toHaveURL(destination);
-      147 |     },
-      148 |   };
-        at Object.login (/home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/helpers/engagement.ts:145:32)
-        at /home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/mascot-racer-v31-ready-check.spec.ts:25:7
+{"level":30,"time":1798324171737,"pid":82757,"hostname":"wal-desktop","reqId":"608943c4-dda3-4943-aa28-0e106585f65e","req":{"method":"GET","url":"/api/auth/me/permissions","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-    Error Context: test-results/mascot-racer-v31-ready-che-194ad-gate-persistence-next-round-chromium/error-context.md
+{"level":30,"time":1798324171737,"pid":82757,"hostname":"wal-desktop","reqId":"608943c4-dda3-4943-aa28-0e106585f65e","res":{"statusCode":200},"responseTime":0.48173099999985425,"msg":"request completed"}
 
-    Error Context: test-results/mascot-racer-v31-ready-che-194ad-gate-persistence-next-round-chromium/error-context.md
+{"level":30,"time":1798324171739,"pid":82757,"hostname":"wal-desktop","reqId":"2ff701a9-ed7e-4acb-bab8-c6a661bb57cf","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
+{"level":30,"time":1798324171740,"pid":82757,"hostname":"wal-desktop","reqId":"2ff701a9-ed7e-4acb-bab8-c6a661bb57cf","res":{"statusCode":200},"responseTime":0.5730219999995825,"msg":"request completed"}
 
-[4/26] [chromium] › e2e/phase1b1-security.spec.ts:8:5 › Phase 1B.1 — Security Hardening E2E (Isolated Ports) › verifies health endpoints, security headers, metrics protection, and public audience session without future slides @local-application
-[5/26] [chromium] › e2e/phase1b1-security.spec.ts:193:5 › Phase 1B.1 — Security Hardening E2E (Isolated Ports) › renders home catalog cleanly without login wall and supports navigation @local-application
-[6/26] [chromium] › e2e/settings-iam-closure.spec.ts:27:3 › Settings & IAM Integration Closure (Scenarios A-D) › Scenarios A, B, C, D + 9 screenshots
-[7/26] [chromium] › e2e/user-quick-settings.spec.ts:67:3 › User Quick Settings Experience › preferences dialogs work without route reload, sync with header/settings, and preserve tool state
-[chromium] › e2e/user-quick-settings.spec.ts:67:3 › User Quick Settings Experience › preferences dialogs work without route reload, sync with header/settings, and preserve tool state
-{"level":30,"time":1798311020351,"pid":1183093,"hostname":"wal-desktop","reqId":"7a6caed6-2646-44af-8c85-9eff2158a033","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324171741,"pid":82757,"hostname":"wal-desktop","reqId":"b33f0484-6894-4c2f-8a08-3a9f56127c57","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311020356,"pid":1183093,"hostname":"wal-desktop","reqId":"7a6caed6-2646-44af-8c85-9eff2158a033","res":{"statusCode":200},"responseTime":4.4372220000004745,"msg":"request completed"}
+{"level":30,"time":1798324171742,"pid":82757,"hostname":"wal-desktop","reqId":"b33f0484-6894-4c2f-8a08-3a9f56127c57","res":{"statusCode":200},"responseTime":0.44000300000061543,"msg":"request completed"}
 
-{"level":30,"time":1798311020356,"pid":1183093,"hostname":"wal-desktop","reqId":"9594e5b3-e6ef-4165-9af8-9d1663a1eb24","req":{"method":"POST","url":"/api/auth/bootstrap","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324171742,"pid":82757,"hostname":"wal-desktop","reqId":"182a1a87-a1fd-4e7c-96c0-a356fbb35af7","req":{"method":"GET","url":"/api/settings/preferences","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311020390,"pid":1183093,"hostname":"wal-desktop","reqId":"9594e5b3-e6ef-4165-9af8-9d1663a1eb24","res":{"statusCode":201},"responseTime":33.92458500000066,"msg":"request completed"}
+{"level":30,"time":1798324171743,"pid":82757,"hostname":"wal-desktop","reqId":"182a1a87-a1fd-4e7c-96c0-a356fbb35af7","res":{"statusCode":200},"responseTime":0.37422999999944295,"msg":"request completed"}
 
-{"level":30,"time":1798311020391,"pid":1183093,"hostname":"wal-desktop","reqId":"6767733c-a03c-43df-9641-011d0d0655b0","req":{"method":"POST","url":"/api/settings/preferences/reset","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324171744,"pid":82757,"hostname":"wal-desktop","reqId":"0e1853b3-74aa-4f30-893d-1d05eaadcb85","req":{"method":"GET","url":"/api/settings/workspace","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311020396,"pid":1183093,"hostname":"wal-desktop","reqId":"6767733c-a03c-43df-9641-011d0d0655b0","res":{"statusCode":200},"responseTime":5.172647999999754,"msg":"request completed"}
+{"level":30,"time":1798324171744,"pid":82757,"hostname":"wal-desktop","reqId":"0e1853b3-74aa-4f30-893d-1d05eaadcb85","res":{"statusCode":200},"responseTime":0.39456800000061776,"msg":"request completed"}
 
-{"level":30,"time":1798311020396,"pid":1183093,"hostname":"wal-desktop","reqId":"3fb25c6a-44c5-49b0-bd85-2e9a98cf67af","req":{"method":"PATCH","url":"/api/settings/workspace","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324171745,"pid":82757,"hostname":"wal-desktop","reqId":"7c3662c8-069f-457a-a74a-0367ebf5ce12","req":{"method":"GET","url":"/api/auth/me/permissions?workspaceId=default","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311020402,"pid":1183093,"hostname":"wal-desktop","reqId":"3fb25c6a-44c5-49b0-bd85-2e9a98cf67af","res":{"statusCode":200},"responseTime":5.685938999999962,"msg":"request completed"}
+{"level":30,"time":1798324171746,"pid":82757,"hostname":"wal-desktop","reqId":"7c3662c8-069f-457a-a74a-0367ebf5ce12","res":{"statusCode":200},"responseTime":0.33076900000014575,"msg":"request completed"}
 
-{"level":30,"time":1798311020714,"pid":1183093,"hostname":"wal-desktop","reqId":"cf5a8e86-a3b3-491a-97fb-65c64bb24cd3","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324172070,"pid":82757,"hostname":"wal-desktop","reqId":"ceaa2ca4-cf7d-4e4e-b1ae-657e9f10f06c","req":{"method":"GET","url":"/api/tunnel","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311020715,"pid":1183093,"hostname":"wal-desktop","reqId":"cf5a8e86-a3b3-491a-97fb-65c64bb24cd3","res":{"statusCode":200},"responseTime":0.6289670000005572,"msg":"request completed"}
+{"level":30,"time":1798324172071,"pid":82757,"hostname":"wal-desktop","reqId":"ceaa2ca4-cf7d-4e4e-b1ae-657e9f10f06c","res":{"statusCode":200},"responseTime":0.42999500000041735,"msg":"request completed"}
 
-{"level":30,"time":1798311020717,"pid":1183093,"hostname":"wal-desktop","reqId":"cd7d928e-6077-4a84-8090-2510466cc6bf","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324172072,"pid":82757,"hostname":"wal-desktop","reqId":"daf916ef-a2f3-4c90-aa7c-696da9a84ab5","req":{"method":"GET","url":"/api/mascot-racer/races?includeArchived=true","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311020717,"pid":1183093,"hostname":"wal-desktop","reqId":"cd7d928e-6077-4a84-8090-2510466cc6bf","res":{"statusCode":200},"responseTime":0.5654679999997825,"msg":"request completed"}
+{"level":30,"time":1798324172073,"pid":82757,"hostname":"wal-desktop","reqId":"daf916ef-a2f3-4c90-aa7c-696da9a84ab5","res":{"statusCode":200},"responseTime":0.9538840000004711,"msg":"request completed"}
 
-{"level":30,"time":1798311020733,"pid":1183093,"hostname":"wal-desktop","reqId":"07da780c-c0b2-403d-b69b-3781c32f94fc","req":{"method":"GET","url":"/api/auth/me/permissions","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324172551,"pid":82757,"hostname":"wal-desktop","reqId":"7975adcc-6bac-4de2-bffc-fd5672797cab","req":{"method":"POST","url":"/api/mascot-racer/races","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311020734,"pid":1183093,"hostname":"wal-desktop","reqId":"07da780c-c0b2-403d-b69b-3781c32f94fc","res":{"statusCode":200},"responseTime":0.695701999999983,"msg":"request completed"}
+{"level":30,"time":1798324172562,"pid":82757,"hostname":"wal-desktop","reqId":"7975adcc-6bac-4de2-bffc-fd5672797cab","res":{"statusCode":201},"responseTime":10.810457000000497,"msg":"request completed"}
 
-{"level":30,"time":1798311020736,"pid":1183093,"hostname":"wal-desktop","reqId":"5f88e9c9-7ffd-4e50-ab4f-ff1d24e97077","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324172575,"pid":82757,"hostname":"wal-desktop","reqId":"984d43fa-993e-4c0e-a874-1f1e7389009d","req":{"method":"GET","url":"/api/mascot-racer/races?includeArchived=true","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311020738,"pid":1183093,"hostname":"wal-desktop","reqId":"5f88e9c9-7ffd-4e50-ab4f-ff1d24e97077","res":{"statusCode":200},"responseTime":2.1896569999998974,"msg":"request completed"}
+{"level":30,"time":1798324172576,"pid":82757,"hostname":"wal-desktop","reqId":"984d43fa-993e-4c0e-a874-1f1e7389009d","res":{"statusCode":200},"responseTime":0.5366340000000491,"msg":"request completed"}
 
-{"level":30,"time":1798311020739,"pid":1183093,"hostname":"wal-desktop","reqId":"35b6a6c0-d344-4cca-ad9a-d9e06399aae6","req":{"method":"GET","url":"/api/settings/preferences","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324172650,"pid":82757,"hostname":"wal-desktop","reqId":"cc06637a-bfae-4cea-9728-e95c19392dc7","req":{"method":"GET","url":"/api/mascot-racer/races/2e4b2568-c58f-4217-941a-48da72e45e46/session","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311020740,"pid":1183093,"hostname":"wal-desktop","reqId":"35b6a6c0-d344-4cca-ad9a-d9e06399aae6","res":{"statusCode":200},"responseTime":0.6411399999997229,"msg":"request completed"}
+{"level":30,"time":1798324172655,"pid":82757,"hostname":"wal-desktop","reqId":"cc06637a-bfae-4cea-9728-e95c19392dc7","res":{"statusCode":200},"responseTime":4.250759000000471,"msg":"request completed"}
 
-{"level":30,"time":1798311020741,"pid":1183093,"hostname":"wal-desktop","reqId":"197f79be-6b30-4667-8674-fa261adb7a2f","req":{"method":"GET","url":"/api/settings/workspace","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324172694,"pid":82757,"hostname":"wal-desktop","reqId":"1aeb0c82-868d-4b71-8dfd-7c74a0096072","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311020742,"pid":1183093,"hostname":"wal-desktop","reqId":"197f79be-6b30-4667-8674-fa261adb7a2f","res":{"statusCode":200},"responseTime":0.5538159999996424,"msg":"request completed"}
+{"level":30,"time":1798324172695,"pid":82757,"hostname":"wal-desktop","reqId":"1aeb0c82-868d-4b71-8dfd-7c74a0096072","res":{"statusCode":200},"responseTime":0.6841990000002625,"msg":"request completed"}
 
-{"level":30,"time":1798311020917,"pid":1183093,"hostname":"wal-desktop","reqId":"e0ebe157-b781-44db-9eef-f9ee30e84d4c","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324172976,"pid":82757,"hostname":"wal-desktop","reqId":"8ce0755a-562c-458a-b1fe-a782630ec3ba","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311020918,"pid":1183093,"hostname":"wal-desktop","reqId":"e0ebe157-b781-44db-9eef-f9ee30e84d4c","res":{"statusCode":200},"responseTime":0.5428060000003825,"msg":"request completed"}
+{"level":30,"time":1798324172977,"pid":82757,"hostname":"wal-desktop","reqId":"8ce0755a-562c-458a-b1fe-a782630ec3ba","res":{"statusCode":200},"responseTime":0.551140999999916,"msg":"request completed"}
 
-{"level":30,"time":1798311020929,"pid":1183093,"hostname":"wal-desktop","reqId":"cac36f2d-5aa8-4bd2-b181-bd22e49fd166","req":{"method":"GET","url":"/api/auth/me/permissions?workspaceId=default","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324172978,"pid":82757,"hostname":"wal-desktop","reqId":"ac3128db-7f07-4596-82d3-4d9a2da397d8","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311020930,"pid":1183093,"hostname":"wal-desktop","reqId":"cac36f2d-5aa8-4bd2-b181-bd22e49fd166","res":{"statusCode":200},"responseTime":0.44971199999963574,"msg":"request completed"}
+{"level":30,"time":1798324172978,"pid":82757,"hostname":"wal-desktop","reqId":"ac3128db-7f07-4596-82d3-4d9a2da397d8","res":{"statusCode":200},"responseTime":0.32297400000061316,"msg":"request completed"}
 
-{"level":30,"time":1798311020939,"pid":1183093,"hostname":"wal-desktop","reqId":"90941aa1-5c71-44ab-9c99-e978df446f4d","req":{"method":"GET","url":"/api/quizzes/metrics","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324172979,"pid":82757,"hostname":"wal-desktop","reqId":"eb8d28bf-57a0-40b2-8235-f3c05fff36a8","req":{"method":"GET","url":"/api/sessions/DASLP9","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311020940,"pid":1183093,"hostname":"wal-desktop","reqId":"90941aa1-5c71-44ab-9c99-e978df446f4d","res":{"statusCode":200},"responseTime":0.8982509999996182,"msg":"request completed"}
+{"level":30,"time":1798324172980,"pid":82757,"hostname":"wal-desktop","reqId":"eb8d28bf-57a0-40b2-8235-f3c05fff36a8","res":{"statusCode":200},"responseTime":0.6755530000000363,"msg":"request completed"}
 
-{"level":30,"time":1798311020941,"pid":1183093,"hostname":"wal-desktop","reqId":"9ed55ed0-aa50-40b2-83bc-a6ad1ba1fb6f","req":{"method":"GET","url":"/api/quizzes?status=active&sortBy=updatedAt&sortOrder=desc&page=1&pageSize=10","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324173015,"pid":82757,"hostname":"wal-desktop","reqId":"81c673b2-bf4b-4cb1-aa5e-df7c49f6ae74","req":{"method":"GET","url":"/api/auth/me/permissions","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311020943,"pid":1183093,"hostname":"wal-desktop","reqId":"9ed55ed0-aa50-40b2-83bc-a6ad1ba1fb6f","res":{"statusCode":200},"responseTime":2.1134140000003754,"msg":"request completed"}
+{"level":30,"time":1798324173016,"pid":82757,"hostname":"wal-desktop","reqId":"81c673b2-bf4b-4cb1-aa5e-df7c49f6ae74","res":{"statusCode":200},"responseTime":0.5157939999999144,"msg":"request completed"}
 
-{"level":30,"time":1798311021159,"pid":1183093,"hostname":"wal-desktop","reqId":"d87ed2ba-209c-49ab-91c7-a18bbaee6061","req":{"method":"PATCH","url":"/api/settings/preferences","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324173017,"pid":82757,"hostname":"wal-desktop","reqId":"17beccb2-cf10-4303-9fb8-0fbd955308d2","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311021165,"pid":1183093,"hostname":"wal-desktop","reqId":"d87ed2ba-209c-49ab-91c7-a18bbaee6061","res":{"statusCode":200},"responseTime":6.048055999999633,"msg":"request completed"}
+{"level":30,"time":1798324173018,"pid":82757,"hostname":"wal-desktop","reqId":"17beccb2-cf10-4303-9fb8-0fbd955308d2","res":{"statusCode":200},"responseTime":0.4279999999998836,"msg":"request completed"}
 
-{"level":30,"time":1798311021333,"pid":1183093,"hostname":"wal-desktop","reqId":"a2ba05bd-75a3-4df3-8bb6-95130348439e","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324173019,"pid":82757,"hostname":"wal-desktop","reqId":"4dc1c44a-8cef-447c-bd9d-4ccb0d9c70ba","req":{"method":"GET","url":"/api/settings/preferences","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311021334,"pid":1183093,"hostname":"wal-desktop","reqId":"a2ba05bd-75a3-4df3-8bb6-95130348439e","res":{"statusCode":200},"responseTime":0.4688270000006014,"msg":"request completed"}
+{"level":30,"time":1798324173019,"pid":82757,"hostname":"wal-desktop","reqId":"4dc1c44a-8cef-447c-bd9d-4ccb0d9c70ba","res":{"statusCode":200},"responseTime":0.3210299999991548,"msg":"request completed"}
 
-{"level":30,"time":1798311021335,"pid":1183093,"hostname":"wal-desktop","reqId":"1662c4e6-b0e8-450c-8819-42a3bc677e12","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324173020,"pid":82757,"hostname":"wal-desktop","reqId":"13bc6f05-5de3-443a-ae62-fbb32959b209","req":{"method":"GET","url":"/api/settings/workspace","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311021336,"pid":1183093,"hostname":"wal-desktop","reqId":"1662c4e6-b0e8-450c-8819-42a3bc677e12","res":{"statusCode":200},"responseTime":0.5164359999998851,"msg":"request completed"}
+{"level":30,"time":1798324173020,"pid":82757,"hostname":"wal-desktop","reqId":"13bc6f05-5de3-443a-ae62-fbb32959b209","res":{"statusCode":200},"responseTime":0.3595930000001317,"msg":"request completed"}
 
-{"level":30,"time":1798311021341,"pid":1183093,"hostname":"wal-desktop","reqId":"a0bdd357-e643-4591-a04b-d189de48d6cd","req":{"method":"GET","url":"/api/auth/me/permissions","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324173345,"pid":82757,"hostname":"wal-desktop","reqId":"2c916150-cd7b-4607-9916-fbefd726b6d9","req":{"method":"GET","url":"/api/tunnel","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311021342,"pid":1183093,"hostname":"wal-desktop","reqId":"a0bdd357-e643-4591-a04b-d189de48d6cd","res":{"statusCode":200},"responseTime":0.44674599999962084,"msg":"request completed"}
+{"level":30,"time":1798324173346,"pid":82757,"hostname":"wal-desktop","reqId":"2c916150-cd7b-4607-9916-fbefd726b6d9","res":{"statusCode":200},"responseTime":0.7332110000006651,"msg":"request completed"}
 
-{"level":30,"time":1798311021344,"pid":1183093,"hostname":"wal-desktop","reqId":"acb49e7c-6b6a-4dc8-949b-6a15af93638c","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324173348,"pid":82757,"hostname":"wal-desktop","reqId":"b60edb9b-4dd6-46b3-8988-f9ae9246020e","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311021344,"pid":1183093,"hostname":"wal-desktop","reqId":"acb49e7c-6b6a-4dc8-949b-6a15af93638c","res":{"statusCode":200},"responseTime":0.48220299999957206,"msg":"request completed"}
+{"level":30,"time":1798324173350,"pid":82757,"hostname":"wal-desktop","reqId":"b60edb9b-4dd6-46b3-8988-f9ae9246020e","res":{"statusCode":200},"responseTime":1.9323940000003859,"msg":"request completed"}
 
-{"level":30,"time":1798311021345,"pid":1183093,"hostname":"wal-desktop","reqId":"3fb51ba6-48c0-4f12-9a7e-1d1868d3e1ca","req":{"method":"GET","url":"/api/settings/preferences","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324173706,"pid":82757,"hostname":"wal-desktop","reqId":"e886849e-c545-4586-bf20-e1e9c7b8532d","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311021345,"pid":1183093,"hostname":"wal-desktop","reqId":"3fb51ba6-48c0-4f12-9a7e-1d1868d3e1ca","res":{"statusCode":200},"responseTime":0.23564100000021426,"msg":"request completed"}
+{"level":30,"time":1798324173707,"pid":82757,"hostname":"wal-desktop","reqId":"e886849e-c545-4586-bf20-e1e9c7b8532d","res":{"statusCode":200},"responseTime":0.7930330000008325,"msg":"request completed"}
 
-{"level":30,"time":1798311021345,"pid":1183093,"hostname":"wal-desktop","reqId":"a796af0a-2c26-4ab0-a1e0-a7206b92534a","req":{"method":"GET","url":"/api/settings/workspace","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324174402,"pid":82757,"hostname":"wal-desktop","reqId":"845b670d-df66-45e2-9126-fce4576a81c4","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311021346,"pid":1183093,"hostname":"wal-desktop","reqId":"a796af0a-2c26-4ab0-a1e0-a7206b92534a","res":{"statusCode":200},"responseTime":0.263742999999522,"msg":"request completed"}
+{"level":30,"time":1798324174402,"pid":82757,"hostname":"wal-desktop","reqId":"845b670d-df66-45e2-9126-fce4576a81c4","res":{"statusCode":200},"responseTime":0.7710920000008628,"msg":"request completed"}
 
-{"level":30,"time":1798311021458,"pid":1183093,"hostname":"wal-desktop","reqId":"e454758b-e4f5-4864-b96d-41e27383cced","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324174424,"pid":82757,"hostname":"wal-desktop","reqId":"b88122a1-c3e8-485b-b4f2-bfa6e87f58b7","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311021458,"pid":1183093,"hostname":"wal-desktop","reqId":"e454758b-e4f5-4864-b96d-41e27383cced","res":{"statusCode":200},"responseTime":0.4030640000000858,"msg":"request completed"}
+{"level":30,"time":1798324174425,"pid":82757,"hostname":"wal-desktop","reqId":"b88122a1-c3e8-485b-b4f2-bfa6e87f58b7","res":{"statusCode":401},"responseTime":0.412200999999186,"msg":"request completed"}
 
-{"level":30,"time":1798311021463,"pid":1183093,"hostname":"wal-desktop","reqId":"9050bbbf-9897-4ffe-80e2-c6a2facc21cb","req":{"method":"GET","url":"/api/auth/me/permissions?workspaceId=default","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324174426,"pid":82757,"hostname":"wal-desktop","reqId":"cf6a1252-1108-4c6d-bcfb-2c54f395531b","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311021464,"pid":1183093,"hostname":"wal-desktop","reqId":"9050bbbf-9897-4ffe-80e2-c6a2facc21cb","res":{"statusCode":200},"responseTime":0.3710640000008425,"msg":"request completed"}
+{"level":30,"time":1798324174427,"pid":82757,"hostname":"wal-desktop","reqId":"cf6a1252-1108-4c6d-bcfb-2c54f395531b","res":{"statusCode":200},"responseTime":0.2804839999989781,"msg":"request completed"}
 
-{"level":30,"time":1798311021471,"pid":1183093,"hostname":"wal-desktop","reqId":"299ac2d5-ccf7-416d-a161-096f97783b48","req":{"method":"GET","url":"/api/quizzes/metrics","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324174430,"pid":82757,"hostname":"wal-desktop","reqId":"c4410762-5155-4cd5-80c4-2393b98ff980","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311021471,"pid":1183093,"hostname":"wal-desktop","reqId":"299ac2d5-ccf7-416d-a161-096f97783b48","res":{"statusCode":200},"responseTime":0.4436200000000099,"msg":"request completed"}
+{"level":30,"time":1798324174431,"pid":82757,"hostname":"wal-desktop","reqId":"c4410762-5155-4cd5-80c4-2393b98ff980","res":{"statusCode":200},"responseTime":0.6778080000003683,"msg":"request completed"}
 
-{"level":30,"time":1798311021472,"pid":1183093,"hostname":"wal-desktop","reqId":"6a962559-85ed-4a68-892a-7a3121e640d4","req":{"method":"GET","url":"/api/quizzes?status=active&sortBy=updatedAt&sortOrder=desc&page=1&pageSize=10","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324174743,"pid":82757,"hostname":"wal-desktop","reqId":"83fd7603-eb4e-4a6b-bac1-9a4de551a0ac","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311021474,"pid":1183093,"hostname":"wal-desktop","reqId":"6a962559-85ed-4a68-892a-7a3121e640d4","res":{"statusCode":200},"responseTime":1.6929780000009487,"msg":"request completed"}
+{"level":30,"time":1798324174744,"pid":82757,"hostname":"wal-desktop","reqId":"83fd7603-eb4e-4a6b-bac1-9a4de551a0ac","res":{"statusCode":200},"responseTime":0.6309700000001612,"msg":"request completed"}
 
-{"level":30,"time":1798311021686,"pid":1183093,"hostname":"wal-desktop","reqId":"a119439d-df3f-4eaf-8078-b357d45ef1ca","req":{"method":"PATCH","url":"/api/settings/preferences","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324174752,"pid":82757,"hostname":"wal-desktop","reqId":"7bfbb222-3643-4afb-9080-7f73998f67a3","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311021693,"pid":1183093,"hostname":"wal-desktop","reqId":"a119439d-df3f-4eaf-8078-b357d45ef1ca","res":{"statusCode":200},"responseTime":6.522854000000734,"msg":"request completed"}
+{"level":30,"time":1798324174753,"pid":82757,"hostname":"wal-desktop","reqId":"7bfbb222-3643-4afb-9080-7f73998f67a3","res":{"statusCode":200},"responseTime":1.0959989999992104,"msg":"request completed"}
 
-[8/26] [chromium] › e2e/user-quick-settings.spec.ts:96:3 › User Quick Settings Experience › mobile viewport (390x844) renders sidebar trigger without horizontal overflow
-[chromium] › e2e/user-quick-settings.spec.ts:96:3 › User Quick Settings Experience › mobile viewport (390x844) renders sidebar trigger without horizontal overflow
-{"level":30,"time":1798311021717,"pid":1183093,"hostname":"wal-desktop","reqId":"8db9cfdf-c00f-4dd3-83ec-f02ac557899e","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324175110,"pid":82757,"hostname":"wal-desktop","reqId":"2ad2346c-8b45-4986-be3d-6a03f2a31670","req":{"method":"GET","url":"/api/tunnel","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311021718,"pid":1183093,"hostname":"wal-desktop","reqId":"8db9cfdf-c00f-4dd3-83ec-f02ac557899e","res":{"statusCode":200},"responseTime":0.4899759999989328,"msg":"request completed"}
+{"level":30,"time":1798324175111,"pid":82757,"hostname":"wal-desktop","reqId":"2ad2346c-8b45-4986-be3d-6a03f2a31670","res":{"statusCode":200},"responseTime":0.6327830000009271,"msg":"request completed"}
 
-{"level":30,"time":1798311021718,"pid":1183093,"hostname":"wal-desktop","reqId":"1df6bece-d578-4f82-b3fb-4aa634786434","req":{"method":"POST","url":"/api/auth/login","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324175293,"pid":82757,"hostname":"wal-desktop","reqId":"5089bb02-3c05-4d54-af8e-eaccef4f03b3","req":{"method":"POST","url":"/api/mascot-racer/sessions/DASLP9/join","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311021750,"pid":1183093,"hostname":"wal-desktop","reqId":"1df6bece-d578-4f82-b3fb-4aa634786434","res":{"statusCode":200},"responseTime":31.929662999998982,"msg":"request completed"}
+{"level":30,"time":1798324175301,"pid":82757,"hostname":"wal-desktop","reqId":"5089bb02-3c05-4d54-af8e-eaccef4f03b3","res":{"statusCode":200},"responseTime":7.606665999999677,"msg":"request completed"}
 
-{"level":30,"time":1798311021751,"pid":1183093,"hostname":"wal-desktop","reqId":"f3cc7184-e88e-4a32-95e2-2a33e9be97b5","req":{"method":"POST","url":"/api/settings/preferences/reset","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324175519,"pid":82757,"hostname":"wal-desktop","reqId":"a7826995-7ec6-4c87-9cb8-304542e8bb35","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311021755,"pid":1183093,"hostname":"wal-desktop","reqId":"f3cc7184-e88e-4a32-95e2-2a33e9be97b5","res":{"statusCode":200},"responseTime":4.321094999999332,"msg":"request completed"}
+{"level":30,"time":1798324175520,"pid":82757,"hostname":"wal-desktop","reqId":"a7826995-7ec6-4c87-9cb8-304542e8bb35","res":{"statusCode":200},"responseTime":0.5994420000006357,"msg":"request completed"}
 
-{"level":30,"time":1798311021755,"pid":1183093,"hostname":"wal-desktop","reqId":"ee3509e3-8059-48cf-8a30-4e71ec48f691","req":{"method":"PATCH","url":"/api/settings/workspace","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324175687,"pid":82757,"hostname":"wal-desktop","reqId":"fda475f4-5299-4e63-a1a2-aae08d432669","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311021760,"pid":1183093,"hostname":"wal-desktop","reqId":"ee3509e3-8059-48cf-8a30-4e71ec48f691","res":{"statusCode":200},"responseTime":4.280378999999812,"msg":"request completed"}
+{"level":30,"time":1798324175687,"pid":82757,"hostname":"wal-desktop","reqId":"fda475f4-5299-4e63-a1a2-aae08d432669","res":{"statusCode":401},"responseTime":0.3787690000008297,"msg":"request completed"}
 
-{"level":30,"time":1798311022079,"pid":1183093,"hostname":"wal-desktop","reqId":"83b4c996-361c-48f5-b8e6-9d65c3dfb8de","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324175688,"pid":82757,"hostname":"wal-desktop","reqId":"9e69b4bd-1fab-4de4-9264-441532086b65","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311022080,"pid":1183093,"hostname":"wal-desktop","reqId":"83b4c996-361c-48f5-b8e6-9d65c3dfb8de","res":{"statusCode":200},"responseTime":0.46518100000139384,"msg":"request completed"}
+{"level":30,"time":1798324175689,"pid":82757,"hostname":"wal-desktop","reqId":"9e69b4bd-1fab-4de4-9264-441532086b65","res":{"statusCode":200},"responseTime":0.4187229999988631,"msg":"request completed"}
 
-{"level":30,"time":1798311022081,"pid":1183093,"hostname":"wal-desktop","reqId":"15086660-ef52-40a4-9b08-b2037ef59489","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+{"level":30,"time":1798324175697,"pid":82757,"hostname":"wal-desktop","reqId":"e9e9aa84-1b9f-4931-9a89-6adf59aebc41","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-{"level":30,"time":1798311022082,"pid":1183093,"hostname":"wal-desktop","reqId":"15086660-ef52-40a4-9b08-b2037ef59489","res":{"statusCode":200},"responseTime":0.47791399999914574,"msg":"request completed"}
+{"level":30,"time":1798324175698,"pid":82757,"hostname":"wal-desktop","reqId":"e9e9aa84-1b9f-4931-9a89-6adf59aebc41","res":{"statusCode":200},"responseTime":0.5436470000004192,"msg":"request completed"}
 
-[9/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:91:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 01. canonical GET /api/sessions/:code resolves presentation toolId @local-application
-  3) [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:91:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 01. canonical GET /api/sessions/:code resolves presentation toolId @local-application 
+{"level":30,"time":1798324175739,"pid":82757,"hostname":"wal-desktop","reqId":"dff7ae13-99ba-41e8-a9ac-4ddbe3bb0141","req":{"method":"GET","url":"/api/tunnel","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-    Error: apiRequestContext.get: connect ECONNREFUSED 127.0.0.1:3102
-    Call log:
-      - → GET http://localhost:3102/api/auth/me
-        - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.19 Safari/537.36
-        - accept: */*
-        - accept-encoding: gzip,deflate,br
-        - cookie: meetstack_session=uwt6DuW2LdwaJ60mG9JZsK7Ev9avKtOBhzCgu1Ennq0
+{"level":30,"time":1798324175740,"pid":82757,"hostname":"wal-desktop","reqId":"dff7ae13-99ba-41e8-a9ac-4ddbe3bb0141","res":{"statusCode":200},"responseTime":0.5301010000002861,"msg":"request completed"}
 
+{"level":30,"time":1798324175872,"pid":82757,"hostname":"wal-desktop","reqId":"798397fc-43f9-48eb-a9a7-a14083749258","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
 
-       at helpers/real-integration.ts:193
+{"level":30,"time":1798324175872,"pid":82757,"hostname":"wal-desktop","reqId":"798397fc-43f9-48eb-a9a7-a14083749258","res":{"statusCode":200},"responseTime":0.6862840000012511,"msg":"request completed"}
 
-      191 |     storageState: entry.storageState,
-      192 |   });
-    > 193 |   const meRes = await api.get("/api/auth/me");
-          |                           ^
-      194 |   if (meRes.status() === 200) {
-      195 |     const meBody = (await meRes.json()) as {
-      196 |       csrfToken?: string;
-        at tryRestoreCachedSession (/home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/helpers/real-integration.ts:193:27)
-        at ensureAdminSession (/home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/helpers/real-integration.ts:267:20)
+{"level":30,"time":1798324175950,"pid":82757,"hostname":"wal-desktop","reqId":"a05a6d25-ec09-4f15-ba11-9f2bfe39a931","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324175951,"pid":82757,"hostname":"wal-desktop","reqId":"a05a6d25-ec09-4f15-ba11-9f2bfe39a931","res":{"statusCode":200},"responseTime":0.4707299999990937,"msg":"request completed"}
+
+{"level":30,"time":1798324176012,"pid":82757,"hostname":"wal-desktop","reqId":"109896da-bdf1-47c6-9653-930b0396b177","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324176013,"pid":82757,"hostname":"wal-desktop","reqId":"109896da-bdf1-47c6-9653-930b0396b177","res":{"statusCode":200},"responseTime":0.589070999998512,"msg":"request completed"}
+
+{"level":30,"time":1798324176394,"pid":82757,"hostname":"wal-desktop","reqId":"9dc46e4d-ebbe-4792-a5ea-98af63220170","req":{"method":"GET","url":"/api/tunnel","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324176395,"pid":82757,"hostname":"wal-desktop","reqId":"9dc46e4d-ebbe-4792-a5ea-98af63220170","res":{"statusCode":200},"responseTime":0.5244309999998222,"msg":"request completed"}
+
+{"level":30,"time":1798324176559,"pid":82757,"hostname":"wal-desktop","reqId":"907695ae-ffbe-48c0-a1ea-090203b47ccd","req":{"method":"POST","url":"/api/mascot-racer/sessions/DASLP9/join","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324176567,"pid":82757,"hostname":"wal-desktop","reqId":"907695ae-ffbe-48c0-a1ea-090203b47ccd","res":{"statusCode":200},"responseTime":7.745514999998704,"msg":"request completed"}
+
+{"level":30,"time":1798324176645,"pid":82757,"hostname":"wal-desktop","reqId":"6b4b6810-5956-4a60-b3e8-c5cf67c563eb","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324176646,"pid":82757,"hostname":"wal-desktop","reqId":"6b4b6810-5956-4a60-b3e8-c5cf67c563eb","res":{"statusCode":200},"responseTime":0.48146099999939906,"msg":"request completed"}
+
+{"level":30,"time":1798324176952,"pid":82757,"hostname":"wal-desktop","reqId":"68f32eab-d9fe-4771-80fa-2dc5c43b9fc6","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324176952,"pid":82757,"hostname":"wal-desktop","reqId":"68f32eab-d9fe-4771-80fa-2dc5c43b9fc6","res":{"statusCode":401},"responseTime":0.31620199999997567,"msg":"request completed"}
+
+{"level":30,"time":1798324176953,"pid":82757,"hostname":"wal-desktop","reqId":"259900a3-e003-464c-a6b4-cbb4e33e4ab2","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324176954,"pid":82757,"hostname":"wal-desktop","reqId":"259900a3-e003-464c-a6b4-cbb4e33e4ab2","res":{"statusCode":200},"responseTime":0.2709869999998773,"msg":"request completed"}
+
+{"level":30,"time":1798324176960,"pid":82757,"hostname":"wal-desktop","reqId":"cd967f29-0c88-4806-b1da-b2973e716f6e","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324176961,"pid":82757,"hostname":"wal-desktop","reqId":"cd967f29-0c88-4806-b1da-b2973e716f6e","res":{"statusCode":200},"responseTime":0.5386469999994006,"msg":"request completed"}
+
+{"level":30,"time":1798324176982,"pid":82757,"hostname":"wal-desktop","reqId":"39fb45ab-7795-49dc-a880-86c1466c332c","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324176983,"pid":82757,"hostname":"wal-desktop","reqId":"39fb45ab-7795-49dc-a880-86c1466c332c","res":{"statusCode":200},"responseTime":0.6797310000001744,"msg":"request completed"}
+
+{"level":30,"time":1798324177156,"pid":82757,"hostname":"wal-desktop","reqId":"5c388955-a2ea-44d9-a6ed-da05dce5f028","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324177157,"pid":82757,"hostname":"wal-desktop","reqId":"5c388955-a2ea-44d9-a6ed-da05dce5f028","res":{"statusCode":200},"responseTime":0.5013280000002851,"msg":"request completed"}
+
+{"level":30,"time":1798324177220,"pid":82757,"hostname":"wal-desktop","reqId":"46698b77-bb1c-48d5-833c-24d62c88a5f7","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324177220,"pid":82757,"hostname":"wal-desktop","reqId":"46698b77-bb1c-48d5-833c-24d62c88a5f7","res":{"statusCode":200},"responseTime":0.5074700000004668,"msg":"request completed"}
+
+{"level":30,"time":1798324177272,"pid":82757,"hostname":"wal-desktop","reqId":"119a7572-15e5-48e7-8f00-013b98104355","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324177273,"pid":82757,"hostname":"wal-desktop","reqId":"119a7572-15e5-48e7-8f00-013b98104355","res":{"statusCode":200},"responseTime":0.5804950000001554,"msg":"request completed"}
+
+{"level":30,"time":1798324177775,"pid":82757,"hostname":"wal-desktop","reqId":"1ecd5783-c752-4986-8fec-5c255c72d726","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324177776,"pid":82757,"hostname":"wal-desktop","reqId":"1ecd5783-c752-4986-8fec-5c255c72d726","res":{"statusCode":200},"responseTime":0.5638040000012552,"msg":"request completed"}
+
+{"level":30,"time":1798324177826,"pid":82757,"hostname":"wal-desktop","reqId":"53be8714-2d84-4f5d-a6c1-4a08004425df","req":{"method":"POST","url":"/api/mascot-racer/sessions/DASLP9/join","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324177831,"pid":82757,"hostname":"wal-desktop","reqId":"53be8714-2d84-4f5d-a6c1-4a08004425df","res":{"statusCode":200},"responseTime":5.039575000000696,"msg":"request completed"}
+
+{"level":30,"time":1798324177916,"pid":82757,"hostname":"wal-desktop","reqId":"f675ef68-8b81-44bf-a427-c0b1086f0e73","req":{"method":"POST","url":"/api/mascot-racer/sessions/DASLP9/participants/71f3d0b3-68d0-4403-a900-f1dd307490af/selection","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324177922,"pid":82757,"hostname":"wal-desktop","reqId":"f675ef68-8b81-44bf-a427-c0b1086f0e73","res":{"statusCode":200},"responseTime":6.167603999998391,"msg":"request completed"}
+
+{"level":30,"time":1798324177978,"pid":82757,"hostname":"wal-desktop","reqId":"a3aab943-5cf5-4d80-88dd-1c0b9449c38a","req":{"method":"POST","url":"/api/mascot-racer/sessions/DASLP9/participants/71f3d0b3-68d0-4403-a900-f1dd307490af/selection","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324177983,"pid":82757,"hostname":"wal-desktop","reqId":"a3aab943-5cf5-4d80-88dd-1c0b9449c38a","res":{"statusCode":200},"responseTime":5.274242999999842,"msg":"request completed"}
+
+{"level":30,"time":1798324178024,"pid":82757,"hostname":"wal-desktop","reqId":"5b265337-fb21-4363-ba19-e458f8006e9c","req":{"method":"POST","url":"/api/mascot-racer/sessions/DASLP9/participants/71f3d0b3-68d0-4403-a900-f1dd307490af/selection","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324178029,"pid":82757,"hostname":"wal-desktop","reqId":"5b265337-fb21-4363-ba19-e458f8006e9c","res":{"statusCode":200},"responseTime":5.329165999999532,"msg":"request completed"}
+
+{"level":30,"time":1798324178106,"pid":82757,"hostname":"wal-desktop","reqId":"023f246a-02ee-491d-bb19-0bec285dce89","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324178106,"pid":82757,"hostname":"wal-desktop","reqId":"023f246a-02ee-491d-bb19-0bec285dce89","res":{"statusCode":200},"responseTime":0.5447390000008454,"msg":"request completed"}
+
+{"level":30,"time":1798324178168,"pid":82757,"hostname":"wal-desktop","reqId":"0c900f89-fa5b-4f9f-876b-69c338c7ee5a","req":{"method":"POST","url":"/api/mascot-racer/sessions/DASLP9/participants/55662d26-9ec3-40b7-a292-f4c98b7e592a/selection","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324178174,"pid":82757,"hostname":"wal-desktop","reqId":"0c900f89-fa5b-4f9f-876b-69c338c7ee5a","res":{"statusCode":200},"responseTime":6.23062199999913,"msg":"request completed"}
+
+{"level":30,"time":1798324178362,"pid":82757,"hostname":"wal-desktop","reqId":"53d9104b-b8b4-4b34-88dd-952f52fa1418","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324178362,"pid":82757,"hostname":"wal-desktop","reqId":"53d9104b-b8b4-4b34-88dd-952f52fa1418","res":{"statusCode":200},"responseTime":0.6006930000003194,"msg":"request completed"}
+
+{"level":30,"time":1798324178426,"pid":82757,"hostname":"wal-desktop","reqId":"867058dc-b7df-4b8b-b04d-7c8ea41506b9","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324178427,"pid":82757,"hostname":"wal-desktop","reqId":"867058dc-b7df-4b8b-b04d-7c8ea41506b9","res":{"statusCode":200},"responseTime":0.5140709999996034,"msg":"request completed"}
+
+{"level":30,"time":1798324178467,"pid":82757,"hostname":"wal-desktop","reqId":"f21b8761-6dcc-45b6-adda-c0c65450f301","req":{"method":"POST","url":"/api/mascot-racer/sessions/DASLP9/registration","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324178473,"pid":82757,"hostname":"wal-desktop","reqId":"f21b8761-6dcc-45b6-adda-c0c65450f301","res":{"statusCode":200},"responseTime":5.376545999999507,"msg":"request completed"}
+
+{"level":30,"time":1798324178478,"pid":82757,"hostname":"wal-desktop","reqId":"356a78c8-2a1d-4cce-b8c9-8e1ff0c5a89a","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324178479,"pid":82757,"hostname":"wal-desktop","reqId":"356a78c8-2a1d-4cce-b8c9-8e1ff0c5a89a","res":{"statusCode":200},"responseTime":0.4994139999998879,"msg":"request completed"}
+
+{"level":30,"time":1798324178897,"pid":82757,"hostname":"wal-desktop","reqId":"7a568634-7f42-4419-975e-ac933a9a282c","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324178898,"pid":82757,"hostname":"wal-desktop","reqId":"7a568634-7f42-4419-975e-ac933a9a282c","res":{"statusCode":200},"responseTime":0.6131670000013401,"msg":"request completed"}
+
+{"level":30,"time":1798324179113,"pid":82757,"hostname":"wal-desktop","reqId":"be139c1f-1efb-429c-bee2-b9c64826a0f3","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324179114,"pid":82757,"hostname":"wal-desktop","reqId":"be139c1f-1efb-429c-bee2-b9c64826a0f3","res":{"statusCode":200},"responseTime":0.5824190000003,"msg":"request completed"}
+
+{"level":30,"time":1798324179115,"pid":82757,"hostname":"wal-desktop","reqId":"59b2168e-3eb2-420a-87d0-2fd5e10ac059","req":{"method":"POST","url":"/api/mascot-racer/sessions/DASLP9/start","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324179116,"pid":82757,"hostname":"wal-desktop","reqId":"59b2168e-3eb2-420a-87d0-2fd5e10ac059","res":{"statusCode":401},"responseTime":1.4439910000000964,"msg":"request completed"}
+
+{"level":30,"time":1798324179253,"pid":82757,"hostname":"wal-desktop","reqId":"1e7acf57-1d50-4779-a18a-6d4775d681dd","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324179254,"pid":82757,"hostname":"wal-desktop","reqId":"1e7acf57-1d50-4779-a18a-6d4775d681dd","res":{"statusCode":200},"responseTime":0.6238169999996899,"msg":"request completed"}
+
+{"level":30,"time":1798324179566,"pid":82757,"hostname":"wal-desktop","reqId":"81f76d10-2030-43ab-9af9-eb00e992d39a","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324179567,"pid":82757,"hostname":"wal-desktop","reqId":"81f76d10-2030-43ab-9af9-eb00e992d39a","res":{"statusCode":200},"responseTime":0.4449820000008913,"msg":"request completed"}
+
+{"level":30,"time":1798324179639,"pid":82757,"hostname":"wal-desktop","reqId":"a36f691a-5519-426b-b3c0-6799a1a96fdb","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324179640,"pid":82757,"hostname":"wal-desktop","reqId":"a36f691a-5519-426b-b3c0-6799a1a96fdb","res":{"statusCode":200},"responseTime":0.4696590000003198,"msg":"request completed"}
+
+{"level":30,"time":1798324179686,"pid":82757,"hostname":"wal-desktop","reqId":"fa28a0bd-1ee4-400c-b22c-43bdeee43f57","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324179687,"pid":82757,"hostname":"wal-desktop","reqId":"fa28a0bd-1ee4-400c-b22c-43bdeee43f57","res":{"statusCode":200},"responseTime":0.52645400000074,"msg":"request completed"}
+
+{"level":30,"time":1798324180025,"pid":82757,"hostname":"wal-desktop","reqId":"6ec2e6b2-db7d-4b1a-91e6-6fbe433d4b60","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324180026,"pid":82757,"hostname":"wal-desktop","reqId":"6ec2e6b2-db7d-4b1a-91e6-6fbe433d4b60","res":{"statusCode":200},"responseTime":0.5081709999994928,"msg":"request completed"}
+
+{"level":30,"time":1798324180383,"pid":82757,"hostname":"wal-desktop","reqId":"fb53cb3a-478b-4e2b-8aed-5e74f92424bc","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324180384,"pid":82757,"hostname":"wal-desktop","reqId":"fb53cb3a-478b-4e2b-8aed-5e74f92424bc","res":{"statusCode":200},"responseTime":0.6286959999997634,"msg":"request completed"}
+
+{"level":30,"time":1798324180772,"pid":82757,"hostname":"wal-desktop","reqId":"55aabfde-d40e-4fb3-bd70-0904889ca1bc","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324180773,"pid":82757,"hostname":"wal-desktop","reqId":"55aabfde-d40e-4fb3-bd70-0904889ca1bc","res":{"statusCode":200},"responseTime":0.5001260000008187,"msg":"request completed"}
+
+{"level":30,"time":1798324180848,"pid":82757,"hostname":"wal-desktop","reqId":"48b7ba67-2050-4378-92b3-e96dc856e869","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324180849,"pid":82757,"hostname":"wal-desktop","reqId":"48b7ba67-2050-4378-92b3-e96dc856e869","res":{"statusCode":200},"responseTime":0.4693170000009559,"msg":"request completed"}
+
+{"level":30,"time":1798324180892,"pid":82757,"hostname":"wal-desktop","reqId":"ef7fc08d-6d38-488e-a463-459fd4972352","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324180892,"pid":82757,"hostname":"wal-desktop","reqId":"ef7fc08d-6d38-488e-a463-459fd4972352","res":{"statusCode":200},"responseTime":0.5123579999999492,"msg":"request completed"}
+
+{"level":30,"time":1798324181160,"pid":82757,"hostname":"wal-desktop","reqId":"3747e9b4-c3aa-489c-b37b-56462e047843","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324181161,"pid":82757,"hostname":"wal-desktop","reqId":"3747e9b4-c3aa-489c-b37b-56462e047843","res":{"statusCode":200},"responseTime":0.7118620000001101,"msg":"request completed"}
+
+{"level":30,"time":1798324181530,"pid":82757,"hostname":"wal-desktop","reqId":"ac8013c7-2fef-468c-85d9-d708fee618e3","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324181531,"pid":82757,"hostname":"wal-desktop","reqId":"ac8013c7-2fef-468c-85d9-d708fee618e3","res":{"statusCode":200},"responseTime":0.5011880000001838,"msg":"request completed"}
+
+{"level":30,"time":1798324181990,"pid":82757,"hostname":"wal-desktop","reqId":"083c8869-85ec-4625-944f-c8138c00e480","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324181990,"pid":82757,"hostname":"wal-desktop","reqId":"083c8869-85ec-4625-944f-c8138c00e480","res":{"statusCode":200},"responseTime":0.5129590000015014,"msg":"request completed"}
+
+{"level":30,"time":1798324182054,"pid":82757,"hostname":"wal-desktop","reqId":"303078d5-3f89-4460-bec9-4e6d5efc330c","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324182055,"pid":82757,"hostname":"wal-desktop","reqId":"303078d5-3f89-4460-bec9-4e6d5efc330c","res":{"statusCode":200},"responseTime":0.4278200000007928,"msg":"request completed"}
+
+{"level":30,"time":1798324182096,"pid":82757,"hostname":"wal-desktop","reqId":"396b0407-1968-4a78-add5-6f270f8b31db","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324182097,"pid":82757,"hostname":"wal-desktop","reqId":"396b0407-1968-4a78-add5-6f270f8b31db","res":{"statusCode":200},"responseTime":0.40780199999790057,"msg":"request completed"}
+
+{"level":30,"time":1798324182289,"pid":82757,"hostname":"wal-desktop","reqId":"e8495f31-b606-48da-a471-688b4c29cb77","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324182290,"pid":82757,"hostname":"wal-desktop","reqId":"e8495f31-b606-48da-a471-688b4c29cb77","res":{"statusCode":200},"responseTime":0.6006930000003194,"msg":"request completed"}
+
+{"level":30,"time":1798324182677,"pid":82757,"hostname":"wal-desktop","reqId":"471f5d54-3e89-4e2d-a05e-951e3e10ce69","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324182678,"pid":82757,"hostname":"wal-desktop","reqId":"471f5d54-3e89-4e2d-a05e-951e3e10ce69","res":{"statusCode":200},"responseTime":0.8679330000013579,"msg":"request completed"}
+
+{"level":30,"time":1798324183200,"pid":82757,"hostname":"wal-desktop","reqId":"564532b2-b6b3-4080-ad68-3b712ef0c346","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324183200,"pid":82757,"hostname":"wal-desktop","reqId":"564532b2-b6b3-4080-ad68-3b712ef0c346","res":{"statusCode":200},"responseTime":0.4697379999997793,"msg":"request completed"}
+
+{"level":30,"time":1798324183261,"pid":82757,"hostname":"wal-desktop","reqId":"0ef9b93e-8ec4-4616-b8ec-307e2c9d70ef","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324183261,"pid":82757,"hostname":"wal-desktop","reqId":"0ef9b93e-8ec4-4616-b8ec-307e2c9d70ef","res":{"statusCode":200},"responseTime":0.47511800000211224,"msg":"request completed"}
+
+{"level":30,"time":1798324183309,"pid":82757,"hostname":"wal-desktop","reqId":"bc8b71b4-888c-4a15-b592-e5cb4cce6851","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324183309,"pid":82757,"hostname":"wal-desktop","reqId":"bc8b71b4-888c-4a15-b592-e5cb4cce6851","res":{"statusCode":200},"responseTime":0.46355700000276556,"msg":"request completed"}
+
+{"level":30,"time":1798324183434,"pid":82757,"hostname":"wal-desktop","reqId":"09d74585-2170-4e14-a600-1eacdb9cdf80","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324183434,"pid":82757,"hostname":"wal-desktop","reqId":"09d74585-2170-4e14-a600-1eacdb9cdf80","res":{"statusCode":200},"responseTime":0.45049199999994016,"msg":"request completed"}
+
+{"level":30,"time":1798324183821,"pid":82757,"hostname":"wal-desktop","reqId":"50b4f707-5ce8-4d7a-876a-6455c0674625","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324183821,"pid":82757,"hostname":"wal-desktop","reqId":"50b4f707-5ce8-4d7a-876a-6455c0674625","res":{"statusCode":200},"responseTime":0.5624419999985548,"msg":"request completed"}
+
+{"level":30,"time":1798324184404,"pid":82757,"hostname":"wal-desktop","reqId":"8a70d748-3866-4f7f-9fa4-431a52cd3a90","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324184405,"pid":82757,"hostname":"wal-desktop","reqId":"8a70d748-3866-4f7f-9fa4-431a52cd3a90","res":{"statusCode":200},"responseTime":0.42321200000151293,"msg":"request completed"}
+
+{"level":30,"time":1798324184468,"pid":82757,"hostname":"wal-desktop","reqId":"d822a1aa-fbe4-4970-bc88-9919a89823c0","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324184468,"pid":82757,"hostname":"wal-desktop","reqId":"d822a1aa-fbe4-4970-bc88-9919a89823c0","res":{"statusCode":200},"responseTime":0.464137999999366,"msg":"request completed"}
+
+{"level":30,"time":1798324184517,"pid":82757,"hostname":"wal-desktop","reqId":"fe8335dc-5c66-41c2-8a2f-5edc64b7d637","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324184518,"pid":82757,"hostname":"wal-desktop","reqId":"fe8335dc-5c66-41c2-8a2f-5edc64b7d637","res":{"statusCode":200},"responseTime":0.3741999999983818,"msg":"request completed"}
+
+{"level":30,"time":1798324184561,"pid":82757,"hostname":"wal-desktop","reqId":"a83f0dbe-5253-4f09-9578-06c067dad065","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324184562,"pid":82757,"hostname":"wal-desktop","reqId":"a83f0dbe-5253-4f09-9578-06c067dad065","res":{"statusCode":200},"responseTime":0.5579030000008061,"msg":"request completed"}
+
+{"level":30,"time":1798324184953,"pid":82757,"hostname":"wal-desktop","reqId":"b096f6e7-1d6c-45ed-a8ad-f799ec4a038d","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324184953,"pid":82757,"hostname":"wal-desktop","reqId":"b096f6e7-1d6c-45ed-a8ad-f799ec4a038d","res":{"statusCode":200},"responseTime":0.5658580000017537,"msg":"request completed"}
+
+{"level":30,"time":1798324185612,"pid":82757,"hostname":"wal-desktop","reqId":"dedce9cd-54e3-4b56-b0f1-0a93fc809668","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324185613,"pid":82757,"hostname":"wal-desktop","reqId":"dedce9cd-54e3-4b56-b0f1-0a93fc809668","res":{"statusCode":200},"responseTime":0.4765010000010079,"msg":"request completed"}
+
+{"level":30,"time":1798324185673,"pid":82757,"hostname":"wal-desktop","reqId":"39add67c-df00-4a3e-9c58-61573cfe902a","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324185674,"pid":82757,"hostname":"wal-desktop","reqId":"39add67c-df00-4a3e-9c58-61573cfe902a","res":{"statusCode":200},"responseTime":0.5350209999996878,"msg":"request completed"}
+
+{"level":30,"time":1798324185708,"pid":82757,"hostname":"wal-desktop","reqId":"458c4758-0c66-4c93-8f70-879ae52a6713","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324185708,"pid":82757,"hostname":"wal-desktop","reqId":"458c4758-0c66-4c93-8f70-879ae52a6713","res":{"statusCode":200},"responseTime":0.46337599999969825,"msg":"request completed"}
+
+{"level":30,"time":1798324185724,"pid":82757,"hostname":"wal-desktop","reqId":"8cedad08-ea38-42f6-ac12-045afad1ad23","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324185725,"pid":82757,"hostname":"wal-desktop","reqId":"8cedad08-ea38-42f6-ac12-045afad1ad23","res":{"statusCode":200},"responseTime":0.4742970000006608,"msg":"request completed"}
+
+{"level":30,"time":1798324186112,"pid":82757,"hostname":"wal-desktop","reqId":"741e01eb-72fb-4028-8eb8-34109334ca25","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324186114,"pid":82757,"hostname":"wal-desktop","reqId":"741e01eb-72fb-4028-8eb8-34109334ca25","res":{"statusCode":200},"responseTime":1.9858340000027965,"msg":"request completed"}
+
+{"level":30,"time":1798324186817,"pid":82757,"hostname":"wal-desktop","reqId":"b669dae9-a181-429b-8a7a-43634bdae116","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324186818,"pid":82757,"hostname":"wal-desktop","reqId":"b669dae9-a181-429b-8a7a-43634bdae116","res":{"statusCode":200},"responseTime":0.4417969999994966,"msg":"request completed"}
+
+{"level":30,"time":1798324186864,"pid":82757,"hostname":"wal-desktop","reqId":"e6317b66-db75-4515-a77f-86a5d4b75365","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324186865,"pid":82757,"hostname":"wal-desktop","reqId":"e6317b66-db75-4515-a77f-86a5d4b75365","res":{"statusCode":200},"responseTime":0.4702900000011141,"msg":"request completed"}
+
+{"level":30,"time":1798324186880,"pid":82757,"hostname":"wal-desktop","reqId":"368cc5fb-e71d-41b9-b41f-156e99c30cd2","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324186880,"pid":82757,"hostname":"wal-desktop","reqId":"368cc5fb-e71d-41b9-b41f-156e99c30cd2","res":{"statusCode":200},"responseTime":0.45737600000211387,"msg":"request completed"}
+
+{"level":30,"time":1798324186931,"pid":82757,"hostname":"wal-desktop","reqId":"3c5b4c4a-03b6-41d2-86ad-959d4cb09482","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324186932,"pid":82757,"hostname":"wal-desktop","reqId":"3c5b4c4a-03b6-41d2-86ad-959d4cb09482","res":{"statusCode":200},"responseTime":0.5010869999969145,"msg":"request completed"}
+
+{"level":30,"time":1798324187283,"pid":82757,"hostname":"wal-desktop","reqId":"9ea40580-4eeb-4445-b088-c52cbe341bfc","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324187283,"pid":82757,"hostname":"wal-desktop","reqId":"9ea40580-4eeb-4445-b088-c52cbe341bfc","res":{"statusCode":200},"responseTime":0.6082180000012158,"msg":"request completed"}
+
+{"level":30,"time":1798324188019,"pid":82757,"hostname":"wal-desktop","reqId":"fedc0add-ca46-4f16-b929-139aa124524c","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324188020,"pid":82757,"hostname":"wal-desktop","reqId":"fedc0add-ca46-4f16-b929-139aa124524c","res":{"statusCode":200},"responseTime":0.6836589999984426,"msg":"request completed"}
+
+{"level":30,"time":1798324188022,"pid":82757,"hostname":"wal-desktop","reqId":"f4e78aa0-11d0-4eca-8b5e-0006132273d8","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324188023,"pid":82757,"hostname":"wal-desktop","reqId":"f4e78aa0-11d0-4eca-8b5e-0006132273d8","res":{"statusCode":200},"responseTime":0.7616349999989325,"msg":"request completed"}
+
+{"level":30,"time":1798324188087,"pid":82757,"hostname":"wal-desktop","reqId":"33a92525-fb3c-489a-9a2b-1317975bf763","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324188088,"pid":82757,"hostname":"wal-desktop","reqId":"33a92525-fb3c-489a-9a2b-1317975bf763","res":{"statusCode":200},"responseTime":0.7967199999984587,"msg":"request completed"}
+
+{"level":30,"time":1798324188138,"pid":82757,"hostname":"wal-desktop","reqId":"08421eb8-1ef2-4f82-875d-be45ff1353fe","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324188138,"pid":82757,"hostname":"wal-desktop","reqId":"08421eb8-1ef2-4f82-875d-be45ff1353fe","res":{"statusCode":200},"responseTime":0.49543700000140234,"msg":"request completed"}
+
+{"level":30,"time":1798324188432,"pid":82757,"hostname":"wal-desktop","reqId":"e2a88cc7-cfbe-48dd-b54d-a30c321cc639","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324188433,"pid":82757,"hostname":"wal-desktop","reqId":"e2a88cc7-cfbe-48dd-b54d-a30c321cc639","res":{"statusCode":200},"responseTime":0.49638799999956973,"msg":"request completed"}
+
+{"level":30,"time":1798324189238,"pid":82757,"hostname":"wal-desktop","reqId":"d66b3f33-6770-43e6-a935-416563ef4036","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324189239,"pid":82757,"hostname":"wal-desktop","reqId":"d66b3f33-6770-43e6-a935-416563ef4036","res":{"statusCode":200},"responseTime":0.7255870000008144,"msg":"request completed"}
+
+{"level":30,"time":1798324189241,"pid":82757,"hostname":"wal-desktop","reqId":"02f8662d-626f-4b9f-95d7-9b6c48e67150","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324189242,"pid":82757,"hostname":"wal-desktop","reqId":"02f8662d-626f-4b9f-95d7-9b6c48e67150","res":{"statusCode":200},"responseTime":0.8445000000028813,"msg":"request completed"}
+
+{"level":30,"time":1798324189295,"pid":82757,"hostname":"wal-desktop","reqId":"ba74d807-e39b-409b-a47c-485c56ee0681","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324189295,"pid":82757,"hostname":"wal-desktop","reqId":"ba74d807-e39b-409b-a47c-485c56ee0681","res":{"statusCode":200},"responseTime":0.563904000002367,"msg":"request completed"}
+
+{"level":30,"time":1798324189350,"pid":82757,"hostname":"wal-desktop","reqId":"849b79f8-42eb-482c-8793-e24f52b8d251","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324189350,"pid":82757,"hostname":"wal-desktop","reqId":"849b79f8-42eb-482c-8793-e24f52b8d251","res":{"statusCode":200},"responseTime":0.5500590000010561,"msg":"request completed"}
+
+{"level":30,"time":1798324189561,"pid":82757,"hostname":"wal-desktop","reqId":"f75220e7-4d7b-4ef2-add9-7f4b832440d3","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324189562,"pid":82757,"hostname":"wal-desktop","reqId":"f75220e7-4d7b-4ef2-add9-7f4b832440d3","res":{"statusCode":200},"responseTime":0.5622520000033546,"msg":"request completed"}
+
+{"level":30,"time":1798324190401,"pid":82757,"hostname":"wal-desktop","reqId":"e4354d55-2c06-4651-a6d0-0544d55e6353","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324190402,"pid":82757,"hostname":"wal-desktop","reqId":"e4354d55-2c06-4651-a6d0-0544d55e6353","res":{"statusCode":200},"responseTime":0.562792000000627,"msg":"request completed"}
+
+{"level":30,"time":1798324190444,"pid":82757,"hostname":"wal-desktop","reqId":"282d552d-b8ed-4519-9c72-b2fe08071753","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324190444,"pid":82757,"hostname":"wal-desktop","reqId":"282d552d-b8ed-4519-9c72-b2fe08071753","res":{"statusCode":200},"responseTime":0.42638699999952223,"msg":"request completed"}
+
+{"level":30,"time":1798324190500,"pid":82757,"hostname":"wal-desktop","reqId":"9d55f799-d76c-43f6-94f2-f4cf2636bde8","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324190501,"pid":82757,"hostname":"wal-desktop","reqId":"9d55f799-d76c-43f6-94f2-f4cf2636bde8","res":{"statusCode":200},"responseTime":0.5169170000008307,"msg":"request completed"}
+
+{"level":30,"time":1798324190560,"pid":82757,"hostname":"wal-desktop","reqId":"5b396325-7650-43fc-815a-403bcf7a771d","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324190560,"pid":82757,"hostname":"wal-desktop","reqId":"5b396325-7650-43fc-815a-403bcf7a771d","res":{"statusCode":200},"responseTime":0.5721100000009756,"msg":"request completed"}
+
+{"level":30,"time":1798324190702,"pid":82757,"hostname":"wal-desktop","reqId":"3559bad5-4fdf-4f55-a113-951f320c9915","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324190702,"pid":82757,"hostname":"wal-desktop","reqId":"3559bad5-4fdf-4f55-a113-951f320c9915","res":{"statusCode":200},"responseTime":0.46834600000147475,"msg":"request completed"}
+
+{"level":30,"time":1798324191539,"pid":82757,"hostname":"wal-desktop","reqId":"3ebc82e3-dad7-4e15-a705-a25a37c59f91","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324191540,"pid":82757,"hostname":"wal-desktop","reqId":"3ebc82e3-dad7-4e15-a705-a25a37c59f91","res":{"statusCode":200},"responseTime":0.6020559999997204,"msg":"request completed"}
+
+{"level":30,"time":1798324191651,"pid":82757,"hostname":"wal-desktop","reqId":"9f8e0683-5712-4717-a891-84217982c0a0","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324191652,"pid":82757,"hostname":"wal-desktop","reqId":"9f8e0683-5712-4717-a891-84217982c0a0","res":{"statusCode":200},"responseTime":0.4027529999984836,"msg":"request completed"}
+
+{"level":30,"time":1798324191705,"pid":82757,"hostname":"wal-desktop","reqId":"5fdbde6a-969b-4ab4-abf0-de47355577ad","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324191706,"pid":82757,"hostname":"wal-desktop","reqId":"5fdbde6a-969b-4ab4-abf0-de47355577ad","res":{"statusCode":200},"responseTime":0.4410549999993236,"msg":"request completed"}
+
+{"level":30,"time":1798324191768,"pid":82757,"hostname":"wal-desktop","reqId":"c13454a8-af26-4ae4-8603-fad5e57c147e","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324191769,"pid":82757,"hostname":"wal-desktop","reqId":"c13454a8-af26-4ae4-8603-fad5e57c147e","res":{"statusCode":200},"responseTime":0.48009799999999814,"msg":"request completed"}
+
+{"level":30,"time":1798324191859,"pid":82757,"hostname":"wal-desktop","reqId":"ed6d67f2-f58c-4e3f-8c5f-6329f46f5905","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324191860,"pid":82757,"hostname":"wal-desktop","reqId":"ed6d67f2-f58c-4e3f-8c5f-6329f46f5905","res":{"statusCode":200},"responseTime":0.6761240000014368,"msg":"request completed"}
+
+{"level":30,"time":1798324192690,"pid":82757,"hostname":"wal-desktop","reqId":"876bcb34-47af-408b-b745-f87bd6d25412","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324192691,"pid":82757,"hostname":"wal-desktop","reqId":"876bcb34-47af-408b-b745-f87bd6d25412","res":{"statusCode":200},"responseTime":0.7697399999997288,"msg":"request completed"}
+
+{"level":30,"time":1798324192855,"pid":82757,"hostname":"wal-desktop","reqId":"89de36e8-6164-4d00-89a6-750ac2af04f4","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324192855,"pid":82757,"hostname":"wal-desktop","reqId":"89de36e8-6164-4d00-89a6-750ac2af04f4","res":{"statusCode":200},"responseTime":0.4253549999993993,"msg":"request completed"}
+
+{"level":30,"time":1798324192913,"pid":82757,"hostname":"wal-desktop","reqId":"7492523c-8fa5-4c9b-a939-b7c0bfe11ce2","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324192914,"pid":82757,"hostname":"wal-desktop","reqId":"7492523c-8fa5-4c9b-a939-b7c0bfe11ce2","res":{"statusCode":200},"responseTime":0.4986320000025444,"msg":"request completed"}
+
+{"level":30,"time":1798324192978,"pid":82757,"hostname":"wal-desktop","reqId":"1a8dd1e2-913a-47de-bee0-6e3c18160b61","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324192979,"pid":82757,"hostname":"wal-desktop","reqId":"1a8dd1e2-913a-47de-bee0-6e3c18160b61","res":{"statusCode":200},"responseTime":0.5622809999986202,"msg":"request completed"}
+
+{"level":30,"time":1798324192999,"pid":82757,"hostname":"wal-desktop","reqId":"2ec4884b-c3a6-42f8-b0a1-81b0e51d0290","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324193000,"pid":82757,"hostname":"wal-desktop","reqId":"2ec4884b-c3a6-42f8-b0a1-81b0e51d0290","res":{"statusCode":200},"responseTime":0.7423479999997653,"msg":"request completed"}
+
+{"level":30,"time":1798324193858,"pid":82757,"hostname":"wal-desktop","reqId":"2f0ca9c0-9a6f-401f-9333-bc1b94976c63","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324193859,"pid":82757,"hostname":"wal-desktop","reqId":"2f0ca9c0-9a6f-401f-9333-bc1b94976c63","res":{"statusCode":200},"responseTime":0.6026070000007167,"msg":"request completed"}
+
+{"level":30,"time":1798324194063,"pid":82757,"hostname":"wal-desktop","reqId":"e3c53f47-3218-4a82-a812-9e57c224d538","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324194065,"pid":82757,"hostname":"wal-desktop","reqId":"e3c53f47-3218-4a82-a812-9e57c224d538","res":{"statusCode":200},"responseTime":1.840743000000657,"msg":"request completed"}
+
+{"level":30,"time":1798324194121,"pid":82757,"hostname":"wal-desktop","reqId":"5fcbbd79-654f-4e42-b8e0-d4ff419a74bc","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324194122,"pid":82757,"hostname":"wal-desktop","reqId":"5fcbbd79-654f-4e42-b8e0-d4ff419a74bc","res":{"statusCode":200},"responseTime":0.6724580000009155,"msg":"request completed"}
+
+{"level":30,"time":1798324194164,"pid":82757,"hostname":"wal-desktop","reqId":"b8d79f45-efa7-464d-b498-a3724cd9a504","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324194166,"pid":82757,"hostname":"wal-desktop","reqId":"b8d79f45-efa7-464d-b498-a3724cd9a504","res":{"statusCode":200},"responseTime":1.4901569999965432,"msg":"request completed"}
+
+{"level":30,"time":1798324194187,"pid":82757,"hostname":"wal-desktop","reqId":"465b8861-58f6-472f-a54a-c565702856d8","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324194187,"pid":82757,"hostname":"wal-desktop","reqId":"465b8861-58f6-472f-a54a-c565702856d8","res":{"statusCode":200},"responseTime":0.4878119999993942,"msg":"request completed"}
+
+{"level":30,"time":1798324195093,"pid":82757,"hostname":"wal-desktop","reqId":"b0bda73a-2e8b-4f4c-93eb-3d07a83909ac","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324195098,"pid":82757,"hostname":"wal-desktop","reqId":"b0bda73a-2e8b-4f4c-93eb-3d07a83909ac","res":{"statusCode":200},"responseTime":4.752357000001211,"msg":"request completed"}
+
+{"level":30,"time":1798324195279,"pid":82757,"hostname":"wal-desktop","reqId":"bcf81323-4019-459a-833b-81ede0a9ae4a","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324195280,"pid":82757,"hostname":"wal-desktop","reqId":"bcf81323-4019-459a-833b-81ede0a9ae4a","res":{"statusCode":200},"responseTime":0.5803360000027169,"msg":"request completed"}
+
+{"level":30,"time":1798324195327,"pid":82757,"hostname":"wal-desktop","reqId":"63f4dd54-271f-4f0c-a963-7cf973fa6b5a","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324195328,"pid":82757,"hostname":"wal-desktop","reqId":"63f4dd54-271f-4f0c-a963-7cf973fa6b5a","res":{"statusCode":200},"responseTime":1.1294430000016291,"msg":"request completed"}
+
+{"level":30,"time":1798324195398,"pid":82757,"hostname":"wal-desktop","reqId":"1b02b3ef-c1a0-4499-9349-6b25e4c2410f","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324195398,"pid":82757,"hostname":"wal-desktop","reqId":"1b02b3ef-c1a0-4499-9349-6b25e4c2410f","res":{"statusCode":200},"responseTime":0.4507530000009865,"msg":"request completed"}
+
+{"level":30,"time":1798324195401,"pid":82757,"hostname":"wal-desktop","reqId":"dfee4b02-92f7-468b-ae44-c863f6523034","req":{"method":"POST","url":"/api/mascot-racer/sessions/DASLP9/start","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324195410,"pid":82757,"hostname":"wal-desktop","reqId":"dfee4b02-92f7-468b-ae44-c863f6523034","res":{"statusCode":200},"responseTime":8.80551800000103,"msg":"request completed"}
+
+{"level":30,"time":1798324195426,"pid":82757,"hostname":"wal-desktop","reqId":"7173dea9-f2c0-456a-86a5-e0351ef4f8f0","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324195427,"pid":82757,"hostname":"wal-desktop","reqId":"7173dea9-f2c0-456a-86a5-e0351ef4f8f0","res":{"statusCode":200},"responseTime":0.5197520000001532,"msg":"request completed"}
+
+{"level":30,"time":1798324196279,"pid":82757,"hostname":"wal-desktop","reqId":"6f46f66b-3403-40e9-9614-1bd80ea112ad","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324196280,"pid":82757,"hostname":"wal-desktop","reqId":"6f46f66b-3403-40e9-9614-1bd80ea112ad","res":{"statusCode":200},"responseTime":0.712361999998393,"msg":"request completed"}
+
+{"level":30,"time":1798324196489,"pid":82757,"hostname":"wal-desktop","reqId":"bb37b161-ca89-4312-9fa0-b44db9b9bd2d","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324196490,"pid":82757,"hostname":"wal-desktop","reqId":"bb37b161-ca89-4312-9fa0-b44db9b9bd2d","res":{"statusCode":200},"responseTime":0.6803820000022824,"msg":"request completed"}
+
+{"level":30,"time":1798324196539,"pid":82757,"hostname":"wal-desktop","reqId":"7ea79aff-5a85-42c5-a569-1ae28a01c763","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324196541,"pid":82757,"hostname":"wal-desktop","reqId":"7ea79aff-5a85-42c5-a569-1ae28a01c763","res":{"statusCode":200},"responseTime":0.7284920000020065,"msg":"request completed"}
+
+{"level":30,"time":1798324196607,"pid":82757,"hostname":"wal-desktop","reqId":"3ad8476a-924e-496f-aa7a-bcc748525244","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324196608,"pid":82757,"hostname":"wal-desktop","reqId":"3ad8476a-924e-496f-aa7a-bcc748525244","res":{"statusCode":200},"responseTime":0.6046610000012151,"msg":"request completed"}
+
+{"level":30,"time":1798324196628,"pid":82757,"hostname":"wal-desktop","reqId":"e4677291-67c9-432d-82e7-37a4e8a1c6dd","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324196630,"pid":82757,"hostname":"wal-desktop","reqId":"e4677291-67c9-432d-82e7-37a4e8a1c6dd","res":{"statusCode":200},"responseTime":0.8167670000002545,"msg":"request completed"}
+
+{"level":30,"time":1798324197488,"pid":82757,"hostname":"wal-desktop","reqId":"3fba8783-6f4e-4bbb-93cf-19ebbf0363b5","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324197489,"pid":82757,"hostname":"wal-desktop","reqId":"3fba8783-6f4e-4bbb-93cf-19ebbf0363b5","res":{"statusCode":200},"responseTime":0.6896689999994123,"msg":"request completed"}
+
+{"level":30,"time":1798324197700,"pid":82757,"hostname":"wal-desktop","reqId":"60d51bcb-34b4-4514-a746-30877c2b433a","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324197701,"pid":82757,"hostname":"wal-desktop","reqId":"60d51bcb-34b4-4514-a746-30877c2b433a","res":{"statusCode":200},"responseTime":0.5302119999978459,"msg":"request completed"}
+
+{"level":30,"time":1798324197725,"pid":82757,"hostname":"wal-desktop","reqId":"17b34b56-da3b-4758-918c-d351b001847d","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324197725,"pid":82757,"hostname":"wal-desktop","reqId":"17b34b56-da3b-4758-918c-d351b001847d","res":{"statusCode":200},"responseTime":0.5748849999981758,"msg":"request completed"}
+
+{"level":30,"time":1798324197751,"pid":82757,"hostname":"wal-desktop","reqId":"eaf83db3-bb2e-47b8-a3d8-65b27119c408","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324197751,"pid":82757,"hostname":"wal-desktop","reqId":"eaf83db3-bb2e-47b8-a3d8-65b27119c408","res":{"statusCode":200},"responseTime":0.59457200000179,"msg":"request completed"}
+
+{"level":30,"time":1798324197824,"pid":82757,"hostname":"wal-desktop","reqId":"32f0f1dc-1239-489d-bdd3-5a3756d3c28b","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324197824,"pid":82757,"hostname":"wal-desktop","reqId":"32f0f1dc-1239-489d-bdd3-5a3756d3c28b","res":{"statusCode":200},"responseTime":0.5822189999998955,"msg":"request completed"}
+
+{"level":30,"time":1798324198662,"pid":82757,"hostname":"wal-desktop","reqId":"7cd746a2-a2f5-4286-9dff-49aef2e0c626","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324198669,"pid":82757,"hostname":"wal-desktop","reqId":"7cd746a2-a2f5-4286-9dff-49aef2e0c626","res":{"statusCode":200},"responseTime":6.429584000004979,"msg":"request completed"}
+
+{"level":30,"time":1798324198916,"pid":82757,"hostname":"wal-desktop","reqId":"4af9d75e-e696-4df7-b280-95fad325e6d0","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324198918,"pid":82757,"hostname":"wal-desktop","reqId":"4af9d75e-e696-4df7-b280-95fad325e6d0","res":{"statusCode":200},"responseTime":2.426146999998309,"msg":"request completed"}
+
+{"level":30,"time":1798324198929,"pid":82757,"hostname":"wal-desktop","reqId":"db59577c-8d26-4855-bed0-3721f6671e94","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324198930,"pid":82757,"hostname":"wal-desktop","reqId":"db59577c-8d26-4855-bed0-3721f6671e94","res":{"statusCode":200},"responseTime":0.822186999997939,"msg":"request completed"}
+
+{"level":30,"time":1798324198968,"pid":82757,"hostname":"wal-desktop","reqId":"a4bb8278-a34e-4fbe-9878-2f3e00dce7a1","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324198969,"pid":82757,"hostname":"wal-desktop","reqId":"a4bb8278-a34e-4fbe-9878-2f3e00dce7a1","res":{"statusCode":200},"responseTime":0.7445619999998598,"msg":"request completed"}
+
+{"level":30,"time":1798324199031,"pid":82757,"hostname":"wal-desktop","reqId":"262f76d4-6746-4cb8-83d7-48ebbbaf9175","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324199032,"pid":82757,"hostname":"wal-desktop","reqId":"262f76d4-6746-4cb8-83d7-48ebbbaf9175","res":{"statusCode":200},"responseTime":0.7123119999960181,"msg":"request completed"}
+
+{"level":30,"time":1798324199831,"pid":82757,"hostname":"wal-desktop","reqId":"e11f9708-c795-465c-8f75-d982d0daf289","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324199832,"pid":82757,"hostname":"wal-desktop","reqId":"e11f9708-c795-465c-8f75-d982d0daf289","res":{"statusCode":200},"responseTime":0.5677619999987655,"msg":"request completed"}
+
+{"level":30,"time":1798324200130,"pid":82757,"hostname":"wal-desktop","reqId":"f840df9d-200f-4e1e-af08-f3c7356d9c0f","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324200131,"pid":82757,"hostname":"wal-desktop","reqId":"f840df9d-200f-4e1e-af08-f3c7356d9c0f","res":{"statusCode":200},"responseTime":0.6598340000055032,"msg":"request completed"}
+
+{"level":30,"time":1798324200166,"pid":82757,"hostname":"wal-desktop","reqId":"f4637dde-eee4-4930-87d6-1d24ed056f9c","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324200167,"pid":82757,"hostname":"wal-desktop","reqId":"f4637dde-eee4-4930-87d6-1d24ed056f9c","res":{"statusCode":200},"responseTime":0.717821999998705,"msg":"request completed"}
+
+{"level":30,"time":1798324200179,"pid":82757,"hostname":"wal-desktop","reqId":"bb6f51c6-4917-4bdc-b7a5-e595fea4bef2","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324200180,"pid":82757,"hostname":"wal-desktop","reqId":"bb6f51c6-4917-4bdc-b7a5-e595fea4bef2","res":{"statusCode":200},"responseTime":0.7706410000027972,"msg":"request completed"}
+
+{"level":30,"time":1798324200241,"pid":82757,"hostname":"wal-desktop","reqId":"e587f6cb-26d3-48c2-a6f3-fc71ce656dfe","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324200241,"pid":82757,"hostname":"wal-desktop","reqId":"e587f6cb-26d3-48c2-a6f3-fc71ce656dfe","res":{"statusCode":200},"responseTime":0.656888000004983,"msg":"request completed"}
+
+{"level":30,"time":1798324201036,"pid":82757,"hostname":"wal-desktop","reqId":"5e706968-afb5-4899-877a-b763994131bf","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324201037,"pid":82757,"hostname":"wal-desktop","reqId":"5e706968-afb5-4899-877a-b763994131bf","res":{"statusCode":200},"responseTime":0.8665499999988242,"msg":"request completed"}
+
+{"level":30,"time":1798324201351,"pid":82757,"hostname":"wal-desktop","reqId":"7cef4ffb-d16b-45a1-891d-2d61d0402051","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324201352,"pid":82757,"hostname":"wal-desktop","reqId":"7cef4ffb-d16b-45a1-891d-2d61d0402051","res":{"statusCode":200},"responseTime":0.7211190000016359,"msg":"request completed"}
+
+{"level":30,"time":1798324201389,"pid":82757,"hostname":"wal-desktop","reqId":"98d4560a-4d76-4de0-bc26-a3b4c16b1a9b","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324201390,"pid":82757,"hostname":"wal-desktop","reqId":"98d4560a-4d76-4de0-bc26-a3b4c16b1a9b","res":{"statusCode":200},"responseTime":0.8848649999999907,"msg":"request completed"}
+
+{"level":30,"time":1798324201391,"pid":82757,"hostname":"wal-desktop","reqId":"c30c9213-277d-47a1-86a9-772df0e35200","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324201392,"pid":82757,"hostname":"wal-desktop","reqId":"c30c9213-277d-47a1-86a9-772df0e35200","res":{"statusCode":200},"responseTime":0.5553789999976289,"msg":"request completed"}
+
+{"level":30,"time":1798324201449,"pid":82757,"hostname":"wal-desktop","reqId":"a6874470-a8e4-4a7e-8fd9-54d304f3aff9","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324201449,"pid":82757,"hostname":"wal-desktop","reqId":"a6874470-a8e4-4a7e-8fd9-54d304f3aff9","res":{"statusCode":200},"responseTime":0.5465120000008028,"msg":"request completed"}
+
+{"level":30,"time":1798324202237,"pid":82757,"hostname":"wal-desktop","reqId":"e98230f2-f08a-4f92-b5b6-5fb92983289f","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324202238,"pid":82757,"hostname":"wal-desktop","reqId":"e98230f2-f08a-4f92-b5b6-5fb92983289f","res":{"statusCode":200},"responseTime":1.0030960000003688,"msg":"request completed"}
+
+{"level":30,"time":1798324202559,"pid":82757,"hostname":"wal-desktop","reqId":"3bdcc753-7a06-40a0-baf6-ad26b28ed8b2","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324202560,"pid":82757,"hostname":"wal-desktop","reqId":"3bdcc753-7a06-40a0-baf6-ad26b28ed8b2","res":{"statusCode":200},"responseTime":0.6731789999976172,"msg":"request completed"}
+
+{"level":30,"time":1798324202580,"pid":82757,"hostname":"wal-desktop","reqId":"3c53a725-8dfc-4bbe-bfde-803683d05949","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324202581,"pid":82757,"hostname":"wal-desktop","reqId":"3c53a725-8dfc-4bbe-bfde-803683d05949","res":{"statusCode":200},"responseTime":0.5562710000012885,"msg":"request completed"}
+
+{"level":30,"time":1798324202602,"pid":82757,"hostname":"wal-desktop","reqId":"e04e3b5c-56cd-4d58-bc79-9af6ab45eb2e","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324202602,"pid":82757,"hostname":"wal-desktop","reqId":"e04e3b5c-56cd-4d58-bc79-9af6ab45eb2e","res":{"statusCode":200},"responseTime":0.5348000000012689,"msg":"request completed"}
+
+{"level":30,"time":1798324202656,"pid":82757,"hostname":"wal-desktop","reqId":"13eea8e1-a2fe-492f-bffe-e8d3f2e5d79a","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324202658,"pid":82757,"hostname":"wal-desktop","reqId":"13eea8e1-a2fe-492f-bffe-e8d3f2e5d79a","res":{"statusCode":200},"responseTime":0.6072050000002491,"msg":"request completed"}
+
+{"level":30,"time":1798324203432,"pid":82757,"hostname":"wal-desktop","reqId":"4131ab7d-6fbf-4846-b4f3-d4de41644704","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324203433,"pid":82757,"hostname":"wal-desktop","reqId":"4131ab7d-6fbf-4846-b4f3-d4de41644704","res":{"statusCode":200},"responseTime":0.5977169999969192,"msg":"request completed"}
+
+{"level":30,"time":1798324203766,"pid":82757,"hostname":"wal-desktop","reqId":"daf88e4f-9ddc-4c17-8d9a-7c8056915fd4","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324203767,"pid":82757,"hostname":"wal-desktop","reqId":"daf88e4f-9ddc-4c17-8d9a-7c8056915fd4","res":{"statusCode":200},"responseTime":0.7071619999987888,"msg":"request completed"}
+
+{"level":30,"time":1798324203794,"pid":82757,"hostname":"wal-desktop","reqId":"9f19c013-bff3-49f2-9899-09c924ad3fa7","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324203795,"pid":82757,"hostname":"wal-desktop","reqId":"9f19c013-bff3-49f2-9899-09c924ad3fa7","res":{"statusCode":200},"responseTime":0.6673179999997956,"msg":"request completed"}
+
+{"level":30,"time":1798324203814,"pid":82757,"hostname":"wal-desktop","reqId":"b9e13827-3535-4b57-b87f-a5eb91214787","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324203814,"pid":82757,"hostname":"wal-desktop","reqId":"b9e13827-3535-4b57-b87f-a5eb91214787","res":{"statusCode":200},"responseTime":0.5599270000020624,"msg":"request completed"}
+
+{"level":30,"time":1798324203864,"pid":82757,"hostname":"wal-desktop","reqId":"a5c06414-8c18-47b3-b57f-8180b08cc03c","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324203865,"pid":82757,"hostname":"wal-desktop","reqId":"a5c06414-8c18-47b3-b57f-8180b08cc03c","res":{"statusCode":200},"responseTime":0.7188349999996717,"msg":"request completed"}
+
+{"level":30,"time":1798324204624,"pid":82757,"hostname":"wal-desktop","reqId":"0f8a1a19-aa85-4412-a07d-7c11fd465638","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324204625,"pid":82757,"hostname":"wal-desktop","reqId":"0f8a1a19-aa85-4412-a07d-7c11fd465638","res":{"statusCode":200},"responseTime":0.5728109999981825,"msg":"request completed"}
+
+{"level":30,"time":1798324204972,"pid":82757,"hostname":"wal-desktop","reqId":"2d3f513e-2717-4977-a3e0-48680eb18052","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324204973,"pid":82757,"hostname":"wal-desktop","reqId":"2d3f513e-2717-4977-a3e0-48680eb18052","res":{"statusCode":200},"responseTime":0.6736299999975017,"msg":"request completed"}
+
+{"level":30,"time":1798324204994,"pid":82757,"hostname":"wal-desktop","reqId":"c08e0fa8-02cd-4223-a654-c07cf31f6172","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324204995,"pid":82757,"hostname":"wal-desktop","reqId":"c08e0fa8-02cd-4223-a654-c07cf31f6172","res":{"statusCode":200},"responseTime":0.662770000002638,"msg":"request completed"}
+
+{"level":30,"time":1798324205029,"pid":82757,"hostname":"wal-desktop","reqId":"b7e6edff-7085-433c-a5a9-0d2c78885d12","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324205029,"pid":82757,"hostname":"wal-desktop","reqId":"b7e6edff-7085-433c-a5a9-0d2c78885d12","res":{"statusCode":200},"responseTime":0.5604979999989155,"msg":"request completed"}
+
+{"level":30,"time":1798324205078,"pid":82757,"hostname":"wal-desktop","reqId":"08e443e7-127f-4482-93d5-edc8521cf4dc","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324205079,"pid":82757,"hostname":"wal-desktop","reqId":"08e443e7-127f-4482-93d5-edc8521cf4dc","res":{"statusCode":200},"responseTime":0.602125999997952,"msg":"request completed"}
+
+{"level":30,"time":1798324205836,"pid":82757,"hostname":"wal-desktop","reqId":"5d480507-eff2-4742-a462-21758782ac92","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324205836,"pid":82757,"hostname":"wal-desktop","reqId":"5d480507-eff2-4742-a462-21758782ac92","res":{"statusCode":200},"responseTime":0.5663590000040131,"msg":"request completed"}
+
+{"level":30,"time":1798324206148,"pid":82757,"hostname":"wal-desktop","reqId":"0552feb0-1077-4205-a96f-945bcde41dd3","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324206149,"pid":82757,"hostname":"wal-desktop","reqId":"0552feb0-1077-4205-a96f-945bcde41dd3","res":{"statusCode":200},"responseTime":0.8353930000012042,"msg":"request completed"}
+
+{"level":30,"time":1798324206179,"pid":82757,"hostname":"wal-desktop","reqId":"35423f95-9472-4711-8287-fa6ce2929061","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324206180,"pid":82757,"hostname":"wal-desktop","reqId":"35423f95-9472-4711-8287-fa6ce2929061","res":{"statusCode":200},"responseTime":0.5795940000025439,"msg":"request completed"}
+
+{"level":30,"time":1798324206236,"pid":82757,"hostname":"wal-desktop","reqId":"b0251395-6132-4739-9ed3-968b75ed7dcc","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324206237,"pid":82757,"hostname":"wal-desktop","reqId":"b0251395-6132-4739-9ed3-968b75ed7dcc","res":{"statusCode":200},"responseTime":0.42539599999872735,"msg":"request completed"}
+
+{"level":30,"time":1798324206286,"pid":82757,"hostname":"wal-desktop","reqId":"164dfdf8-4fc9-4840-ac91-3cb400c30e9b","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324206286,"pid":82757,"hostname":"wal-desktop","reqId":"164dfdf8-4fc9-4840-ac91-3cb400c30e9b","res":{"statusCode":200},"responseTime":0.600773999998637,"msg":"request completed"}
+
+{"level":30,"time":1798324207028,"pid":82757,"hostname":"wal-desktop","reqId":"84066866-c24b-493a-9741-57ce80469f4b","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324207029,"pid":82757,"hostname":"wal-desktop","reqId":"84066866-c24b-493a-9741-57ce80469f4b","res":{"statusCode":200},"responseTime":1.1706100000010338,"msg":"request completed"}
+
+{"level":30,"time":1798324207340,"pid":82757,"hostname":"wal-desktop","reqId":"f76c5e74-58b4-40ca-8405-1e7084249523","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324207341,"pid":82757,"hostname":"wal-desktop","reqId":"f76c5e74-58b4-40ca-8405-1e7084249523","res":{"statusCode":200},"responseTime":0.5660090000019409,"msg":"request completed"}
+
+{"level":30,"time":1798324207388,"pid":82757,"hostname":"wal-desktop","reqId":"2cb14167-69a0-4241-8126-57d664c25a63","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324207389,"pid":82757,"hostname":"wal-desktop","reqId":"2cb14167-69a0-4241-8126-57d664c25a63","res":{"statusCode":200},"responseTime":0.6430819999950472,"msg":"request completed"}
+
+{"level":30,"time":1798324207443,"pid":82757,"hostname":"wal-desktop","reqId":"3caa016c-6c92-4428-9d8d-278cbca53906","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324207444,"pid":82757,"hostname":"wal-desktop","reqId":"3caa016c-6c92-4428-9d8d-278cbca53906","res":{"statusCode":200},"responseTime":0.7844370000020717,"msg":"request completed"}
+
+{"level":30,"time":1798324207492,"pid":82757,"hostname":"wal-desktop","reqId":"4929bea8-7774-4b89-a41b-95403f243af3","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324207493,"pid":82757,"hostname":"wal-desktop","reqId":"4929bea8-7774-4b89-a41b-95403f243af3","res":{"statusCode":200},"responseTime":0.6523400000005495,"msg":"request completed"}
+
+{"level":30,"time":1798324208244,"pid":82757,"hostname":"wal-desktop","reqId":"4336f3a7-e20e-4140-ad40-e874915ca823","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324208245,"pid":82757,"hostname":"wal-desktop","reqId":"4336f3a7-e20e-4140-ad40-e874915ca823","res":{"statusCode":200},"responseTime":0.8738139999986743,"msg":"request completed"}
+
+{"level":30,"time":1798324208575,"pid":82757,"hostname":"wal-desktop","reqId":"ffa52dcc-9fc7-4e00-8df1-81f82cd7eacb","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324208575,"pid":82757,"hostname":"wal-desktop","reqId":"ffa52dcc-9fc7-4e00-8df1-81f82cd7eacb","res":{"statusCode":200},"responseTime":0.6210609999980079,"msg":"request completed"}
+
+{"level":30,"time":1798324208601,"pid":82757,"hostname":"wal-desktop","reqId":"766a33e8-f1e8-40af-b29c-8352bb91aa73","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324208601,"pid":82757,"hostname":"wal-desktop","reqId":"766a33e8-f1e8-40af-b29c-8352bb91aa73","res":{"statusCode":200},"responseTime":0.5190500000026077,"msg":"request completed"}
+
+{"level":30,"time":1798324208651,"pid":82757,"hostname":"wal-desktop","reqId":"8162acdb-87e1-4e83-b007-ba823bb55bd4","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324208652,"pid":82757,"hostname":"wal-desktop","reqId":"8162acdb-87e1-4e83-b007-ba823bb55bd4","res":{"statusCode":200},"responseTime":0.6879970000009052,"msg":"request completed"}
+
+{"level":30,"time":1798324208704,"pid":82757,"hostname":"wal-desktop","reqId":"7cbf4d66-d5e9-46ad-a848-bfc7d680b29a","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324208705,"pid":82757,"hostname":"wal-desktop","reqId":"7cbf4d66-d5e9-46ad-a848-bfc7d680b29a","res":{"statusCode":200},"responseTime":0.6348369999977876,"msg":"request completed"}
+
+{"level":30,"time":1798324209428,"pid":82757,"hostname":"wal-desktop","reqId":"73cf3b6a-531b-4675-b6ea-feef12a3d460","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324209429,"pid":82757,"hostname":"wal-desktop","reqId":"73cf3b6a-531b-4675-b6ea-feef12a3d460","res":{"statusCode":200},"responseTime":1.0296559999987949,"msg":"request completed"}
+
+{"level":30,"time":1798324209783,"pid":82757,"hostname":"wal-desktop","reqId":"9c7c9856-3d26-42d2-8c4b-661462eafd48","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324209784,"pid":82757,"hostname":"wal-desktop","reqId":"9c7c9856-3d26-42d2-8c4b-661462eafd48","res":{"statusCode":200},"responseTime":0.7983340000064345,"msg":"request completed"}
+
+{"level":30,"time":1798324209810,"pid":82757,"hostname":"wal-desktop","reqId":"81a291ad-40dd-44d5-9efc-1e012cd6cfe0","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324209811,"pid":82757,"hostname":"wal-desktop","reqId":"81a291ad-40dd-44d5-9efc-1e012cd6cfe0","res":{"statusCode":200},"responseTime":0.8317250000036438,"msg":"request completed"}
+
+{"level":30,"time":1798324209860,"pid":82757,"hostname":"wal-desktop","reqId":"b0ab8097-b313-4108-a873-2c30836f1452","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324209861,"pid":82757,"hostname":"wal-desktop","reqId":"b0ab8097-b313-4108-a873-2c30836f1452","res":{"statusCode":200},"responseTime":0.6221740000037244,"msg":"request completed"}
+
+{"level":30,"time":1798324209914,"pid":82757,"hostname":"wal-desktop","reqId":"41602bf5-34e2-45b4-b2ca-bc574f86eb87","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324209914,"pid":82757,"hostname":"wal-desktop","reqId":"41602bf5-34e2-45b4-b2ca-bc574f86eb87","res":{"statusCode":200},"responseTime":0.6382240000020829,"msg":"request completed"}
+
+{"level":30,"time":1798324210613,"pid":82757,"hostname":"wal-desktop","reqId":"fd5e8758-7b1b-4691-956c-a93ec6b08bed","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324210624,"pid":82757,"hostname":"wal-desktop","reqId":"fd5e8758-7b1b-4691-956c-a93ec6b08bed","res":{"statusCode":200},"responseTime":11.542167000006884,"msg":"request completed"}
+
+{"level":30,"time":1798324210961,"pid":82757,"hostname":"wal-desktop","reqId":"3cd602bd-535a-4ba8-8aaf-2e1d76bd64aa","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324210962,"pid":82757,"hostname":"wal-desktop","reqId":"3cd602bd-535a-4ba8-8aaf-2e1d76bd64aa","res":{"statusCode":200},"responseTime":0.8935710000005201,"msg":"request completed"}
+
+{"level":30,"time":1798324211022,"pid":82757,"hostname":"wal-desktop","reqId":"9f7fe5b9-6012-43d9-b194-cd3c71d4715d","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324211024,"pid":82757,"hostname":"wal-desktop","reqId":"9f7fe5b9-6012-43d9-b194-cd3c71d4715d","res":{"statusCode":200},"responseTime":0.5095430000001215,"msg":"request completed"}
+
+{"level":30,"time":1798324211079,"pid":82757,"hostname":"wal-desktop","reqId":"69bbc73a-a449-4ae9-a38d-d074e0cd9605","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324211080,"pid":82757,"hostname":"wal-desktop","reqId":"69bbc73a-a449-4ae9-a38d-d074e0cd9605","res":{"statusCode":200},"responseTime":1.1626649999961955,"msg":"request completed"}
+
+{"level":30,"time":1798324211131,"pid":82757,"hostname":"wal-desktop","reqId":"b066cddd-b3d1-49ff-aefc-f9a16d67421b","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324211131,"pid":82757,"hostname":"wal-desktop","reqId":"b066cddd-b3d1-49ff-aefc-f9a16d67421b","res":{"statusCode":200},"responseTime":0.6668369999970309,"msg":"request completed"}
+
+{"level":30,"time":1798324211280,"pid":82757,"hostname":"wal-desktop","reqId":"2d6a3991-65d0-4b23-b001-5c12244fa97f","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324211281,"pid":82757,"hostname":"wal-desktop","reqId":"2d6a3991-65d0-4b23-b001-5c12244fa97f","res":{"statusCode":401},"responseTime":0.6564480000015465,"msg":"request completed"}
+
+{"level":30,"time":1798324211310,"pid":82757,"hostname":"wal-desktop","reqId":"ff72aeea-dd24-40c7-8fa5-fc338e40c4a8","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324211313,"pid":82757,"hostname":"wal-desktop","reqId":"ff72aeea-dd24-40c7-8fa5-fc338e40c4a8","res":{"statusCode":200},"responseTime":2.692204999999376,"msg":"request completed"}
+
+{"level":30,"time":1798324211318,"pid":82757,"hostname":"wal-desktop","reqId":"ab449613-8138-4474-b0bf-6748b50f0fda","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324211319,"pid":82757,"hostname":"wal-desktop","reqId":"ab449613-8138-4474-b0bf-6748b50f0fda","res":{"statusCode":200},"responseTime":0.5187700000024051,"msg":"request completed"}
+
+{"level":30,"time":1798324211646,"pid":82757,"hostname":"wal-desktop","reqId":"f8fb9c2f-52b2-4c0e-ad81-06ce6201f9e2","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324211647,"pid":82757,"hostname":"wal-desktop","reqId":"f8fb9c2f-52b2-4c0e-ad81-06ce6201f9e2","res":{"statusCode":200},"responseTime":1.0391029999955208,"msg":"request completed"}
+
+{"level":30,"time":1798324211791,"pid":82757,"hostname":"wal-desktop","reqId":"2528eddf-67af-4f18-9d76-37ba9a6ee4a9","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324211792,"pid":82757,"hostname":"wal-desktop","reqId":"2528eddf-67af-4f18-9d76-37ba9a6ee4a9","res":{"statusCode":200},"responseTime":1.0867720000023837,"msg":"request completed"}
+
+{"level":30,"time":1798324211979,"pid":82757,"hostname":"wal-desktop","reqId":"31ee7ecf-efea-4a6a-a597-a7f478dfd94a","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324211980,"pid":82757,"hostname":"wal-desktop","reqId":"31ee7ecf-efea-4a6a-a597-a7f478dfd94a","res":{"statusCode":200},"responseTime":0.867231999996875,"msg":"request completed"}
+
+{"level":30,"time":1798324212293,"pid":82757,"hostname":"wal-desktop","reqId":"fa774f33-9da4-499f-ac79-7a3610c909f8","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324212294,"pid":82757,"hostname":"wal-desktop","reqId":"fa774f33-9da4-499f-ac79-7a3610c909f8","res":{"statusCode":200},"responseTime":0.6739809999999125,"msg":"request completed"}
+
+{"level":30,"time":1798324212338,"pid":82757,"hostname":"wal-desktop","reqId":"019430e3-22e0-4ea9-9550-fda35bf47948","req":{"method":"POST","url":"/api/mascot-racer/sessions/DASLP9/next-round","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324212344,"pid":82757,"hostname":"wal-desktop","reqId":"019430e3-22e0-4ea9-9550-fda35bf47948","res":{"statusCode":200},"responseTime":6.192652000005182,"msg":"request completed"}
+
+{"level":30,"time":1798324212347,"pid":82757,"hostname":"wal-desktop","reqId":"943ab448-e434-4ef1-8ef4-66c902ad8c42","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324212348,"pid":82757,"hostname":"wal-desktop","reqId":"943ab448-e434-4ef1-8ef4-66c902ad8c42","res":{"statusCode":200},"responseTime":0.8553299999985029,"msg":"request completed"}
+
+{"level":30,"time":1798324212449,"pid":82757,"hostname":"wal-desktop","reqId":"61f86d89-75d7-41b5-be36-4711c4d7590f","req":{"method":"GET","url":"/api/tunnel","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324212449,"pid":82757,"hostname":"wal-desktop","reqId":"61f86d89-75d7-41b5-be36-4711c4d7590f","res":{"statusCode":200},"responseTime":0.7073030000028666,"msg":"request completed"}
+
+{"level":30,"time":1798324212809,"pid":82757,"hostname":"wal-desktop","reqId":"acce0f54-1501-4f8d-be30-f611d2c03462","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324212810,"pid":82757,"hostname":"wal-desktop","reqId":"acce0f54-1501-4f8d-be30-f611d2c03462","res":{"statusCode":200},"responseTime":0.5826199999937671,"msg":"request completed"}
+
+{"level":30,"time":1798324212850,"pid":82757,"hostname":"wal-desktop","reqId":"6cd34ae8-da13-4351-85c0-c125dbbf806e","req":{"method":"GET","url":"/api/tunnel","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324212851,"pid":82757,"hostname":"wal-desktop","reqId":"6cd34ae8-da13-4351-85c0-c125dbbf806e","res":{"statusCode":200},"responseTime":0.5807459999996354,"msg":"request completed"}
+
+{"level":30,"time":1798324212855,"pid":82757,"hostname":"wal-desktop","reqId":"cd69486d-aa62-4d75-aa89-2ea70acbe356","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/public","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324212856,"pid":82757,"hostname":"wal-desktop","reqId":"cd69486d-aa62-4d75-aa89-2ea70acbe356","res":{"statusCode":200},"responseTime":0.5657480000008945,"msg":"request completed"}
+
+{"level":30,"time":1798324213164,"pid":82757,"hostname":"wal-desktop","reqId":"3d3d0090-22c7-44c8-bfcf-7da4550e7884","req":{"method":"GET","url":"/api/mascot-racer/sessions/DASLP9/admin","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798324213165,"pid":82757,"hostname":"wal-desktop","reqId":"3d3d0090-22c7-44c8-bfcf-7da4550e7884","res":{"statusCode":200},"responseTime":0.703615999998874,"msg":"request completed"}
+
+[4/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:91:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 01. canonical GET /api/sessions/:code resolves presentation toolId @local-application
+  1) [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:91:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 01. canonical GET /api/sessions/:code resolves presentation toolId @local-application 
+
+    Error: login for r1-admin@example.test
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 503
+
+       at helpers/real-integration.ts:295
+
+      293 |     return session;
+      294 |   }
+    > 295 |   expect(loginRes.status(), `login for ${ADMIN_EMAIL}`).toBe(200);
+          |                                                         ^
+      296 |   const body = (await loginRes.json()) as {
+      297 |     csrfToken: string;
+      298 |     user: Record<string, unknown>;
+        at ensureAdminSession (/home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/helpers/real-integration.ts:295:57)
         at /home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/wave1-session-isolation-pairing.spec.ts:74:23
 
     TypeError: Cannot read properties of undefined (reading 'post')
@@ -477,26 +1201,24 @@ Running 26 tests using 1 worker
     Error Context: test-results/wave1-session-isolation-pa-055ce-esolves-presentation-toolId-chromium/error-context.md
 
 
-[10/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:106:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 02. GET /api/sessions/:code returns 404 for unknown session @local-application
-[11/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:113:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 03. public session endpoint omits speakerNotes, hostToken, and future slide titles @local-application
-[12/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:127:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 04. admin endpoint rejects unauthenticated access @local-application
-[13/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:136:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 05. admin endpoint rejects forged bearer token @local-application
-[14/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:146:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 06. admin endpoint succeeds with real hostToken and includes speakerNotes @local-application
-[15/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:158:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 07. cross-tool isolation: presentation code rejected by raffle public API @local-application
-[16/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:167:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 08. cross-tool isolation: presentation code rejected by quiz public API @local-application
-[17/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:176:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 09. cross-tool isolation: presentation code rejected by word-cloud public API @local-application
-[18/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:185:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 10. endpoint resolution ignores forged Host and X-Forwarded-Host headers @local-application
-[19/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:204:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 11. pairing issue requires host authorization @local-application
-[20/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:214:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 12. pairing issue + exchange returns scoped remoteToken and single-use rejects replay @local-application
-[21/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:250:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 13. pairing exchange rejects invalid code @local-application
-[22/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:258:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 14. pairing revocation rejects subsequent admin/nav and disconnects passive socket @local-application
-[23/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:330:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 15. /session/:code renders audience route without leaking token in URL @local-application
-[24/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:339:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 16. /stage/:code renders stage route without leaking token in URL @local-application
-[25/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:348:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 17. /remote/:code strips/avoids URL token leaks and offers pairing modal @local-application
-[26/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:357:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 18. Socket.IO /presentations rejects invalid role and unknown handshake fields @local-application
-  3 failed
-    [chromium] › e2e/live-engagement-v22.spec.ts:110:5 › Live Engagement 2.2 — Word Cloud & Quiz Fixes E2E › Quiz Builder has zero outer page scrollbar at 1440x900 and supports True/False @mocked-functional 
-    [chromium] › e2e/mascot-racer-v31-ready-check.spec.ts:12:5 › Mascot Racer 3.1 — Live Lobby, Ready Check, Timeout & Authoritative Start Gate › enforces mascot selection, Ready Check timeout auto-assignment, 409 premature start gate, persistence & next round @mocked-functional 
+[5/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:106:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 02. GET /api/sessions/:code returns 404 for unknown session @local-application
+[6/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:113:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 03. public session endpoint omits speakerNotes, hostToken, and future slide titles @local-application
+[7/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:127:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 04. admin endpoint rejects unauthenticated access @local-application
+[8/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:136:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 05. admin endpoint rejects forged bearer token @local-application
+[9/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:146:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 06. admin endpoint succeeds with real hostToken and includes speakerNotes @local-application
+[10/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:158:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 07. cross-tool isolation: presentation code rejected by raffle public API @local-application
+[11/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:167:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 08. cross-tool isolation: presentation code rejected by quiz public API @local-application
+[12/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:176:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 09. cross-tool isolation: presentation code rejected by word-cloud public API @local-application
+[13/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:185:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 10. endpoint resolution ignores forged Host and X-Forwarded-Host headers @local-application
+[14/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:204:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 11. pairing issue requires host authorization @local-application
+[15/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:214:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 12. pairing issue + exchange returns scoped remoteToken and single-use rejects replay @local-application
+[16/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:250:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 13. pairing exchange rejects invalid code @local-application
+[17/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:258:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 14. pairing revocation rejects subsequent admin/nav and disconnects passive socket @local-application
+[18/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:330:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 15. /session/:code renders audience route without leaking token in URL @local-application
+[19/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:339:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 16. /stage/:code renders stage route without leaking token in URL @local-application
+[20/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:348:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 17. /remote/:code strips/avoids URL token leaks and offers pairing modal @local-application
+[21/21] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:357:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 18. Socket.IO /presentations rejects invalid role and unknown handshake fields @local-application
+  1 failed
     [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:91:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 01. canonical GET /api/sessions/:code resolves presentation toolId @local-application 
   17 did not run
-  6 passed (33.2s)
+  3 passed (52.5s)

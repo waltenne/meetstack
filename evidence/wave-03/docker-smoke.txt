@@ -1,13 +1,7 @@
-# Disposable Docker Stack Smoke Test (Wave 3 — Candidate 9e0fcb6)
-
-Date: 2026-12-26
-Images:
-- API (reused, unaffected by 9e0fcb6): `meetstack-api:wave3-local-4b95d5c` (tagged `meetstack-api:latest`)
-- Web (rebuilt on 9e0fcb6): `meetstack-web:wave3-local-9e0fcb6` (tagged `meetstack-web:latest`, 79.6s)
-
-Result:
-- Compose stack `meetstack-r1` (`infra/docker-compose.yml` + `infra/docker-compose.validation.yml`) started `meetstack-r1-api` and `meetstack-r1-web`.
-- Dependency services (`postgres`, `redis`, `rustfs`) are profile-gated in `infra/docker-compose.yml` and were not launched by bare `up -d --no-build`.
-- `meetstack-r1-api` reported: `Startup failed (Error): verify configuration and database readiness.` (expected without Postgres).
-- Earlier standalone Web smoke confirmed `WEB_ROOT=200`.
-- Full teardown executed: `docker compose -p meetstack-r1 ... down -v --remove-orphans` (containers, volume `meetstack-r1-api-data`, and network `meetstack-r1-network` cleanly removed).
+FULL_STACK_SMOKE API_HEALTH=401 API_READY=401 WEB_ROOT=200 WEB_BOOTSTRAP=503
+NAME                    IMAGE                 COMMAND                  SERVICE    CREATED         STATUS                   PORTS
+meetstack-r1-api        meetstack-r1-api      "docker-entrypoint.s…"   api        2 minutes ago   Up 2 minutes (healthy)   127.0.0.1:3102->3001/tcp
+meetstack-r1-postgres   postgres:16-alpine    "docker-entrypoint.s…"   postgres   2 minutes ago   Up 2 minutes (healthy)   127.0.0.1:55432->5432/tcp
+meetstack-r1-redis      redis:7-alpine        "docker-entrypoint.s…"   redis      2 minutes ago   Up 2 minutes (healthy)   127.0.0.1:56379->6379/tcp
+meetstack-r1-rustfs     rustfs/rustfs:1.0.7   "/etc/rustfs/entrypo…"   rustfs     2 minutes ago   Up 2 minutes (healthy)   127.0.0.1:59000->9000/tcp, 127.0.0.1:59001->9001/tcp
+meetstack-r1-web        meetstack-r1-web      "/docker-entrypoint.…"   web        2 minutes ago   Up 2 minutes (healthy)   127.0.0.1:3100->8080/tcp
