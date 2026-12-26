@@ -27,6 +27,7 @@ privacy, permissions, cost controls, or required validation.
 - Do not add ERP, CRM, or Event Management scope to Phase 0 shells.
 - Never expose secrets, participant PII, speaker notes, future slide content,
   or administrative tokens through public routes, logs, or agent handoffs.
+- Frontend changes follow the [Visual Identity Preservation Policy](docs/design/visual-identity-preservation-policy.md) (incremental visual evolution; no full redesign; guides the future Wave 2 without starting it early).
 
 Detailed architecture, security, live-presentation constraints, and local
 runtime rules are in

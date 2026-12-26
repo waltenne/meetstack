@@ -73,13 +73,36 @@ export function RemoteControlView({
     if (typeof window !== "undefined") {
       const urlParams = new URLSearchParams(window.location.search);
       const urlToken = urlParams.get("token");
+      const urlPair = urlParams.get("pair");
+      // Always strip sensitive credentials from the URL bar immediately
+      if (urlToken || urlPair) {
+        urlParams.delete("token");
+        urlParams.delete("pair");
+        const nextQuery = urlParams.toString();
+        const nextUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ""}${window.location.hash}`;
+        try {
+          window.history.replaceState(null, "", nextUrl);
+        } catch {
+          /* ignore */
+        }
+      }
+      // Capture short-lived pairing code before URL sanitization strips it.
+      if (urlPair) {
+        try {
+          sessionStorage.setItem(`meetstack_pending_pair_${sessionCode}`, urlPair);
+        } catch {
+          /* ignore */
+        }
+      }
+      // Do NOT persist unverified URL tokens to localStorage (Wave 1A / TD-02).
+      // Hold in memory until the server verifies it.
       if (urlToken) {
-        localStorage.setItem(`meetstack_host_token_${sessionCode}`, urlToken);
         return urlToken;
       }
-      const savedToken = localStorage.getItem(
-        `meetstack_host_token_${sessionCode}`,
-      );
+      const savedToken =
+        sessionStorage.getItem(`meetstack_remote_token_${sessionCode}`) ||
+        sessionStorage.getItem(`meetstack_host_token_${sessionCode}`) ||
+        localStorage.getItem(`meetstack_host_token_${sessionCode}`);
       if (savedToken) return savedToken;
 
       const savedSession = localStorage.getItem("meetstack_active_session");
@@ -109,16 +132,13 @@ export function RemoteControlView({
           /* ignore */
         }
       }
-      const savedDeck = localStorage.getItem("meetstack_saved_deck");
-      if (savedDeck) {
-        try {
-          return normalizePresentationDeck(JSON.parse(savedDeck));
-        } catch {
-          /* ignore */
-        }
-      }
     }
-    return normalizePresentationDeck(DEMO_PRESENTATION_DECK);
+    return normalizePresentationDeck({
+      ...DEMO_PRESENTATION_DECK,
+      id: `loading-${sessionCode}`,
+      title: "",
+      slides: [],
+    });
   });
 
   const [slideIndex, setSlideIndex] = useState(0);
@@ -138,6 +158,80 @@ export function RemoteControlView({
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [manualTokenInput, setManualTokenInput] = useState("");
+  const [pairExchangeError, setPairExchangeError] = useState<string | null>(
+    null,
+  );
+  const [isExchangingPair, setIsExchangingPair] = useState(false);
+
+  const exchangePairingCode = useCallback(
+    async (pairingCode: string) => {
+      const normalized = pairingCode.trim().toUpperCase().replace(/\s+/g, "");
+      if (!normalized) return false;
+      setIsExchangingPair(true);
+      setPairExchangeError(null);
+      try {
+        const res = await fetch(
+          `/api/presentations/${encodeURIComponent(sessionCode)}/pair/exchange`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pairingCode: normalized }),
+          },
+        );
+        if (!res.ok) {
+          const payload = await res.json().catch(() => ({}));
+          setPairExchangeError(
+            (payload as { message?: string }).message ??
+              "Código de pareamento inválido, expirado ou já utilizado",
+          );
+          setShowAuthModal(true);
+          return false;
+        }
+        const data = (await res.json()) as { remoteToken?: string };
+        if (!data.remoteToken) {
+          setPairExchangeError("Resposta inválida do servidor de pareamento");
+          setShowAuthModal(true);
+          return false;
+        }
+        try {
+          sessionStorage.setItem(
+            `meetstack_remote_token_${sessionCode}`,
+            data.remoteToken,
+          );
+        } catch {
+          /* ignore */
+        }
+        setToken(data.remoteToken);
+        setShowAuthModal(false);
+        return true;
+      } catch {
+        setPairExchangeError("Falha ao conectar ao serviço de pareamento");
+        setShowAuthModal(true);
+        return false;
+      } finally {
+        setIsExchangingPair(false);
+      }
+    },
+    [sessionCode],
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let pendingPair: string | null = null;
+    try {
+      pendingPair = sessionStorage.getItem(
+        `meetstack_pending_pair_${sessionCode}`,
+      );
+      if (pendingPair) {
+        sessionStorage.removeItem(`meetstack_pending_pair_${sessionCode}`);
+      }
+    } catch {
+      /* ignore */
+    }
+    if (pendingPair) {
+      void exchangePairingCode(pendingPair);
+    }
+  }, [sessionCode, exchangePairingCode]);
   const [reactionCount, setReactionCount] = useState(0);
   const [connectedAudience, setConnectedAudience] = useState(0);
   const [poll, setPoll] = useState<{
@@ -2213,9 +2307,15 @@ export function RemoteControlView({
               type="text"
               value={manualTokenInput}
               onChange={(e) => setManualTokenInput(e.target.value.trim())}
-              placeholder="Ex: 5def81aed23cca..."
+              placeholder="Código de pareamento (ex: A1B2C3D4E5F6)"
               className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-blue-500"
+              aria-label="Código de pareamento ou credencial remota"
             />
+            {pairExchangeError && (
+              <p role="alert" className="text-xs text-rose-400">
+                {pairExchangeError}
+              </p>
+            )}
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setShowAuthModal(false)}
@@ -2224,20 +2324,30 @@ export function RemoteControlView({
                 Cancelar
               </button>
               <button
-                onClick={() => {
-                  if (manualTokenInput) {
-                    setToken(manualTokenInput);
-                    localStorage.setItem(
-                      `meetstack_host_token_${sessionCode}`,
-                      manualTokenInput,
-                    );
+                disabled={isExchangingPair || !manualTokenInput}
+                onClick={async () => {
+                  const raw = manualTokenInput.trim();
+                  if (!raw) return;
+                  if (/^[A-Fa-f0-9]{8,32}$/.test(raw)) {
+                    const ok = await exchangePairingCode(raw);
+                    if (ok) buzz(20);
+                  } else {
+                    setToken(raw);
+                    try {
+                      sessionStorage.setItem(
+                        `meetstack_remote_token_${sessionCode}`,
+                        raw,
+                      );
+                    } catch {
+                      /* ignore */
+                    }
                     setShowAuthModal(false);
                     buzz(20);
                   }
                 }}
-                className="px-4 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-lg"
+                className="px-4 py-1.5 bg-blue-600 disabled:opacity-50 text-white text-xs font-bold rounded-lg"
               >
-                Salvar Token
+                {isExchangingPair ? "Pareando..." : "Conectar"}
               </button>
             </div>
           </div>

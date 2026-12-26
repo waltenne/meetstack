@@ -19,6 +19,11 @@ This document contains project-specific rules that were previously mixed into th
 - Public URLs and QR codes must not contain administrative secrets or private network hosts.
 - Keep the sensitive-data filter active. Sensitive tasks do not go to free external agents.
 
+## Frontend & Visual Identity
+
+- Follow the [Visual Identity Preservation Policy](../../design/visual-identity-preservation-policy.md) and [UI/UX Workflow](../../agents/UI-UX-WORKFLOW.md).
+- Frontend Engineering 2.0 evolves the existing UI incrementally (no full redesign), preserving the green identity, logo, minimal Lofi/Cozy aesthetic, Light/Dark modes, Theme Studio, accent customization, `shadcn/ui`, and `Lucide Icons`.
+
 ## Live presentations constraints
 
 - `StageView` caches the complete deck under `meetstack_stage_cache_${code}`.

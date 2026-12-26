@@ -125,19 +125,9 @@ export function PresentationShell({
     }
   }, [decks]);
 
-  // Sync selected deck to meetstack_saved_deck for fallback compatibility
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      if (selectedDeck) {
-        localStorage.setItem(
-          "meetstack_saved_deck",
-          JSON.stringify(selectedDeck),
-        );
-      } else {
-        localStorage.removeItem("meetstack_saved_deck");
-      }
-    }
-  }, [selectedDeck]);
+  // NOTE (Wave 1A / TD-01): Selected deck is intentionally NOT persisted to a
+  // global `meetstack_saved_deck` key to prevent cross-session deck leakage
+  // into live StageView / RemoteControlView / AudienceView routes.
 
   // Apply live session links (e.g. added/edited/deleted in RemoteControlView)
   // into the active Studio deck so /tools/live-presentations stays in sync
@@ -487,9 +477,9 @@ export function PresentationShell({
             </span>
             {activeSession && (
               <a
-                href={`/remote/${sessionCode}?token=${activeSession.hostToken}`}
+                href={`/remote/${sessionCode}`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm"
               >
                 <ExternalLink className="w-3.5 h-3.5" /> Abrir Controle no

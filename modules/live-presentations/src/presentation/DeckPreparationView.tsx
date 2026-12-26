@@ -343,7 +343,7 @@ export function DeckPreparationView({
     ? `${localOrigin}/stage/${activeSession.code}`
     : "";
   const remoteUrl = activeSession
-    ? `${localOrigin}/remote/${activeSession.code}?token=${activeSession.hostToken}`
+    ? `${localOrigin}/remote/${activeSession.code}`
     : "";
 
   const sidebarContent = (

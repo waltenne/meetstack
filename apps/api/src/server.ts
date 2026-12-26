@@ -53,6 +53,7 @@ import {
   getRealtimeStats,
 } from "./realtime.js";
 import { registerPresentationRoutes } from "./presentation-routes.js";
+import { PresentationPairingService } from "./presentation-pairing-service.js";
 import { registerPresentationImportRoutes } from "./presentation-import-routes.js";
 import { registerJobRoutes, attachJobRealtime } from "./job-routes.js";
 import { registerRaffleRoutes } from "./raffle-routes.js";
@@ -517,6 +518,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
   });
   registerRaffleRoutes(app, raffleService, limiter, io);
   registerRaffleProtocolRoutes(app, raffleService, limiter);
+  const pairingService = new PresentationPairingService(cache);
   registerPresentationRoutes(
     app,
     presentationService,
@@ -527,8 +529,10 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
       presentationService,
       limiter,
       featureAccess,
+      pairingService,
     ),
     moduleSettings,
+    pairingService,
   );
   const documentConverter =
     options.documentConverter ?? new SandboxedDocumentConverter();

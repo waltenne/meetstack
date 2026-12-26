@@ -40,6 +40,9 @@ export const cacheKeys = {
 const rateScript = `local count = redis.call('INCR', KEYS[1])
 if count == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
 return {count, redis.call('TTL', KEYS[1])}`;
+const consumeOnceScript = `local value = redis.call('GET', KEYS[1])
+if value then redis.call('DEL', KEYS[1]) end
+return value`;
 
 export interface CacheOptions {
   url?: string;
@@ -377,6 +380,34 @@ export class RedisCache {
     this.memory.delete(key);
     if ((await this.remote(() => this.client!.del(key))) !== undefined) return;
     if (this.client) this.markDirtyKey(key);
+  }
+
+  /**
+   * Atomically retrieves and deletes a key (single-use consumption).
+   * Safe against concurrent replays across multiple API instances when Redis is active.
+   * Fail-closed when a Redis client is configured and unreachable so distributed
+   * deployments never silently degrade to process-local memory.
+   */
+  async consumeOnce<T>(key: string): Promise<T | null> {
+    this.validateKey(key);
+    if (this.client) {
+      const remoteValue = await this.remote(
+        () =>
+          this.client!.eval(consumeOnceScript, 1, key) as Promise<
+            string | null
+          >,
+      );
+      if (remoteValue === undefined) {
+        throw new RedisUnavailableError();
+      }
+      this.memory.delete(key);
+      if (remoteValue === null) return null;
+      return JSON.parse(remoteValue) as T;
+    }
+    const local = this.localGet(key);
+    this.memory.delete(key);
+    if (local === null) return null;
+    return JSON.parse(local) as T;
   }
 
   async invalidatePattern(pattern: string): Promise<void> {

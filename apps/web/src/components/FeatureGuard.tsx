@@ -99,12 +99,16 @@ function UnavailableFeatureView({
   return (
     <div
       className="min-h-[60vh] flex items-center justify-center p-6"
+      role="alert"
       data-testid="feature-unavailable-boundary"
       data-reason-code={reason}
     >
       <Card className="max-w-md w-full border border-border bg-card">
         <CardContent className="p-6 text-center space-y-4">
-          <div className="w-14 h-14 rounded-2xl bg-muted/60 border border-border flex items-center justify-center mx-auto">
+          <div
+            className="w-14 h-14 rounded-2xl bg-muted/60 border border-border flex items-center justify-center mx-auto"
+            aria-hidden="true"
+          >
             {icon}
           </div>
           <div className="space-y-1.5">
@@ -125,10 +129,11 @@ function UnavailableFeatureView({
             <Button
               variant="outline"
               size="sm"
+              autoFocus
               onClick={onNavigateHome}
               className="gap-1.5"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               <span>
                 {t("settings:modules.backToCatalog", "Voltar ao Catálogo")}
               </span>

@@ -293,9 +293,9 @@ export function DeckManager({ onSessionStarted }: DeckManagerProps) {
             </a>
 
             <a
-              href={`/remote/${activeSession.code}?token=${activeSession.hostToken}`}
+              href={`/remote/${activeSession.code}`}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm transition-colors"
             >
               <Smartphone className="w-3.5 h-3.5" />{" "}

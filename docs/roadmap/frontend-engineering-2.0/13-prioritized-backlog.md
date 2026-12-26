@@ -17,3 +17,5 @@
 | **P3** | FE-13 | Tratar URLs protocol-relative (`//host`) em `DocMarkdownRenderer.tsx` | TD-12 / `a78` | Wave 1 |
 | **P3** | FE-14 | Substituir waits fixos em `mascot-racer-v34-art-assets.spec.ts` por assertions de estado | TD-13 / `a78` | Wave 7 |
 | **P3** | FE-15 | Eliminar avisos `@__PURE__` do Rollup no bundle | TD-14 | Wave 4 |
+| **P1** | FE-16 | Remediação de acessibilidade Wave 1 (`FeatureGuard` foco/`role="alert"`, `SessionQRCode` status, `StageView` pointer `aria-hidden` + blackout/ended `aria-live`) | TD-15 / `UXA-01..03, 09, 20` | Wave 1 |
+| **P2** | FE-17 | Reduced motion (`wordReveal` / steps), skip-link, contraste WCAG 2.2 AA e `aria-live` secundário | TD-16 / `UXA-04..06, 08, 10..15, 19` | Wave 5 |

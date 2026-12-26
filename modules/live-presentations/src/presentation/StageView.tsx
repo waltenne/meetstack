@@ -102,16 +102,13 @@ export function StageView({ sessionCode }: StageViewProps) {
           /* ignore */
         }
       }
-      const savedDeck = localStorage.getItem("meetstack_saved_deck");
-      if (savedDeck) {
-        try {
-          return normalizePresentationDeck(JSON.parse(savedDeck));
-        } catch {
-          /* ignore */
-        }
-      }
     }
-    return normalizePresentationDeck(DEMO_PRESENTATION_DECK);
+    return normalizePresentationDeck({
+      ...DEMO_PRESENTATION_DECK,
+      id: `loading-${sessionCode}`,
+      title: "",
+      slides: [],
+    });
   });
 
   const rendererRef = useRef<SlidevRendererHandle | null>(null);
@@ -1013,7 +1010,9 @@ export function StageView({ sessionCode }: StageViewProps) {
       case "n":
       case "N":
         e.preventDefault();
-        setShowNotes((v) => !v);
+        if (hostToken) {
+          setShowNotes((v) => !v);
+        }
         break;
       case "o":
       case "O":

@@ -16,3 +16,5 @@
 | **TD-12** | Normalização de URLs `//host` em `DocMarkdownRenderer.tsx` | **Low** | Segurança | `DocMarkdownRenderer.tsx:3-6,126-130,169-199` | P | Wave 1 |
 | **TD-13** | Waits fixos de 200–250ms em `e2e/mascot-racer-v34-art-assets.spec.ts` | **Low** | Testes | `e2e/mascot-racer-v34-art-assets.spec.ts:77-100` | P | Wave 7 |
 | **TD-14** | Avisos Rollup de `@__PURE__` em `zod/v4/core/*` | **Low** | Build | Log `vite build` | P | Wave 4 |
+| **TD-15** | Acessibilidade de shell/pareamento (`FeatureGuard` foco/alert, `SessionQRCode` status, `StageView` blackout/ended `aria-live`) | **High** | Acessibilidade | `audit-report-599fb08-historical.md` (`UXA-01..03, 09, 20`) | P | Wave 1 |
+| **TD-16** | Reduced motion em word-by-word reveal / progressive steps e anúncios live secundários (polls, fullscreen, skip link) | **Medium** | Acessibilidade | `audit-report-599fb08-historical.md` (`UXA-04..06, 08, 10..15, 19`) | M | Wave 5 |

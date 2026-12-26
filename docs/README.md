@@ -50,6 +50,7 @@
 - [Arquitetura — module settings](architecture/module-settings.md)
 - [ADRs](decisions/001-monorepo-modular-architecture.md)
 - [Brand guidelines](design/brand-guidelines.md)
+- [Visual Identity Preservation Policy](design/visual-identity-preservation-policy.md)
 - [Pipeline de demonstração](demo-pipeline.md)
 - [Pipeline do explainer](explainer-pipeline.md)
 

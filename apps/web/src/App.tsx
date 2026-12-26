@@ -99,29 +99,39 @@ import {
 import { WorkspaceSettingsProvider } from "./context/WorkspaceSettingsContext.js";
 import { UserQuickSettingsProvider } from "./context/UserQuickSettingsContext.js";
 import {
+  AppErrorBoundary,
+  ModuleErrorBoundary,
+} from "./components/ErrorBoundary.js";
+import { ROUTE_REGISTRY } from "./navigation/route-registry.js";
+
+import {
   RouteFeatureBoundary,
   ToolAccessBoundary,
 } from "./components/FeatureGuard.js";
 
 export function App() {
   return (
-    <WorkspaceSettingsProvider>
-      <UserPreferencesProvider>
-        <CapabilitiesProvider>
-          <UserQuickSettingsProvider>
-            <Suspense
-              fallback={
-                <div className="min-h-screen flex items-center justify-center bg-background text-sm text-muted-foreground">
-                  Loading...
-                </div>
-              }
-            >
-              <AppContent />
-            </Suspense>
-          </UserQuickSettingsProvider>
-        </CapabilitiesProvider>
-      </UserPreferencesProvider>
-    </WorkspaceSettingsProvider>
+    <AppErrorBoundary scope="root">
+      <WorkspaceSettingsProvider>
+        <UserPreferencesProvider>
+          <CapabilitiesProvider>
+            <UserQuickSettingsProvider>
+              <Suspense
+                fallback={
+                  <div className="min-h-screen flex items-center justify-center bg-background text-sm text-muted-foreground">
+                    Loading...
+                  </div>
+                }
+              >
+                <ModuleErrorBoundary moduleId="app-content">
+                  <AppContent />
+                </ModuleErrorBoundary>
+              </Suspense>
+            </UserQuickSettingsProvider>
+          </CapabilitiesProvider>
+        </UserPreferencesProvider>
+      </WorkspaceSettingsProvider>
+    </AppErrorBoundary>
   );
 }
 
@@ -675,99 +685,111 @@ function AppContent() {
   // 5. Main Dashboard Layout (Catalog, Live Presentations, Live Raffle, Settings)
   return (
     <DashboardLayout currentRoute={currentRoute} onNavigate={handleNavigate}>
-      <Suspense
-        fallback={
-          <div className="min-h-[40vh] flex items-center justify-center text-xs text-muted-foreground">
-            Loading...
-          </div>
+      <div
+        className="contents"
+        data-route-domain={
+          ROUTE_REGISTRY.find((r) => r.id === currentRoute)?.domain ??
+          "platform-core"
+        }
+        data-route-layout={
+          ROUTE_REGISTRY.find((r) => r.id === currentRoute)?.layout ??
+          "dashboard"
         }
       >
-        {currentRoute === "catalog" && (
-          <RouteFeatureBoundary
-            featureKey="catalog"
-            onNavigateHome={() => handleNavigate("catalog")}
-          >
-            <WorkspaceHome onNavigate={handleNavigate} />
-          </RouteFeatureBoundary>
-        )}
+        <Suspense
+          fallback={
+            <div className="min-h-[40vh] flex items-center justify-center text-xs text-muted-foreground">
+              Loading...
+            </div>
+          }
+        >
+          {currentRoute === "catalog" && (
+            <RouteFeatureBoundary
+              featureKey="catalog"
+              onNavigateHome={() => handleNavigate("catalog")}
+            >
+              <WorkspaceHome onNavigate={handleNavigate} />
+            </RouteFeatureBoundary>
+          )}
 
-        {currentRoute === "live-presentations" && (
-          <RouteFeatureBoundary
-            featureKey={TOOL_FEATURE_MAP["live-presentations"]!}
-            onNavigateHome={() => handleNavigate("catalog")}
-          >
-            <ToolAccessBoundary
+          {currentRoute === "live-presentations" && (
+            <RouteFeatureBoundary
               featureKey={TOOL_FEATURE_MAP["live-presentations"]!}
-              permission="presentations.read"
-              onBack={() => handleNavigate("catalog")}
+              onNavigateHome={() => handleNavigate("catalog")}
             >
-              <PresentationShell
-                betaImportModes={preferences.presentationBetaImportModes}
-                enabledFormats={preferences.presentationEnabledFormats}
-              />
-            </ToolAccessBoundary>
-          </RouteFeatureBoundary>
-        )}
+              <ToolAccessBoundary
+                featureKey={TOOL_FEATURE_MAP["live-presentations"]!}
+                permission="presentations.read"
+                onBack={() => handleNavigate("catalog")}
+              >
+                <PresentationShell
+                  betaImportModes={preferences.presentationBetaImportModes}
+                  enabledFormats={preferences.presentationEnabledFormats}
+                />
+              </ToolAccessBoundary>
+            </RouteFeatureBoundary>
+          )}
 
-        {currentRoute === "live-quiz" && (
-          <RouteFeatureBoundary
-            featureKey={TOOL_FEATURE_MAP["live-quiz"]!}
-            onNavigateHome={() => handleNavigate("catalog")}
-          >
-            <QuizShell />
-          </RouteFeatureBoundary>
-        )}
+          {currentRoute === "live-quiz" && (
+            <RouteFeatureBoundary
+              featureKey={TOOL_FEATURE_MAP["live-quiz"]!}
+              onNavigateHome={() => handleNavigate("catalog")}
+            >
+              <QuizShell />
+            </RouteFeatureBoundary>
+          )}
 
-        {currentRoute === "word-cloud" && (
-          <RouteFeatureBoundary
-            featureKey={TOOL_FEATURE_MAP["word-cloud"]!}
-            onNavigateHome={() => handleNavigate("catalog")}
-          >
-            <WordCloudShell />
-          </RouteFeatureBoundary>
-        )}
+          {currentRoute === "word-cloud" && (
+            <RouteFeatureBoundary
+              featureKey={TOOL_FEATURE_MAP["word-cloud"]!}
+              onNavigateHome={() => handleNavigate("catalog")}
+            >
+              <WordCloudShell />
+            </RouteFeatureBoundary>
+          )}
 
-        {currentRoute === "crm" && (
-          <RouteFeatureBoundary
-            featureKey="crm"
-            onNavigateHome={() => handleNavigate("catalog")}
-          >
-            <CrmShell />
-          </RouteFeatureBoundary>
-        )}
+          {currentRoute === "crm" && (
+            <RouteFeatureBoundary
+              featureKey="crm"
+              onNavigateHome={() => handleNavigate("catalog")}
+            >
+              <CrmShell />
+            </RouteFeatureBoundary>
+          )}
 
-        {(currentRoute === "raffle" ||
-          currentRoute === "sorteio" ||
-          currentRoute === "live-raffle") && (
-          <RouteFeatureBoundary
-            featureKey={TOOL_FEATURE_MAP["live-raffle"]!}
-            onNavigateHome={() => handleNavigate("catalog")}
-          >
-            <ToolAccessBoundary
+          {(currentRoute === "raffle" ||
+            currentRoute === "sorteio" ||
+            currentRoute === "live-raffle") && (
+            <RouteFeatureBoundary
               featureKey={TOOL_FEATURE_MAP["live-raffle"]!}
-              permission="raffle.manage"
-              onBack={() => handleNavigate("catalog")}
+              onNavigateHome={() => handleNavigate("catalog")}
             >
-              <RaffleShell />
-            </ToolAccessBoundary>
-          </RouteFeatureBoundary>
-        )}
+              <ToolAccessBoundary
+                featureKey={TOOL_FEATURE_MAP["live-raffle"]!}
+                permission="raffle.manage"
+                onBack={() => handleNavigate("catalog")}
+              >
+                <RaffleShell />
+              </ToolAccessBoundary>
+            </RouteFeatureBoundary>
+          )}
 
-        {currentRoute === "mascot-racer" && (
-          <RouteFeatureBoundary
-            featureKey={TOOL_FEATURE_MAP["mascot-racer"]!}
-            onNavigateHome={() => handleNavigate("catalog")}
-          >
-            <ToolAccessBoundary
+          {currentRoute === "mascot-racer" && (
+            <RouteFeatureBoundary
               featureKey={TOOL_FEATURE_MAP["mascot-racer"]!}
-              permission="racer.manage"
-              onBack={() => handleNavigate("catalog")}
+              onNavigateHome={() => handleNavigate("catalog")}
             >
-              <MascotRacerShell />
-            </ToolAccessBoundary>
-          </RouteFeatureBoundary>
-        )}
-      </Suspense>
+              <ToolAccessBoundary
+                featureKey={TOOL_FEATURE_MAP["mascot-racer"]!}
+                permission="racer.manage"
+                onBack={() => handleNavigate("catalog")}
+              >
+                <MascotRacerShell />
+              </ToolAccessBoundary>
+            </RouteFeatureBoundary>
+          )}
+        </Suspense>
+      </div>
     </DashboardLayout>
   );
 }
