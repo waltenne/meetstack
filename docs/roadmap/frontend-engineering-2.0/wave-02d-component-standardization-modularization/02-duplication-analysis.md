@@ -28,7 +28,18 @@ Across all 5 domains, `@meetstack/ui` primitives exist but are bypassed at scale
 7. **QR Rendering:** `SessionQRCode` used by `MascotRacer` and `Quiz`/`WordCloud`, bypassed by `live-raffle/StagePanel` (`qrcode.toDataURL`) and `live-presentations/StageView` (`qrcode` + `dangerouslySetInnerHTML`).
 8. **Catalog & Studio Shells:** `WordCloudDashboard`/`PresentationLibrary`/`RaffleShell` use `EngagementCatalog*`; `QuizDashboard` (1,402 LOC) hand-rolls everything. `WordCloudBuilder`/`DeckPreparationView`/`DrawStudioView` use `StudioShell`; `QuizBuilder` (2,074 LOC) hand-rolls everything.
 
-## 3. Monoliths >= 1,000 LOC (22 `.tsx` Components)
+## 3. Monoliths >= 1,000 LOC (27 Total: 22 `.tsx` Components + 5 `.ts` Services/Clients)
+
+Reconciliation between the **27 files >= 1,000 LOC** and the **22 pending component monoliths**:
+- **22 `.tsx` UI components** (listed below) are in scope for Wave 2D responsibility-driven decomposition.
+- **5 `.ts` application services / API clients** (out of scope for UI component modularization; tracked for Wave 3+ backend/client architecture):
+  1. `modules/live-interactions/src/application/quiz-session-service.ts` (2,625 LOC)
+  2. `modules/mascot-racer/src/application/mascot-racer-service.ts` (1,689 LOC)
+  3. `modules/live-interactions/src/application/word-cloud-service.ts` (1,556 LOC)
+  4. `modules/live-presentations/src/application/live-presentation-service.ts` (1,350 LOC)
+  5. `modules/live-presentations/src/presentation/client.ts` (1,321 LOC)
+
+Measured reproducibly via `node scripts/ci/wave2d-metrics.mjs` (current HEAD `39cb92b`: 251 impl files, 89,755 TS/TSX LOC, 2,781 CSS LOC, 51 files >= 500 LOC, 27 files >= 1,000 LOC; dist entry CSS `198,256 bytes raw`, 3 CSS chunks / `224,252 bytes`, 185 JS chunks / `9,783,107 bytes`).
 
 | Rank | Component | Module | LOC | Primary Decomposition Axis |
 | ---: | :-------- | :----- | --: | :------------------------- |

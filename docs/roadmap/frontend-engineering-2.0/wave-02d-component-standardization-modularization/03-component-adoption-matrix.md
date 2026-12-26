@@ -2,12 +2,16 @@
 
 Classifications:
 - **CANONICAL**: Standardized implementation.
+- **ADOPTED**: Consumes the canonical shared component.
 - **DUPLICATED**: Duplicate responsibility; consolidate onto canonical.
 - **MIGRATE**: Should adopt a canonical shared component.
 - **EXTRACT**: Candidate for extraction into shared/domain component.
-- **DOMAIN-SPECIFIC**: Shared within a single domain.
-- **FEATURE-SPECIFIC**: Exclusive to one feature (justified).
+- **DOMAIN_SPECIFIC**: Shared within a single domain.
+- **FEATURE_SPECIFIC**: Exclusive to one feature (justified).
 - **DEPRECATED**: Candidate for safe removal after zero consumers.
+- **JUSTIFIED_EXCEPTION**: Explicit exception documented with rationale.
+
+> Reproducible metrics command: `node scripts/ci/wave2d-metrics.mjs` (supports `--json`).
 
 | Module / Screen | Component / Family | Baseline Classification | Canonical Target | Wave 2D Action | Status |
 | :-------------- | :----------------- | :---------------------- | :--------------- | :------------- | :----- |
