@@ -3,8 +3,8 @@
 - **Branch:** `refactor/frontend-design-system-engineering`
 - **Base SHA (Wave 1 frozen candidate):** `b0f3141415c2901db1e242f66e4c77620dcf84f2`
 - **Local Development Exception:** Wave 2 was developed and certified locally on top of the frozen Wave 1 branch (`b0f3141`) without modifying the Wave 1 worktree, without modifying `docs/roadmap-2027`, and without any `git push`, PR, merge, tag, release, or OCI push.
-- **Candidate SHA (code & remediations):** `f309355fb4f78ddc5138e0a0b17fcce0f46d0bd9` (pre-docs closure)
-- **Classification:** **LOCAL GO WITH RESERVATIONS**
+- **Candidate SHA (frozen certification candidate):** `93748edd44bdf9ae1fac2f3c8fb818ed508e62ea` (remediated code/OCI built from `f309355fb4f78ddc5138e0a0b17fcce0f46d0bd9`)
+- **Classification:** **LOCAL GO WITH RESERVATIONS — FROZEN CANDIDATE**
 - **Maintainer CSS Budget Decision Applied:**
   - Wave 2 intermediate limit: **`<= 210,000 bytes raw`** (entry global CSS `index-rO2SFxSo.css`: `199,536 bytes raw`, **PASS**; split chunks: `src-Bkqn8GSK.css` `23,581 bytes`, `index-Bl1fDKRC.css` `2,415 bytes`).
   - Wave 4 target: **`< 100,000 bytes raw`** (explicitly recorded in Wave 4 criteria).
