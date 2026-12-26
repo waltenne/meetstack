@@ -1,13 +1,10 @@
 # 04 — CSS Architecture & Isolation
 
-- Decomposed `apps/web/src/index.css` (894 LOC) into:
-  - `apps/web/src/styles/tokens.css`
-  - `apps/web/src/styles/base.css`
-  - `apps/web/src/styles/accessibility.css`
-- Removed global `@import` of `live-presentation.css` (1,735 LOC) and `quiz-motion.css` (169 LOC) from `apps/web/src/index.css`.
-- Moved CSS imports into lazy-loaded module entrypoints:
-  - `modules/live-presentations/src/presentation/`: `PresentationShell.tsx`, `StageView.tsx`, `DeckPreparationView.tsx`, `AudienceView.tsx`, `RemoteControlView.tsx`
-  - `modules/live-interactions/src/presentation/`: `QuizShell.tsx`, `QuizStageView.tsx`, `QuizParticipantView.tsx`, `InteractionsShell.tsx`, `InteractionStageView.tsx`, `InteractionAudienceView.tsx`
-- Fixed `@import` ordering in `apps/web/src/index.css` so PostCSS emits no ordering warnings.
-- **Result:** Global CSS dropped from `223.34 kB raw (32.76 kB gzip)` to `179.43 kB raw (24.18 kB gzip)` (`-19.7% raw / -26.2% gzip`).
-- **Reconciliation on < 100 kB raw target:** Remaining ~179 kB is Tailwind v4 utility output generated from `@source "../../../modules"` and `@source "../../../packages/ui/src"` plus 6 theme families x Light/Dark tokens. Reaching < 100 kB raw requires Wave 4-level CSS/Tailwind source scoping and is explicitly recorded for maintainer approval.
+- Decomposed \`apps/web/src/index.css\` (894 LOC) into:
+  - \`apps/web/src/styles/tokens.css\` (21,967 bytes raw source)
+  - \`apps/web/src/styles/base.css\` (2,212 bytes raw source)
+  - \`apps/web/src/styles/accessibility.css\` (1,812 bytes raw source)
+- **Wave 2B critical fix:** Placed \`@import "./styles/*.css";\` before \`@config\`/\`@source\` in \`apps/web/src/index.css\`. Previously PostCSS dropped \`tokens.css\` (0 \`[data-theme-family=]\` blocks in dist). Verified after rebuild: **12 \`[data-theme-family=]\` blocks restored**, **0 \`hsl(undefined)\`**, **0 \`live-presentation\` leakage**, **0 \`quiz-motion\` leakage**.
+- Added \`src/css.d.ts\` (\`declare module "*.css";\`) in \`modules/live-interactions\` and \`modules/live-presentations\` so side-effect CSS imports pass \`tsc\`.
+- **Result:** Global CSS \`223,34 kB raw\` (Wave 1) → **\`199,69 kB raw\`** (Wave 2B, all 12 theme blocks intact, **-10.6% raw**).
+- **Budget reconciliation (< 100 kB raw target):** The remaining ~199.7 kB is Tailwind v4 utilities generated from \`@source "../../../modules"\` and \`@source "../../../packages/ui/src"\` plus 6 theme families × Light/Dark tokens (~22 kB source). Reaching < 100 kB raw requires Wave 4-level CSS/Tailwind source scoping and is submitted for maintainer approval without dropping needed classes or themes.

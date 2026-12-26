@@ -1,5 +1,7 @@
 # 06 — Experience Consistency
 
-- New primitives in `@meetstack/ui` are ready for incremental adoption across Workspace, Admin Center, Word Cloud, Live Draw, and Mascot Racer.
-- Full cross-module adoption and auth-screen harmonization are scoped for follow-up incremental PRs to avoid unverified visual churn.
-- No fake dashboard cards/metrics added; IAM/RBAC/session rules untouched.
+- Upgraded \`modules/live-interactions/src/presentation/EngagementAccess.tsx\` to use \`@meetstack/ui\` primitives:
+  - \`LoadingState\` for session/permission loading (\`role="status"\`, \`aria-busy="true"\`).
+  - \`ErrorState\` for \`denied\` and \`unavailable\` states (\`role="alert"\`).
+  - \`Input\` (with \`error={failed}\` / \`aria-invalid\`) and \`Button\` for login and password-change forms.
+- Preserved all existing IAM/RBAC checks, \`name\`/\`type\`/\`autoComplete\`/\`required\` attributes, public Audience/Stage routes, and tool-specific i18n keys.

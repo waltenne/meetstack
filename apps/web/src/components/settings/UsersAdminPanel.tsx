@@ -33,7 +33,6 @@ import {
 } from "@meetstack/ui";
 import type {
   EffectivePermissions,
-  PublicUser,
   RoleRecord,
   SystemRoleSlug,
   UserStatus,
@@ -46,92 +45,16 @@ import {
   AuthenticationGate,
   requestGlobalLogin,
 } from "../AuthenticationGate.js";
-
-interface AdminUserRow extends PublicUser {
-  assignedRoles?: {
-    id: string;
-    slug: string;
-    displayName: string;
-    isSystem: boolean;
-  }[];
-}
-
-interface UsersListResponse {
-  users: AdminUserRow[];
-  pagination?: {
-    page: number;
-    pageSize: number;
-    total: number;
-    totalPages: number;
-  };
-  summary?: {
-    total: number;
-    active: number;
-    disabled: number;
-  };
-}
-
-type EditUserPreferencesTab =
-  "information" | "access" | "security" | "activity";
-
-interface UserAuditEvent {
-  id: string;
-  timestamp: string;
-  actorName?: string;
-  actorId?: string | null;
-  action: string;
-  target: string;
-  category: string;
-}
-
-const NATIVE_ROLE_LABELS: Record<SystemRoleSlug, string> = {
-  admin: "Administrador",
-  organizer: "Organizador",
-  host: "Apresentador",
-  moderator: "Moderador",
-  viewer: "Visualizador",
-};
-
-function initials(name: string): string {
-  return (
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? "")
-      .join("") || "?"
-  );
-}
-
-function friendlyRoleName(
-  slug: string,
-  displayName: string | undefined,
-): string {
-  return NATIVE_ROLE_LABELS[slug as SystemRoleSlug] ?? displayName ?? slug;
-}
-
-function permissionDomain(permission: string): string {
-  return permission.split(".")[0] || "system";
-}
-
-function friendlyPermissionDomain(domain: string): string {
-  const labels: Record<string, string> = {
-    users: "Usuários",
-    roles: "Perfis e acesso",
-    audit: "Auditoria",
-    settings: "Configurações",
-    modules: "Módulos",
-    presentations: "Apresentações",
-    quiz: "Quiz",
-    wordcloud: "Nuvem de palavras",
-    raffle: "Sorteios",
-    racer: "Mascote Racer",
-    crm: "CRM",
-    results: "Resultados",
-    public: "Participação pública",
-  };
-  return labels[domain] ?? domain;
-}
+import {
+  type AdminUserRow,
+  type UsersListResponse,
+  type EditUserPreferencesTab,
+  type UserAuditEvent,
+  initials,
+  friendlyRoleName,
+  permissionDomain,
+  friendlyPermissionDomain,
+} from "./users/types.js";
 
 export function UsersAdminPanel({
   selectedUserId = null,
