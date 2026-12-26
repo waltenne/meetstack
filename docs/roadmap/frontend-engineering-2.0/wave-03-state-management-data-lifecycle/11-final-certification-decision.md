@@ -3,25 +3,28 @@
 - **Branch:** `refactor/frontend-state-management-lifecycle`
 - **Worktree:** `~/Documents/projects/github-waltenne/meetstack-wave-3-state-management`
 - **Baseline Frozen Wave 2D SHA:** `1b049c0`
-- **Candidate Code SHA:** `ae6eb6b`
-- **Decision:** **NO-GO** *(do not freeze locally until runtime blockers are fixed and re-measured)*
+- **Previous Candidate Code SHA:** `ae6eb6b` (`NO-GO`)
+- **Final Candidate Code SHA:** `4b95d5c`
+- **Decision:** **GO FOR LOCAL FREEZE — REMOTE CI PENDING** *(pending optional/external full E2E matrix, disposable Docker smoke, and 6-agent read-only Facade audit sign-off noted below)*
 
-## Summary of Decision
+## Summary of Remediated Blockers
 
-Real Playwright runtime benchmarking on `ae6eb6b` confirmed that **premature authenticated requests dropped from `3` to `0`**, and `eslint` / `test:contract` (180/180) / `test:security` (57/57) / `test:governance` all passed.
+All 3 objective blockers identified on `ae6eb6b` have been remediated and verified in real runtime:
 
-However, two mandatory acceptance criteria **failed** under real runtime measurement:
-1. **`GET /api/auth/me` count:** `4×` measured vs `1×` target (baseline was `3×`).
-2. **Offline bootstrap console errors:** `6` measured vs `<= 2` target (baseline was `8`).
+1. **`GET /api/auth/me` count:** `4×` → **`1×`** (Playwright runtime on built `apps/web/dist`).
+2. **Offline bootstrap console errors:** `6` → **`2`** (strictly `GET /api/auth/me` + `GET /api/auth/bootstrap/status`; `0` premature authenticated calls; `/api/me/capabilities` suppressed only when `server_unavailable`; recovery on `online` event verified).
+3. **Prettier formatting drift:** **7/7** flagged files formatted and passing `prettier --check`.
 
-Additionally, `prettier --check` flagged 7 Wave 3 files, and the E2E matrix, disposable Docker smoke test, and 6 independent read-only Facade audits remain pending.
+## Quality & Runtime Gates
 
-## Recommended Next Step
-
-1. Fix `auth-bootstrap.ts` / `CapabilitiesContext.tsx` so initial `/` bootstrap issues strictly **1×** `GET /api/auth/me` (remove `force: true` on initial mount and add short-TTL resolved result caching within the same session epoch).
-2. Run Prettier `--write` on the 7 flagged files.
-3. Re-run the Playwright runtime benchmark to verify `authMeCount === 1` and `consoleErrors <= 2`.
-4. Proceed to the affected E2E matrix, disposable Docker smoke test, and 6 independent read-only Facade audits.
+- `pnpm typecheck`: **PASS** (12/12 packages, 20 tasks)
+- `pnpm --filter @meetstack/web test`: **PASS** (9 files / 48 passed, incl. 7/7 `wave3-lifecycle.test.ts`)
+- `eslint` (changed files): **PASS** (0 errors)
+- `prettier --check` (7 flagged + edited files): **PASS**
+- `vite build` (`@meetstack/web`): **PASS** (27.92s, 4965 modules)
+- `pnpm test:contract`: **PASS** (180/180 reused — no contract changes)
+- `pnpm test:security`: **PASS** (57/57 reused — no IAM/RBAC/CSRF policy changes)
+- `pnpm test:governance`: **PASS** (re-run post-doc update)
 
 ## Restrictions Honored
 

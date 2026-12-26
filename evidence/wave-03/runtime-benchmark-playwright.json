@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-26T18:39:08.869Z",
+  "timestamp": "2026-12-26T18:46:36.472Z",
   "baseline": {
     "label": "1b049c0",
     "totalApiRequests": 8,
@@ -22,7 +22,7 @@
       "GET /api/auth/me"
     ]
   },
-  "candidate": {
+  "previousCandidate": {
     "label": "ae6eb6b",
     "totalApiRequests": 6,
     "authMeCount": 4,
@@ -36,6 +36,31 @@
       "GET /api/me/capabilities",
       "GET /api/auth/me",
       "GET /api/auth/me"
+    ]
+  },
+  "candidate": {
+    "label": "4b95d5c",
+    "totalApiRequests": 2,
+    "authMeCount": 1,
+    "prematureAuthCalls": [],
+    "consoleErrorCount": 2,
+    "apiErrorConsoleCount": 2,
+    "requests": [
+      "GET /api/auth/me",
+      "GET /api/auth/bootstrap/status"
+    ],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ]
+  },
+  "recovery": {
+    "recoveredAuthMe": true,
+    "recoveredCapabilities": true,
+    "requests": [
+      "GET /api/auth/me",
+      "GET /api/auth/me/permissions",
+      "GET /api/me/capabilities"
     ]
   }
 }
