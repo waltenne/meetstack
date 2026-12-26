@@ -293,7 +293,7 @@ function AuthenticatedWorkspace({
       data-testid="workspace-authenticated"
     >
       <section>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-foreground/80">
           {t("workspace.overview", "Visão geral")}
         </p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">

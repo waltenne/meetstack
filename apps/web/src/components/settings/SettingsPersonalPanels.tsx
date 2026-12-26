@@ -117,6 +117,9 @@ export function SettingsOverviewPanel({
 
   return (
     <div className="space-y-6" data-testid="settings-overview-panel">
+      <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+        {t("settings:title", "Configurações")}
+      </h1>
       {/* Discreet Operational Summary */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-xl border border-border bg-card/60">
         <div className="flex items-center gap-2.5">

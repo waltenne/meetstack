@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
   Edit3,
@@ -56,6 +57,7 @@ function loadSavedDraws(): DrawDraftConfig[] {
 }
 
 export function RaffleShell() {
+  const { t } = useTranslation(["raffle"]);
   const [draws, setDraws] = useState<DrawDraftConfig[]>(loadSavedDraws);
   const [mode, setMode] = useState<"catalog" | "studio" | "live">("catalog");
   const [activeHostSession, setActiveHostSession] = useState<{
@@ -527,7 +529,7 @@ export function RaffleShell() {
                     size="sm"
                     variant="ghost"
                     className="h-7 w-7 p-0 text-destructive"
-                    aria-label="Excluir sorteio"
+                    aria-label={`${t("raffle:deleteDraw", "Excluir sorteio")}: ${d.title}`}
                     onClick={() => setDeleteTarget(d)}
                   >
                     <Trash2 className="h-3.5 w-3.5" />

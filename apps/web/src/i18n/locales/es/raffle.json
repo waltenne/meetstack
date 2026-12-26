@@ -49,5 +49,6 @@
   "cryptographicNotice": "Aleatoriedad criptográfica y revelación diferida",
   "cryptographicNoticeDesc": "El sorteo se ejecuta 100 % en el backend mediante Fisher-Yates con crypto.randomInt. Una ventana de revelación diferida de 5 segundos (revealAt) sincroniza las animaciones de suspenso en el escenario sin exponer al ganador por adelantado.",
   "fullscreen": "Pantalla completa",
-  "exitFullscreen": "Salir de pantalla completa"
+  "exitFullscreen": "Salir de pantalla completa",
+  "deleteDraw": "Eliminar sorteo"
 }

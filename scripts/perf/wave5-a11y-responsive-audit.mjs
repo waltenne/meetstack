@@ -187,17 +187,105 @@ async function run() {
     );
   }
 
-  // Dynamic reduced-motion check on Mascot Racer
+  // Dynamic reduced-motion & real MascotRacerThreeCanvas mount check
   await page.goto(`${BASE_URL}/mascot-racer`, { waitUntil: "networkidle" });
   await page.waitForTimeout(500);
+  // Capture contextual delete button labels if any race exists
+  const mascotDeleteLabels = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('[data-testid^="racer-delete-"]')).map(
+      (el) => el.getAttribute("aria-label") || "",
+    ),
+  );
+  // Try launching an existing race or creating a new race session so MascotRacerThreeCanvas mounts
+  let canvasMounted = false;
+  let canvasMotionNormal = null;
+  let canvasMotionReduced = null;
+  const launchBtn = page.locator('[data-testid^="racer-launch-"]').first();
+  if ((await launchBtn.count()) > 0 && (await launchBtn.isEnabled())) {
+    await launchBtn.click();
+    await page.waitForTimeout(1200);
+  }
   await page.evaluate(() => {
-    document.documentElement.dataset.motion = "reduced";
+    document.documentElement.dataset.motion = "normal";
   });
-  const mascotCheck = await page.evaluate(() => ({
+  await page.waitForTimeout(200);
+  canvasMotionNormal = await page.evaluate(() => ({
     motionDataset: document.documentElement.dataset.motion,
     hasCanvas: Boolean(document.querySelector("canvas")),
     canvasCount: document.querySelectorAll("canvas").length,
+    canvasDataMotion: document.querySelector("canvas")?.getAttribute("data-motion") || null,
   }));
+  await page.evaluate(() => {
+    document.documentElement.dataset.motion = "reduced";
+  });
+  await page.waitForTimeout(200);
+  canvasMotionReduced = await page.evaluate(() => ({
+    motionDataset: document.documentElement.dataset.motion,
+    hasCanvas: Boolean(document.querySelector("canvas")),
+    canvasCount: document.querySelectorAll("canvas").length,
+    canvasDataMotion: document.querySelector("canvas")?.getAttribute("data-motion") || null,
+  }));
+  canvasMounted = canvasMotionReduced.hasCanvas || canvasMotionNormal.hasCanvas;
+
+  // Dialog focus trap & return check on /settings (AdminSearchDialog)
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${BASE_URL}/settings`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(400);
+  const searchTrigger = page.locator('[data-testid="admin-search-trigger"]');
+  let dialogFocusReturnOk = false;
+  if ((await searchTrigger.count()) > 0) {
+    await searchTrigger.focus();
+    await searchTrigger.click();
+    await page.waitForTimeout(250);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(250);
+    dialogFocusReturnOk = await page.evaluate(() => {
+      const active = document.activeElement;
+      return active?.getAttribute("data-testid") === "admin-search-trigger";
+    });
+  }
+
+  // Targeted screenshots (Light-mode WorkspaceHome & /settings H1)
+  const shotDir = process.env.W5_SHOT_DIR || null;
+  if (shotDir) {
+    fs.mkdirSync(shotDir, { recursive: true });
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = "default";
+      document.documentElement.classList.remove("dark");
+    });
+    await page.goto(`${BASE_URL}/settings`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(shotDir, "settings-h1-light.png") });
+    await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(shotDir, "workspace-home-light.png") });
+  }
+
+  const mascotCheck = {
+    canvasMounted,
+    mascotDeleteLabels,
+    canvasMotionNormal,
+    canvasMotionReduced,
+    motionDataset: canvasMotionReduced.motionDataset,
+    hasCanvas: canvasMotionReduced.hasCanvas,
+    canvasCount: canvasMotionReduced.canvasCount,
+  };
+
+  // Distinct axe-core metrics: violated rules, affected nodes, failing scenarios
+  const violatedRuleIds = new Set();
+  let totalAffectedNodes = 0;
+  let criticalOrSeriousRuleCount = 0;
+  let failingScenarioCount = 0;
+  for (const r of axeResults) {
+    if (r.violations.length > 0) failingScenarioCount += 1;
+    for (const v of r.violations) {
+      violatedRuleIds.add(v.id);
+      totalAffectedNodes += v.nodeCount;
+      if (v.impact === "critical" || v.impact === "serious") {
+        criticalOrSeriousRuleCount += 1;
+      }
+    }
+  }
 
   const report = {
     commitSha: COMMIT_SHA,
@@ -209,16 +297,15 @@ async function run() {
       missingH1Routes: [
         ...new Set(responsiveMatrix.filter((r) => !r.h1).map((r) => r.route)),
       ],
+      violatedRuleIds: [...violatedRuleIds],
+      violatedRuleCount: violatedRuleIds.size,
+      totalAffectedNodes,
+      failingScenarioCount,
       totalAxeViolations: axeResults.reduce((a, r) => a + r.violationCount, 0),
-      criticalOrSeriousAxe: axeResults.reduce(
-        (a, r) =>
-          a +
-          r.violations.filter(
-            (v) => v.impact === "critical" || v.impact === "serious",
-          ).length,
-        0,
-      ),
+      criticalOrSeriousAxe: criticalOrSeriousRuleCount,
       skipLinkWorked,
+      dialogFocusReturnOk,
+      mascotCanvasMounted: canvasMounted,
       themeContrastTotalNodes: themeResults.reduce(
         (a, t) => a + t.contrastViolations,
         0,
@@ -229,6 +316,7 @@ async function run() {
     manualChecks: {
       firstFocused,
       skipLinkWorked,
+      dialogFocusReturnOk,
       mascotCheck,
     },
     responsiveMatrix,

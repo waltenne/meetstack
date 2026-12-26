@@ -113,17 +113,13 @@ export function AdminHeader({
           size="sm"
           onClick={onOpenSearch}
           data-testid="admin-search-trigger"
-          aria-label={t(
-            "settings:searchPlaceholder",
-            "Buscar configurações...",
-          )}
           className="h-auto inline-flex items-center gap-2 rounded-lg border border-border bg-background/80 px-2.5 py-1.5 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-foreground hover:border-primary/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
         >
           <Search className="w-3.5 h-3.5 text-primary shrink-0" />
-          <span className="hidden sm:inline">
+          <span className="sr-only sm:not-sr-only">
             {t("settings:searchPlaceholder", "Buscar configurações...")}
           </span>
-          <kbd className="hidden md:inline-flex rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono">
+          <kbd aria-hidden="true" className="hidden md:inline-flex rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono">
             Ctrl+K
           </kbd>
         </Button>
