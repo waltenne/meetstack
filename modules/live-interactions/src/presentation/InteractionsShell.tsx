@@ -1,123 +1,47 @@
-import "./quiz-motion.css";
-import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
-import {
-  Cloud,
-  Sparkles,
-  ArrowRight,
-  Radio,
-  Layers,
-  Plus,
-  Edit3,
-  Play,
-  BarChart3,
-  Users,
-  Activity,
-  ExternalLink,
-  RotateCcw,
-  Square,
-  History,
-  Archive,
-  AlertTriangle,
-  Clock,
-} from "lucide-react";
 import type {
   QuizDashboardMetrics,
   QuizDefinition,
-  QuizSessionStatus,
   QuizSessionSummary,
   WordCloudActivity,
   WordCloudDashboardMetrics,
 } from "@meetstack/contracts";
+import { Badge, Button, CreateResourceDialog } from "@meetstack/ui";
 import {
-  Badge,
-  Button,
-  CreateResourceDialog,
-  EngagementEmptyState,
-} from "@meetstack/ui";
+  AlertTriangle,
+  ArrowRight,
+  BarChart3,
+  Clock,
+  Cloud,
+  ExternalLink,
+  Layers,
+  Play,
+  Plus,
+  Radio,
+  Sparkles,
+  Square,
+  Users,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  RecentItem,
+  SESSION_STATUS_LABELS,
+  ShellView,
+  formatRelativeTime,
+} from "./interaction-history-model.js";
+import { InteractionHistory } from "./InteractionHistory.js";
 import { quizApi } from "./quiz-client.js";
-import { wordCloudApi } from "./word-cloud-client.js";
-import { QuizDashboard } from "./QuizDashboard.js";
+import "./quiz-motion.css";
 import { QuizBuilder } from "./QuizBuilder.js";
-import { QuizSessionLobby } from "./QuizSessionLobby.js";
 import { QuizControlRoom } from "./QuizControlRoom.js";
+import { QuizDashboard } from "./QuizDashboard.js";
 import { QuizResultsView } from "./QuizResultsView.js";
-import { WordCloudDashboard } from "./WordCloudDashboard.js";
+import { QuizSessionLobby } from "./QuizSessionLobby.js";
+import { wordCloudApi } from "./word-cloud-client.js";
 import { WordCloudBuilder } from "./WordCloudBuilder.js";
 import { WordCloudControlRoom } from "./WordCloudControlRoom.js";
+import { WordCloudDashboard } from "./WordCloudDashboard.js";
 import { WordCloudResultsView } from "./WordCloudResultsView.js";
-
-type ShellView =
-  | { name: "hub" }
-  | { name: "quiz-dashboard" }
-  | { name: "quiz-builder"; quizId: string; createdAsDraft?: boolean }
-  | { name: "quiz-lobby"; sessionId: string; hostToken: string }
-  | { name: "quiz-control"; sessionId: string; hostToken: string }
-  | { name: "quiz-results"; sessionId: string; hostToken?: string }
-  | { name: "wc-dashboard" }
-  | { name: "wc-builder"; activityId: string }
-  | { name: "wc-control"; sessionId: string; hostToken: string }
-  | { name: "wc-results"; sessionId: string };
-
-interface RecentItem {
-  id: string;
-  kind: "quiz" | "wordcloud";
-  title: string;
-  status: string;
-  updatedAt: string;
-}
-
-const SESSION_STATUS_LABELS: Record<
-  QuizSessionStatus,
-  { key: string; fallback: string }
-> = {
-  CREATED: { key: "quiz:controlRoom.statusCreated", fallback: "Criada" },
-  LOBBY: { key: "quiz:controlRoom.statusLobby", fallback: "Lobby" },
-  QUESTION_READY: { key: "quiz:controlRoom.statusReady", fallback: "Pronta" },
-  COUNTDOWN: { key: "quiz:controlRoom.statusCountdown", fallback: "Contagem" },
-  QUESTION_ACTIVE: {
-    key: "quiz:controlRoom.statusActive",
-    fallback: "Ao vivo",
-  },
-  QUESTION_PAUSED: {
-    key: "quiz:controlRoom.statusPaused",
-    fallback: "Pausada",
-  },
-  QUESTION_CLOSED: {
-    key: "quiz:controlRoom.statusClosed",
-    fallback: "Tempo encerrado",
-  },
-  ANSWER_REVEALED: {
-    key: "quiz:controlRoom.statusRevealed",
-    fallback: "Revelada",
-  },
-  LEADERBOARD: {
-    key: "quiz:controlRoom.statusLeaderboard",
-    fallback: "Placar",
-  },
-  ROUND_TRANSITION: {
-    key: "quiz:controlRoom.statusRoundTransition",
-    fallback: "Nova rodada",
-  },
-  INTERRUPTED: {
-    key: "quiz:controlRoom.statusInterrupted",
-    fallback: "Interrompida",
-  },
-  FINISHED: { key: "quiz:controlRoom.statusFinished", fallback: "Finalizada" },
-  CANCELLED: { key: "quiz:controlRoom.statusCancelled", fallback: "Cancelada" },
-};
-
-function formatRelativeTime(iso: string | null | undefined): string {
-  if (!iso) return "—";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleString("pt-BR", {
-    day: "2-digit",
-    month: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
 
 export function InteractionsShell() {
   const { t } = useTranslation(["common", "quiz", "wordCloud"]);
@@ -377,10 +301,11 @@ export function InteractionsShell() {
       {!isWorkspace && (
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card/60 px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/60 p-1 text-xs">
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => setView({ name: "hub" })}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-medium transition-colors ${
+              className={`h-auto items-center gap-1.5 rounded-md px-3 py-1 font-medium ${
                 view.name === "hub"
                   ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -388,11 +313,12 @@ export function InteractionsShell() {
             >
               <Layers className="h-3.5 w-3.5" />
               <span>{t("common:hub", "Central")}</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => setView({ name: "quiz-dashboard" })}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-medium transition-colors ${
+              className={`h-auto items-center gap-1.5 rounded-md px-3 py-1 font-medium ${
                 isQuizSection
                   ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -400,11 +326,12 @@ export function InteractionsShell() {
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>Quizzes</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => setView({ name: "wc-dashboard" })}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-medium transition-colors ${
+              className={`h-auto items-center gap-1.5 rounded-md px-3 py-1 font-medium ${
                 isWcSection
                   ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -412,7 +339,7 @@ export function InteractionsShell() {
             >
               <Cloud className="h-3.5 w-3.5" />
               <span>Nuvem de palavras</span>
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -726,237 +653,20 @@ export function InteractionsShell() {
           )}
 
           {/* Segmented Section: Recent / History / Archived */}
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/50 p-1 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setHubTab("recent")}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-medium transition-colors ${
-                    hubTab === "recent"
-                      ? "bg-card text-foreground shadow-xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <Activity className="h-3.5 w-3.5" />
-                  <span>
-                    {t("quiz:hub.recentInteractions", "Interações recentes")}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setHubTab("history")}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-medium transition-colors ${
-                    hubTab === "history"
-                      ? "bg-card text-foreground shadow-xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <History className="h-3.5 w-3.5" />
-                  <span>
-                    {t("quiz:hub.sessionHistory", "Histórico de sessões")}
-                  </span>
-                  {historySessions.length > 0 && (
-                    <span className="text-[10px] opacity-75">
-                      ({historySessions.length})
-                    </span>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setHubTab("archived")}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-medium transition-colors ${
-                    hubTab === "archived"
-                      ? "bg-card text-foreground shadow-xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <Archive className="h-3.5 w-3.5" />
-                  <span>{t("quiz:hub.archivedQuizzes", "Arquivados")}</span>
-                  {archivedQuizzes.length > 0 && (
-                    <span className="text-[10px] opacity-75">
-                      ({archivedQuizzes.length})
-                    </span>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {loadingHub ? (
-              <div className="h-24 animate-pulse rounded-xl border border-border bg-card" />
-            ) : hubTab === "recent" ? (
-              recentItems.length === 0 ? (
-                <EngagementEmptyState
-                  icon={<Layers className="h-5 w-5" />}
-                  title="Nenhuma interação criada ainda"
-                  description="Crie seu primeiro Quiz ou Nuvem de Palavras para começar a engajar sua audiência."
-                  actionLabel="Novo Quiz"
-                  onAction={() => setQuickCreateKind("quiz")}
-                />
-              ) : (
-                <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-                  {recentItems.map((item) => (
-                    <div
-                      key={`${item.kind}-${item.id}`}
-                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-muted/30"
-                    >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                          {item.kind === "quiz" ? (
-                            <Sparkles className="h-4 w-4" />
-                          ) : (
-                            <Cloud className="h-4 w-4" />
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-foreground">
-                            {item.title}
-                          </p>
-                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <span>
-                              {item.kind === "quiz"
-                                ? "Quiz"
-                                : "Nuvem de palavras"}
-                            </span>
-                            <span>·</span>
-                            <Badge variant="secondary" className="text-[10px]">
-                              {translateItemStatus(item.status)}
-                            </Badge>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="h-7 gap-1 px-2.5 text-xs"
-                          onClick={() =>
-                            item.kind === "quiz"
-                              ? setView({
-                                  name: "quiz-builder",
-                                  quizId: item.id,
-                                })
-                              : setView({
-                                  name: "wc-builder",
-                                  activityId: item.id,
-                                })
-                          }
-                        >
-                          <Edit3 className="h-3 w-3" />
-                          Studio
-                        </Button>
-                        <Button
-                          size="sm"
-                          className="h-7 gap-1 px-2.5 text-xs"
-                          onClick={() =>
-                            item.kind === "quiz"
-                              ? void handleStartQuizSession(item.id)
-                              : void handleStartWcSession(item.id)
-                          }
-                        >
-                          <Play className="h-3 w-3" />
-                          Iniciar
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )
-            ) : hubTab === "history" ? (
-              historySessions.length === 0 ? (
-                <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
-                  {t("quiz:hub.noHistory", "Nenhuma sessão finalizada ainda.")}
-                </div>
-              ) : (
-                <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-                  {historySessions.map((sess) => {
-                    const statusMeta = SESSION_STATUS_LABELS[sess.status];
-                    return (
-                      <div
-                        key={sess.sessionId}
-                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-muted/30"
-                      >
-                        <div className="min-w-0 space-y-0.5">
-                          <div className="flex items-center gap-2">
-                            <span className="truncate text-sm font-medium text-foreground">
-                              {sess.quizTitle}
-                            </span>
-                            <span className="text-xs text-muted-foreground tabular-nums">
-                              #{sess.joinCode}
-                            </span>
-                            <Badge variant="secondary" className="text-[10px]">
-                              {statusMeta
-                                ? t(statusMeta.key, statusMeta.fallback)
-                                : sess.status}
-                            </Badge>
-                          </div>
-                          <div className="flex items-center gap-3 text-xs text-muted-foreground tabular-nums">
-                            <span>{sess.participantCount} participantes</span>
-                            <span>
-                              {formatRelativeTime(
-                                sess.finishedAt ?? sess.createdAt,
-                              )}
-                            </span>
-                          </div>
-                        </div>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="h-7 gap-1 px-2.5 text-xs"
-                          onClick={() =>
-                            setView({
-                              name: "quiz-results",
-                              sessionId: sess.sessionId,
-                            })
-                          }
-                        >
-                          <BarChart3 className="h-3 w-3" />
-                          {t("quiz:hub.viewResults", "Resultados")}
-                        </Button>
-                      </div>
-                    );
-                  })}
-                </div>
-              )
-            ) : archivedQuizzes.length === 0 ? (
-              <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
-                {t("quiz:hub.noArchived", "Nenhum quiz arquivado.")}
-              </div>
-            ) : (
-              <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-                {archivedQuizzes.map((quiz) => (
-                  <div
-                    key={quiz.id}
-                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-muted/30"
-                  >
-                    <div className="min-w-0 space-y-0.5">
-                      <p className="truncate text-sm font-medium text-foreground">
-                        {quiz.title}
-                      </p>
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <Badge variant="secondary" className="text-[10px]">
-                          {t("quiz:status.archived", "Arquivado")}
-                        </Badge>
-                        <span>
-                          {quiz.sessionsCount} sessão(ões) preservada(s)
-                        </span>
-                      </div>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-7 gap-1 px-2.5 text-xs"
-                      onClick={() => void handleRestoreArchivedQuiz(quiz.id)}
-                    >
-                      <RotateCcw className="h-3 w-3" />
-                      {t("quiz:hub.restore", "Restaurar")}
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <InteractionHistory
+            setHubTab={setHubTab}
+            hubTab={hubTab}
+            historySessions={historySessions}
+            archivedQuizzes={archivedQuizzes}
+            loadingHub={loadingHub}
+            recentItems={recentItems}
+            setQuickCreateKind={setQuickCreateKind}
+            translateItemStatus={translateItemStatus}
+            setView={setView}
+            handleStartQuizSession={handleStartQuizSession}
+            handleStartWcSession={handleStartWcSession}
+            handleRestoreArchivedQuiz={handleRestoreArchivedQuiz}
+          />
         </div>
       )}
 

@@ -1,11 +1,12 @@
-import { useMemo, useRef } from "react";
-import { useTranslation } from "react-i18next";
 import type {
   WordCloudScaleMode,
   WordCloudSettings,
   WordCloudTerm,
   WordCloudVisualizationMode,
 } from "@meetstack/contracts";
+import { Button, EmptyState } from "@meetstack/ui";
+import { useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 
 interface WordCloudVisualizationProps {
   terms: WordCloudTerm[];
@@ -250,14 +251,11 @@ export function WordCloudVisualization({
 
   if (terms.length === 0) {
     return (
-      <div className="h-full min-h-[280px] flex flex-col items-center justify-center text-center p-8 text-muted-foreground">
-        <p className="text-sm font-medium text-foreground">
-          Aguardando as primeiras palavras...
-        </p>
-        <p className="text-xs mt-1">
-          A nuvem crescerá em tempo real conforme a audiência enviar respostas.
-        </p>
-      </div>
+      <EmptyState
+        className="h-full min-h-[280px] border-0 bg-transparent p-8"
+        title="Aguardando as primeiras palavras..."
+        description="A nuvem crescerá em tempo real conforme a audiência enviar respostas."
+      />
     );
   }
 
@@ -265,20 +263,22 @@ export function WordCloudVisualization({
     <div className="w-full flex flex-col space-y-2">
       {showExportButtons && mode === "classic" && (
         <div className="flex items-center justify-end gap-2">
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={exportSvg}
-            className="px-2.5 py-1 rounded-md border border-border bg-card text-xs font-medium hover:bg-muted"
+            className="h-auto px-2.5 py-1 rounded-md bg-card text-xs font-medium hover:bg-muted"
           >
             Exportar SVG
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             type="button"
             onClick={exportPng}
-            className="px-2.5 py-1 rounded-md border border-border bg-card text-xs font-medium hover:bg-muted"
+            className="h-auto px-2.5 py-1 rounded-md bg-card text-xs font-medium hover:bg-muted"
           >
             Exportar PNG
-          </button>
+          </Button>
         </div>
       )}
 
@@ -335,7 +335,8 @@ export function WordCloudVisualization({
             const color =
               colors[hashTerm(term.normalizedText) % colors.length]!;
             return (
-              <button
+              <Button
+                variant="ghost"
                 key={term.normalizedText}
                 type="button"
                 onClick={() => onSelectTerm?.(term)}
@@ -345,7 +346,7 @@ export function WordCloudVisualization({
                   borderColor: color,
                   backgroundColor: `${color}1A`,
                 }}
-                className="rounded-full border-2 flex flex-col items-center justify-center p-2 text-center transition-transform duration-300 hover:scale-105"
+                className="h-auto rounded-full border-2 flex flex-col items-center justify-center p-2 text-center transition-transform duration-300 hover:scale-105"
               >
                 <span className="text-xs sm:text-sm font-bold text-foreground leading-tight line-clamp-2">
                   {term.displayText}
@@ -354,7 +355,7 @@ export function WordCloudVisualization({
                   {term.frequency}
                   {showPercentages ? ` · ${term.percentage}%` : ""}
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -421,7 +422,8 @@ export function WordCloudVisualization({
             const color =
               colors[hashTerm(term.normalizedText) % colors.length]!;
             return (
-              <button
+              <Button
+                variant="ghost"
                 key={term.normalizedText}
                 type="button"
                 onClick={() => onSelectTerm?.(term)}
@@ -429,7 +431,7 @@ export function WordCloudVisualization({
                   borderColor: `${color}66`,
                   backgroundColor: `${color}1A`,
                 }}
-                className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 transition-transform hover:scale-105"
+                className="h-auto items-center gap-2 rounded-full border px-3.5 py-1.5 transition-transform hover:scale-105"
               >
                 <span
                   className="font-semibold text-foreground"
@@ -446,7 +448,7 @@ export function WordCloudVisualization({
                     {showPercentages ? ` · ${term.percentage}%` : ""}
                   </span>
                 )}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -468,7 +470,8 @@ export function WordCloudVisualization({
             const color =
               colors[hashTerm(term.normalizedText) % colors.length]!;
             return (
-              <button
+              <Button
+                variant="ghost"
                 key={term.normalizedText}
                 type="button"
                 onClick={() => onSelectTerm?.(term)}
@@ -476,7 +479,7 @@ export function WordCloudVisualization({
                   backgroundColor: `${color}24`,
                   borderColor: `${color}66`,
                 }}
-                className={`${colSpan} flex flex-col items-start justify-between rounded-xl border p-3 text-left transition-all hover:brightness-110 overflow-hidden`}
+                className={`h-auto ${colSpan} flex flex-col items-start justify-between rounded-xl border p-3 text-left transition-all hover:brightness-110 overflow-hidden`}
               >
                 <span className="line-clamp-2 text-xs sm:text-sm font-bold text-foreground">
                   {term.displayText}
@@ -485,7 +488,7 @@ export function WordCloudVisualization({
                   {term.frequency}
                   {showPercentages ? ` (${term.percentage}%)` : ""}
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>

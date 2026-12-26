@@ -1,21 +1,31 @@
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
-import { useEngagementPermissions } from "./EngagementAccess.js";
-import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import type { QuizSessionAnalytics } from "@meetstack/contracts";
+import {
+  Button,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@meetstack/ui";
 import {
   ArrowLeft,
   BarChart3,
   CheckCircle2,
   Clock,
   Download,
-  Loader2,
   Target,
   TrendingDown,
   TrendingUp,
   Trophy,
   Users,
 } from "lucide-react";
-import type { QuizSessionAnalytics } from "@meetstack/contracts";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useEngagementPermissions } from "./EngagementAccess.js";
 import { quizApi } from "./quiz-client.js";
 
 export interface QuizResultsViewProps {
@@ -77,10 +87,14 @@ export function QuizResultsView({
   if (loading) {
     return (
       <div className="min-h-[420px] flex flex-col items-center justify-center p-8 text-center">
-        <Loader2 className="w-8 h-8 text-primary animate-spin mb-3" />
-        <p className="text-sm text-muted-foreground">
-          {t("quiz:results.loading", "Carregando analytics da sessão...")}
-        </p>
+        {
+          <LoadingState
+            label={t(
+              "quiz:results.loading",
+              "Carregando analytics da sessão...",
+            )}
+          />
+        }
       </div>
     );
   }
@@ -88,17 +102,20 @@ export function QuizResultsView({
   if (error || !analytics) {
     return (
       <div className="max-w-xl mx-auto p-8 text-center space-y-4">
-        <p className="text-sm text-destructive">
-          {error ?? t("quiz:results.unavailable", "Resultados indisponíveis.")}
-        </p>
-        <button
+        <ErrorState
+          title={
+            error ?? t("quiz:results.unavailable", "Resultados indisponíveis.")
+          }
+        />
+        <Button
+          variant="outline"
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-card text-foreground text-sm font-medium hover:bg-muted transition-colors"
+          className="h-auto items-center gap-2 px-4 py-2 rounded-lg bg-card text-foreground text-sm font-medium hover:bg-muted transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           {t("quiz:actions.back", "Voltar")}
-        </button>
+        </Button>
       </div>
     );
   }
@@ -124,14 +141,15 @@ export function QuizResultsView({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-border">
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-card text-foreground text-sm font-medium hover:bg-muted transition-colors"
+            className="h-auto items-center gap-1.5 px-3 py-2 rounded-lg bg-card text-foreground text-sm font-medium hover:bg-muted transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             {t("quiz:actions.back", "Voltar")}
-          </button>
+          </Button>
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-semibold text-foreground">
@@ -282,12 +300,13 @@ export function QuizResultsView({
           </div>
 
           {analytics.questionBreakdown.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-6 text-center">
-              {t(
+            <EmptyState
+              className="border-0 bg-transparent p-4"
+              title={t(
                 "quiz:results.noQuestionsEvaluated",
                 "Nenhuma pergunta avaliada nesta sessão.",
               )}
-            </p>
+            />
           ) : (
             <div className="overflow-x-auto">
               <Table className="w-full text-sm text-left">

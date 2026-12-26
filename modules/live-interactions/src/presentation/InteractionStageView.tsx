@@ -1,10 +1,9 @@
-import "./quiz-motion.css";
-import { useEffect, useState } from "react";
-import { Trophy, CheckCircle2, Users } from "lucide-react";
-import { SessionQRCode } from "@meetstack/ui";
-import { usePublicOrigin } from "@meetstack/ui";
 import type { InteractionPublicState } from "@meetstack/contracts";
+import { LoadingState, SessionQRCode, usePublicOrigin } from "@meetstack/ui";
+import { CheckCircle2, Trophy, Users } from "lucide-react";
+import { useEffect, useState } from "react";
 import { interactionApi } from "./client.js";
+import "./quiz-motion.css";
 
 export function InteractionStageView({ code }: { code: string }) {
   const [state, setState] = useState<InteractionPublicState | null>(null);
@@ -28,7 +27,7 @@ export function InteractionStageView({ code }: { code: string }) {
   if (!state) {
     return (
       <div className="min-h-screen bg-[#0B0F0C] text-zinc-400 flex items-center justify-center font-mono">
-        Carregando telão...
+        <LoadingState label="Carregando telão..." />
       </div>
     );
   }

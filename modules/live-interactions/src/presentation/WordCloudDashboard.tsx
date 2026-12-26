@@ -1,22 +1,3 @@
-import { useEngagementPermissions } from "./EngagementAccess.js";
-import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
-import {
-  Edit3,
-  Play,
-  Copy,
-  Archive,
-  RotateCcw,
-  Trash2,
-  History,
-  Cloud,
-  Radio,
-  BarChart3,
-  MessageSquare,
-  Users,
-  CheckCircle2,
-  AlertCircle,
-} from "lucide-react";
 import type {
   QuizStatus,
   WordCloudActivity,
@@ -28,15 +9,36 @@ import {
   Badge,
   Button,
   CreateResourceDialog,
+  EmptyState,
   EngagementCatalogHeader,
-  EngagementEmptyState,
   EngagementResourceCard,
   EngagementResourceTable,
+  ErrorState,
   Input,
+  LoadingState,
   Sheet,
+  Toast,
   type CatalogViewMode,
   type EngagementTableColumn,
 } from "@meetstack/ui";
+import {
+  Archive,
+  BarChart3,
+  Cloud,
+  Copy,
+  Edit3,
+  History,
+  MessageSquare,
+  Play,
+  Radio,
+  RotateCcw,
+  Trash2,
+  Users,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useEngagementPermissions } from "./EngagementAccess.js";
+import { useDashboardToast } from "./useDashboardToast.js";
 import { wordCloudApi } from "./word-cloud-client.js";
 
 interface WordCloudDashboardProps {
@@ -119,12 +121,7 @@ export function WordCloudDashboard({
   const [historySessions, setHistorySessions] = useState<
     WordCloudSessionSummary[]
   >([]);
-  const [toast, setToast] = useState<string | null>(null);
-
-  const showToast = (msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(null), 3200);
-  };
+  const { toast, showToast } = useDashboardToast(3200);
 
   const loadData = async () => {
     setLoading(true);
@@ -386,11 +383,12 @@ export function WordCloudDashboard({
         filters={
           <div className="flex items-center gap-1 overflow-x-auto rounded-lg border border-border bg-muted/50 p-0.5">
             {(["all", "published", "archived"] as const).map((st) => (
-              <button
+              <Button
+                variant="ghost"
                 key={st}
                 type="button"
                 onClick={() => setStatusFilter(st)}
-                className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`h-auto whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium ${
                   statusFilter === st
                     ? "bg-card text-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground"
@@ -401,46 +399,32 @@ export function WordCloudDashboard({
                   : st === "published"
                     ? "Ativas"
                     : "Desativadas"}
-              </button>
+              </Button>
             ))}
           </div>
         }
       />
 
-      {toast && (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-3 text-sm text-emerald-600 dark:text-emerald-400">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <span>{toast}</span>
-        </div>
-      )}
-
-      {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
+      {toast && <Toast variant="success" description={toast} />}
       {error ? (
-        <button type="button" onClick={() => void loadData()}>
-          {t("common:retry")}
-        </button>
+        <ErrorState
+          title={error}
+          action={
+            <Button variant="outline" onClick={() => void loadData()}>
+              {t("common:retry")}
+            </Button>
+          }
+        />
       ) : loading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((n) => (
-            <div
-              key={n}
-              className="h-56 animate-pulse rounded-xl border border-border bg-card"
-            />
-          ))}
-        </div>
+        <LoadingState label={t("common:engagement.loading")} rows={3} />
       ) : items.length === 0 ? (
-        <EngagementEmptyState
+        <EmptyState
           icon={<Cloud className="h-5 w-5" />}
           title="Crie sua primeira nuvem de palavras"
           description="Faça uma pergunta aberta para a audiência e veja os termos mais mencionados crescerem em tempo real."
-          actionLabel="Nova nuvem"
-          onAction={() => setNewModalOpen(true)}
+          action={
+            <Button onClick={() => setNewModalOpen(true)}>Nova nuvem</Button>
+          }
         />
       ) : viewMode === "grid" ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -622,9 +606,10 @@ export function WordCloudDashboard({
         size="md"
       >
         {historySessions.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Nenhuma sessão registrada ainda para esta atividade.
-          </p>
+          <EmptyState
+            className="border-0 bg-transparent p-4"
+            title="Nenhuma sessão registrada ainda para esta atividade."
+          />
         ) : (
           <div className="space-y-2">
             {historySessions.map((s) => (

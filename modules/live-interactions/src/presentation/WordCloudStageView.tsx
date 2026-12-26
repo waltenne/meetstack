@@ -1,15 +1,19 @@
+import type { WordCloudPublicState } from "@meetstack/contracts";
+import {
+  Button,
+  LoadingState,
+  SessionQRCode,
+  usePublicOrigin,
+} from "@meetstack/ui";
+import {
+  EyeOff,
+  Maximize2,
+  MessageSquare,
+  Minimize2,
+  Users,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Users,
-  MessageSquare,
-  Maximize2,
-  Minimize2,
-  EyeOff,
-} from "lucide-react";
-import { SessionQRCode } from "@meetstack/ui";
-import { usePublicOrigin } from "@meetstack/ui";
-import type { WordCloudPublicState } from "@meetstack/contracts";
 import { wordCloudApi } from "./word-cloud-client.js";
 import { WordCloudVisualization } from "./WordCloudVisualization.js";
 
@@ -56,7 +60,7 @@ export function WordCloudStageView({ code }: { code: string }) {
   if (!state) {
     return (
       <div className="min-h-screen bg-background text-muted-foreground flex items-center justify-center text-sm">
-        Carregando telão...
+        <LoadingState label="Carregando telão..." />
       </div>
     );
   }
@@ -86,18 +90,19 @@ export function WordCloudStageView({ code }: { code: string }) {
           <span className="px-3 py-1.5 rounded-full bg-card border border-border text-sm font-semibold tabular-nums">
             #{state.joinCode}
           </span>
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={() => void toggleFullscreen()}
             aria-label="Tela cheia"
-            className="p-2 rounded-lg bg-card border border-border text-muted-foreground hover:text-foreground"
+            className="h-auto p-2 rounded-lg bg-card text-muted-foreground hover:text-foreground"
           >
             {isFullscreen ? (
               <Minimize2 className="w-4 h-4" />
             ) : (
               <Maximize2 className="w-4 h-4" />
             )}
-          </button>
+          </Button>
         </div>
       </header>
 
