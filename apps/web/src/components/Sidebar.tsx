@@ -28,6 +28,7 @@ import { mascotRacerManifest } from "@meetstack/module-mascot-racer/manifest";
 import { crmManifest } from "@meetstack/module-crm/manifest";
 import type { ToolManifest, PublicUser } from "@meetstack/contracts";
 import { useUserPreferences } from "../context/UserPreferencesContext.js";
+import { resolveAuthSession } from "../lib/auth-bootstrap.js";
 import { useCapabilities } from "../context/CapabilitiesContext.js";
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
@@ -131,11 +132,6 @@ function notifySessionChanged() {
     /* optional cross-tab sync */
   }
 }
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return value !== null && typeof value === "object" && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
-}
 class AuthHttpError extends Error {
   constructor(readonly status: number) {
     super(`Authentication HTTP ${status}`);
@@ -144,19 +140,19 @@ class AuthHttpError extends Error {
 
 const DEFAULT_AUTH: SidebarAuthAdapter = {
   async getSession(signal) {
-    const res = await fetch("/api/auth/me", {
-      credentials: "include",
-      cache: "no-store",
-      signal: signal ?? null,
-    });
-    if (res.status === 401 || res.status === 403 || res.status === 204)
+    const result = await resolveAuthSession({ signal });
+    if (
+      result.status === "unauthenticated" ||
+      result.status === "session_expired"
+    ) {
       return null;
-    if (!res.ok) throw new AuthHttpError(res.status);
-    const data = asRecord(await res.json());
-    if (!data) throw new Error("Invalid session response");
-    if (typeof data.csrfToken === "string") setStudioCsrf(data.csrfToken);
-    const profile = asRecord(data.user);
+    }
+    if (result.status === "server_unavailable") {
+      throw new AuthHttpError(result.httpStatus ?? 503);
+    }
+    const profile = result.user;
     if (!profile) throw new Error("Missing authenticated user profile");
+    if (typeof result.csrfToken === "string") setStudioCsrf(result.csrfToken);
     if (typeof profile.name !== "string" || typeof profile.email !== "string") {
       throw new Error("Invalid authenticated user profile");
     }

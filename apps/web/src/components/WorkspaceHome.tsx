@@ -25,6 +25,7 @@ import type { NavRoute } from "./Sidebar.js";
 import { TOOL_FEATURE_MAP } from "./Sidebar.js";
 import { useCapabilities } from "../context/CapabilitiesContext.js";
 import { requestGlobalLogin } from "./AuthenticationGate.js";
+import { resolveAuthSession } from "../lib/auth-bootstrap.js";
 
 type WorkspaceUser = { name?: string; email?: string };
 
@@ -80,18 +81,20 @@ export function WorkspaceHome({
   const loadSession = useCallback(async () => {
     setSessionLoading(true);
     try {
-      const response = await fetch("/api/auth/me", {
-        credentials: "include",
-        cache: "no-store",
-      });
-      if (response.status === 401 || response.status === 403) {
+      const result = await resolveAuthSession();
+      if (
+        result.status === "unauthenticated" ||
+        result.status === "session_expired"
+      ) {
         setUser(null);
         setSessionError(false);
         return;
       }
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = (await response.json()) as { user?: WorkspaceUser };
-      setUser(data.user ?? null);
+      if (result.status === "server_unavailable") {
+        setSessionError(true);
+        return;
+      }
+      setUser((result.user as WorkspaceUser | null) ?? null);
       setSessionError(false);
     } catch {
       setSessionError(true);
