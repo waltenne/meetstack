@@ -10,18 +10,10 @@ import {
   Flame,
   Radio,
   HelpCircle,
-  X,
   RefreshCw,
   BarChart2,
   MessageSquare,
-  CheckCircle2,
-  Trash2,
-  StopCircle,
-  Play,
-  RotateCcw,
-  Clock,
   Link2,
-  ExternalLink,
 } from "lucide-react";
 import type {
   PresentationDeck,
@@ -38,7 +30,11 @@ import {
   connectPresentationSocket,
   type PresentationSocketController,
 } from "./client.js";
-import { Input, SlideMarkdownRenderer } from "@meetstack/ui";
+import { Button, SlideMarkdownRenderer } from "@meetstack/ui";
+import { RemoteLinksDialog } from "./remote-control/RemoteLinksDialog.js";
+import { RemoteQaDialog } from "./remote-control/RemoteQaDialog.js";
+import { RemoteHelpDialog } from "./remote-control/RemoteHelpDialog.js";
+import { RemoteAuthDialog } from "./remote-control/RemoteAuthDialog.js";
 
 interface RemoteControlViewProps {
   sessionCode: string;
@@ -157,7 +153,6 @@ export function RemoteControlView({
     null,
   );
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const authModalRef = useRef<HTMLDivElement | null>(null);
   const authModalTriggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -1203,14 +1198,17 @@ export function RemoteControlView({
             </div>
 
             {/* Help / Shortcuts Button */}
-            <button
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => setShowHelpModal(true)}
-              className="p-1 rounded-md text-[#A1AAA2] hover:text-[#F1F3EE] hover:bg-[#1D2420] transition-colors"
+              className="h-7 w-7 text-[#A1AAA2] hover:text-[#F1F3EE] hover:bg-[#1D2420]"
               title="Atalhos de teclado (?)"
               aria-label="Ajuda e atalhos"
             >
               <HelpCircle className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
         </header>
 
@@ -1328,38 +1326,46 @@ export function RemoteControlView({
               </div>
 
               <div className="flex items-center gap-2">
-                <button
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={handlePrev}
                   disabled={slideIndex === 0 && stepIndex === 0}
-                  className="px-4 py-2 rounded-lg bg-[#28312B] hover:bg-[#334139] disabled:opacity-30 text-[#F1F3EE] text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                  className="bg-[#28312B] hover:bg-[#334139] text-[#F1F3EE] text-xs font-semibold gap-1.5"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>Voltar</span>
-                </button>
+                </Button>
 
-                <button
+                <Button
+                  type="button"
+                  size="sm"
                   onClick={handleNext}
                   disabled={slideIndex >= deck.slides.length - 1}
-                  className="px-5 py-2 rounded-lg bg-[#A8C5AE] hover:bg-[#BAD3BE] disabled:opacity-30 text-[#111513] text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm"
+                  className="bg-[#A8C5AE] hover:bg-[#BAD3BE] text-[#111513] text-xs font-bold gap-1.5 shadow-sm"
                 >
                   <span>Avançar</span>
                   <ChevronRight className="w-4 h-4" />
-                </button>
+                </Button>
               </div>
             </div>
 
             {/* Tools Rows */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
-              <button
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => {
                   const next = pointerMode === "laser" ? "spot" : "laser";
                   setPointerMode(next);
                   buzz(8);
                 }}
-                className={`py-2 px-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+                className={`text-xs font-semibold gap-1.5 ${
                   pointerMode === "laser"
-                    ? "bg-red-500/10 border-red-500/40 text-red-400"
-                    : "bg-[#5E9E8D]/15 border-[#5E9E8D]/40 text-[#A8C5AE]"
+                    ? "bg-red-500/10 border-red-500/40 text-red-400 hover:bg-red-500/20"
+                    : "bg-[#5E9E8D]/15 border-[#5E9E8D]/40 text-[#A8C5AE] hover:bg-[#5E9E8D]/25"
                 }`}
               >
                 <Radio className="w-3.5 h-3.5" />
@@ -1368,14 +1374,17 @@ export function RemoteControlView({
                     ? t("presentations:laserMode", "Laser")
                     : t("presentations:spotMode", "Holofote")}
                 </span>
-              </button>
+              </Button>
 
-              <button
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
                 onClick={toggleBlackout}
-                className={`py-2 px-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+                className={`text-xs font-semibold gap-1.5 ${
                   isBlackout
-                    ? "bg-amber-500/20 border-amber-500 text-amber-300"
-                    : "bg-[#1D2420] border-[#334139] text-[#F1F3EE]"
+                    ? "bg-amber-500/20 border-amber-500 text-amber-300 hover:bg-amber-500/30"
+                    : "bg-[#1D2420] border-[#334139] text-[#F1F3EE] hover:bg-[#28312B]"
                 }`}
               >
                 {isBlackout ? (
@@ -1388,13 +1397,16 @@ export function RemoteControlView({
                     ? t("presentations:visibleToggle", "Visível")
                     : t("presentations:blackoutToggle", "Blackout")}
                 </span>
-              </button>
+              </Button>
 
-              <button
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
                 onClick={togglePoll}
-                className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all active:scale-95 ${
+                className={`text-xs font-semibold gap-1.5 transition-all active:scale-95 ${
                   poll.open
-                    ? "bg-emerald-500/20 border-emerald-500/60 text-emerald-300 shadow-sm ring-1 ring-emerald-500/40"
+                    ? "bg-emerald-500/20 border-emerald-500/60 text-emerald-300 shadow-sm ring-1 ring-emerald-500/40 hover:bg-emerald-500/30"
                     : "bg-[#1D2420] hover:bg-[#28312B] border-[#334139] text-[#F1F3EE]"
                 }`}
                 title={
@@ -1422,16 +1434,18 @@ export function RemoteControlView({
                     <span>{t("presentations:pollToggle", "Enquete 👍")}</span>
                   )}
                 </span>
-              </button>
+              </Button>
 
-              <button
+              <Button
+                type="button"
+                variant="outline"
                 onClick={() => {
                   setShowQaModal(true);
                   buzz(10);
                 }}
-                className={`min-h-[46px] py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all active:scale-95 ${
+                className={`min-h-[46px] py-2.5 px-3 rounded-xl text-xs font-semibold gap-2 transition-all active:scale-95 ${
                   qa.open
-                    ? "bg-teal/20 border-teal text-teal shadow-sm ring-1 ring-teal/40"
+                    ? "bg-teal/20 border-teal text-teal shadow-sm ring-1 ring-teal/40 hover:bg-teal/30"
                     : "bg-[#1D2420] hover:bg-[#28312B] border-[#334139] text-[#F1F3EE]"
                 }`}
                 title={
@@ -1460,17 +1474,18 @@ export function RemoteControlView({
                     <span>Perguntas 💬</span>
                   )}
                 </span>
-              </button>
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => {
                   setShowLinksModal(true);
                   buzz(10);
                 }}
-                className={`col-span-2 min-h-[44px] py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all active:scale-95 ${
+                className={`col-span-2 min-h-[44px] py-2 px-3 rounded-xl text-xs font-semibold gap-2 transition-all active:scale-95 ${
                   links.length > 0
-                    ? "bg-[#1D2420] border-[#5E9E8D]/50 text-[#F1F3EE]"
+                    ? "bg-[#1D2420] border-[#5E9E8D]/50 text-[#F1F3EE] hover:bg-[#28312B]"
                     : "bg-[#1D2420] hover:bg-[#28312B] border-[#334139] text-[#F1F3EE]"
                 }`}
               >
@@ -1481,7 +1496,7 @@ export function RemoteControlView({
                     {links.length}
                   </span>
                 )}
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -1497,12 +1512,15 @@ export function RemoteControlView({
                   )}
                 </span>
                 {!token && (
-                  <button
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
                     onClick={() => setShowAuthModal(true)}
-                    className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1"
+                    className="h-6 px-2 text-[10px] font-mono font-semibold bg-amber-500/20 text-amber-300 border-amber-500/30 gap-1 hover:bg-amber-500/30"
                   >
                     <Key className="w-3 h-3" /> Orador
-                  </button>
+                  </Button>
                 )}
               </div>
 
@@ -1581,852 +1599,107 @@ export function RemoteControlView({
 
       {/* 3. Mobile Thumb-Friendly Fixed Bottom Navigation Bar (hidden on md) */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#111513]/95 backdrop-blur-md border-t border-[#334139] p-3 flex gap-2">
-        <button
+        <Button
+          type="button"
+          variant="outline"
           onClick={handlePrev}
           disabled={slideIndex === 0 && stepIndex === 0}
-          className="w-1/3 h-14 rounded-xl bg-[#1D2420] hover:bg-[#28312B] disabled:opacity-30 border border-[#334139] text-[#F1F3EE] font-bold flex items-center justify-center active:scale-95 transition-transform"
+          className="w-1/3 h-14 rounded-xl bg-[#1D2420] hover:bg-[#28312B] border-[#334139] text-[#F1F3EE] font-bold active:scale-95 transition-transform"
           aria-label={t("presentations:prevSlide", "Voltar")}
         >
           <ChevronLeft className="w-6 h-6" />
-        </button>
+        </Button>
 
-        <button
+        <Button
+          type="button"
           onClick={handleNext}
           disabled={slideIndex >= deck.slides.length - 1}
-          className="w-2/3 h-14 rounded-xl bg-[#A8C5AE] hover:bg-[#BAD3BE] disabled:opacity-30 text-[#111513] font-black text-base flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform"
+          className="w-2/3 h-14 rounded-xl bg-[#A8C5AE] hover:bg-[#BAD3BE] text-[#111513] font-black text-base gap-2 shadow-lg active:scale-95 transition-transform"
           aria-label={t("presentations:advanceSlide", "Avançar")}
         >
           <span>{t("presentations:nextSlide", "PRÓXIMO")}</span>
           <ChevronRight className="w-6 h-6" />
-        </button>
+        </Button>
       </nav>
 
-      {/* Links & Materiais Modal (Linktree for Presentation) */}
-      {showLinksModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in"
-        >
-          <div className="bg-[#181F1A] border border-[#334139] rounded-t-2xl sm:rounded-2xl p-4 sm:p-5 max-w-md w-full max-h-[90vh] flex flex-col space-y-4 shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between pb-3 border-b border-[#334139] shrink-0">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-[#5E9E8D]/20 text-[#A8C5AE] border border-[#5E9E8D]/30">
-                  <Link2 className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-white">
-                    Links & Materiais
-                  </h3>
-                  <p className="text-[11px] text-[#A1AAA2]">
-                    Compartilhe links com a plateia em tempo real.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowLinksModal(false)}
-                className="p-1 rounded-lg text-[#A1AAA2] hover:text-white hover:bg-[#28312B] transition-colors"
-                aria-label="Fechar modal"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      <RemoteLinksDialog
+        open={showLinksModal}
+        onOpenChange={setShowLinksModal}
+        links={links}
+        linkTitleInput={linkTitleInput}
+        onLinkTitleInputChange={setLinkTitleInput}
+        linkUrlInput={linkUrlInput}
+        onLinkUrlInputChange={setLinkUrlInput}
+        editingLinkId={editingLinkId}
+        onStartEdit={(link) => {
+          setEditingLinkId(link.id);
+          setLinkTitleInput(link.title);
+          setLinkUrlInput(link.url);
+        }}
+        onCancelEdit={() => {
+          setEditingLinkId(null);
+          setLinkTitleInput("");
+          setLinkUrlInput("");
+        }}
+        onDeleteLink={handleDeleteLink}
+        onSubmit={handleReleaseLink}
+        isAddingLink={isAddingLink}
+      />
 
-            <form onSubmit={handleReleaseLink} className="space-y-2.5 shrink-0">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase tracking-wider text-[#A1AAA2]">
-                    Título
-                  </label>
-                  <Input
-                    type="text"
-                    value={linkTitleInput}
-                    onChange={(e) => setLinkTitleInput(e.target.value)}
-                    placeholder="Ex: Repositório GitHub"
-                    required
-                    className="w-full px-3 py-2 rounded-xl bg-[#111513] border border-[#334139] text-xs text-white placeholder-[#687369] focus:outline-none focus:border-[#5E9E8D]"
-                  />
-                </div>
+      <RemoteQaDialog
+        open={showQaModal}
+        onOpenChange={setShowQaModal}
+        qa={qa}
+        questions={questions}
+        nowMs={nowMs}
+        qaTab={qaTab}
+        onQaTabChange={setQaTab}
+        qaOpenConfig={qaOpenConfig}
+        onQaOpenConfigChange={setQaOpenConfig}
+        onOpenQa={() => handleOpenQa()}
+        onCloseQaRound={handleCloseQaRound}
+        onToggleStageVisibility={handleToggleStageVisibility}
+        onToggleSubmissions={handleToggleSubmissions}
+        onPublishQuestion={handlePublishQuestion}
+        onHighlightQuestion={handleHighlightQuestion}
+        onAnswerQuestion={handleAnswerQuestion}
+        onDismissQuestion={handleDismissQuestion}
+      />
 
-                <div className="space-y-1">
-                  <label className="text-[10px] font-mono uppercase tracking-wider text-[#A1AAA2]">
-                    URL
-                  </label>
-                  <Input
-                    type="text"
-                    value={linkUrlInput}
-                    onChange={(e) => setLinkUrlInput(e.target.value)}
-                    placeholder="https://..."
-                    required
-                    className="w-full px-3 py-2 rounded-xl bg-[#111513] border border-[#334139] text-xs text-white placeholder-[#687369] focus:outline-none focus:border-[#5E9E8D]"
-                  />
-                </div>
-              </div>
+      <RemoteHelpDialog
+        open={showHelpModal}
+        onOpenChange={setShowHelpModal}
+      />
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="submit"
-                  disabled={
-                    isAddingLink ||
-                    !linkTitleInput.trim() ||
-                    !linkUrlInput.trim()
-                  }
-                  className="flex-1 py-2.5 px-4 rounded-xl bg-[#5E9E8D] hover:bg-[#4e8a7a] disabled:opacity-50 text-[#0B0F0C] font-bold text-xs transition-colors"
-                >
-                  {isAddingLink
-                    ? "Salvando..."
-                    : editingLinkId
-                      ? "Salvar Alterações"
-                      : "Adicionar Link à Apresentação"}
-                </button>
-                {editingLinkId && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingLinkId(null);
-                      setLinkTitleInput("");
-                      setLinkUrlInput("");
-                    }}
-                    className="py-2.5 px-3 rounded-xl bg-[#28312B] hover:bg-[#334139] text-xs font-semibold text-zinc-300 transition-colors"
-                  >
-                    Cancelar
-                  </button>
-                )}
-              </div>
-            </form>
-
-            <div className="flex-1 overflow-y-auto space-y-2 pt-2 border-t border-[#334139]/60">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-[#A1AAA2] font-bold">
-                Links publicados ({links.length})
-              </div>
-              {links.length === 0 ? (
-                <p className="text-xs text-zinc-500 italic py-4 text-center">
-                  Nenhum link adicionado ainda.
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {links.map((link) => (
-                    <div
-                      key={link.id}
-                      className={`p-2.5 rounded-xl bg-[#111513] border flex items-center justify-between gap-2 text-xs transition-colors ${
-                        editingLinkId === link.id
-                          ? "border-[#5E9E8D]"
-                          : "border-[#334139]"
-                      }`}
-                    >
-                      <a
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="min-w-0 flex-1 group"
-                      >
-                        <div className="font-semibold text-white truncate group-hover:text-[#A8C5AE] flex items-center gap-1">
-                          <span className="truncate">{link.title}</span>
-                          <ExternalLink className="w-3 h-3 text-[#A1AAA2] shrink-0" />
-                        </div>
-                        <div className="text-[10px] font-mono text-[#A8C5AE]/80 truncate">
-                          {link.url}
-                        </div>
-                      </a>
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingLinkId(link.id);
-                            setLinkTitleInput(link.title);
-                            setLinkUrlInput(link.url);
-                          }}
-                          className="px-2 py-1 rounded-lg bg-[#1D2420] hover:bg-[#28312B] border border-[#334139] text-[10px] font-semibold text-zinc-200 transition-colors"
-                          title="Editar link"
-                        >
-                          Editar
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteLink(link.id)}
-                          className="p-1.5 rounded-lg bg-[#1D2420] hover:bg-red-500/20 border border-[#334139] hover:border-red-500/40 text-zinc-400 hover:text-red-400 transition-colors"
-                          title="Excluir link"
-                          aria-label="Excluir link"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Live Q&A Drawer / Modal */}
-      {showQaModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in"
-        >
-          <div className="bg-[#181F1A] border border-[#334139] rounded-t-2xl sm:rounded-2xl p-4 sm:p-5 max-w-xl w-full max-h-[92vh] flex flex-col space-y-4 shadow-2xl overflow-hidden">
-            {/* Modal Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-[#334139] shrink-0">
-              <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-teal/20 text-teal border border-teal/30">
-                  <MessageSquare className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                    <span>Perguntas ao Vivo</span>
-                    {qa.open && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                        {qa.acceptingSubmissions
-                          ? "Envios Abertos"
-                          : "Envios Fechados"}
-                      </span>
-                    )}
-                  </h3>
-                  <p className="text-[11px] text-[#A1AAA2]">
-                    Modere perguntas e destaque respostas no telão.
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowQaModal(false)}
-                className="p-1 rounded-lg text-[#A1AAA2] hover:text-white hover:bg-[#28312B] transition-colors"
-                aria-label="Fechar modal"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <div className="flex-1 overflow-y-auto min-h-0 space-y-4 pr-1">
-              {!qa.open ? (
-                /* Configuration Form for Opening a New Q&A Round */
-                <div className="space-y-4 py-2">
-                  <div className="p-3.5 rounded-xl bg-[#111513] border border-[#334139] space-y-3">
-                    <h4 className="text-xs font-bold text-[#A8C5AE] uppercase tracking-wider">
-                      Configuração da Rodada
-                    </h4>
-
-                    {/* Meta de Respostas */}
-                    <div className="space-y-1.5">
-                      <div className="flex justify-between items-center text-xs">
-                        <label className="font-medium text-[#F1F3EE]">
-                          Meta de respostas:
-                        </label>
-                        <span className="text-[11px] text-[#A1AAA2]">
-                          {qaOpenConfig.targetAnswers
-                            ? `${qaOpenConfig.targetAnswers} perguntas`
-                            : "Livre"}
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-4 gap-1.5">
-                        {[
-                          { label: "Livre", val: null },
-                          { label: "3", val: 3 },
-                          { label: "5", val: 5 },
-                          { label: "10", val: 10 },
-                        ].map((opt) => (
-                          <button
-                            key={opt.label}
-                            type="button"
-                            onClick={() =>
-                              setQaOpenConfig((prev) => ({
-                                ...prev,
-                                targetAnswers: opt.val,
-                              }))
-                            }
-                            className={`py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-                              qaOpenConfig.targetAnswers === opt.val
-                                ? "bg-teal text-white border-teal shadow-xs"
-                                : "bg-[#1D2420] text-[#A1AAA2] border-[#334139] hover:text-white hover:bg-[#28312B]"
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Duração do Envio */}
-                    <div className="space-y-1.5">
-                      <div className="flex justify-between items-center text-xs">
-                        <label className="font-medium text-[#F1F3EE]">
-                          Duração do envio:
-                        </label>
-                        <span className="text-[11px] text-[#A1AAA2]">
-                          {qaOpenConfig.durationMinutes
-                            ? `${qaOpenConfig.durationMinutes} min`
-                            : "Sem limite"}
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-4 gap-1.5">
-                        {[
-                          { label: "Sem limite", val: null },
-                          { label: "2 min", val: 2 },
-                          { label: "5 min", val: 5 },
-                          { label: "10 min", val: 10 },
-                        ].map((opt) => (
-                          <button
-                            key={opt.label}
-                            type="button"
-                            onClick={() =>
-                              setQaOpenConfig((prev) => ({
-                                ...prev,
-                                durationMinutes: opt.val,
-                              }))
-                            }
-                            className={`py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-                              qaOpenConfig.durationMinutes === opt.val
-                                ? "bg-teal text-white border-teal shadow-xs"
-                                : "bg-[#1D2420] text-[#A1AAA2] border-[#334139] hover:text-white hover:bg-[#28312B]"
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Modo de Publicação */}
-                    <div className="space-y-1.5">
-                      <label className="block text-xs font-medium text-[#F1F3EE]">
-                        Publicação:
-                      </label>
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setQaOpenConfig((prev) => ({
-                              ...prev,
-                              moderation: "manual",
-                            }))
-                          }
-                          className={`p-2.5 rounded-xl text-left border transition-all ${
-                            qaOpenConfig.moderation === "manual"
-                              ? "bg-teal/15 border-teal text-white ring-1 ring-teal/50"
-                              : "bg-[#1D2420] border-[#334139] text-[#A1AAA2] hover:text-white"
-                          }`}
-                        >
-                          <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                            <span>Com moderação</span>
-                            <span className="px-1.5 py-0.2 rounded text-[9px] bg-teal/20 text-teal font-mono">
-                              Padrão
-                            </span>
-                          </div>
-                          <p className="text-[10px] text-[#A1AAA2] mt-0.5">
-                            Perguntas entram na fila privada para aprovação
-                            prévia.
-                          </p>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setQaOpenConfig((prev) => ({
-                              ...prev,
-                              moderation: "auto",
-                            }))
-                          }
-                          className={`p-2.5 rounded-xl text-left border transition-all ${
-                            qaOpenConfig.moderation === "auto"
-                              ? "bg-teal/15 border-teal text-white ring-1 ring-teal/50"
-                              : "bg-[#1D2420] border-[#334139] text-[#A1AAA2] hover:text-white"
-                          }`}
-                        >
-                          <div className="text-xs font-bold text-white">
-                            Automática
-                          </div>
-                          <p className="text-[10px] text-[#A1AAA2] mt-0.5">
-                            Perguntas chegam à plateia e ao telão assim que
-                            enviadas.
-                          </p>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={() => handleOpenQa()}
-                    className="w-full py-3 rounded-xl bg-teal hover:opacity-95 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-98"
-                  >
-                    <Play className="w-4 h-4 fill-current" />
-                    <span>Abrir perguntas</span>
-                  </button>
-                </div>
-              ) : (
-                /* Active Q&A Round Controls & Queue */
-                <div className="space-y-3">
-                  {/* Round Metrics & Progress Dashboard */}
-                  <div className="p-3.5 rounded-xl bg-[#111513] border border-[#334139] space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      {/* Timer */}
-                      <div className="flex items-center gap-1.5 font-mono">
-                        <Clock className="w-3.5 h-3.5 text-teal" />
-                        <span className="font-bold text-white">
-                          {qa.closesAt && qa.open
-                            ? `${Math.max(0, Math.ceil((qa.closesAt - nowMs) / 1000))}s restantes`
-                            : "Sem limite de tempo"}
-                        </span>
-                      </div>
-
-                      {/* Response Progress */}
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-semibold text-[#A8C5AE]">
-                          {qa.targetAnswers
-                            ? `${qa.answeredCount} de ${qa.targetAnswers} respondidas`
-                            : `${qa.answeredCount} respondidas`}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-full bg-[#1D2420] text-[#A1AAA2] font-mono text-[10px] border border-[#334139]">
-                          {
-                            questions.filter((q) => q.status === "pending")
-                              .length
-                          }{" "}
-                          pendentes
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Progress Bar if Target Answers */}
-                    {qa.targetAnswers && (
-                      <div className="w-full bg-[#1D2420] h-2 rounded-full overflow-hidden border border-[#334139]/40">
-                        <div
-                          className="bg-teal h-full transition-all duration-300 rounded-full"
-                          style={{
-                            width: `${Math.min(
-                              100,
-                              Math.round(
-                                (qa.answeredCount / qa.targetAnswers) * 100,
-                              ),
-                            )}%`,
-                          }}
-                        />
-                      </div>
-                    )}
-
-                    {/* Stage Presentation Toggle Controls */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#334139]/60">
-                      <div className="flex items-center gap-1.5">
-                        {qa.highlightedQuestionId &&
-                          (qa.showOnStage ? (
-                            <button
-                              type="button"
-                              onClick={() => handleToggleStageVisibility(false)}
-                              className="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium flex items-center gap-1 border border-zinc-700 transition-colors"
-                            >
-                              <RotateCcw className="w-3 h-3" />
-                              <span>Voltar aos slides</span>
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => handleToggleStageVisibility(true)}
-                              className="px-2.5 py-1 rounded-lg bg-teal hover:opacity-90 text-white text-xs font-semibold flex items-center gap-1 shadow-xs transition-colors"
-                            >
-                              <Play className="w-3 h-3 fill-current" />
-                              <span>Mostrar pergunta novamente</span>
-                            </button>
-                          ))}
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        {qa.acceptingSubmissions ? (
-                          <button
-                            type="button"
-                            onClick={() => handleToggleSubmissions(false)}
-                            className="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/20 text-xs font-medium transition-colors"
-                          >
-                            Fechar envios
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleToggleSubmissions(true)}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/20 text-xs font-medium transition-colors"
-                          >
-                            Reabrir envios
-                          </button>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={handleCloseQaRound}
-                          className="px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 text-xs font-medium flex items-center gap-1 transition-colors"
-                        >
-                          <StopCircle className="w-3 h-3" />
-                          <span>Encerrar rodada</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Question Queue Tabs */}
-                  <div className="flex border-b border-[#334139] text-xs font-medium">
-                    {[
-                      {
-                        key: "pending",
-                        label: "Pendentes",
-                        count: questions.filter((q) => q.status === "pending")
-                          .length,
-                      },
-                      {
-                        key: "approved",
-                        label: "Publicadas",
-                        count: questions.filter(
-                          (q) =>
-                            q.status === "approved" ||
-                            q.status === "highlighted",
-                        ).length,
-                      },
-                      {
-                        key: "answered",
-                        label: "Respondidas",
-                        count: questions.filter((q) => q.status === "answered")
-                          .length,
-                      },
-                      { key: "all", label: "Todas", count: questions.length },
-                    ].map((tab) => (
-                      <button
-                        key={tab.key}
-                        onClick={() => setQaTab(tab.key as any)}
-                        className={`pb-2 px-3 border-b-2 flex items-center gap-1.5 transition-colors ${
-                          qaTab === tab.key
-                            ? "border-teal text-white font-bold"
-                            : "border-transparent text-[#A1AAA2] hover:text-white"
-                        }`}
-                      >
-                        <span>{tab.label}</span>
-                        <span className="px-1.5 py-0.2 rounded-full bg-[#1D2420] text-[10px] font-mono">
-                          {tab.count}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Filtered Questions List */}
-                  <div className="space-y-2 max-h-[350px] overflow-y-auto pr-1">
-                    {questions
-                      .filter((q) => {
-                        if (qaTab === "pending") return q.status === "pending";
-                        if (qaTab === "approved")
-                          return (
-                            q.status === "approved" ||
-                            q.status === "highlighted"
-                          );
-                        if (qaTab === "answered")
-                          return q.status === "answered";
-                        return true;
-                      })
-                      .map((q) => {
-                        const isHighlighted = qa.highlightedQuestionId === q.id;
-                        const isAnswered = q.status === "answered";
-                        return (
-                          <div
-                            key={q.id}
-                            className={`p-3 rounded-xl border transition-all ${
-                              isHighlighted
-                                ? "bg-teal/15 border-teal ring-1 ring-teal/50 shadow-sm"
-                                : isAnswered
-                                  ? "bg-[#111513]/60 border-[#28312B] opacity-80"
-                                  : "bg-[#1D2420] border-[#334139]"
-                            }`}
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <div>
-                                <div className="flex items-center gap-2 mb-1">
-                                  <span className="text-xs font-bold text-white">
-                                    {q.authorName || "Anônimo"}
-                                  </span>
-                                  {isHighlighted && (
-                                    <span className="px-2 py-0.5 rounded-full bg-teal text-white text-[10px] font-bold animate-pulse">
-                                      NO TELÃO
-                                    </span>
-                                  )}
-                                  {isAnswered && (
-                                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-medium flex items-center gap-1">
-                                      <CheckCircle2 className="w-3 h-3" />
-                                      <span>Respondida</span>
-                                    </span>
-                                  )}
-                                  {q.status === "pending" && (
-                                    <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-medium">
-                                      Moderação
-                                    </span>
-                                  )}
-                                </div>
-                                <p className="text-sm text-[#F1F3EE] leading-snug">
-                                  {q.text}
-                                </p>
-                              </div>
-
-                              <button
-                                onClick={() => handleDismissQuestion(q.id)}
-                                className="p-1 rounded text-[#A1AAA2] hover:text-red-400 hover:bg-red-500/10 transition-colors shrink-0"
-                                title="Descartar pergunta"
-                                aria-label="Descartar"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-
-                            {/* Live Reaction Counter if reactions present */}
-                            {Object.keys(q.reactions || {}).length > 0 && (
-                              <div className="flex items-center gap-2 mt-2 pt-2 border-t border-[#334139]/50 text-xs">
-                                {Object.entries(q.reactions).map(
-                                  ([emoji, count]) => (
-                                    <span
-                                      key={emoji}
-                                      className="px-2 py-0.5 rounded-md bg-[#111513] border border-[#334139] font-mono text-[11px] text-[#A1AAA2]"
-                                    >
-                                      {emoji} {count}
-                                    </span>
-                                  ),
-                                )}
-                              </div>
-                            )}
-
-                            {/* Action Buttons */}
-                            <div className="flex flex-wrap items-center gap-1.5 mt-2.5 pt-2 border-t border-[#334139]/40">
-                              {q.status === "pending" && (
-                                <button
-                                  onClick={() => handlePublishQuestion(q.id)}
-                                  className="px-2.5 py-1 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/20 text-xs font-semibold transition-colors"
-                                >
-                                  Publicar
-                                </button>
-                              )}
-
-                              {!isHighlighted && (
-                                <button
-                                  onClick={() => handleHighlightQuestion(q.id)}
-                                  className="px-2.5 py-1 rounded-lg bg-teal hover:opacity-90 text-white text-xs font-bold flex items-center gap-1 shadow-xs transition-colors"
-                                >
-                                  <Play className="w-3 h-3 fill-current" />
-                                  <span>Mostrar no telão</span>
-                                </button>
-                              )}
-
-                              {!isAnswered && (
-                                <button
-                                  onClick={() => handleAnswerQuestion(q.id)}
-                                  className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1 transition-colors"
-                                >
-                                  <CheckCircle2 className="w-3 h-3" />
-                                  <span>Marcar como respondida</span>
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-
-                    {questions.filter((q) => {
-                      if (qaTab === "pending") return q.status === "pending";
-                      if (qaTab === "approved")
-                        return (
-                          q.status === "approved" || q.status === "highlighted"
-                        );
-                      if (qaTab === "answered") return q.status === "answered";
-                      return true;
-                    }).length === 0 && (
-                      <div className="p-8 text-center text-xs text-[#A1AAA2] border border-dashed border-[#334139] rounded-xl">
-                        Nenhuma pergunta nesta categoria.
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Keyboard Shortcuts Help Modal */}
-      {showHelpModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in"
-        >
-          <div className="bg-[#1D2420] border border-[#334139] rounded-2xl p-5 max-w-sm w-full space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between pb-2 border-b border-[#334139]">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-[#A8C5AE]" />
-                <span>Atalhos de Teclado</span>
-              </h3>
-              <button
-                onClick={() => setShowHelpModal(false)}
-                className="text-[#A1AAA2] hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-2 text-xs text-[#F1F3EE]">
-              <div className="flex justify-between items-center py-1">
-                <span>Avançar slide</span>
-                <kbd className="px-2 py-0.5 rounded bg-black/40 border border-[#334139] font-mono text-[11px]">
-                  → ou Espaço
-                </kbd>
-              </div>
-              <div className="flex justify-between items-center py-1">
-                <span>Voltar slide</span>
-                <kbd className="px-2 py-0.5 rounded bg-black/40 border border-[#334139] font-mono text-[11px]">
-                  ←
-                </kbd>
-              </div>
-              <div className="flex justify-between items-center py-1">
-                <span>Pausar / Blackout</span>
-                <kbd className="px-2 py-0.5 rounded bg-black/40 border border-[#334139] font-mono text-[11px]">
-                  B
-                </kbd>
-              </div>
-              <div className="flex justify-between items-center py-1">
-                <span>Abrir / Fechar Enquete</span>
-                <kbd className="px-2 py-0.5 rounded bg-black/40 border border-[#334139] font-mono text-[11px]">
-                  P
-                </kbd>
-              </div>
-              <div className="flex justify-between items-center py-1">
-                <span>Tela Cheia (Telão)</span>
-                <kbd className="px-2 py-0.5 rounded bg-black/40 border border-[#334139] font-mono text-[11px]">
-                  F
-                </kbd>
-              </div>
-            </div>
-
-            <div className="pt-2 text-right">
-              <button
-                onClick={() => setShowHelpModal(false)}
-                className="px-3.5 py-1.5 bg-[#28312B] hover:bg-[#334139] text-xs font-semibold rounded-lg text-white"
-              >
-                Entendido
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Manual Token Authorization Modal */}
-      {showAuthModal && (
-        <div
-          ref={authModalRef}
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="remote-pairing-modal-title"
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              e.preventDefault();
-              setShowAuthModal(false);
-              return;
-            }
-            if (e.key === "Tab" && authModalRef.current) {
-              const focusable = Array.from(
-                authModalRef.current.querySelectorAll<HTMLElement>(
-                  'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-                ),
+      <RemoteAuthDialog
+        open={showAuthModal}
+        onOpenChange={setShowAuthModal}
+        manualTokenInput={manualTokenInput}
+        onManualTokenInputChange={setManualTokenInput}
+        pairExchangeError={pairExchangeError}
+        isExchangingPair={isExchangingPair}
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const raw = manualTokenInput.trim();
+          if (!raw || isExchangingPair) return;
+          if (/^[A-Fa-f0-9]{8,32}$/.test(raw)) {
+            const ok = await exchangePairingCode(raw);
+            if (ok) buzz(20);
+          } else {
+            setToken(raw);
+            try {
+              sessionStorage.setItem(
+                `meetstack_remote_token_${sessionCode}`,
+                raw,
               );
-              if (focusable.length === 0) return;
-              const first = focusable[0]!;
-              const last = focusable[focusable.length - 1]!;
-              const active = document.activeElement;
-              if (e.shiftKey) {
-                if (
-                  active === first ||
-                  !authModalRef.current.contains(active)
-                ) {
-                  e.preventDefault();
-                  last.focus();
-                }
-              } else if (
-                active === last ||
-                !authModalRef.current.contains(active)
-              ) {
-                e.preventDefault();
-                first.focus();
-              }
+            } catch {
+              /* ignore */
             }
-          }}
-        >
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const raw = manualTokenInput.trim();
-              if (!raw || isExchangingPair) return;
-              if (/^[A-Fa-f0-9]{8,32}$/.test(raw)) {
-                const ok = await exchangePairingCode(raw);
-                if (ok) buzz(20);
-              } else {
-                setToken(raw);
-                try {
-                  sessionStorage.setItem(
-                    `meetstack_remote_token_${sessionCode}`,
-                    raw,
-                  );
-                } catch {
-                  /* ignore */
-                }
-                setShowAuthModal(false);
-                buzz(20);
-              }
-            }}
-            className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 max-w-sm w-full space-y-4 shadow-2xl"
-          >
-            <h3
-              id="remote-pairing-modal-title"
-              className="text-sm font-bold text-white flex items-center gap-2"
-            >
-              <Key className="w-4 h-4 text-blue-400" aria-hidden="true" /> Token
-              de Acesso do Orador
-            </h3>
-            <p className="text-xs text-zinc-400">
-              Insira o token recebido ao iniciar a sessão no Deck Manager para
-              habilitar controle restrito:
-            </p>
-            <Input
-              type="text"
-              autoFocus
-              value={manualTokenInput}
-              onChange={(e) => setManualTokenInput(e.target.value.trim())}
-              placeholder="Código de pareamento (ex: A1B2C3D4E5F6)"
-              className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs font-mono text-white placeholder-zinc-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus:border-blue-500"
-              aria-label="Código de pareamento ou credencial remota"
-              aria-invalid={Boolean(pairExchangeError)}
-              aria-describedby={
-                pairExchangeError ? "remote-pairing-error" : undefined
-              }
-            />
-            {pairExchangeError && (
-              <p
-                id="remote-pairing-error"
-                role="alert"
-                className="text-xs text-rose-400"
-              >
-                {pairExchangeError}
-              </p>
-            )}
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowAuthModal(false)}
-                className="px-3 py-1.5 text-xs text-zinc-400 hover:text-white"
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                disabled={isExchangingPair || !manualTokenInput}
-                className="px-4 py-1.5 bg-blue-600 disabled:opacity-50 text-white text-xs font-bold rounded-lg"
-              >
-                {isExchangingPair ? "Pareando..." : "Conectar"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+            setShowAuthModal(false);
+            buzz(20);
+          }
+        }}
+      />
     </div>
   );
 }

@@ -34,9 +34,12 @@ import {
 } from "@meetstack/contracts";
 import { DEMO_PRESENTATION_DECK } from "./demo-deck.js";
 import { presentationApi, connectPresentationSocket } from "./client.js";
-import { SlideMarkdownRenderer, usePublicOrigin } from "@meetstack/ui";
-
-import { formatElapsedTime } from "@meetstack/ui";
+import {
+  Button,
+  SlideMarkdownRenderer,
+  formatElapsedTime,
+  usePublicOrigin,
+} from "@meetstack/ui";
 const fmtTime = (seconds: number) => formatElapsedTime(seconds);
 const minuteToMs = (m?: string) => {
   if (!m) return 0;
@@ -1217,17 +1220,21 @@ export function StageView({ sessionCode }: StageViewProps) {
           <div className="w-5 h-px bg-zinc-800/80" />
 
           {/* Action buttons: Overview [O], Blackout [B], Notes [N] */}
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={() => setOverview(true)}
-            className="p-2 rounded-xl hover:bg-zinc-800/80 hover:text-zinc-100 transition-colors"
+            className="h-8 w-8 rounded-xl text-zinc-300 hover:bg-zinc-800/80 hover:text-zinc-100"
             title="Visão Geral [O]"
           >
             <LayoutGrid className="w-4 h-4" />
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={() => {
               setIsBlackout((b) => {
                 const next = !b;
@@ -1235,36 +1242,40 @@ export function StageView({ sessionCode }: StageViewProps) {
                 return next;
               });
             }}
-            className={`p-2 rounded-xl transition-colors ${
+            className={`h-8 w-8 rounded-xl ${
               isBlackout
-                ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
-                : "hover:bg-zinc-800/80 hover:text-zinc-100"
+                ? "bg-amber-500/20 text-amber-400 border border-amber-500/30 hover:bg-amber-500/30"
+                : "text-zinc-300 hover:bg-zinc-800/80 hover:text-zinc-100"
             }`}
             title="Blackout [B]"
           >
             <Moon className="w-4 h-4" />
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={() => setShowNotes((v) => !v)}
-            className={`p-2 rounded-xl transition-colors ${
+            className={`h-8 w-8 rounded-xl ${
               showNotes
-                ? "bg-blue-500/20 text-blue-400 border border-blue-500/30"
-                : "hover:bg-zinc-800/80 hover:text-zinc-100"
+                ? "bg-blue-500/20 text-blue-400 border border-blue-500/30 hover:bg-blue-500/30"
+                : "text-zinc-300 hover:bg-zinc-800/80 hover:text-zinc-100"
             }`}
             title="Notas do Orador [N]"
           >
             <FileText className="w-4 h-4" />
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={togglePoll}
-            className={`p-2 rounded-xl transition-all relative ${
+            className={`h-8 w-8 rounded-xl relative ${
               poll.open
-                ? "bg-emerald-500/25 text-emerald-300 border border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.3)] ring-1 ring-emerald-500/40"
-                : "hover:bg-zinc-800/80 hover:text-zinc-100"
+                ? "bg-emerald-500/25 text-emerald-300 border border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.3)] ring-1 ring-emerald-500/40 hover:bg-emerald-500/35"
+                : "text-zinc-300 hover:bg-zinc-800/80 hover:text-zinc-100"
             }`}
             title={
               poll.open
@@ -1281,29 +1292,33 @@ export function StageView({ sessionCode }: StageViewProps) {
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
             )}
-          </button>
+          </Button>
 
           <div className="w-5 h-px bg-zinc-800/80" />
 
           {/* Fullscreen Button */}
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={toggleFullscreen}
-            className="p-2 rounded-xl hover:bg-zinc-800/80 hover:text-zinc-100 transition-colors text-zinc-300"
+            className="h-8 w-8 rounded-xl text-zinc-300 hover:bg-zinc-800/80 hover:text-zinc-100"
             title="Tela Cheia [F]"
           >
             <Maximize2 className="w-4 h-4" />
-          </button>
+          </Button>
 
           {/* Keyboard Shortcuts tooltip */}
           <div className="relative group">
-            <button
+            <Button
               type="button"
-              className="p-2 rounded-xl hover:bg-zinc-800/80 hover:text-zinc-200 transition-colors cursor-help text-zinc-500 hover:text-zinc-300"
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 rounded-xl cursor-help text-zinc-500 hover:bg-zinc-800/80 hover:text-zinc-300"
               title="Atalhos do teclado"
             >
               <HelpCircle className="w-3.5 h-3.5" />
-            </button>
+            </Button>
 
             <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-full ml-3 top-1/2 -translate-y-1/2 w-60 p-3 rounded-xl bg-zinc-900 border border-zinc-800 shadow-xl text-[11px] font-mono text-zinc-300 space-y-1.5 z-50">
               <div className="text-[10px] uppercase font-bold tracking-wider text-zinc-500 pb-1 border-b border-zinc-800">
@@ -1384,14 +1399,16 @@ export function StageView({ sessionCode }: StageViewProps) {
             </div>
             <span className="font-bold text-[#D4A18A]">{poll.down}</span>
             <span className="text-xl">👎</span>
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={togglePoll}
-              className="ml-1 text-[11px] font-mono px-2.5 py-1 rounded-full bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 border border-zinc-700/80 transition-colors"
+              className="ml-1 h-7 text-[11px] font-mono px-2.5 rounded-full bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-zinc-200 border-zinc-700/80"
               title="Encerrar Enquete [P]"
             >
               Fechar [P]
-            </button>
+            </Button>
           </div>
         )}
         {/* Discrete floating badge when Q&A is open but not currently highlighted on stage */}
@@ -1837,22 +1854,27 @@ export function StageView({ sessionCode }: StageViewProps) {
                   )}
                 </p>
               </div>
-              <button
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setOverview(false)}
-                className="px-4 py-1.5 rounded-lg border border-[#334139] text-[#A1AAA2] hover:text-[#F1F3EE] hover:bg-[#1D2420] text-xs font-mono"
+                className="border-[#334139] text-[#A1AAA2] hover:text-[#F1F3EE] hover:bg-[#1D2420] text-xs font-mono"
               >
                 {t("presentations:closeOverview", "Fechar [ESC]")}
-              </button>
+              </Button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {deck.slides.map((s, idx) => (
-                <button
+                <Button
                   key={s.id || idx}
+                  type="button"
+                  variant="ghost"
                   onClick={() => {
                     jumpToSlide(idx);
                     setOverview(false);
                   }}
-                  className={`p-5 rounded-2xl border text-left transition-all ${
+                  className={`h-auto p-5 rounded-2xl border flex-col items-stretch text-left whitespace-normal ${
                     idx === slideIndex
                       ? "border-[#A8C5AE] bg-[#1D2420] shadow-xl ring-1 ring-[#A8C5AE]/40"
                       : "border-[#334139]/60 bg-[#161B18] hover:border-[#A8C5AE]/40 hover:bg-[#1D2420]"
@@ -1870,10 +1892,10 @@ export function StageView({ sessionCode }: StageViewProps) {
                   <div className="font-bold text-base text-[#F1F3EE] line-clamp-1 mb-1">
                     {s.title}
                   </div>
-                  <div className="text-xs text-[#A1AAA2] line-clamp-2">
+                  <div className="text-xs text-[#A1AAA2] line-clamp-2 font-normal">
                     {s.content?.replace(/^[#*-\s]+/, "").slice(0, 100)}
                   </div>
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -1907,12 +1929,15 @@ export function StageView({ sessionCode }: StageViewProps) {
             <h4 className="m-0 font-mono text-xs uppercase tracking-wider text-[#A8C5AE] font-bold">
               {t("presentations:speakerNotes", "Notas do Orador [N]")}
             </h4>
-            <button
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => setShowNotes(false)}
-              className="text-[#A1AAA2] hover:text-[#F1F3EE] text-xs font-mono"
+              className="h-6 w-6 text-[#A1AAA2] hover:text-[#F1F3EE] text-xs font-mono"
             >
               ✕
-            </button>
+            </Button>
           </div>
           <div className="clock">
             <b>{fmtTime(elapsedSeconds)}</b>

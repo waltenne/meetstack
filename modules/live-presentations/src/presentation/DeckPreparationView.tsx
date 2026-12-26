@@ -1,8 +1,5 @@
 import "./live-presentation.css";
 import { useState, useEffect } from "react";
-import { SlidevRenderer } from "./SlidevRenderer.js";
-import { AudienceWelcomeScreen } from "./AudienceWelcomeScreen.js";
-import { toSafeUrl } from "./safe-url.js";
 import {
   Tv,
   Smartphone,
@@ -11,47 +8,39 @@ import {
   Square,
   BarChart3,
   Clock,
-  CheckCircle2,
-  AlertTriangle,
-  ChevronLeft,
-  ChevronRight,
   FileText,
   Sliders,
   Radio,
   MessageSquare,
   Smile,
   Link2,
-  Plus,
-  Trash2,
-  ArrowUp,
-  ArrowDown,
-  Eye,
-  EyeOff,
 } from "lucide-react";
 import type {
   PresentationDeck,
   PresentationLink,
   SlideContent,
 } from "@meetstack/contracts";
-import { Textarea } from "@meetstack/ui";
-import {
-  presentationApi,
-  type CreatePresentationSessionResult,
-} from "./client.js";
 import {
   AlertDialog,
   Badge,
   Button,
   Input,
+  LoadingState,
   ShareSessionDialog,
   Sheet,
-  SlideMarkdownRenderer,
   StudioHeader,
-  StudioPreviewFrame,
   StudioShell,
+  Textarea,
   usePublicOrigin,
   type PreviewTarget,
 } from "@meetstack/ui";
+import {
+  presentationApi,
+  type CreatePresentationSessionResult,
+} from "./client.js";
+import { DeckSidebar } from "./deck-preparation/DeckSidebar.js";
+import { DeckCanvas } from "./deck-preparation/DeckCanvas.js";
+import { DeckLinksPanel } from "./deck-preparation/DeckLinksPanel.js";
 
 interface DeckPreparationViewProps {
   deck: PresentationDeck;
@@ -79,7 +68,6 @@ export function DeckPreparationView({
     "slide" | "links" | "playback" | "live"
   >("slide");
 
-  // Speaker custom links (Linktree-style)
   const [newLinkTitle, setNewLinkTitle] = useState("");
   const [newLinkUrl, setNewLinkUrl] = useState("");
   const [newLinkReleased, setNewLinkReleased] = useState(true);
@@ -348,265 +336,6 @@ export function DeckPreparationView({
     ? `${localOrigin}/remote/${activeSession.code}`
     : "";
 
-  const sidebarContent = (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>{deck.slides.length} slides</span>
-        <span className="font-mono">
-          {activeSlideIndex + 1}/{deck.slides.length}
-        </span>
-      </div>
-      <div className="space-y-1.5">
-        {deck.slides.map((slide, idx) => {
-          const active = idx === activeSlideIndex;
-          return (
-            <button
-              key={slide.id}
-              type="button"
-              onClick={() => setActiveSlideIndex(idx)}
-              className={`w-full rounded-lg border p-2 text-left transition-colors ${
-                active
-                  ? "border-primary bg-primary/10"
-                  : "border-border bg-background hover:border-primary/40"
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-muted font-mono text-[10px] font-bold text-foreground">
-                  {idx + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-medium text-foreground">
-                    {slide.title || `Slide ${idx + 1}`}
-                  </p>
-                  {slide.notes && (
-                    <p className="truncate text-[10px] text-muted-foreground">
-                      Com notas do orador
-                    </p>
-                  )}
-                </div>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-
-  const canvasContent = (
-    <div className="flex h-full min-h-0 flex-col gap-3">
-      {statusMessage && (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-600 dark:text-emerald-400">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <span>{statusMessage}</span>
-        </div>
-      )}
-      {errorMessage && (
-        <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-          <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span>{errorMessage}</span>
-        </div>
-      )}
-
-      <div className="min-h-0 flex-1">
-        <StudioPreviewFrame
-          target={previewTarget}
-          onTargetChange={setPreviewTarget}
-          simulatedLabel={
-            activeSession
-              ? `Sessão ao vivo #${activeSession.code}`
-              : `Slide ${activeSlideIndex + 1} de ${deck.slides.length}`
-          }
-          stageLabel="Telão"
-          audienceLabel="Plateia"
-          toolbar={
-            <div className="flex items-center gap-1">
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-7 w-7 p-0"
-                disabled={activeSlideIndex <= 0}
-                onClick={() => setActiveSlideIndex((i) => Math.max(0, i - 1))}
-                aria-label="Slide anterior"
-              >
-                <ChevronLeft className="h-3.5 w-3.5" />
-              </Button>
-              <span className="px-1.5 font-mono text-xs text-muted-foreground">
-                {activeSlideIndex + 1}/{deck.slides.length}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-7 w-7 p-0"
-                disabled={activeSlideIndex >= deck.slides.length - 1}
-                onClick={() =>
-                  setActiveSlideIndex((i) =>
-                    Math.min(deck.slides.length - 1, i + 1),
-                  )
-                }
-                aria-label="Próximo slide"
-              >
-                <ChevronRight className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-          }
-        >
-          {previewTarget === "stage" ? (
-            <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-zinc-950 text-white">
-              {currentSlide?.id === "slide-0-qr" ||
-              currentSlide?.showAudienceQr ? (
-                <AudienceWelcomeScreen
-                  title={deck.title}
-                  author={deck.author}
-                  status="preview"
-                  compact
-                  features={{ qa: true, reactions: true }}
-                />
-              ) : deck.source === "slidev" && currentSlide?.externalEmbedUrl ? (
-                <SlidevRenderer
-                  src={currentSlide.externalEmbedUrl}
-                  title={currentSlide.title || deck.title}
-                  currentSlide={
-                    deck.slides[0]?.id === "slide-0-qr"
-                      ? Math.max(1, activeSlideIndex)
-                      : activeSlideIndex + 1
-                  }
-                  currentStep={0}
-                  className="h-full w-full"
-                />
-              ) : currentSlide?.imageUrl ? (
-                <img
-                  src={currentSlide.imageUrl}
-                  alt={currentSlide.title}
-                  className="h-full w-full object-contain"
-                />
-              ) : currentSlide?.externalEmbedUrl ? (
-                <iframe
-                  src={toSafeUrl(currentSlide.externalEmbedUrl)}
-                  title={currentSlide.title}
-                  className="h-full w-full border-0"
-                  sandbox="allow-scripts allow-popups allow-presentation"
-                  referrerPolicy="no-referrer"
-                  allowFullScreen
-                />
-              ) : currentSlide ? (
-                <div className="flex h-full w-full flex-col justify-center p-8 sm:p-12">
-                  <h2 className="mb-4 text-2xl sm:text-3xl font-bold tracking-tight">
-                    {currentSlide.title}
-                  </h2>
-                  {currentSlide.content && (
-                    <div className="prose prose-invert max-w-none text-sm sm:text-base">
-                      <SlideMarkdownRenderer content={currentSlide.content} />
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <p className="text-sm text-zinc-400">
-                  Nenhum slide selecionado
-                </p>
-              )}
-            </div>
-          ) : (
-            <div className="flex h-full flex-col justify-between gap-4 p-2">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Badge variant="secondary" className="text-[10px]">
-                    Plateia · Slide {activeSlideIndex + 1}
-                  </Badge>
-                  <span className="text-[10px] text-muted-foreground">
-                    {deck.author || "Apresentador"}
-                  </span>
-                </div>
-                <h3 className="text-base font-bold text-foreground">
-                  {currentSlide?.title || deck.title}
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  Acompanhe a apresentação, envie reações e acesse os links do
-                  palestrante.
-                </p>
-              </div>
-
-              {/* Linktree-style Speaker Links Preview */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Links do Palestrante
-                  </span>
-                  <span className="text-[10px] font-mono text-muted-foreground">
-                    {deckLinks.filter((l) => l.released).length} visível(is)
-                  </span>
-                </div>
-                {deckLinks.filter((l) => l.released).length === 0 ? (
-                  <button
-                    type="button"
-                    onClick={() => setInspectorTab("links")}
-                    className="w-full rounded-xl border border-dashed border-border bg-muted/30 p-3 text-center text-[11px] text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
-                  >
-                    + Configurar links (estilo Linktree) na aba Links do
-                    Inspector
-                  </button>
-                ) : (
-                  <div className="space-y-1.5">
-                    {deckLinks
-                      .filter((l) => l.released)
-                      .map((link) => (
-                        <a
-                          key={link.id}
-                          href={toSafeUrl(link.url)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-accent"
-                        >
-                          <span className="flex min-w-0 items-center gap-2">
-                            <Link2 className="h-3.5 w-3.5 shrink-0 text-primary" />
-                            <span className="truncate">{link.title}</span>
-                          </span>
-                          <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground" />
-                        </a>
-                      ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <p className="text-[11px] font-medium text-muted-foreground">
-                  Reações rápidas
-                </p>
-                <div className="flex items-center justify-between gap-1 rounded-xl border border-border bg-muted/40 p-2 text-lg">
-                  {["👏", "🔥", "❤️", "🤯", "💡"].map((emoji) => (
-                    <span key={emoji} className="rounded-lg bg-card px-2 py-1">
-                      {emoji}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div className="rounded-lg border border-border bg-muted/30 p-2.5 text-[11px] text-muted-foreground">
-                Notas do orador nunca são exibidas na visão da plateia.
-              </div>
-            </div>
-          )}
-        </StudioPreviewFrame>
-      </div>
-
-      {/* Next Slide Strip */}
-      {nextSlide && (
-        <div className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-xs">
-          <span className="text-muted-foreground">
-            Próximo slide ({activeSlideIndex + 2}):{" "}
-            <strong className="text-foreground">{nextSlide.title}</strong>
-          </span>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-6 px-2 text-xs"
-            onClick={() => setActiveSlideIndex((i) => i + 1)}
-          >
-            Avançar →
-          </Button>
-        </div>
-      )}
-    </div>
-  );
-
   const inspectorContent = (
     <div className="space-y-4">
       <div className="grid grid-cols-4 rounded-lg border border-border bg-muted/40 p-0.5 text-[11px]">
@@ -624,15 +353,17 @@ export function DeckPreparationView({
           const Icon = tab.icon;
           const active = inspectorTab === tab.id;
           return (
-            <button
+            <Button
               key={tab.id}
               type="button"
+              variant={active ? "secondary" : "ghost"}
+              size="sm"
               onClick={() =>
                 setInspectorTab(
                   tab.id as "slide" | "links" | "playback" | "live",
                 )
               }
-              className={`inline-flex items-center justify-center gap-1 rounded-md py-1.5 font-medium transition-colors ${
+              className={`h-7 gap-1 px-1 text-[11px] font-medium ${
                 active
                   ? "bg-card text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
@@ -640,7 +371,7 @@ export function DeckPreparationView({
             >
               <Icon className="h-3 w-3 shrink-0" />
               <span className="truncate">{tab.label}</span>
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -689,198 +420,21 @@ export function DeckPreparationView({
       )}
 
       {inspectorTab === "links" && (
-        <div
-          className="space-y-4 text-xs"
-          data-testid="presentation-links-panel"
-        >
-          <div className="space-y-1">
-            <h3 className="font-semibold text-foreground">
-              Links do Palestrante (estilo Linktree)
-            </h3>
-            <p className="text-[11px] text-muted-foreground">
-              Adicione redes sociais, repositórios, formulários ou materiais
-              para a plateia acessar pelo celular.
-            </p>
-          </div>
-
-          {/* Quick Presets */}
-          <div className="flex flex-wrap gap-1.5">
-            {[
-              { label: "LinkedIn", url: "https://linkedin.com/in/" },
-              { label: "GitHub", url: "https://github.com/" },
-              { label: "Instagram", url: "https://instagram.com/" },
-              { label: "Slides / Material", url: "https://" },
-            ].map((preset) => (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() => {
-                  setNewLinkTitle(preset.label);
-                  setNewLinkUrl(preset.url);
-                }}
-                className="rounded-full border border-border bg-muted/40 px-2.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
-              >
-                + {preset.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Add Link Form */}
-          <form
-            onSubmit={handleAddLink}
-            className="space-y-2.5 rounded-xl border border-border bg-muted/20 p-3"
-          >
-            <div className="space-y-1">
-              <label className="text-[11px] font-medium text-foreground">
-                Título do botão
-              </label>
-              <Input
-                value={newLinkTitle}
-                onChange={(e) => setNewLinkTitle(e.target.value)}
-                placeholder="Ex.: Meu LinkedIn, Repositório GitHub..."
-                className="h-8 text-xs"
-                data-testid="speaker-link-title-input"
-              />
-            </div>
-            <div className="space-y-1">
-              <label className="text-[11px] font-medium text-foreground">
-                URL de destino
-              </label>
-              <Input
-                value={newLinkUrl}
-                onChange={(e) => setNewLinkUrl(e.target.value)}
-                placeholder="https://..."
-                className="h-8 text-xs"
-                data-testid="speaker-link-url-input"
-              />
-            </div>
-            <label className="flex cursor-pointer items-center justify-between gap-2 pt-0.5 text-[11px] text-foreground">
-              <span>Visível na plateia desde o início</span>
-              <input
-                type="checkbox"
-                checked={newLinkReleased}
-                onChange={(e) => setNewLinkReleased(e.target.checked)}
-                className="accent-primary"
-              />
-            </label>
-            {linkError && (
-              <p className="text-[11px] text-destructive">{linkError}</p>
-            )}
-            <Button
-              type="submit"
-              size="sm"
-              className="w-full gap-1.5"
-              data-testid="speaker-link-add-btn"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Adicionar link
-            </Button>
-          </form>
-
-          {/* Configured Links List */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-              <span>Links configurados ({deckLinks.length})</span>
-              <button
-                type="button"
-                onClick={() => setPreviewTarget("audience")}
-                className="text-primary hover:underline"
-              >
-                Ver na Plateia →
-              </button>
-            </div>
-
-            {deckLinks.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-border p-4 text-center text-[11px] text-muted-foreground">
-                Nenhum link configurado ainda.
-              </div>
-            ) : (
-              <div className="space-y-1.5">
-                {deckLinks.map((link, idx) => (
-                  <div
-                    key={link.id}
-                    className="space-y-1.5 rounded-xl border border-border bg-background p-2.5"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium text-foreground">
-                          {link.title}
-                        </p>
-                        <p className="truncate font-mono text-[10px] text-muted-foreground">
-                          {link.url}
-                        </p>
-                      </div>
-                      <Badge
-                        variant={link.released ? "default" : "secondary"}
-                        className="shrink-0 text-[10px]"
-                      >
-                        {link.released ? "Visível" : "Sob demanda"}
-                      </Badge>
-                    </div>
-                    <div className="flex items-center justify-between border-t border-border/60 pt-1.5">
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleLinkReleased(link.id)}
-                          className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-foreground"
-                          title={
-                            link.released
-                              ? "Ocultar até liberação manual"
-                              : "Tornar visível desde o início"
-                          }
-                        >
-                          {link.released ? (
-                            <Eye className="h-3 w-3 text-emerald-500" />
-                          ) : (
-                            <EyeOff className="h-3 w-3" />
-                          )}
-                          <span>{link.released ? "Visível" : "Oculto"}</span>
-                        </button>
-                        <a
-                          href={toSafeUrl(link.url)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
-                          title="Testar link"
-                        >
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      </div>
-                      <div className="flex items-center gap-0.5">
-                        <button
-                          type="button"
-                          disabled={idx === 0}
-                          onClick={() => handleMoveLink(idx, -1)}
-                          className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-30"
-                          title="Mover para cima"
-                        >
-                          <ArrowUp className="h-3 w-3" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={idx === deckLinks.length - 1}
-                          onClick={() => handleMoveLink(idx, 1)}
-                          className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-30"
-                          title="Mover para baixo"
-                        >
-                          <ArrowDown className="h-3 w-3" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveLink(link.id)}
-                          className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                          title="Remover link"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+        <DeckLinksPanel
+          deckLinks={deckLinks}
+          newLinkTitle={newLinkTitle}
+          onNewLinkTitleChange={setNewLinkTitle}
+          newLinkUrl={newLinkUrl}
+          onNewLinkUrlChange={setNewLinkUrl}
+          newLinkReleased={newLinkReleased}
+          onNewLinkReleasedChange={setNewLinkReleased}
+          linkError={linkError}
+          onAddLink={handleAddLink}
+          onToggleLinkReleased={handleToggleLinkReleased}
+          onMoveLink={handleMoveLink}
+          onRemoveLink={handleRemoveLink}
+          onPreviewAudience={() => setPreviewTarget("audience")}
+        />
       )}
 
       {inspectorTab === "playback" && (
@@ -1092,8 +646,29 @@ export function DeckPreparationView({
             }
           />
         }
-        sidebar={sidebarContent}
-        canvas={canvasContent}
+        sidebar={
+          <DeckSidebar
+            slides={deck.slides}
+            activeSlideIndex={activeSlideIndex}
+            onSelectSlide={setActiveSlideIndex}
+          />
+        }
+        canvas={
+          <DeckCanvas
+            deck={deck}
+            deckLinks={deckLinks}
+            activeSlideIndex={activeSlideIndex}
+            currentSlide={currentSlide}
+            nextSlide={nextSlide}
+            previewTarget={previewTarget}
+            onPreviewTargetChange={setPreviewTarget}
+            onSlideIndexChange={setActiveSlideIndex}
+            onOpenLinksTab={() => setInspectorTab("links")}
+            statusMessage={statusMessage}
+            errorMessage={errorMessage}
+            activeSessionCode={activeSession?.code ?? null}
+          />
+        }
         inspector={inspectorContent}
         footer={
           <>
@@ -1140,9 +715,11 @@ export function DeckPreparationView({
         size="sm"
       >
         {loadingMetrics ? (
-          <p className="text-sm text-muted-foreground">
-            Carregando métricas...
-          </p>
+          <LoadingState
+            variant="compact"
+            label="Carregando métricas..."
+            className="border-none"
+          />
         ) : sessionMetrics ? (
           <div className="space-y-3 text-sm">
             <div className="rounded-xl border border-border bg-background p-3">

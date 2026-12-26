@@ -32,7 +32,18 @@ import {
   SUPPORTED_LANGUAGE_VALUES,
 } from "@meetstack/contracts";
 import { presentationApi, connectPresentationSocket } from "./client.js";
-import { Input, SlideMarkdownRenderer, Select, Textarea } from "@meetstack/ui";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  Select,
+  SlideMarkdownRenderer,
+  Textarea,
+} from "@meetstack/ui";
 
 interface AudienceViewProps {
   sessionCode: string;
@@ -1829,23 +1840,30 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
       )}
 
       {/* Fullscreen Slide Viewer Modal */}
-      {isSlideFullscreen && (
-        <div className="fixed inset-0 z-50 bg-black flex flex-col p-3 sm:p-5 justify-between select-none">
-          <div className="flex justify-between items-center text-white pb-2 border-b border-zinc-800">
-            <span className="text-xs font-mono text-[#A8C5AE] font-bold truncate max-w-[70%]">
-              {deck?.title || "MeetStack Live"} —{" "}
-              {String(currentSlideIndex + 1).padStart(2, "0")} /{" "}
-              {String(deck?.slides?.length || 5).padStart(2, "0")}
-            </span>
-            <button
-              type="button"
-              onClick={() => setIsSlideFullscreen(false)}
-              className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white flex items-center gap-1.5"
-            >
-              <Minimize2 className="w-3.5 h-3.5" />
-              <span>{t("close", "Fechar")}</span>
-            </button>
-          </div>
+      <Dialog open={isSlideFullscreen} onOpenChange={setIsSlideFullscreen}>
+        <DialogContent className="w-screen max-w-none h-screen max-h-screen rounded-none border-0 bg-black flex flex-col p-3 sm:p-5 justify-between select-none text-white">
+          <DialogHeader className="pb-2 border-b border-zinc-800">
+            <div className="flex justify-between items-center text-white">
+              <DialogTitle className="text-xs font-mono text-[#A8C5AE] font-bold truncate max-w-[70%]">
+                {deck?.title || "MeetStack Live"} —{" "}
+                {String(currentSlideIndex + 1).padStart(2, "0")} /{" "}
+                {String(deck?.slides?.length || 5).padStart(2, "0")}
+              </DialogTitle>
+              <DialogDescription className="sr-only">
+                Visualizador de slide em tela cheia
+              </DialogDescription>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setIsSlideFullscreen(false)}
+                className="bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white gap-1.5"
+              >
+                <Minimize2 className="w-3.5 h-3.5" />
+                <span>{t("close", "Fechar")}</span>
+              </Button>
+            </div>
+          </DialogHeader>
           <div className="flex-1 min-h-0 flex items-center justify-center p-2">
             {currentSlide?.imageUrl ? (
               <img
@@ -1868,23 +1886,31 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
               </div>
             )}
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
 
       {/* High-Resolution Slide Screenshot Viewer Modal */}
-      {showSlideMirror && (
-        <div className="fixed inset-0 z-50 bg-black/95 flex flex-col p-4 justify-between select-none">
-          <div className="flex justify-between items-center text-white pb-2 border-b border-zinc-800">
-            <span className="text-xs font-mono text-[#A8C5AE] font-bold">
-              {t("hdSlideModalTitle", "Slide Espelhado em Alta Resolução")}
-            </span>
-            <button
-              onClick={() => setShowSlideMirror(false)}
-              className="px-3 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white"
-            >
-              {t("close", "Fechar ✕")}
-            </button>
-          </div>
+      <Dialog open={showSlideMirror} onOpenChange={setShowSlideMirror}>
+        <DialogContent className="w-screen max-w-none h-screen max-h-screen rounded-none border-0 bg-black/95 flex flex-col p-4 justify-between select-none text-white">
+          <DialogHeader className="pb-2 border-b border-zinc-800">
+            <div className="flex justify-between items-center text-white">
+              <DialogTitle className="text-xs font-mono text-[#A8C5AE] font-bold">
+                {t("hdSlideModalTitle", "Slide Espelhado em Alta Resolução")}
+              </DialogTitle>
+              <DialogDescription className="sr-only">
+                Transmissão ao vivo do slide em alta resolução
+              </DialogDescription>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setShowSlideMirror(false)}
+                className="bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white"
+              >
+                {t("close", "Fechar ✕")}
+              </Button>
+            </div>
+          </DialogHeader>
           <div className="flex-1 flex items-center justify-center overflow-auto p-2">
             <img
               src={`/api/presentations/${sessionCode}/tela.jpg?v=${share.v || Date.now()}`}
@@ -1895,8 +1921,8 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
           <p className="text-[11px] text-center text-zinc-400 pt-2 font-mono">
             {t("hdSlideSub", "Transmissão ao vivo do slide pelo orador")}
           </p>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
 
       <style>{`
         @keyframes pointerPing {
