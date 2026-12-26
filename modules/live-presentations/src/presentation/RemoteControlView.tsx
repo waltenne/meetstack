@@ -2296,11 +2296,45 @@ export function RemoteControlView({
 
       {/* Manual Token Authorization Modal */}
       {showAuthModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 max-w-sm w-full space-y-4 shadow-2xl">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Key className="w-4 h-4 text-blue-400" /> Token de Acesso do
-              Orador
+        <div
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="remote-pairing-modal-title"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setShowAuthModal(false);
+          }}
+        >
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const raw = manualTokenInput.trim();
+              if (!raw || isExchangingPair) return;
+              if (/^[A-Fa-f0-9]{8,32}$/.test(raw)) {
+                const ok = await exchangePairingCode(raw);
+                if (ok) buzz(20);
+              } else {
+                setToken(raw);
+                try {
+                  sessionStorage.setItem(
+                    `meetstack_remote_token_${sessionCode}`,
+                    raw,
+                  );
+                } catch {
+                  /* ignore */
+                }
+                setShowAuthModal(false);
+                buzz(20);
+              }
+            }}
+            className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 max-w-sm w-full space-y-4 shadow-2xl"
+          >
+            <h3
+              id="remote-pairing-modal-title"
+              className="text-sm font-bold text-white flex items-center gap-2"
+            >
+              <Key className="w-4 h-4 text-blue-400" aria-hidden="true" /> Token
+              de Acesso do Orador
             </h3>
             <p className="text-xs text-zinc-400">
               Insira o token recebido ao iniciar a sessão no Deck Manager para
@@ -2308,52 +2342,43 @@ export function RemoteControlView({
             </p>
             <input
               type="text"
+              autoFocus
               value={manualTokenInput}
               onChange={(e) => setManualTokenInput(e.target.value.trim())}
               placeholder="Código de pareamento (ex: A1B2C3D4E5F6)"
-              className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs font-mono text-white placeholder-zinc-600 focus:outline-none focus:border-blue-500"
+              className="w-full px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-lg text-xs font-mono text-white placeholder-zinc-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus:border-blue-500"
               aria-label="Código de pareamento ou credencial remota"
+              aria-invalid={Boolean(pairExchangeError)}
+              aria-describedby={
+                pairExchangeError ? "remote-pairing-error" : undefined
+              }
             />
             {pairExchangeError && (
-              <p role="alert" className="text-xs text-rose-400">
+              <p
+                id="remote-pairing-error"
+                role="alert"
+                className="text-xs text-rose-400"
+              >
                 {pairExchangeError}
               </p>
             )}
             <div className="flex justify-end gap-2">
               <button
+                type="button"
                 onClick={() => setShowAuthModal(false)}
                 className="px-3 py-1.5 text-xs text-zinc-400 hover:text-white"
               >
                 Cancelar
               </button>
               <button
+                type="submit"
                 disabled={isExchangingPair || !manualTokenInput}
-                onClick={async () => {
-                  const raw = manualTokenInput.trim();
-                  if (!raw) return;
-                  if (/^[A-Fa-f0-9]{8,32}$/.test(raw)) {
-                    const ok = await exchangePairingCode(raw);
-                    if (ok) buzz(20);
-                  } else {
-                    setToken(raw);
-                    try {
-                      sessionStorage.setItem(
-                        `meetstack_remote_token_${sessionCode}`,
-                        raw,
-                      );
-                    } catch {
-                      /* ignore */
-                    }
-                    setShowAuthModal(false);
-                    buzz(20);
-                  }
-                }}
                 className="px-4 py-1.5 bg-blue-600 disabled:opacity-50 text-white text-xs font-bold rounded-lg"
               >
                 {isExchangingPair ? "Pareando..." : "Conectar"}
               </button>
             </div>
-          </div>
+          </form>
         </div>
       )}
     </div>
