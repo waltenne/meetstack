@@ -1,7 +1,10 @@
 # 17 — Operational Certification Report (Wave 2D)
 
-- **Tested Code SHA:** `c4d5cda` (note: `c4d5cda..e4aa712` is Prettier formatting only; zero Dockerfile, infra, or API runtime changes)
-- **Verdict:** **PASS (with 2 documented operational caveats)**
+- **Tested Code SHA:** `fa84eb6` (exact OCI build from `fa84eb6` — zero unverified `latest` reuse)
+- **Built Image IDs (`fa84eb6`):**
+  - `w2d-cert-fa84eb6-web:latest` — `sha256:762a6a0927c4290d0c1884392cb31d81d329fbe02cb11f5fc93f48de046c8381` (`63.5MB`, `nginx/1.31.7`, Alpine 3.24.2)
+  - `w2d-cert-fa84eb6-api:latest` — `sha256:ea8834f587639abaa81a9091993b5e682bc17ac460994c2270bc2b88883018df` (`1.85GB`, Node 24, Alpine 3.25.1)
+- **Verdict:** **PASS** (OCI build, disposable R1 stack, migrations, healthchecks, PG/Redis/RustFS, auth/CSRF, Socket.IO, Trivy 0 HIGH/CRITICAL, local OWASP ZAP 0 FAIL, clean teardown)
 
 ## 1. Isolated Disposable Stack Configuration
 
@@ -28,4 +31,7 @@
 ## 3. Operational Caveats
 
 1. **Manual Migration on Fresh Volume:** API container does not auto-migrate on boot by design; operators must run `db:migrate` on fresh databases.
-2. **SHA Pinning:** Certification ran on `c4d5cda`; subsequent commit `e4aa712` only applied Prettier formatting to 34 frontend/doc/test files with zero runtime/infra delta.
+2. **SHA Pinning & Security Scans (`fa84eb6`):**
+   - **Trivy (`HIGH,CRITICAL`):** `w2d-cert-fa84eb6-web:latest` = **0 vulnerabilities, 0 secrets**; `w2d-cert-fa84eb6-api:latest` = **0 vulnerabilities, 0 secrets**.
+   - **OWASP ZAP Baseline (`ghcr.io/zaproxy/zaproxy:stable`):** Executed locally against `http://meetstack-r1-web:8080` on `meetstack-r1-network` (`exit 0`; `FAIL-NEW: 0 | FAIL-INPROG: 0 | WARN-NEW: 10 | INFO: 0 | PASS: 58`).
+   - **Teardown:** `docker compose -p w2d-cert-fa84eb6 ... down -v` removed all 10 resources (`5` containers, `4` volumes, `1` network); pre-existing `meetstack-*` stack verified healthy and untouched.

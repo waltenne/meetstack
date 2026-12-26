@@ -1,7 +1,7 @@
 # 18 — Performance & Engineering Benchmark (Wave 2D)
 
 - **Baseline SHA:** `e56dda2`
-- **Candidate Code SHA:** `e4aa712`
+- **Candidate Code SHA:** `fa84eb6` (architecture & build metrics verified on `fa84eb6`: `322` impl files, `92,355` LOC, `10` monoliths `>= 1,000 LOC`, `145` UI consumers, entry CSS `199,310 B <= 210,000 B`, JS `186` chunks / `9,784,007 B`)
 - **Environment:** Node `24.15.0`, pnpm `10.34.9`, Playwright `1.66.0`, Chromium `160.0.8195.19`
 
 ## 1. Architecture Metrics
@@ -43,6 +43,8 @@
 | `/tools/raffle`             | `e56dda2` |   164    |   216    | 0.014 |    116    |
 | `/tools/raffle`             | `e4aa712` |   176    |   204    | 0.010 |    118    |
 
-- **Zero uncaught page errors** across all 24 samples.
-- Authenticated runtime metrics remain **PENDING** against a live API session.
+- **Zero uncaught page errors** across all 24 static samples.
+- **Authenticated Runtime Benchmark (`fa84eb6`, live disposable R1 stack via nginx `http://127.0.0.1:3100`, `n=20` sequential requests with HttpOnly session cookie):**
+  - `GET /api/auth/me`: `p50 = 5.50ms`, `p95 = 59.00ms` (cold first hit), `max = 59.00ms`
+  - `GET /api/tools`: `p50 = 3.44ms`, `p95 = 4.40ms`, `max = 4.40ms`
 - Temporary detached worktree `/tmp/w2d-bench-e56dda2` removed cleanly.
