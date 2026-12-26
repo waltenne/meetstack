@@ -1,5 +1,5 @@
 import { useEngagementPermissions } from "./EngagementAccess.js";
-import { Textarea } from "@meetstack/ui";
+import { Input, Textarea } from "@meetstack/ui";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -738,7 +738,7 @@ export function QuizBuilder({
             </span>
           </button>
           <span className="text-muted-foreground/50">/</span>
-          <input
+          <Input
             type="text"
             value={quiz.title}
             onChange={(e) =>
@@ -1072,7 +1072,7 @@ export function QuizBuilder({
                 <div className="px-2.5 pt-2">
                   <div className="relative">
                     <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2" />
-                    <input
+                    <Input
                       type="text"
                       value={navSearch}
                       onChange={(e) => setNavSearch(e.target.value)}
@@ -1409,7 +1409,7 @@ export function QuizBuilder({
                     <label className="text-xs text-muted-foreground">
                       Descrição complementar (opcional)
                     </label>
-                    <input
+                    <Input
                       type="text"
                       value={selectedQuestion.description ?? ""}
                       onChange={(e) =>
@@ -1423,7 +1423,7 @@ export function QuizBuilder({
                     <label className="text-xs text-muted-foreground">
                       URL de imagem (opcional)
                     </label>
-                    <input
+                    <Input
                       type="url"
                       value={selectedQuestion.imageUrl ?? ""}
                       onChange={(e) =>
@@ -1560,7 +1560,7 @@ export function QuizBuilder({
                               )}
                             </button>
 
-                            <input
+                            <Input
                               ref={(el) => {
                                 optionRefs.current[opt.id] = el;
                               }}
@@ -1664,7 +1664,7 @@ export function QuizBuilder({
                     <div className="space-y-2">
                       {selectedQuestion.acceptedAnswers.map((ans, aIdx) => (
                         <div key={ans.id} className="flex items-center gap-2">
-                          <input
+                          <Input
                             type="text"
                             value={ans.answer}
                             onChange={(e) =>
@@ -1860,7 +1860,7 @@ export function QuizBuilder({
                               </button>
                             ))}
                           </div>
-                          <input
+                          <Input
                             type="number"
                             min={5}
                             max={600}
@@ -1943,7 +1943,7 @@ export function QuizBuilder({
                         <div className="grid grid-cols-2 gap-2">
                           <div className="space-y-1">
                             <label className="font-medium">Máxima</label>
-                            <input
+                            <Input
                               type="number"
                               min={0}
                               max={10000}
@@ -1958,7 +1958,7 @@ export function QuizBuilder({
                           </div>
                           <div className="space-y-1">
                             <label className="font-medium">Mínima</label>
-                            <input
+                            <Input
                               type="number"
                               min={0}
                               max={10000}

@@ -1,4 +1,4 @@
-import { Select, Textarea } from "@meetstack/ui";
+import { Input, Select, Textarea } from "@meetstack/ui";
 import { useEngagementPermissions } from "./EngagementAccess.js";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -568,7 +568,7 @@ export function QuizDashboard({
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-full sm:w-64">
             <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
+            <Input
               type="text"
               value={search}
               onChange={(e) => {
@@ -1174,7 +1174,7 @@ export function QuizDashboard({
               >
                 {t("quiz:dashboard.quizTitleLabel", "Título do quiz")}
               </label>
-              <input
+              <Input
                 id="new-quiz-title"
                 type="text"
                 required
@@ -1258,7 +1258,7 @@ export function QuizDashboard({
             <h2 className="text-base font-bold text-foreground">
               {t("quiz:dashboard.renameTitle", "Renomear quiz")}
             </h2>
-            <input
+            <Input
               type="text"
               required
               autoFocus

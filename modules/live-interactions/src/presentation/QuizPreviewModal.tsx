@@ -1,3 +1,4 @@
+import { Input } from "@meetstack/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -418,7 +419,7 @@ export function QuizPreviewModal({
 
                           {q.type === "type_answer" && (
                             <div className="space-y-2">
-                              <input
+                              <Input
                                 type="text"
                                 value={simTyped}
                                 onChange={(e) => setSimTyped(e.target.value)}

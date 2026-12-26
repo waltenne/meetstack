@@ -1,3 +1,4 @@
+import { Input } from "@meetstack/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Send, CheckCircle2, Clock, PauseCircle, Cloud } from "lucide-react";
@@ -118,7 +119,7 @@ export function WordCloudParticipantView({ code }: { code: string }) {
 
         <form onSubmit={handleJoin} className="space-y-3">
           {!state.settings.allowAnonymous || state.settings.requireName ? (
-            <input
+            <Input
               type="text"
               required
               value={nameInput}
@@ -127,7 +128,7 @@ export function WordCloudParticipantView({ code }: { code: string }) {
               className="w-full px-3.5 py-3 rounded-xl bg-card border border-border text-base"
             />
           ) : (
-            <input
+            <Input
               type="text"
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
@@ -222,7 +223,7 @@ export function WordCloudParticipantView({ code }: { code: string }) {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-3">
-                <input
+                <Input
                   type="text"
                   value={text}
                   onChange={(e) => setText(e.target.value)}

@@ -1,4 +1,4 @@
-import { Select, Textarea } from "@meetstack/ui";
+import { Input, Select, Textarea } from "@meetstack/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -242,7 +242,7 @@ export function QuizSettingsPanel({
                   <label className="text-xs font-medium text-foreground">
                     {t("quiz:settings.titleLabel", "Título")}
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={title}
                     onChange={(e) => onChangeMeta({ title: e.target.value })}
@@ -253,7 +253,7 @@ export function QuizSettingsPanel({
                   <label className="text-xs font-medium text-foreground">
                     {t("quiz:settings.categoryLabel", "Categoria")}
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={settings.category ?? ""}
                     onChange={(e) =>
@@ -499,7 +499,7 @@ export function QuizSettingsPanel({
                       "Tempo padrão por pergunta (segundos)",
                     )}
                   </label>
-                  <input
+                  <Input
                     type="number"
                     min={5}
                     max={600}
@@ -519,7 +519,7 @@ export function QuizSettingsPanel({
                       "Intervalo entre perguntas (segundos)",
                     )}
                   </label>
-                  <input
+                  <Input
                     type="number"
                     min={0}
                     max={60}
@@ -627,7 +627,7 @@ export function QuizSettingsPanel({
                   <label className="text-xs font-medium text-foreground">
                     {t("quiz:settings.maxPointsLabel", "Pontuação máxima")}
                   </label>
-                  <input
+                  <Input
                     type="number"
                     min={0}
                     max={10000}
@@ -644,7 +644,7 @@ export function QuizSettingsPanel({
                   <label className="text-xs font-medium text-foreground">
                     {t("quiz:settings.minPointsLabel", "Pontuação mínima")}
                   </label>
-                  <input
+                  <Input
                     type="number"
                     min={0}
                     max={10000}
@@ -665,7 +665,7 @@ export function QuizSettingsPanel({
                     "Quantidade exibida no ranking (Top N)",
                   )}
                 </label>
-                <input
+                <Input
                   type="number"
                   min={3}
                   max={50}
@@ -898,7 +898,7 @@ export function QuizSettingsPanel({
                       }
                       className="h-9 w-12 cursor-pointer rounded-md border border-border bg-background p-1"
                     />
-                    <input
+                    <Input
                       type="text"
                       value={settings.accentColor ?? "#356C58"}
                       onChange={(e) =>
@@ -946,7 +946,7 @@ export function QuizSettingsPanel({
                       "Tempo de preparação (segundos)",
                     )}
                   </label>
-                  <input
+                  <Input
                     type="number"
                     min={0}
                     max={15}

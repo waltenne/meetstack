@@ -17,7 +17,7 @@ import {
   Users,
   MessageSquare,
 } from "lucide-react";
-import { SessionQRCode } from "@meetstack/ui";
+import { Input, SessionQRCode } from "@meetstack/ui";
 import { usePublicOrigin } from "@meetstack/ui";
 import type {
   WordCloudHostState,
@@ -306,7 +306,7 @@ export function WordCloudControlRoom({
           <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
             {tab === "words" && (
               <>
-                <input
+                <Input
                   type="text"
                   value={termSearch}
                   onChange={(e) => setTermSearch(e.target.value)}
@@ -319,7 +319,7 @@ export function WordCloudControlRoom({
                       Mesclar "{mergeSource}" em:
                     </div>
                     <div className="flex gap-1.5">
-                      <input
+                      <Input
                         type="text"
                         value={mergeTarget}
                         onChange={(e) => setMergeTarget(e.target.value)}

@@ -1,3 +1,4 @@
+import { Input } from "@meetstack/ui";
 import "./quiz-motion.css";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -241,7 +242,7 @@ export function QuizParticipantView({ code }: QuizParticipantViewProps) {
               >
                 {t("quiz:participant.yourName", "Seu nome")}
               </label>
-              <input
+              <Input
                 id="quiz-display-name"
                 type="text"
                 value={displayName}
@@ -696,7 +697,7 @@ export function QuizParticipantView({ code }: QuizParticipantViewProps) {
                 >
                   {t("quiz:participant.typeAnswerLabel", "Digite sua resposta")}
                 </label>
-                <input
+                <Input
                   id="quiz-type-answer"
                   type="text"
                   value={typedAnswer}
