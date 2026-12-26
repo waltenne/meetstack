@@ -175,8 +175,10 @@ export function PasswordChangeForm({
               data-testid="current-password-input"
               className="h-9 pr-10 text-sm"
             />
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => setShowCurrent((v) => !v)}
               aria-label={
                 showCurrent
@@ -184,14 +186,14 @@ export function PasswordChangeForm({
                   : t("settings:accountSecurity.showPassword", "Mostrar senha")
               }
               aria-pressed={showCurrent}
-              className="absolute inset-y-0 right-0 flex w-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute inset-y-0 right-0 flex h-auto w-9 items-center justify-center rounded-md p-0 text-muted-foreground hover:bg-transparent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
             >
               {showCurrent ? (
                 <EyeOff className="h-4 w-4" />
               ) : (
                 <Eye className="h-4 w-4" />
               )}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -216,8 +218,10 @@ export function PasswordChangeForm({
               data-testid="new-password-input"
               className="h-9 pr-10 text-sm"
             />
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => setShowNew((v) => !v)}
               aria-label={
                 showNew
@@ -225,14 +229,14 @@ export function PasswordChangeForm({
                   : t("settings:accountSecurity.showPassword", "Mostrar senha")
               }
               aria-pressed={showNew}
-              className="absolute inset-y-0 right-0 flex w-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute inset-y-0 right-0 flex h-auto w-9 items-center justify-center rounded-md p-0 text-muted-foreground hover:bg-transparent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
             >
               {showNew ? (
                 <EyeOff className="h-4 w-4" />
               ) : (
                 <Eye className="h-4 w-4" />
               )}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -260,8 +264,10 @@ export function PasswordChangeForm({
               data-testid="confirm-password-input"
               className="h-9 pr-10 text-sm"
             />
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={() => setShowConfirm((v) => !v)}
               aria-label={
                 showConfirm
@@ -269,14 +275,14 @@ export function PasswordChangeForm({
                   : t("settings:accountSecurity.showPassword", "Mostrar senha")
               }
               aria-pressed={showConfirm}
-              className="absolute inset-y-0 right-0 flex w-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute inset-y-0 right-0 flex h-auto w-9 items-center justify-center rounded-md p-0 text-muted-foreground hover:bg-transparent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
             >
               {showConfirm ? (
                 <EyeOff className="h-4 w-4" />
               ) : (
                 <Eye className="h-4 w-4" />
               )}
-            </button>
+            </Button>
           </div>
         </div>
 

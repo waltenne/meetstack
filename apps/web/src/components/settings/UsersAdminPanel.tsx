@@ -3,16 +3,11 @@ import { useTranslation } from "react-i18next";
 import {
   CheckCircle2,
   ChevronDown,
-  Edit3,
-  KeyRound,
-  LockKeyhole,
   MoreHorizontal,
   Search,
   Shield,
-  UserCheck,
   UserPlus,
   Users as UsersIcon,
-  UserX,
 } from "lucide-react";
 import { Badge, Button, Card, Input, studioFetch, Select, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
 import type {
@@ -38,6 +33,7 @@ import {
   friendlyRoleName,
 } from "./users/types.js";
 import { UsersAdminDialogs } from "./users/UsersAdminDialogs.js";
+import { UserActionsMenu } from "./users/UserActionsMenu.js";
 
 export function UsersAdminPanel({
   selectedUserId = null,
@@ -760,72 +756,22 @@ export function UsersAdminPanel({
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                           {openActionMenuId === u.id && (
-                            <div
-                              role="menu"
+                            <UserActionsMenu
+                              user={u}
+                              isSelf={u.id === authUser.id}
                               className="absolute right-0 z-30 mt-1 w-44 rounded-lg border border-border bg-popover p-1 text-left shadow-lg"
-                            >
-                              <button
-                                type="button"
-                                role="menuitem"
-                                onClick={() => {
-                                  setOpenActionMenuId(null);
-                                  void openEditUser(u);
-                                }}
-                                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-xs hover:bg-accent"
-                              >
-                                <Edit3 className="h-3.5 w-3.5" />{" "}
-                                {t("common:edit", "Editar")}
-                              </button>
-                              <button
-                                type="button"
-                                role="menuitem"
-                                onClick={() => {
-                                  setOpenActionMenuId(null);
-                                  void handleResetPassword(u);
-                                }}
-                                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-xs hover:bg-accent"
-                              >
-                                <KeyRound className="h-3.5 w-3.5" />{" "}
-                                {t(
-                                  "settings:users.resetPassword",
-                                  "Redefinir senha",
-                                )}
-                              </button>
-                              <button
-                                type="button"
-                                role="menuitem"
-                                disabled={u.id === authUser.id}
-                                onClick={() => {
-                                  setOpenActionMenuId(null);
-                                  void handleToggleStatus(u);
-                                }}
-                                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-xs hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
-                              >
-                                {u.status === "active" ? (
-                                  <UserX className="h-3.5 w-3.5" />
-                                ) : (
-                                  <UserCheck className="h-3.5 w-3.5" />
-                                )}
-                                {u.status === "active"
-                                  ? t("settings:users.disable", "Desativar")
-                                  : t("settings:users.activate", "Ativar")}
-                              </button>
-                              <button
-                                type="button"
-                                role="menuitem"
-                                onClick={() => {
-                                  setOpenActionMenuId(null);
-                                  void handleRevokeSessions(u);
-                                }}
-                                className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-xs hover:bg-accent"
-                              >
-                                <LockKeyhole className="h-3.5 w-3.5" />{" "}
-                                {t(
-                                  "settings:users.revokeSessions",
-                                  "Revogar sessões",
-                                )}
-                              </button>
-                            </div>
+                              onClose={() => setOpenActionMenuId(null)}
+                              onEdit={(user) => void openEditUser(user)}
+                              onResetPassword={(user) =>
+                                void handleResetPassword(user)
+                              }
+                              onToggleStatus={(user) =>
+                                void handleToggleStatus(user)
+                              }
+                              onRevokeSessions={(user) =>
+                                void handleRevokeSessions(user)
+                              }
+                            />
                           )}
                         </div>
                       </TableCell>
@@ -890,68 +836,23 @@ export function UsersAdminPanel({
                         <ChevronDown className="h-3.5 w-3.5" />
                       </Button>
                       {openActionMenuId === u.id && (
-                        <div
-                          role="menu"
+                        <UserActionsMenu
+                          user={u}
+                          isSelf={u.id === authUser.id}
                           className="absolute right-0 z-30 mt-1 w-44 rounded-lg border border-border bg-popover p-1 shadow-lg"
-                        >
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setOpenActionMenuId(null);
-                              void openEditUser(u);
-                            }}
-                            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-xs hover:bg-accent"
-                          >
-                            <Edit3 className="h-3.5 w-3.5" />
-                            {t("common:edit", "Editar")}
-                          </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setOpenActionMenuId(null);
-                              void handleResetPassword(u);
-                            }}
-                            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-xs hover:bg-accent"
-                          >
-                            <KeyRound className="h-3.5 w-3.5" />
-                            {t(
-                              "settings:users.resetPassword",
-                              "Redefinir senha",
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            disabled={u.id === authUser.id}
-                            onClick={() => {
-                              setOpenActionMenuId(null);
-                              void handleToggleStatus(u);
-                            }}
-                            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-xs hover:bg-accent disabled:opacity-50"
-                          >
-                            <UserX className="h-3.5 w-3.5" />
-                            {u.status === "active"
-                              ? t("settings:users.disable", "Desativar")
-                              : t("settings:users.activate", "Ativar")}
-                          </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setOpenActionMenuId(null);
-                              void handleRevokeSessions(u);
-                            }}
-                            className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-xs hover:bg-accent"
-                          >
-                            <LockKeyhole className="h-3.5 w-3.5" />
-                            {t(
-                              "settings:users.revokeSessions",
-                              "Revogar sessões",
-                            )}
-                          </button>
-                        </div>
+                          disabledItemClassName="disabled:opacity-50"
+                          onClose={() => setOpenActionMenuId(null)}
+                          onEdit={(user) => void openEditUser(user)}
+                          onResetPassword={(user) =>
+                            void handleResetPassword(user)
+                          }
+                          onToggleStatus={(user) =>
+                            void handleToggleStatus(user)
+                          }
+                          onRevokeSessions={(user) =>
+                            void handleRevokeSessions(user)
+                          }
+                        />
                       )}
                     </div>
                   )}

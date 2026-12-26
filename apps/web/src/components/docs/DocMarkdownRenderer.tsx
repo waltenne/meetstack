@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { Button } from "@meetstack/ui";
 
 function hasControlChars(value: string): boolean {
   for (let i = 0; i < value.length; i += 1) {
@@ -237,17 +238,19 @@ export function DocMarkdownRenderer({
             >
               <div className="flex items-center justify-between border-b border-border bg-muted/60 px-3.5 py-1.5 text-xs font-mono text-muted-foreground">
                 <span>{fence[1] || "text"}</span>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => {
                     void navigator.clipboard?.writeText(fence[2] || "");
                     setCopied(String(index));
                     setTimeout(() => setCopied(null), 1500);
                   }}
-                  className="rounded px-2 py-0.5 text-xs hover:bg-background hover:text-foreground transition-colors"
+                  className="h-auto rounded px-2 py-0.5 text-xs font-normal hover:bg-background hover:text-foreground transition-colors focus-visible:ring-offset-0"
                 >
                   {copied === String(index) ? "Copied" : "Copy"}
-                </button>
+                </Button>
               </div>
               {fence[1] === "mermaid" ? (
                 <Mermaid source={fence[2] || ""} />

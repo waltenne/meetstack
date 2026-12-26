@@ -141,18 +141,20 @@ export function InitialSetupWizard({
         </div>
         <div className="flex items-center gap-2">
           <LanguageSelector />
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon"
             onClick={toggleTheme}
             aria-label={isPt ? "Alternar tema" : "Toggle theme"}
-            className="p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-auto w-auto p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
           >
             {resolvedTheme === "dark" ? (
               <Sun className="w-3.5 h-3.5 text-amber-400" />
             ) : (
               <Moon className="w-3.5 h-3.5 text-slate-700" />
             )}
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -280,8 +282,10 @@ export function InitialSetupWizard({
                   placeholder="••••••••••••"
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 pr-10 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={
                     showPassword
@@ -292,14 +296,14 @@ export function InitialSetupWizard({
                         ? "Mostrar senha"
                         : "Show password"
                   }
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-2.5 top-1/2 h-auto w-auto -translate-y-1/2 rounded-none p-0 text-muted-foreground hover:bg-transparent hover:text-foreground focus-visible:ring-offset-0"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" />
                   ) : (
                     <Eye className="w-4 h-4" />
                   )}
-                </button>
+                </Button>
               </div>
               <p className="text-[11px] text-muted-foreground">
                 {isPt

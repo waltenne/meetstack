@@ -1,5 +1,6 @@
 import { Moon, Sun, Menu, PanelLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Button } from "@meetstack/ui";
 import { useTheme } from "../context/ThemeContext.js";
 import { useUserPreferences } from "../context/UserPreferencesContext.js";
 import { NavRoute } from "./Sidebar.js";
@@ -37,15 +38,17 @@ export function Header({ currentRoute, onOpenMobileMenu }: HeaderProps) {
       {/* Mobile Menu Trigger (preserved on narrow screens) */}
       <div className="flex min-w-0 items-center gap-3">
         {onOpenMobileMenu && (
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon"
             onClick={handleSidebarTrigger}
-            className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="h-auto w-auto p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-0"
             aria-label={t("navigation:openMenu", "Abrir menu de navegação")}
           >
             <Menu className="w-4 h-4 md:hidden" />
             <PanelLeft className="hidden h-4 w-4 md:block" />
-          </button>
+          </Button>
         )}
         <span className="h-5 w-px bg-border" aria-hidden="true" />
         <nav
@@ -78,19 +81,21 @@ export function Header({ currentRoute, onOpenMobileMenu }: HeaderProps) {
       <div className="flex items-center gap-2 sm:gap-3 ml-auto">
         <LanguageSelector />
 
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="icon"
           onClick={toggleTheme}
           aria-label={themeActionLabel}
           title={themeActionLabel}
-          className="p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="h-auto w-auto p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-0"
         >
           {resolvedTheme === "dark" ? (
             <Sun className="w-3.5 h-3.5 text-amber-400" />
           ) : (
             <Moon className="w-3.5 h-3.5 text-slate-700" />
           )}
-        </button>
+        </Button>
       </div>
     </header>
   );

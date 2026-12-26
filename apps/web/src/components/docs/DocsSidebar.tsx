@@ -19,7 +19,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { MeetStackLogo } from "@meetstack/ui";
+import { Button, MeetStackLogo } from "@meetstack/ui";
 import { APP_VERSION } from "../../lib/app-version.js";
 import type { DocCategory, DocEntry } from "../../docs/registry.js";
 import { buildDocPath } from "../../lib/docs-navigation.js";
@@ -171,18 +171,22 @@ export function DocsSidebar({
         )}
 
         {onCloseMobile ? (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={onCloseMobile}
             aria-label={t("docs:closeSidebar", "Fechar menu da documentação")}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-auto w-auto p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
           >
             <X className="w-4 h-4" />
-          </button>
+          </Button>
         ) : (
           onToggleCollapse && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={onToggleCollapse}
               data-testid="docs-sidebar-collapse-toggle"
               aria-label={
@@ -195,14 +199,14 @@ export function DocsSidebar({
                   ? t("docs:expandSidebar", "Expandir menu lateral")
                   : t("docs:collapseSidebar", "Recolher menu lateral")
               }
-              className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-auto w-auto p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
             >
               {collapsed ? (
                 <PanelLeftOpen className="w-4 h-4" />
               ) : (
                 <PanelLeftClose className="w-4 h-4" />
               )}
-            </button>
+            </Button>
           )
         )}
       </div>
@@ -214,8 +218,10 @@ export function DocsSidebar({
         }`}
       >
         {collapsed ? (
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon"
             onClick={onOpenSearch}
             data-testid="docs-sidebar-search-trigger"
             aria-label={t(
@@ -223,20 +229,22 @@ export function DocsSidebar({
               "Buscar na documentação...",
             )}
             title={`${t("docs:searchPlaceholder", "Buscar na documentação...")} (${t("docs:searchShortcut", "Ctrl+K")})`}
-            className="p-2 rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-auto w-auto p-2 rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
           >
             <Search className="w-4 h-4 text-primary" />
-          </button>
+          </Button>
         ) : (
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={onOpenSearch}
             data-testid="docs-sidebar-search-trigger"
             aria-label={t(
               "docs:searchPlaceholder",
               "Buscar na documentação...",
             )}
-            className="w-full flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-auto w-full justify-between gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-normal text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
           >
             <span className="flex items-center gap-2 min-w-0">
               <Search className="w-3.5 h-3.5 text-primary shrink-0" />
@@ -247,7 +255,7 @@ export function DocsSidebar({
             <kbd className="shrink-0 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono">
               {t("docs:searchShortcut", "Ctrl+K")}
             </kbd>
-          </button>
+          </Button>
         )}
       </div>
 

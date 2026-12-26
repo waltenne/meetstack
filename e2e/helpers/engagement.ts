@@ -26,7 +26,12 @@ export function engagementFixture() {
       const response = await api.inject({
         method: "POST",
         url: "/api/auth/bootstrap",
-        payload: user,
+        payload: {
+          ...user,
+          ...(process.env.MEETSTACK_BOOTSTRAP_TOKEN
+            ? { bootstrapToken: process.env.MEETSTACK_BOOTSTRAP_TOKEN }
+            : {}),
+        },
       });
       expect(response.statusCode).toBe(201);
     },

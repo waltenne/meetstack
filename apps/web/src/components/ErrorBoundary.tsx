@@ -1,4 +1,5 @@
 import React from "react";
+import { Button } from "@meetstack/ui";
 
 export type ErrorBoundaryKind = "render" | "chunk" | "async" | "unknown";
 
@@ -116,21 +117,25 @@ export class AppErrorBoundary extends React.Component<
           </p>
           <div className="flex gap-2">
             {canRetry && (
-              <button
+              <Button
                 type="button"
+                variant="default"
+                size="sm"
                 onClick={this.handleReset}
-                className="px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-sm font-medium"
+                className="px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-sm font-medium focus-visible:ring-offset-0"
               >
                 Try again
-              </button>
+              </Button>
             )}
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => window.location.reload()}
-              className="px-3 py-1.5 rounded-md border border-border text-sm font-medium"
+              className="px-3 py-1.5 rounded-md border border-border text-sm font-medium focus-visible:ring-offset-0"
             >
               Reload page
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -211,13 +216,15 @@ export class ModuleErrorBoundary extends React.Component<
         </p>
         <div className="flex gap-2">
           {canRetry && (
-            <button
+            <Button
               type="button"
+              variant="default"
+              size="sm"
               onClick={this.handleReset}
-              className="px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-sm font-medium"
+              className="px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-sm font-medium focus-visible:ring-offset-0"
             >
               Retry module
-            </button>
+            </Button>
           )}
         </div>
       </div>

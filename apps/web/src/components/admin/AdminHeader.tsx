@@ -1,5 +1,6 @@
 import { ChevronRight, Menu, Moon, PanelLeft, Search, Sun } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Button } from "@meetstack/ui";
 import { useTheme } from "../../context/ThemeContext.js";
 import { useUserPreferences } from "../../context/UserPreferencesContext.js";
 import { LanguageSelector } from "../LanguageSelector.js";
@@ -106,15 +107,17 @@ export function AdminHeader({
       </div>
 
       <div className="flex items-center gap-2 sm:gap-2.5 ml-auto shrink-0">
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={onOpenSearch}
           data-testid="admin-search-trigger"
           aria-label={t(
             "settings:searchPlaceholder",
             "Buscar configurações...",
           )}
-          className="inline-flex items-center gap-2 rounded-lg border border-border bg-background/80 px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-auto inline-flex items-center gap-2 rounded-lg border border-border bg-background/80 px-2.5 py-1.5 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-foreground hover:border-primary/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
         >
           <Search className="w-3.5 h-3.5 text-primary shrink-0" />
           <span className="hidden sm:inline">
@@ -123,24 +126,26 @@ export function AdminHeader({
           <kbd className="hidden md:inline-flex rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono">
             Ctrl+K
           </kbd>
-        </button>
+        </Button>
 
         <LanguageSelector />
 
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="icon"
           onClick={toggleTheme}
           aria-label={themeActionLabel}
           title={themeActionLabel}
           data-testid="admin-theme-toggle"
-          className="p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-auto w-auto p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
         >
           {resolvedTheme === "dark" ? (
             <Sun className="w-3.5 h-3.5 text-amber-400" />
           ) : (
             <Moon className="w-3.5 h-3.5 text-slate-700" />
           )}
-        </button>
+        </Button>
       </div>
     </header>
   );

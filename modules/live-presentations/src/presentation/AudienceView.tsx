@@ -881,8 +881,10 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 const index = SUPPORTED_LANGUAGE_VALUES.indexOf(
                   resolveAudienceLanguage(i18n.language),
@@ -900,10 +902,10 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                 }
               }}
               aria-label={t("common:language", "Idioma")}
-              className="px-2 py-1 rounded-lg bg-[#111513] hover:bg-[#28312B] border border-[#334139] text-[10px] font-mono font-bold text-[#A8C5AE] transition-colors"
+              className="px-2 py-1 rounded-lg bg-[#111513] hover:bg-[#28312B] border border-[#334139] text-[10px] font-mono font-bold text-[#A8C5AE] transition-colors h-auto"
             >
               {LANGUAGE_BADGES[resolveAudienceLanguage(i18n.language)]}
-            </button>
+            </Button>
             <span className="font-mono text-[11px] font-bold text-[#A1AAA2]">
               #{sessionCode}
             </span>
@@ -917,27 +919,31 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
           publicQuestions.length > 0 ||
           myQuestions.length > 0) && (
           <div className="mt-3 flex rounded-xl bg-[#111513] p-1 border border-[#334139] gap-1">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => setActiveTab("slides")}
-              className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
+              className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all h-auto ${
                 activeTab === "slides"
-                  ? "bg-[#28312B] text-[#F1F3EE] shadow-sm font-bold"
-                  : "text-[#A1AAA2] hover:text-[#F1F3EE]"
+                  ? "bg-[#28312B] text-[#F1F3EE] shadow-sm font-bold hover:bg-[#28312B] hover:text-[#F1F3EE]"
+                  : "bg-transparent hover:bg-transparent text-[#A1AAA2] hover:text-[#F1F3EE]"
               }`}
             >
               <Tv className="w-3.5 h-3.5" />
               <span>Slides</span>
-            </button>
+            </Button>
             {links.length > 0 && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setActiveTab("links")}
                 data-testid="audience-tab-links"
-                className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all relative ${
+                className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all relative h-auto ${
                   activeTab === "links"
-                    ? "bg-[#5E9E8D]/25 text-[#A8C5AE] border border-[#5E9E8D]/50 shadow-sm font-bold"
-                    : "text-[#A1AAA2] hover:text-[#F1F3EE]"
+                    ? "bg-[#5E9E8D]/25 text-[#A8C5AE] border border-[#5E9E8D]/50 shadow-sm font-bold hover:bg-[#5E9E8D]/25 hover:text-[#A8C5AE]"
+                    : "bg-transparent hover:bg-transparent text-[#A1AAA2] hover:text-[#F1F3EE]"
                 }`}
               >
                 <Link2 className="w-3.5 h-3.5" />
@@ -945,18 +951,20 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                 <span className="px-1.5 py-0.5 rounded-full bg-[#28312B] text-[10px] text-[#A8C5AE] font-mono font-bold">
                   {links.length}
                 </span>
-              </button>
+              </Button>
             )}
             {(qa.open ||
               publicQuestions.length > 0 ||
               myQuestions.length > 0) && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setActiveTab("qa")}
-                className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all relative ${
+                className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all relative h-auto ${
                   activeTab === "qa"
-                    ? "bg-emerald-600/25 text-emerald-300 border border-emerald-500/40 shadow-sm font-bold"
-                    : "text-[#A1AAA2] hover:text-[#F1F3EE]"
+                    ? "bg-emerald-600/25 text-emerald-300 border border-emerald-500/40 shadow-sm font-bold hover:bg-emerald-600/25 hover:text-emerald-300"
+                    : "bg-transparent hover:bg-transparent text-[#A1AAA2] hover:text-[#F1F3EE]"
                 }`}
               >
                 <MessageSquare className="w-3.5 h-3.5" />
@@ -969,7 +977,7 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                     {publicQuestions.length}
                   </span>
                 )}
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -1019,19 +1027,21 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                     </div>
                     <ExternalLink className="w-4 h-4 text-[#A8C5AE] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
                   </a>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => handleCopySharedLink(link)}
                     aria-label={t("copyLink", "Copiar link")}
                     title={t("copyLink", "Copiar link")}
-                    className="px-3 border-l border-[#334139] text-[#A1AAA2] hover:text-[#F1F3EE] hover:bg-[#28312B] transition-colors flex items-center justify-center shrink-0"
+                    className="px-3 border-l border-[#334139] text-[#A1AAA2] hover:text-[#F1F3EE] hover:bg-[#28312B] transition-colors flex items-center justify-center shrink-0 h-auto rounded-none"
                   >
                     {copiedLinkId === link.id ? (
                       <Check className="w-4 h-4 text-emerald-400" />
                     ) : (
                       <Copy className="w-4 h-4" />
                     )}
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -1180,16 +1190,18 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                     className="flex-1 px-3 py-2 rounded-xl bg-[#111513] border border-[#334139] text-[#F1F3EE] placeholder-zinc-500 text-xs focus:outline-none focus:border-emerald-500"
                   />
 
-                  <button
+                  <Button
                     type="submit"
+                    variant="primary"
+                    size="sm"
                     disabled={isSubmitting || !questionInput.trim()}
-                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95"
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95 h-auto"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>
                       {isSubmitting ? "Enviando..." : "Enviar pergunta"}
                     </span>
-                  </button>
+                  </Button>
                 </div>
 
                 {submitError && (
@@ -1341,31 +1353,35 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
 
                     {totalPages > 1 && (
                       <div className="flex items-center justify-between pt-1 text-xs font-mono text-zinc-400">
-                        <button
+                        <Button
                           type="button"
+                          variant="secondary"
+                          size="sm"
                           disabled={safePage <= 1}
                           onClick={() =>
                             setMyQuestionsPage((p) => Math.max(1, p - 1))
                           }
-                          className="px-3 py-1.5 rounded-lg bg-[#1D2420] border border-[#334139] disabled:opacity-40 hover:bg-[#28312B] transition-colors"
+                          className="px-3 py-1.5 rounded-lg bg-[#1D2420] border border-[#334139] disabled:opacity-40 hover:bg-[#28312B] transition-colors h-auto text-inherit"
                         >
                           Anterior
-                        </button>
+                        </Button>
                         <span>
                           {safePage} / {totalPages}
                         </span>
-                        <button
+                        <Button
                           type="button"
+                          variant="secondary"
+                          size="sm"
                           disabled={safePage >= totalPages}
                           onClick={() =>
                             setMyQuestionsPage((p) =>
                               Math.min(totalPages, p + 1),
                             )
                           }
-                          className="px-3 py-1.5 rounded-lg bg-[#1D2420] border border-[#334139] disabled:opacity-40 hover:bg-[#28312B] transition-colors"
+                          className="px-3 py-1.5 rounded-lg bg-[#1D2420] border border-[#334139] disabled:opacity-40 hover:bg-[#28312B] transition-colors h-auto text-inherit"
                         >
                           Próxima
-                        </button>
+                        </Button>
                       </div>
                     )}
                   </div>
@@ -1487,31 +1503,35 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
 
                   {totalPages > 1 && (
                     <div className="flex items-center justify-between pt-2 text-xs font-mono text-zinc-400">
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="sm"
                         disabled={safePage <= 1}
                         onClick={() =>
                           setPublicQuestionsPage((p) => Math.max(1, p - 1))
                         }
-                        className="px-3 py-1.5 rounded-lg bg-[#1D2420] border border-[#334139] disabled:opacity-40 hover:bg-[#28312B] transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-[#1D2420] border border-[#334139] disabled:opacity-40 hover:bg-[#28312B] transition-colors h-auto text-inherit"
                       >
                         Anterior
-                      </button>
+                      </Button>
                       <span>
                         {safePage} / {totalPages}
                       </span>
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="sm"
                         disabled={safePage >= totalPages}
                         onClick={() =>
                           setPublicQuestionsPage((p) =>
                             Math.min(totalPages, p + 1),
                           )
                         }
-                        className="px-3 py-1.5 rounded-lg bg-[#1D2420] border border-[#334139] disabled:opacity-40 hover:bg-[#28312B] transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-[#1D2420] border border-[#334139] disabled:opacity-40 hover:bg-[#28312B] transition-colors h-auto text-inherit"
                       >
                         Próxima
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -1542,13 +1562,15 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                         )}
                   </span>
                 </div>
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => setActiveTab("links")}
-                  className="px-3 py-1.5 rounded-lg bg-[#5E9E8D]/25 hover:bg-[#5E9E8D]/35 border border-[#5E9E8D]/50 text-[#A8C5AE] font-bold text-xs shrink-0 transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-[#5E9E8D]/25 hover:bg-[#5E9E8D]/35 border border-[#5E9E8D]/50 text-[#A8C5AE] font-bold text-xs shrink-0 transition-colors h-auto"
                 >
                   {t("viewLinks", "Ver links")}
-                </button>
+                </Button>
               </div>
             )}
 
@@ -1564,12 +1586,15 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                     )}
                   </span>
                 </div>
-                <button
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => setShowSlideMirror(true)}
-                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs"
+                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs h-auto"
                 >
                   {t("viewHdSlide", "Ver Slide HD")}
-                </button>
+                </Button>
               </div>
             )}
 
@@ -1619,15 +1644,17 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                         {String(currentSlideIndex + 1).padStart(2, "0")} /{" "}
                         {String(deck?.slides?.length || 5).padStart(2, "0")}
                       </span>
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="icon"
                         onClick={() => setIsSlideFullscreen(true)}
                         aria-label="Tela cheia"
                         title="Tela cheia"
-                        className="p-1 rounded-md bg-[#111513]/80 hover:bg-[#28312B] border border-[#334139] text-[#A8C5AE] hover:text-white transition-colors"
+                        className="p-1 rounded-md bg-[#111513]/80 hover:bg-[#28312B] border border-[#334139] text-[#A8C5AE] hover:text-white transition-colors h-auto w-auto"
                       >
                         <Maximize2 className="w-3.5 h-3.5" />
-                      </button>
+                      </Button>
                     </div>
                   </div>
 
@@ -1790,19 +1817,21 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                         </div>
                         <ExternalLink className="w-4 h-4 text-[#A8C5AE] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
                       </a>
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={() => handleCopySharedLink(link)}
                         aria-label={t("copyLink", "Copiar link")}
                         title={t("copyLink", "Copiar link")}
-                        className="px-3 border-l border-[#334139] text-[#A1AAA2] hover:text-[#F1F3EE] hover:bg-[#28312B] transition-colors flex items-center justify-center shrink-0"
+                        className="px-3 border-l border-[#334139] text-[#A1AAA2] hover:text-[#F1F3EE] hover:bg-[#28312B] transition-colors flex items-center justify-center shrink-0 h-auto rounded-none"
                       >
                         {copiedLinkId === link.id ? (
                           <Check className="w-4 h-4 text-emerald-400" />
                         ) : (
                           <Copy className="w-4 h-4" />
                         )}
-                      </button>
+                      </Button>
                     </div>
                   ))}
                 </div>

@@ -17,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { UserAccountMenu } from "./quick-settings/UserAccountMenu.js";
-import { cn, MeetStackLogo, setStudioCsrf } from "@meetstack/ui";
+import { Button, cn, MeetStackLogo, setStudioCsrf } from "@meetstack/ui";
 import { livePresentationsManifest } from "@meetstack/module-live-presentations/manifest";
 import { liveRaffleManifest } from "@meetstack/module-live-raffle/manifest";
 import {
@@ -643,14 +643,16 @@ export function Sidebar({
             />
           </button>
           {isMobile ? (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={onCloseMobile}
               aria-label={closeMobileLabel}
-              className="rounded-md p-1.5 text-muted-foreground hover:bg-accent"
+              className="h-auto w-auto rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-muted-foreground focus-visible:ring-offset-0"
             >
               <X className="h-5 w-5" />
-            </button>
+            </Button>
           ) : null}
         </header>
 

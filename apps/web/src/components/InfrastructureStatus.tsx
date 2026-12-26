@@ -10,7 +10,7 @@ import {
   AlertTriangle,
   XCircle,
 } from "lucide-react";
-import { Badge } from "@meetstack/ui";
+import { Badge, Button } from "@meetstack/ui";
 
 interface HealthData {
   status: "ok" | "degraded" | "unhealthy";
@@ -77,10 +77,12 @@ export function InfrastructureStatus() {
 
   return (
     <div className="relative" ref={dropdownRef}>
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-card hover:bg-accent border border-border text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="h-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-card hover:bg-accent border border-border text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
         aria-expanded={isOpen}
         aria-haspopup="true"
         title={t("checkHealth", "Verificar integridade da infraestrutura")}
@@ -125,7 +127,7 @@ export function InfrastructureStatus() {
               ? t("localFirst", "Local-First")
               : t("error", "Atenção")}
         </Badge>
-      </button>
+      </Button>
 
       {/* Popover Card */}
       {isOpen && (
