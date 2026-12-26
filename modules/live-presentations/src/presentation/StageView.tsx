@@ -36,12 +36,8 @@ import { DEMO_PRESENTATION_DECK } from "./demo-deck.js";
 import { presentationApi, connectPresentationSocket } from "./client.js";
 import { SlideMarkdownRenderer, usePublicOrigin } from "@meetstack/ui";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const fmtTime = (seconds: number) => {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${pad(m)}:${pad(s)}`;
-};
+import { formatElapsedTime } from "@meetstack/ui";
+const fmtTime = (seconds: number) => formatElapsedTime(seconds);
 const minuteToMs = (m?: string) => {
   if (!m) return 0;
   const [a, b] = m.split(":").map(Number);

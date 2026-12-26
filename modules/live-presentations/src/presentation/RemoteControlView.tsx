@@ -45,12 +45,8 @@ interface RemoteControlViewProps {
   initialToken?: string;
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const fmtTime = (seconds: number) => {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${pad(m)}:${pad(s)}`;
-};
+import { formatElapsedTime } from "@meetstack/ui";
+const fmtTime = (seconds: number) => formatElapsedTime(seconds);
 const buzz = (ms = 12) => {
   try {
     navigator.vibrate?.(ms);
