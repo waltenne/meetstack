@@ -152,6 +152,9 @@ importers:
       '@meetstack/module-mascot-racer':
         specifier: workspace:*
         version: link:../../modules/mascot-racer
+      '@meetstack/realtime':
+        specifier: workspace:*
+        version: link:../../packages/realtime
       '@meetstack/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -259,6 +262,9 @@ importers:
       '@meetstack/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@meetstack/realtime':
+        specifier: workspace:*
+        version: link:../../packages/realtime
       '@meetstack/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -430,6 +436,9 @@ importers:
       '@meetstack/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@meetstack/realtime':
+        specifier: workspace:*
+        version: link:../../packages/realtime
       '@meetstack/ui':
         specifier: workspace:*
         version: link:../../packages/ui

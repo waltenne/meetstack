@@ -14,6 +14,10 @@ import type {
   UserCapabilities,
 } from "@meetstack/contracts";
 import { setStudioCsrf } from "@meetstack/ui";
+import {
+  resolveAuthSession,
+  type AuthBootstrapStatus,
+} from "../lib/auth-bootstrap.js";
 
 interface CapabilitiesContextValue {
   capabilities: UserCapabilities | null;
@@ -63,40 +67,51 @@ export function CapabilitiesProvider({
     setPermissionsStatus("loading");
     setPermissionsError(null);
     try {
-      const [meRes, permsRes] = await Promise.all([
-        fetch("/api/auth/me", { credentials: "include" }),
-        fetch("/api/auth/me/permissions", { credentials: "include" }),
-      ]);
-      if (meRes.ok) {
-        const meData = (await meRes.json()) as {
-          user: PublicUser;
-          csrfToken?: string;
-        };
-        if (typeof meData.csrfToken === "string") {
-          setStudioCsrf(meData.csrfToken);
+      const authResult = await resolveAuthSession({ force: true });
+      const authStatus: AuthBootstrapStatus = authResult.status;
+      if (authStatus === "authenticated" && authResult.user) {
+        if (typeof authResult.csrfToken === "string") {
+          setStudioCsrf(authResult.csrfToken);
         }
-        setAuthUser(meData.user ?? null);
+        setAuthUser(authResult.user);
+
+        // Gate dependent authenticated permissions call until /api/auth/me confirms session
+        const permsRes = await fetch("/api/auth/me/permissions", {
+          credentials: "include",
+        });
+        if (permsRes.ok) {
+          const permsData = (await permsRes.json()) as EffectivePermissions;
+          setAuthRoles(permsData.roles ?? []);
+          setAuthPermissions(permsData.permissions ?? []);
+          setPermissionsStatus("ready");
+          setPermissionsError(null);
+        } else {
+          setAuthRoles([]);
+          setAuthPermissions([]);
+          if (permsRes.status === 401) {
+            setPermissionsStatus("unauthorized");
+            setPermissionsError("UNAUTHORIZED");
+          } else if (permsRes.status === 403) {
+            setPermissionsStatus("forbidden");
+            setPermissionsError("FORBIDDEN");
+          } else {
+            setPermissionsStatus("unavailable");
+            setPermissionsError(`HTTP ${permsRes.status}`);
+          }
+        }
       } else {
         setAuthUser(null);
-      }
-      if (permsRes.ok) {
-        const permsData = (await permsRes.json()) as EffectivePermissions;
-        setAuthRoles(permsData.roles ?? []);
-        setAuthPermissions(permsData.permissions ?? []);
-        setPermissionsStatus("ready");
-        setPermissionsError(null);
-      } else {
         setAuthRoles([]);
         setAuthPermissions([]);
-        if (permsRes.status === 401) {
+        if (
+          authStatus === "unauthenticated" ||
+          authStatus === "session_expired"
+        ) {
           setPermissionsStatus("unauthorized");
-          setPermissionsError("UNAUTHORIZED");
-        } else if (permsRes.status === 403) {
-          setPermissionsStatus("forbidden");
-          setPermissionsError("FORBIDDEN");
+          setPermissionsError(authResult.error ?? "UNAUTHORIZED");
         } else {
           setPermissionsStatus("unavailable");
-          setPermissionsError(`HTTP ${permsRes.status}`);
+          setPermissionsError(authResult.error ?? "UNAVAILABLE");
         }
       }
     } catch (err) {

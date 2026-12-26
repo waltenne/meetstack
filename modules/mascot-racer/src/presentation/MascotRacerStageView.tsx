@@ -9,6 +9,7 @@ import {
   Users,
 } from "lucide-react";
 import { Badge, Button, SessionQRCode, usePublicOrigin } from "@meetstack/ui";
+import { createSerializedPoller } from "@meetstack/realtime";
 import type { RaceSessionPublicState } from "@meetstack/contracts";
 import { MASCOT_CATALOG, PALETTE_PRESETS } from "../engine/mascot-registry.js";
 import { TRACK_CATALOG } from "../engine/track-engine.js";
@@ -34,24 +35,44 @@ export function MascotRacerStageView({ code }: { code: string }) {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const lastStatusRef = useRef<string | null>(null);
 
-  const fetchState = useCallback(async () => {
-    try {
-      const res = await fetch(
-        `/api/mascot-racer/sessions/${encodeURIComponent(code)}/public`,
-      );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as RaceSessionPublicState;
-      setState(data);
-      setError(null);
-    } catch {
-      setError(t("mascotRacer:sessionNotFound", "Sessão não encontrada."));
-    }
-  }, [code]);
+  const fetchState = useCallback(
+    async (signal?: AbortSignal) => {
+      try {
+        const res = await fetch(
+          `/api/mascot-racer/sessions/${encodeURIComponent(code)}/public`,
+          { signal },
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as RaceSessionPublicState;
+        if (!signal?.aborted) {
+          setState(data);
+          setError(null);
+        }
+      } catch (err) {
+        if (
+          err &&
+          typeof err === "object" &&
+          (err as { name?: unknown }).name === "AbortError"
+        ) {
+          return;
+        }
+        if (!signal?.aborted) {
+          setError(t("mascotRacer:sessionNotFound", "Sessão não encontrada."));
+        }
+      }
+    },
+    [code, t],
+  );
 
   useEffect(() => {
-    void fetchState();
-    const id = window.setInterval(() => void fetchState(), 1000);
-    return () => window.clearInterval(id);
+    const poller = createSerializedPoller(
+      async (signal) => {
+        await fetchState(signal);
+      },
+      { intervalMs: 1000, maxBackoffMs: 5000 },
+    );
+    poller.start();
+    return () => poller.stop();
   }, [fetchState]);
 
   useEffect(() => {

@@ -29,6 +29,7 @@
   "dependencies": {
     "@meetstack/contracts": "workspace:*",
     "@meetstack/core": "workspace:*",
+    "@meetstack/realtime": "workspace:*",
     "@meetstack/ui": "workspace:*",
     "canvas-confetti": "^1.9.4",
     "lucide-react": "^1.94.0",

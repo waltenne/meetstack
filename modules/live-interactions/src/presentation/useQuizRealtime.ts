@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import {
+  createSerializedPoller,
+  createVersionGuard,
+} from "@meetstack/realtime";
+import {
   QuizEvents,
   type QuizHostStateV2,
   type QuizPublicStateV2,
@@ -38,7 +42,7 @@ export function useQuizRealtime<
   const [connected, setConnected] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
   const socketRef = useRef<Socket | null>(null);
-  const lastVersionRef = useRef<number>(-1);
+  const versionGuardRef = useRef(createVersionGuard());
   const onStateRef = useRef(onState);
   const fallbackRef = useRef(fallbackFetch);
   onStateRef.current = onState;
@@ -46,14 +50,16 @@ export function useQuizRealtime<
 
   useEffect(() => {
     if (!enabled || !sessionId) return;
-    lastVersionRef.current = -1;
+    const guard = versionGuardRef.current;
+    guard.reset();
+    const epoch = guard.captureEpoch();
 
     const applyIfFresh = (incoming: unknown) => {
+      if (!guard.isCurrentEpoch(epoch)) return;
       if (!incoming || typeof incoming !== "object") return;
       const candidate = incoming as TState;
       if (typeof candidate.stateVersion !== "number") return;
-      if (candidate.stateVersion < lastVersionRef.current) return;
-      lastVersionRef.current = candidate.stateVersion;
+      if (!guard.accept(candidate.stateVersion)) return;
       onStateRef.current(candidate);
     };
 
@@ -99,18 +105,21 @@ export function useQuizRealtime<
       socket.on(evt, applyIfFresh);
     }
 
-    // Fallback polling ONLY while socket is disconnected (resilience behind strict proxies)
-    const fallbackInterval = window.setInterval(() => {
-      if (!socket.connected && fallbackRef.current) {
-        void fallbackRef
-          .current()
-          .then(applyIfFresh)
-          .catch(() => {});
-      }
-    }, 2500);
+    // Serialized fallback polling ONLY while socket is disconnected
+    const fallbackPoller = createSerializedPoller(
+      async (signal) => {
+        if (socket.connected || !fallbackRef.current || signal.aborted) return;
+        const snapshot = await fallbackRef.current();
+        if (!signal.aborted) {
+          applyIfFresh(snapshot);
+        }
+      },
+      { intervalMs: 2500, immediate: false, maxBackoffMs: 10000 },
+    );
+    fallbackPoller.start();
 
     return () => {
-      window.clearInterval(fallbackInterval);
+      fallbackPoller.stop();
       for (const evt of ALL_QUIZ_EVENTS) {
         socket.off(evt, applyIfFresh);
       }
