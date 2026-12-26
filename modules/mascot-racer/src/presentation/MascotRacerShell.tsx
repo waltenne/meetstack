@@ -1945,6 +1945,7 @@ export function MascotRacerShell() {
                           variant="ghost"
                           size="sm"
                           data-testid={`racer-delete-${race.id}`}
+                          aria-label="Excluir corrida"
                           onClick={() => setDeleteTarget(race)}
                           className="h-7 px-2 text-xs text-rose-500"
                         >

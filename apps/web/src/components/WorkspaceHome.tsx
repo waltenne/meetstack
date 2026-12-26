@@ -186,7 +186,7 @@ function DiscoveryWorkspace({
       data-testid="workspace-discovery"
     >
       <section className="max-w-2xl" data-enter="true">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-foreground/80">
           {t("workspace.eyebrow", "Event Operating System")}
         </p>
         <h1 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl">

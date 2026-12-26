@@ -630,7 +630,6 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => handleSelect("catalog")}
-            aria-label="MeetStack"
             className="min-w-0 overflow-hidden rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <MeetStackLogo
