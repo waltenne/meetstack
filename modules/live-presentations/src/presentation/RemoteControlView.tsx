@@ -46,6 +46,7 @@ interface RemoteControlViewProps {
 }
 
 import { formatElapsedTime } from "@meetstack/ui";
+const pad = (n: number) => String(n).padStart(2, "0");
 const fmtTime = (seconds: number) => formatElapsedTime(seconds);
 const buzz = (ms = 12) => {
   try {
