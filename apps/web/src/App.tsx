@@ -102,7 +102,7 @@ import {
   AppErrorBoundary,
   ModuleErrorBoundary,
 } from "./components/ErrorBoundary.js";
-import { ROUTE_REGISTRY } from "./navigation/route-registry.js";
+import { resolveRouteEntry } from "./navigation/route-registry.js";
 
 import {
   RouteFeatureBoundary,
@@ -657,11 +657,13 @@ function AppContent() {
   // 4.6. Standalone Admin Center 4.0 Layout (/settings, /settings/*, /admin/*)
   if (currentRoute === "settings") {
     return (
-      <SettingsView
-        onReturnToWorkspace={() =>
-          handleReturnToWorkspace(getAdminReturnPath())
-        }
-      />
+      <ModuleErrorBoundary moduleId="settings">
+        <SettingsView
+          onReturnToWorkspace={() =>
+            handleReturnToWorkspace(getAdminReturnPath())
+          }
+        />
+      </ModuleErrorBoundary>
     );
   }
 
@@ -688,12 +690,10 @@ function AppContent() {
       <div
         className="contents"
         data-route-domain={
-          ROUTE_REGISTRY.find((r) => r.id === currentRoute)?.domain ??
-          "platform-core"
+          resolveRouteEntry(currentRoute)?.domain ?? "platform-core"
         }
         data-route-layout={
-          ROUTE_REGISTRY.find((r) => r.id === currentRoute)?.layout ??
-          "dashboard"
+          resolveRouteEntry(currentRoute)?.layout ?? "dashboard"
         }
       >
         <Suspense
@@ -708,7 +708,9 @@ function AppContent() {
               featureKey="catalog"
               onNavigateHome={() => handleNavigate("catalog")}
             >
-              <WorkspaceHome onNavigate={handleNavigate} />
+              <ModuleErrorBoundary moduleId="catalog">
+                <WorkspaceHome onNavigate={handleNavigate} />
+              </ModuleErrorBoundary>
             </RouteFeatureBoundary>
           )}
 
@@ -722,10 +724,12 @@ function AppContent() {
                 permission="presentations.read"
                 onBack={() => handleNavigate("catalog")}
               >
-                <PresentationShell
-                  betaImportModes={preferences.presentationBetaImportModes}
-                  enabledFormats={preferences.presentationEnabledFormats}
-                />
+                <ModuleErrorBoundary moduleId="live-presentations">
+                  <PresentationShell
+                    betaImportModes={preferences.presentationBetaImportModes}
+                    enabledFormats={preferences.presentationEnabledFormats}
+                  />
+                </ModuleErrorBoundary>
               </ToolAccessBoundary>
             </RouteFeatureBoundary>
           )}
@@ -735,7 +739,9 @@ function AppContent() {
               featureKey={TOOL_FEATURE_MAP["live-quiz"]!}
               onNavigateHome={() => handleNavigate("catalog")}
             >
-              <QuizShell />
+              <ModuleErrorBoundary moduleId="live-quiz">
+                <QuizShell />
+              </ModuleErrorBoundary>
             </RouteFeatureBoundary>
           )}
 
@@ -744,7 +750,9 @@ function AppContent() {
               featureKey={TOOL_FEATURE_MAP["word-cloud"]!}
               onNavigateHome={() => handleNavigate("catalog")}
             >
-              <WordCloudShell />
+              <ModuleErrorBoundary moduleId="word-cloud">
+                <WordCloudShell />
+              </ModuleErrorBoundary>
             </RouteFeatureBoundary>
           )}
 
@@ -753,7 +761,9 @@ function AppContent() {
               featureKey="crm"
               onNavigateHome={() => handleNavigate("catalog")}
             >
-              <CrmShell />
+              <ModuleErrorBoundary moduleId="crm">
+                <CrmShell />
+              </ModuleErrorBoundary>
             </RouteFeatureBoundary>
           )}
 
@@ -769,7 +779,9 @@ function AppContent() {
                 permission="raffle.manage"
                 onBack={() => handleNavigate("catalog")}
               >
-                <RaffleShell />
+                <ModuleErrorBoundary moduleId="live-raffle">
+                  <RaffleShell />
+                </ModuleErrorBoundary>
               </ToolAccessBoundary>
             </RouteFeatureBoundary>
           )}
@@ -784,7 +796,9 @@ function AppContent() {
                 permission="racer.manage"
                 onBack={() => handleNavigate("catalog")}
               >
-                <MascotRacerShell />
+                <ModuleErrorBoundary moduleId="mascot-racer">
+                  <MascotRacerShell />
+                </ModuleErrorBoundary>
               </ToolAccessBoundary>
             </RouteFeatureBoundary>
           )}

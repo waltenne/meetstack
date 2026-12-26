@@ -204,6 +204,8 @@ export function classifyHttpRoute(
         /^\/api\/presentations\/[^/]+\/qa\/questions$/.test(urlPath)) ||
       (method === "POST" &&
         /^\/api\/presentations\/[^/]+\/qa\/react$/.test(urlPath)) ||
+      (method === "POST" &&
+        /^\/api\/presentations\/[^/]+\/pair\/exchange$/.test(urlPath)) ||
       (method === "GET" &&
         /^\/api\/presentations\/decks\/[^/]+\/slides\/[^/]+\/image$/.test(
           urlPath,

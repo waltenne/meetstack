@@ -205,3 +205,22 @@ export function getRoutesByDomain(
 export function findRouteById(id: string): RouteRegistryEntry | undefined {
   return ROUTE_REGISTRY.find((entry) => entry.id === id);
 }
+
+const ROUTE_ALIASES: Readonly<Record<string, string>> = {
+  catalog: "home",
+  home: "home",
+  presentations: "live-presentations",
+  raffle: "live-raffle",
+  sorteio: "live-raffle",
+  quiz: "live-quiz",
+  "word-cloud": "live-word-cloud",
+};
+
+export function resolveRouteEntry(
+  route: string,
+): RouteRegistryEntry | undefined {
+  const canonical = ROUTE_ALIASES[route] ?? route;
+  return ROUTE_REGISTRY.find(
+    (entry) => entry.id === canonical || entry.route === canonical,
+  );
+}

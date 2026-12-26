@@ -1084,6 +1084,25 @@ export function attachPresentationRealtime(
   });
 
   return {
+    disconnectPairedSockets(code: string, remoteToken?: string): number {
+      let disconnected = 0;
+      for (const socket of namespace.sockets.values()) {
+        const data = socket.data as {
+          code?: string;
+          isPairedRemote?: boolean;
+          remoteToken?: string;
+        };
+        if (
+          data.code === code &&
+          data.isPairedRemote &&
+          (!remoteToken || data.remoteToken === remoteToken)
+        ) {
+          socket.disconnect(true);
+          disconnected += 1;
+        }
+      }
+      return disconnected;
+    },
     async navigateSlidev(code: string, input: unknown, token?: string) {
       return executePlayback(
         code,

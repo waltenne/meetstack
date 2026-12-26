@@ -215,6 +215,7 @@ export function registerPresentationRoutes(
       const code = codeOf(request);
       const state = await service.end(code, bearer(request));
       if (pairingService) await pairingService.revokeAllForSession(code);
+      realtime.disconnectPairedSockets(code);
       realtime.publish(code, state, "end");
       return state;
     });
@@ -297,8 +298,10 @@ export function registerPresentationRoutes(
           .parse(request.body ?? {});
         if (body.remoteToken) {
           await pairingService.revokeToken(code, body.remoteToken);
+          realtime.disconnectPairedSockets(code, body.remoteToken);
         } else {
           await pairingService.revokeAllForSession(code);
+          realtime.disconnectPairedSockets(code);
         }
         return reply.code(200).send({ revoked: true, sessionCode: code });
       },

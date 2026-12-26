@@ -5,6 +5,7 @@ import {
   ROUTE_REGISTRY,
   getRoutesByDomain,
   findRouteById,
+  resolveRouteEntry,
 } from "./navigation/route-registry.js";
 
 describe("Wave 1 — Documentation Link Security (TD-12 / FE-13)", () => {
@@ -71,5 +72,22 @@ describe("Wave 1 — Navigation & Route Registry (FE-08)", () => {
     expect(getRoutesByDomain("live-engagement").length).toBeGreaterThanOrEqual(
       5,
     );
+  });
+
+  it("resolves active shell route aliases to canonical registry entries", () => {
+    expect(resolveRouteEntry("catalog")?.id).toBe("home");
+    expect(resolveRouteEntry("home")?.domain).toBe("platform-core");
+    expect(resolveRouteEntry("raffle")?.id).toBe("live-raffle");
+    expect(resolveRouteEntry("sorteio")?.id).toBe("live-raffle");
+    expect(resolveRouteEntry("live-raffle")?.domain).toBe("live-engagement");
+    expect(resolveRouteEntry("live-presentations")?.domain).toBe(
+      "live-engagement",
+    );
+    expect(resolveRouteEntry("live-quiz")?.domain).toBe("live-engagement");
+    expect(resolveRouteEntry("word-cloud")?.id).toBe("live-word-cloud");
+    expect(resolveRouteEntry("mascot-racer")?.id).toBe("mascot-racer");
+    expect(resolveRouteEntry("crm")?.domain).toBe("event-business");
+    expect(resolveRouteEntry("settings")?.domain).toBe("platform-core");
+    expect(resolveRouteEntry("docs")?.layout).toBe("docs");
   });
 });

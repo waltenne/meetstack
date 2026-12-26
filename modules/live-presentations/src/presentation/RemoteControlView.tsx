@@ -159,6 +159,23 @@ export function RemoteControlView({
     null,
   );
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const authModalRef = useRef<HTMLDivElement | null>(null);
+  const authModalTriggerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (showAuthModal) {
+      authModalTriggerRef.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+    } else if (authModalTriggerRef.current) {
+      const target = authModalTriggerRef.current;
+      authModalTriggerRef.current = null;
+      if (document.contains(target)) {
+        target.focus();
+      }
+    }
+  }, [showAuthModal]);
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [manualTokenInput, setManualTokenInput] = useState("");
   const [pairExchangeError, setPairExchangeError] = useState<string | null>(
@@ -2297,12 +2314,40 @@ export function RemoteControlView({
       {/* Manual Token Authorization Modal */}
       {showAuthModal && (
         <div
+          ref={authModalRef}
           className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="remote-pairing-modal-title"
           onKeyDown={(e) => {
-            if (e.key === "Escape") setShowAuthModal(false);
+            if (e.key === "Escape") {
+              e.preventDefault();
+              setShowAuthModal(false);
+              return;
+            }
+            if (e.key === "Tab" && authModalRef.current) {
+              const focusable = Array.from(
+                authModalRef.current.querySelectorAll<HTMLElement>(
+                  'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+                ),
+              );
+              if (focusable.length === 0) return;
+              const first = focusable[0]!;
+              const last = focusable[focusable.length - 1]!;
+              const active = document.activeElement;
+              if (e.shiftKey) {
+                if (active === first || !authModalRef.current.contains(active)) {
+                  e.preventDefault();
+                  last.focus();
+                }
+              } else if (
+                active === last ||
+                !authModalRef.current.contains(active)
+              ) {
+                e.preventDefault();
+                first.focus();
+              }
+            }
           }}
         >
           <form
