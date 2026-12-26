@@ -390,7 +390,7 @@ export function UsersAdminDialogs({
                         className="h-8 text-xs"
                       />
                     </div>
-                    {canManageRoles && editingUser.id !== authUser.id && (
+                    {canManageRoles && editingUser.id !== authUser?.id && (
                       <div className="space-y-1">
                         <label className="text-xs font-medium text-foreground">
                           {t("settings:users.colRole", "Perfil de acesso")}
