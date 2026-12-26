@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "../cn.js";
 import { Button } from "../Button.js";
+import { useModalFocus } from "./useModalFocus.js";
 
 export interface AlertDialogProps {
   open: boolean;
@@ -28,19 +29,18 @@ export function AlertDialog({
   loading = false,
   onConfirm,
 }: AlertDialogProps) {
+  const titleId = React.useId();
+  const descId = React.useId();
+  const containerRef = React.useRef<HTMLDivElement>(null);
   const cancelRef = React.useRef<HTMLButtonElement>(null);
 
-  React.useEffect(() => {
-    if (!open) return;
-    cancelRef.current?.focus();
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !loading) {
-        onOpenChange(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, loading, onOpenChange]);
+  useModalFocus({
+    open,
+    containerRef,
+    initialFocusRef: cancelRef,
+    onClose: () => onOpenChange(false),
+    closeDisabled: loading,
+  });
 
   if (!open) return null;
 
@@ -49,26 +49,28 @@ export function AlertDialog({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
       role="alertdialog"
       aria-modal="true"
-      aria-labelledby="alert-dialog-title"
-      aria-describedby="alert-dialog-desc"
+      aria-labelledby={titleId}
+      aria-describedby={descId}
       onClick={() => {
         if (!loading) onOpenChange(false);
       }}
     >
       <div
+        ref={containerRef}
+        tabIndex={-1}
         className={cn(
-          "w-full max-w-md rounded-xl border border-border bg-card p-6 text-card-foreground shadow-xl",
+          "w-full max-w-md rounded-xl border border-border bg-card p-6 text-card-foreground shadow-xl focus:outline-none",
         )}
         onClick={(e) => e.stopPropagation()}
       >
         <h2
-          id="alert-dialog-title"
+          id={titleId}
           className="text-base font-semibold text-foreground"
         >
           {title}
         </h2>
         <p
-          id="alert-dialog-desc"
+          id={descId}
           className="mt-2 text-sm text-muted-foreground"
         >
           {description}

@@ -3,6 +3,7 @@ import { Check, Copy, ExternalLink, QrCode, X } from "lucide-react";
 import { Button } from "../Button.js";
 import { Input } from "../Input.js";
 import { SessionQRCode } from "../SessionQRCode.js";
+import { useModalFocus } from "./useModalFocus.js";
 
 export interface CreateResourceDialogProps {
   open: boolean;
@@ -36,24 +37,24 @@ export function CreateResourceDialog({
   onSubmit,
 }: CreateResourceDialogProps) {
   const [name, setName] = React.useState(initialName);
+  const titleId = React.useId();
+  const descId = React.useId();
+  const inputId = React.useId();
+  const containerRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
     if (!open) return;
     setName(initialName);
-    inputRef.current?.focus();
   }, [open, initialName]);
 
-  React.useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !loading) onOpenChange(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open, loading, onOpenChange]);
+  useModalFocus({
+    open,
+    containerRef,
+    initialFocusRef: inputRef,
+    onClose: () => onOpenChange(false),
+    closeDisabled: loading,
+  });
 
   if (!open) return null;
 
@@ -69,25 +70,28 @@ export function CreateResourceDialog({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="create-resource-dialog-title"
+      aria-labelledby={titleId}
+      aria-describedby={description ? descId : undefined}
       onClick={() => {
         if (!loading) onOpenChange(false);
       }}
     >
       <div
-        className="w-full max-w-lg rounded-xl border border-border bg-card text-card-foreground shadow-2xl"
+        ref={containerRef}
+        tabIndex={-1}
+        className="w-full max-w-lg rounded-xl border border-border bg-card text-card-foreground shadow-2xl focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between border-b border-border px-5 py-4">
           <div>
             <h2
-              id="create-resource-dialog-title"
+              id={titleId}
               className="text-base font-semibold text-foreground"
             >
               {title}
             </h2>
             {description && (
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <p id={descId} className="mt-0.5 text-xs text-muted-foreground">
                 {description}
               </p>
             )}
@@ -109,13 +113,13 @@ export function CreateResourceDialog({
         >
           <div className="space-y-1.5">
             <label
-              htmlFor="create-resource-name"
+              htmlFor={inputId}
               className="block text-xs font-medium text-foreground"
             >
               {nameLabel}
             </label>
             <Input
-              id="create-resource-name"
+              id={inputId}
               ref={inputRef}
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -177,15 +181,16 @@ export function ShareSessionDialog({
   openStageLabel = "Abrir Telão",
 }: ShareSessionDialogProps) {
   const [copied, setCopied] = React.useState(false);
+  const titleId = React.useId();
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const closeRef = React.useRef<HTMLButtonElement>(null);
 
-  React.useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onOpenChange(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onOpenChange]);
+  useModalFocus({
+    open,
+    containerRef,
+    initialFocusRef: closeRef,
+    onClose: () => onOpenChange(false),
+  });
 
   if (!open) return null;
 
@@ -204,19 +209,24 @@ export function ShareSessionDialog({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-label={title}
+      aria-labelledby={titleId}
       onClick={() => onOpenChange(false)}
     >
       <div
-        className="w-full max-w-md rounded-xl border border-border bg-card p-5 text-card-foreground shadow-2xl"
+        ref={containerRef}
+        tabIndex={-1}
+        className="w-full max-w-md rounded-xl border border-border bg-card p-5 text-card-foreground shadow-2xl focus:outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <QrCode className="h-4 w-4 text-primary" />
-            <h2 className="text-base font-semibold text-foreground">{title}</h2>
+            <h2 id={titleId} className="text-base font-semibold text-foreground">
+              {title}
+            </h2>
           </div>
           <button
+            ref={closeRef}
             type="button"
             onClick={() => onOpenChange(false)}
             className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"

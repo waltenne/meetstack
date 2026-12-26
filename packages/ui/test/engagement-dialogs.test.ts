@@ -40,7 +40,7 @@ describe("AlertDialog", () => {
       expect(html).toContain('role="alertdialog"');
     });
 
-    it("renders title id alert-dialog-title", () => {
+    it("links title via aria-labelledby and unique id", () => {
       const html = r(
         React.createElement(AlertDialog, {
           open: true,
@@ -50,10 +50,12 @@ describe("AlertDialog", () => {
           onConfirm: () => {},
         }),
       );
-      expect(html).toContain('id="alert-dialog-title"');
+      const id = html.match(/aria-labelledby="([^"]+)"/)?.[1];
+      expect(id).toBeTruthy();
+      expect(html).toContain(`id="${id}"`);
     });
 
-    it("renders description id alert-dialog-desc", () => {
+    it("links description via aria-describedby and unique id", () => {
       const html = r(
         React.createElement(AlertDialog, {
           open: true,
@@ -63,7 +65,9 @@ describe("AlertDialog", () => {
           onConfirm: () => {},
         }),
       );
-      expect(html).toContain('id="alert-dialog-desc"');
+      const id = html.match(/aria-describedby="([^"]+)"/)?.[1];
+      expect(id).toBeTruthy();
+      expect(html).toContain(`id="${id}"`);
     });
 
     it("default button labels Confirmar / Cancelar", () => {
@@ -254,7 +258,7 @@ describe("CreateResourceDialog", () => {
   });
 
   describe("when open=true", () => {
-    it("renders title id create-resource-dialog-title", () => {
+    it("links title via aria-labelledby and unique id", () => {
       const html = r(
         React.createElement(CreateResourceDialog, {
           open: true,
@@ -263,7 +267,9 @@ describe("CreateResourceDialog", () => {
           onSubmit: () => {},
         }),
       );
-      expect(html).toContain('id="create-resource-dialog-title"');
+      const id = html.match(/aria-labelledby="([^"]+)"/)?.[1];
+      expect(id).toBeTruthy();
+      expect(html).toContain(`id="${id}"`);
     });
 
     it("renders nameLabel", () => {

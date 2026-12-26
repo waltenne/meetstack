@@ -1,6 +1,7 @@
 import * as React from "react";
 import { X } from "lucide-react";
 import { cn } from "../cn.js";
+import { useModalFocus } from "./useModalFocus.js";
 
 export interface SheetProps {
   open: boolean;
@@ -32,14 +33,17 @@ export function Sheet({
   footer,
   children,
 }: SheetProps) {
-  React.useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onOpenChange(false);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, onOpenChange]);
+  const titleId = React.useId();
+  const descId = React.useId();
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const closeRef = React.useRef<HTMLButtonElement>(null);
+
+  useModalFocus({
+    open,
+    containerRef,
+    initialFocusRef: closeRef,
+    onClose: () => onOpenChange(false),
+  });
 
   if (!open) return null;
 
@@ -48,12 +52,15 @@ export function Sheet({
       className="fixed inset-0 z-50 flex bg-black/45 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-label={title}
+      aria-labelledby={titleId}
+      aria-describedby={description ? descId : undefined}
       onClick={() => onOpenChange(false)}
     >
       <div
+        ref={containerRef}
+        tabIndex={-1}
         className={cn(
-          "flex h-full w-full flex-col border-border bg-card text-card-foreground shadow-2xl",
+          "flex h-full w-full flex-col border-border bg-card text-card-foreground shadow-2xl focus:outline-none",
           SIZE_CLASSES[size],
           side === "right" ? "ml-auto border-l" : "mr-auto border-r",
         )}
@@ -61,16 +68,17 @@ export function Sheet({
       >
         <div className="flex items-start justify-between border-b border-border px-5 py-4">
           <div className="min-w-0 pr-3">
-            <h2 className="truncate text-base font-semibold text-foreground">
+            <h2 id={titleId} className="truncate text-base font-semibold text-foreground">
               {title}
             </h2>
             {description && (
-              <p className="mt-0.5 text-xs text-muted-foreground">
+              <p id={descId} className="mt-0.5 text-xs text-muted-foreground">
                 {description}
               </p>
             )}
           </div>
           <button
+            ref={closeRef}
             type="button"
             onClick={() => onOpenChange(false)}
             className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
