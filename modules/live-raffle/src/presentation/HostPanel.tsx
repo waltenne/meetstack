@@ -19,6 +19,7 @@ import {
   type CreateSessionResult,
   type RaffleSocketCallbacks,
 } from "./client.js";
+import { Input } from "@meetstack/ui";
 import type {
   RafflePublicSnapshot,
   RaffleHistoryRound,
@@ -283,13 +284,13 @@ export function HostPanel({
             <label className="block text-xs font-medium text-foreground mb-1.5">
               Título do Sorteio
             </label>
-            <input
+            <Input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ex: Sorteio de Brindes Meetup SP"
-              className="w-full px-3 py-2 rounded-lg bg-background border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/30"
+              className="rounded-lg border-border text-foreground focus-visible:ring-purple-500/30"
             />
           </div>
 
@@ -297,12 +298,12 @@ export function HostPanel({
             <label className="block text-xs font-medium text-foreground mb-1.5">
               URL da Imagem do Prêmio (Opcional — RustFS / S3)
             </label>
-            <input
+            <Input
               type="text"
               value={prizeImageUrl}
               onChange={(e) => setPrizeImageUrl(e.target.value)}
               placeholder="Ex: /api/storage/files/:id ou https://..."
-              className="w-full px-3 py-2 rounded-lg bg-background border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/30"
+              className="rounded-lg border-border text-foreground focus-visible:ring-purple-500/30"
             />
           </div>
 
@@ -311,7 +312,7 @@ export function HostPanel({
               <label className="block text-xs font-medium text-foreground mb-1.5">
                 Máximo Vencedores / Rodada
               </label>
-              <input
+              <Input
                 type="number"
                 min={1}
                 max={50}
@@ -319,7 +320,7 @@ export function HostPanel({
                 onChange={(e) =>
                   setMaxWinners(parseInt(e.target.value, 10) || 1)
                 }
-                className="w-full px-3 py-2 rounded-lg bg-background border border-border text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/30"
+                className="rounded-lg border-border text-foreground focus-visible:ring-purple-500/30"
               />
             </div>
 

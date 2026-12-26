@@ -1,6 +1,7 @@
 import "./quiz-motion.css";
 import { useEffect, useState } from "react";
 import { CheckCircle2, XCircle, Trophy } from "lucide-react";
+import { Input } from "@meetstack/ui";
 import type { InteractionPublicState } from "@meetstack/contracts";
 import { getOrCreateParticipantId, interactionApi } from "./client.js";
 
@@ -82,13 +83,13 @@ export function InteractionAudienceView({ code }: { code: string }) {
         </div>
         <h1 className="text-2xl font-bold">Entrar no Quiz</h1>
         <form onSubmit={handleJoin} className="space-y-3">
-          <input
+          <Input
             type="text"
             value={nameInput}
             onChange={(e) => setNameInput(e.target.value)}
             placeholder="Seu nome"
             required
-            className="w-full px-3.5 py-3 rounded-xl bg-[#1D2420] border border-[#334139] text-sm text-white"
+            className="h-auto px-3.5 py-3 rounded-xl bg-[#1D2420] border-[#334139] text-white"
           />
           <button
             type="submit"
