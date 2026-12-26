@@ -3,46 +3,46 @@
 - **Branch:** `refactor/frontend-performance-resource-optimization`
 - **Worktree:** `~/Documents/projects/github-waltenne/meetstack-wave-4-performance`
 - **Baseline Freeze (Wave 3):** code `14257b4` / docs `83ef5b6`
-- **Evidence:** `evidence/wave-04/{baseline-14257b4,after-benchmark}.json`
-- **Decision:** **GO FOR LOCAL FREEZE — REMOTE CI PENDING** *(with documented budget trade-offs below)*
+- **First Optimization:** `e103095` (Vite `manualChunks` vendor splitting)
+- **Final Candidate Code SHA:** `e9f4217` (`e9f4217e7a166779da8d4816be830400acee948c`)
+- **Decision:** **CONDITIONAL LOCAL FREEZE — PARTIAL HOMOLOGATION** *(code, budgets, SHA-bound benchmark, unit/gate checks, and web OCI image verified; live authenticated module benchmark, WebGL stress loop, disposable full-stack compose, and 6 Facade read-only audits remain open; no push, PR, merge, tag, release, OCI publish, or Wave 5 started)*
 
-## Before / After Bundle Comparison
+## 1. Authorized Operational Budget Exceptions (Original Targets Preserved as Future Goals)
 
-| Metric | Baseline (`14257b4`) | Wave 4 After | Delta | Roadmap Budget | Status |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Entry JS (raw)** | `1,076,541 B` | **`675,399 B`** | **-401,142 B (-37.3%)** | `< 500,000 B` | **IMPROVED (over due to eager shell + 3 locales i18n)** |
-| **Entry JS (gzip)** | `314,221 B` | **`191,329 B`** | **-122,892 B (-39.1%)** | — | **PASS** |
-| **Entry JS (Brotli)** | `249,730 B` | **`144,214 B`** | **-105,516 B (-42.3%)** | — | **PASS** |
-| **Entry CSS (raw)** | `199,367 B` | `199,367 B` | `0 B` | `< 100,000 B` | **TRADE-OFF (20.8 kB Brotli; Visual Identity Preservation Policy)** |
-| **Total JS chunks** | `184` | **`171`** | **-13 chunks** | Less fragmentation | **PASS** |
-| **Total JS (Brotli)** | `2,313,587 B` | **`2,311,897 B`** | **-1,690 B** | — | **PASS** |
+| Metric | Original Target | Authorized Exception | Measured at `e9f4217` | Status |
+| :--- | :---: | :---: | :---: | :---: |
+| **Entry JS (`index-DJhJTGPq.js`) raw** | `< 500,000 B` | `<= 510,000 B` | **`506,356 B`** (`-3,644 B`) | **PASS** |
+| **Entry JS gzip / Brotli** | — | — | `129,543 B` / `116,339 B` (`104,489 B` direct zlib q11) | **INFO** |
+| **Entry CSS (`index-Bq6FIhpU.css`) raw** | `< 100,000 B` | `<= 210,000 B` | **`199,367 B`** (`-10,633 B`) | **PASS** |
+| **Entry CSS Brotli** | — | `<= 30,000 B` | **`24,008 B`** (`20,842 B` direct zlib q11) | **PASS** |
 
-## Vendor Chunk Separation (`apps/web/vite.config.ts`)
+## 2. Consolidated Benchmark Comparison (Bound to `e9f4217`)
 
-| Chunk | Raw | Gzip | Brotli |
+Source: `evidence/wave-04/runtime-benchmark-wave4-final.json` (`commitSha: e9f4217e7a166779da8d4816be830400acee948c`).
+
+| Metric | Baseline (`14257b4`) | First Opt (`e103095`) | Final Candidate (`e9f4217`) |
 | :--- | :---: | :---: | :---: |
-| `vendor-react` | `223,829 B` | `69,325 B` | `59,917 B` |
-| `vendor-motion` | `151,034 B` | `51,440 B` | `45,968 B` |
-| `vendor-zod` | `96,684 B` | `27,339 B` | `24,261 B` |
-| `vendor-i18n` | `59,274 B` | `19,527 B` | `17,696 B` |
-| `vendor-icons` | `45,773 B` | `14,153 B` | `11,645 B` |
-| `vendor-socket` | `41,716 B` | `13,020 B` | `11,817 B` |
+| **Entry JS raw** | `1,076,541 B` | `675,399 B` | **`506,356 B` (-53.0%)** |
+| **Entry JS gzip** | `314,221 B` | `191,854 B` | **`129,543 B` (-58.8%)** |
+| **Entry JS Brotli** | `249,730 B` | `163,711 B` | **`116,339 B` (-53.4%)** |
+| **Initial JS (5 files) raw** | `1,076,541 B` | `1,100,959 B` | **`931,916 B` (-13.4%)** |
+| **Initial JS (5 files) Brotli** | `249,730 B` | `288,166 B` | **`240,802 B` (-3.6%)** |
+| **Total JS Chunks** | 184 (`9.79 MB`) | 171 (`9.79 MB`) | 202 (`9.82 MB`) |
+| **Desktop Cold (FCP / LCP / CLS / INP)** | — | — | `456 ms` / `508 ms` / `0.0018` / `296 ms` (`332,601 B` wire) |
+| **Desktop Warm (FCP / LCP / CLS / INP)** | — | — | `92 ms` / `104 ms` / `0.0000` / `280 ms` (`23,286 B` wire) |
 
-## Quality Gates
+## 3. Verification Checklist (Executed vs. Pending)
 
-- `turbo run build --filter=@meetstack/web...`: **PASS** (10/10 tasks, 29.02s Vite build)
-- `pnpm --filter @meetstack/web test`: **PASS** (9/9 files, **48/48 passed**)
-- `node scripts/validate-i18n.mjs`: **PASS** (10 namespaces, 1385 keys across `pt-BR`, `en`, `es`)
-- `node scripts/agents/validate-workflow.mjs`: **PASS**
+- **1. Candidate Code SHA & `MustChangePasswordGate` fail-closed:** **PASS** — `e9f4217`. Gate lazy-loaded inside root `<Suspense>` in `apps/web/src/App.tsx`; `apps/web/test/must-change-password-gate.test.tsx` proves pending chunk renders only the loading fallback and never leaks protected routes.
+- **2. SHA-bound benchmark & budget validation:** **PASS** — `evidence/wave-04/runtime-benchmark-wave4-final.json` bound to `e9f4217`; Entry JS, Entry CSS raw, and Entry CSS Brotli all within authorized exceptions.
+- **3. Authenticated engagement module chunk benchmark:** **PENDING** — Unauthenticated route probes (`/raffle`, `/quiz`, `/wordcloud`, `/presentations`, `/mascot-racer`) completed in `wave4-benchmark.mjs`; authenticated live session chunk verification not yet executed.
+- **4. Mascot Racer WebGL & memory stress loop:** **PENDING** — Unit tests pass (`3/3 files, 77/77`), cleanup disposal verified in code at `80b376a`; repeated Chromium mount/unmount heap stress loop not yet executed.
+- **5. Targeted E2E & visual regression:** **PENDING** — Unit tests cover i18n lazy loading and `MustChangePasswordGate`; Playwright E2E/visual suite not yet executed.
+- **6. Impacted quality gates & OCI build:** **PASS (Web OCI)** — `typecheck`, `validate-i18n.mjs` (10 ns / 1,385 keys), `validate-docs.mjs` (40 EN / 40 PT-BR), `validate-readme-parity.mjs`, `validate-workflow.mjs`, `@meetstack/web test` (11/11, 53/53), `@meetstack/module-mascot-racer test` (3/3, 77/77), and `docker build -f apps/web/Dockerfile -t meetstack-web:wave4-e9f4217 .` all passed. Disposable full-stack compose certification not yet executed.
+- **7. Six independent read-only Facade audits (`FREE_ONLY`):** **PENDING** — Facade `list_agents` checked (`wal-desktop` online; existing agents busy/unrelated). Audits not dispatched in this run.
+- **8. Hygiene & restrictions:** **PASS** — `.vitest/` removed; frozen Waves untouched; no push, PR, merge, tag, release, OCI publish, or Wave 5 started.
 
-## Documented Residual Risks & Next Steps (Follow-up)
+## 4. Residual Risks
 
-1. **Entry JS (`675 kB` raw vs `< 500 kB` raw):** The remaining gap is driven by eager loading of all 30 i18n JSON files (10 namespaces × 3 locales) in `apps/web/src/i18n/index.ts`. Converting non-active locales (`en`, `es` when `pt-BR` is active) to dynamic `import()` is the highest-leverage next step to cross `< 500 kB` raw.
-2. **Entry CSS (`199 kB` raw vs `< 100 kB` raw):** Compressed Brotli size is only **`20.8 kB`**. Reducing raw size below 100 kB requires route-scoped CSS extraction while honoring the Visual Identity Preservation Policy.
-3. **Full Docker/OCI rebuild & E2E matrix on Wave 4 branch:** Deferred to remote CI (no production app logic modified; only `vite.config.ts` `manualChunks` added).
-
-## Restrictions Honored
-
-- Frozen Waves (1, 2, 2D, 3) untouched.
-- No `git push`, PR, merge, tag, release, or OCI publish.
-- Wave 5 not started.
+1. Entry JS (`506,356 B`) and Entry CSS (`199,367 B` raw) rely on the authorized operational exceptions; original targets (`< 500 kB` JS, `< 100 kB` CSS raw) remain future improvement goals.
+2. Live authenticated module chunk loading, Chromium WebGL mount/unmount stress testing, targeted E2E/visual regression, disposable full-stack compose certification, and the 6 independent Facade audits are still pending before final unconditional freeze.

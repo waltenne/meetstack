@@ -1,33 +1,33 @@
 {
-  "label": "wave4-final",
-  "timestamp": "2026-12-26T23:09:03.778Z",
+  "label": "wave4-final-e9f4217",
+  "timestamp": "2026-12-26T23:21:49.864Z",
   "structural": {
     "entryScripts": [
-      "/assets/index-BaVwxT9_.js"
+      "/assets/index-DJhJTGPq.js"
     ],
     "modulePreloads": [
       "/assets/vendor-react-TLlLw-1n.js",
       "/assets/vendor-i18n-FBl2Mkub.js",
       "/assets/vendor-zod-TNNFeQid.js",
-      "/assets/vendor-icons-CrEd7EF4.js"
+      "/assets/vendor-icons-O0_YeNa_.js"
     ],
     "stylesheets": [
       "/assets/index-Bq6FIhpU.css"
     ],
     "initialJsCount": 5,
     "initialJs": {
-      "raw": 933737,
-      "gzip": 260712,
-      "brotli": 241158
+      "raw": 931916,
+      "gzip": 260335,
+      "brotli": 240802
     },
     "initialJsAssets": [
       {
-        "url": "/assets/index-BaVwxT9_.js",
+        "url": "/assets/index-DJhJTGPq.js",
         "isEntry": true,
         "isModulePreload": false,
-        "raw": 508177,
-        "gzip": 129919,
-        "brotli": 116703
+        "raw": 506356,
+        "gzip": 129543,
+        "brotli": 116339
       },
       {
         "url": "/assets/vendor-react-TLlLw-1n.js",
@@ -54,12 +54,12 @@
         "brotli": 26192
       },
       {
-        "url": "/assets/vendor-icons-CrEd7EF4.js",
+        "url": "/assets/vendor-icons-O0_YeNa_.js",
         "isEntry": false,
         "isModulePreload": true,
         "raw": 45773,
-        "gzip": 14366,
-        "brotli": 13053
+        "gzip": 14365,
+        "brotli": 13061
       }
     ],
     "initialCssCount": 1,
@@ -77,208 +77,320 @@
       }
     ],
     "totalChunks": {
-      "js": 201,
+      "js": 202,
       "css": 3
     }
   },
   "runtime": {
     "cold": {
+      "profile": "desktop",
       "vitals": {
-        "fcp": 388,
-        "lcp": 408,
-        "cls": 0.0013157823350694443
+        "fcp": 348,
+        "lcp": 396,
+        "cls": 0.0018118743896484374,
+        "inp": 296,
+        "eventDurations": [
+          296,
+          296,
+          296,
+          152,
+          152,
+          152,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16
+        ]
       },
-      "requestCount": 15,
-      "jsRequestCount": 8,
+      "requestCount": 20,
+      "jsRequestCount": 12,
       "cssRequestCount": 1,
-      "totalTransferBytes": 288883,
-      "jsTransferBytes": 256424,
-      "jsDecodedBytes": 967899,
+      "totalTransferBytes": 332601,
+      "jsTransferBytes": 299818,
+      "jsDecodedBytes": 1158849,
       "cssTransferBytes": 24308,
       "cssDecodedBytes": 199367,
       "loadedJsUrls": [
-        "/assets/index-BaVwxT9_.js",
+        "/assets/index-DJhJTGPq.js",
         "/assets/vendor-react-TLlLw-1n.js",
         "/assets/vendor-i18n-FBl2Mkub.js",
         "/assets/vendor-zod-TNNFeQid.js",
-        "/assets/vendor-icons-CrEd7EF4.js",
+        "/assets/vendor-icons-O0_YeNa_.js",
         "/assets/common-CRfPtIpX.js",
         "/assets/navigation-C9EzbDOI.js",
-        "/assets/settings-D9b7-p46.js"
+        "/assets/settings-D9b7-p46.js",
+        "/assets/SettingsView-BBRBPFea.js",
+        "/assets/Sheet-BGV-mSbs.js",
+        "/assets/AlertDialog-CL895vXX.js",
+        "/assets/serialized-poller-CWPJYSDH.js"
       ],
-      "scriptEvalMs": 115.66,
-      "taskDurationMs": 236.93,
-      "jsHeapUsedBytes": 8691384
+      "scriptEvalMs": 104.63,
+      "taskDurationMs": 246.14,
+      "jsHeapUsedBytes": 11088484
     },
     "warm": {
+      "profile": "desktop",
       "vitals": {
         "fcp": 88,
         "lcp": 104,
-        "cls": 0
+        "cls": 0,
+        "inp": 280,
+        "eventDurations": [
+          280,
+          280,
+          280,
+          152,
+          152,
+          152,
+          16,
+          16,
+          16,
+          280,
+          280,
+          280,
+          152,
+          152,
+          152,
+          16,
+          16,
+          16,
+          24,
+          16,
+          16,
+          24,
+          16,
+          16
+        ]
       },
-      "requestCount": 15,
-      "jsRequestCount": 8,
+      "requestCount": 26,
+      "jsRequestCount": 11,
       "cssRequestCount": 1,
-      "totalTransferBytes": 6827,
-      "jsTransferBytes": 0,
-      "jsDecodedBytes": 967899,
+      "totalTransferBytes": 23286,
+      "jsTransferBytes": 13867,
+      "jsDecodedBytes": 1027308,
       "cssTransferBytes": 0,
       "cssDecodedBytes": 199367,
       "loadedJsUrls": [
-        "/assets/index-BaVwxT9_.js",
+        "/assets/index-DJhJTGPq.js",
         "/assets/vendor-react-TLlLw-1n.js",
         "/assets/vendor-i18n-FBl2Mkub.js",
         "/assets/vendor-zod-TNNFeQid.js",
-        "/assets/vendor-icons-CrEd7EF4.js",
+        "/assets/vendor-icons-O0_YeNa_.js",
+        "/assets/common-CRfPtIpX.js",
+        "/assets/navigation-C9EzbDOI.js",
+        "/assets/settings-D9b7-p46.js",
+        "/assets/src-pIRx_goU.js",
+        "/assets/StatusBadge-BRpMyTUe.js",
+        "/assets/ConfirmDialog-uXu3YXWc.js"
+      ],
+      "scriptEvalMs": 64.41,
+      "taskDurationMs": 158.3,
+      "jsHeapUsedBytes": 17928288
+    },
+    "mobile": {
+      "profile": "mobile-slow4g-4xcpu",
+      "vitals": {
+        "fcp": 1976,
+        "lcp": 2360,
+        "cls": 0.00000561262792148217,
+        "inp": 80,
+        "eventDurations": [
+          48,
+          48,
+          48,
+          24,
+          16,
+          16,
+          80,
+          80,
+          80,
+          40,
+          40,
+          40
+        ]
+      },
+      "requestCount": 16,
+      "jsRequestCount": 8,
+      "cssRequestCount": 1,
+      "totalTransferBytes": 288851,
+      "jsTransferBytes": 256068,
+      "jsDecodedBytes": 966078,
+      "cssTransferBytes": 24308,
+      "cssDecodedBytes": 199367,
+      "loadedJsUrls": [
+        "/assets/index-DJhJTGPq.js",
+        "/assets/vendor-react-TLlLw-1n.js",
+        "/assets/vendor-i18n-FBl2Mkub.js",
+        "/assets/vendor-zod-TNNFeQid.js",
+        "/assets/vendor-icons-O0_YeNa_.js",
         "/assets/common-CRfPtIpX.js",
         "/assets/navigation-C9EzbDOI.js",
         "/assets/settings-D9b7-p46.js"
       ],
-      "scriptEvalMs": 47.47,
-      "taskDurationMs": 80.99,
-      "jsHeapUsedBytes": 17514552
+      "scriptEvalMs": 502.79,
+      "taskDurationMs": 925.83,
+      "jsHeapUsedBytes": 11259508
     },
     "navigations": {
       "/raffle": {
+        "profile": "desktop",
         "vitals": {
-          "fcp": 108,
-          "lcp": 152,
-          "cls": 0.000520321249961853
+          "fcp": 144,
+          "lcp": 192,
+          "cls": 0.000520321249961853,
+          "inp": 0,
+          "eventDurations": []
         },
         "requestCount": 16,
         "jsRequestCount": 8,
         "cssRequestCount": 1,
         "totalTransferBytes": 7151,
         "jsTransferBytes": 0,
-        "jsDecodedBytes": 967899,
+        "jsDecodedBytes": 966078,
         "cssTransferBytes": 0,
         "cssDecodedBytes": 199367,
         "loadedJsUrls": [
-          "/assets/vendor-i18n-FBl2Mkub.js",
           "/assets/vendor-react-TLlLw-1n.js",
-          "/assets/index-BaVwxT9_.js",
-          "/assets/vendor-icons-CrEd7EF4.js",
+          "/assets/index-DJhJTGPq.js",
+          "/assets/vendor-i18n-FBl2Mkub.js",
           "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/vendor-icons-O0_YeNa_.js",
           "/assets/common-CRfPtIpX.js",
           "/assets/navigation-C9EzbDOI.js",
           "/assets/settings-D9b7-p46.js"
         ],
-        "scriptEvalMs": 87.94,
-        "taskDurationMs": 130.28,
-        "jsHeapUsedBytes": 8806092
+        "scriptEvalMs": 118.91,
+        "taskDurationMs": 172.78,
+        "jsHeapUsedBytes": 8782352
       },
       "/quiz": {
+        "profile": "desktop",
         "vitals": {
-          "fcp": 108,
-          "lcp": 152,
-          "cls": 0.0004992133246527777
+          "fcp": 124,
+          "lcp": 180,
+          "cls": 0.0004992133246527777,
+          "inp": 0,
+          "eventDurations": []
         },
         "requestCount": 15,
         "jsRequestCount": 8,
         "cssRequestCount": 1,
         "totalTransferBytes": 6827,
         "jsTransferBytes": 0,
-        "jsDecodedBytes": 967899,
+        "jsDecodedBytes": 966078,
         "cssTransferBytes": 0,
         "cssDecodedBytes": 199367,
         "loadedJsUrls": [
-          "/assets/vendor-i18n-FBl2Mkub.js",
           "/assets/vendor-react-TLlLw-1n.js",
-          "/assets/index-BaVwxT9_.js",
-          "/assets/vendor-icons-CrEd7EF4.js",
+          "/assets/index-DJhJTGPq.js",
+          "/assets/vendor-i18n-FBl2Mkub.js",
           "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/vendor-icons-O0_YeNa_.js",
           "/assets/common-CRfPtIpX.js",
           "/assets/navigation-C9EzbDOI.js",
           "/assets/settings-D9b7-p46.js"
         ],
-        "scriptEvalMs": 86.01,
-        "taskDurationMs": 126.19,
-        "jsHeapUsedBytes": 8770708
+        "scriptEvalMs": 95.31,
+        "taskDurationMs": 142.95,
+        "jsHeapUsedBytes": 8814164
       },
       "/wordcloud": {
+        "profile": "desktop",
         "vitals": {
-          "fcp": 108,
-          "lcp": 168,
-          "cls": 0.0004992133246527777
+          "fcp": 140,
+          "lcp": 208,
+          "cls": 0.0004992133246527777,
+          "inp": 0,
+          "eventDurations": []
         },
         "requestCount": 15,
         "jsRequestCount": 8,
         "cssRequestCount": 1,
         "totalTransferBytes": 6827,
         "jsTransferBytes": 0,
-        "jsDecodedBytes": 967899,
+        "jsDecodedBytes": 966078,
         "cssTransferBytes": 0,
         "cssDecodedBytes": 199367,
         "loadedJsUrls": [
           "/assets/vendor-react-TLlLw-1n.js",
-          "/assets/index-BaVwxT9_.js",
+          "/assets/index-DJhJTGPq.js",
           "/assets/vendor-i18n-FBl2Mkub.js",
           "/assets/vendor-zod-TNNFeQid.js",
-          "/assets/vendor-icons-CrEd7EF4.js",
+          "/assets/vendor-icons-O0_YeNa_.js",
           "/assets/common-CRfPtIpX.js",
           "/assets/navigation-C9EzbDOI.js",
           "/assets/settings-D9b7-p46.js"
         ],
-        "scriptEvalMs": 88.33,
-        "taskDurationMs": 133.17,
-        "jsHeapUsedBytes": 8790328
+        "scriptEvalMs": 115.46,
+        "taskDurationMs": 166.62,
+        "jsHeapUsedBytes": 8768884
       },
       "/presentations": {
+        "profile": "desktop",
         "vitals": {
-          "fcp": 104,
-          "lcp": 164,
-          "cls": 0.0004992133246527777
+          "fcp": 140,
+          "lcp": 196,
+          "cls": 0.0004992133246527777,
+          "inp": 0,
+          "eventDurations": []
         },
         "requestCount": 15,
         "jsRequestCount": 8,
         "cssRequestCount": 1,
         "totalTransferBytes": 6827,
         "jsTransferBytes": 0,
-        "jsDecodedBytes": 967899,
+        "jsDecodedBytes": 966078,
         "cssTransferBytes": 0,
         "cssDecodedBytes": 199367,
         "loadedJsUrls": [
-          "/assets/index-BaVwxT9_.js",
+          "/assets/index-DJhJTGPq.js",
           "/assets/vendor-i18n-FBl2Mkub.js",
           "/assets/vendor-react-TLlLw-1n.js",
-          "/assets/vendor-icons-CrEd7EF4.js",
           "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/vendor-icons-O0_YeNa_.js",
           "/assets/common-CRfPtIpX.js",
           "/assets/navigation-C9EzbDOI.js",
           "/assets/settings-D9b7-p46.js"
         ],
-        "scriptEvalMs": 85.22,
-        "taskDurationMs": 127.75,
-        "jsHeapUsedBytes": 8750684
+        "scriptEvalMs": 114.14,
+        "taskDurationMs": 169.54,
+        "jsHeapUsedBytes": 8830716
       },
       "/mascot-racer": {
+        "profile": "desktop",
         "vitals": {
-          "fcp": 108,
-          "lcp": 180,
-          "cls": 0.0005191320710712008
+          "fcp": 124,
+          "lcp": 176,
+          "cls": 0.0005191320710712008,
+          "inp": 0,
+          "eventDurations": []
         },
         "requestCount": 16,
         "jsRequestCount": 8,
         "cssRequestCount": 1,
         "totalTransferBytes": 7151,
         "jsTransferBytes": 0,
-        "jsDecodedBytes": 967899,
+        "jsDecodedBytes": 966078,
         "cssTransferBytes": 0,
         "cssDecodedBytes": 199367,
         "loadedJsUrls": [
+          "/assets/index-DJhJTGPq.js",
           "/assets/vendor-i18n-FBl2Mkub.js",
-          "/assets/vendor-react-TLlLw-1n.js",
-          "/assets/index-BaVwxT9_.js",
-          "/assets/vendor-icons-CrEd7EF4.js",
           "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/vendor-react-TLlLw-1n.js",
+          "/assets/vendor-icons-O0_YeNa_.js",
           "/assets/common-CRfPtIpX.js",
           "/assets/navigation-C9EzbDOI.js",
           "/assets/settings-D9b7-p46.js"
         ],
-        "scriptEvalMs": 87.18,
-        "taskDurationMs": 160.21,
-        "jsHeapUsedBytes": 10189960
+        "scriptEvalMs": 100.96,
+        "taskDurationMs": 147.23,
+        "jsHeapUsedBytes": 8828640
       }
     }
-  }
+  },
+  "commitSha": "e9f4217e7a166779da8d4816be830400acee948c",
+  "shortSha": "e9f4217"
 }
