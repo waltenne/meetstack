@@ -1,0 +1,1138 @@
+{
+  "commitSha": "79b5f2c",
+  "timestamp": "2026-12-26T23:53:45.485Z",
+  "baseUrl": "http://127.0.0.1:3200",
+  "summary": {
+    "totalResponsiveChecks": 42,
+    "overflowFailures": 0,
+    "missingH1Routes": [
+      "settings"
+    ],
+    "totalAxeViolations": 7,
+    "criticalOrSeriousAxe": 7,
+    "skipLinkWorked": true,
+    "themeContrastTotalNodes": 6,
+    "consoleErrorCount": 3,
+    "pageErrorCount": 0
+  },
+  "manualChecks": {
+    "firstFocused": {
+      "tag": "A",
+      "href": "#main-content",
+      "text": "Ir para o conteúdo principal"
+    },
+    "skipLinkWorked": true,
+    "mascotCheck": {
+      "motionDataset": "reduced",
+      "hasCanvas": false,
+      "canvasCount": 0
+    }
+  },
+  "responsiveMatrix": [
+    {
+      "route": "catalog",
+      "path": "/",
+      "viewport": "320x568",
+      "overflowX": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 1,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 84,
+          "h": 30
+        }
+      ]
+    },
+    {
+      "route": "catalog",
+      "path": "/",
+      "viewport": "390x844",
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 1,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 84,
+          "h": 30
+        }
+      ]
+    },
+    {
+      "route": "catalog",
+      "path": "/",
+      "viewport": "768x1024",
+      "overflowX": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "catalog",
+      "path": "/",
+      "viewport": "1366x768",
+      "overflowX": false,
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "catalog",
+      "path": "/",
+      "viewport": "1440x900",
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "catalog",
+      "path": "/",
+      "viewport": "1920x1080",
+      "overflowX": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-presentations",
+      "path": "/presentations",
+      "viewport": "320x568",
+      "overflowX": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 1,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 84,
+          "h": 30
+        }
+      ]
+    },
+    {
+      "route": "live-presentations",
+      "path": "/presentations",
+      "viewport": "390x844",
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 1,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 84,
+          "h": 30
+        }
+      ]
+    },
+    {
+      "route": "live-presentations",
+      "path": "/presentations",
+      "viewport": "768x1024",
+      "overflowX": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-presentations",
+      "path": "/presentations",
+      "viewport": "1366x768",
+      "overflowX": false,
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-presentations",
+      "path": "/presentations",
+      "viewport": "1440x900",
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-presentations",
+      "path": "/presentations",
+      "viewport": "1920x1080",
+      "overflowX": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-quiz",
+      "path": "/quiz",
+      "viewport": "320x568",
+      "overflowX": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 1,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 84,
+          "h": 30
+        }
+      ]
+    },
+    {
+      "route": "live-quiz",
+      "path": "/quiz",
+      "viewport": "390x844",
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 1,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 84,
+          "h": 30
+        }
+      ]
+    },
+    {
+      "route": "live-quiz",
+      "path": "/quiz",
+      "viewport": "768x1024",
+      "overflowX": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-quiz",
+      "path": "/quiz",
+      "viewport": "1366x768",
+      "overflowX": false,
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-quiz",
+      "path": "/quiz",
+      "viewport": "1440x900",
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-quiz",
+      "path": "/quiz",
+      "viewport": "1920x1080",
+      "overflowX": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "word-cloud",
+      "path": "/word-cloud",
+      "viewport": "320x568",
+      "overflowX": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "h1": "Nuvens de palavras",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 8,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 64,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Nova nuvem",
+          "w": 118,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Todas",
+          "w": 54,
+          "h": 24
+        },
+        {
+          "tag": "button",
+          "text": "Ativas",
+          "w": 56,
+          "h": 24
+        },
+        {
+          "tag": "button",
+          "text": "Desativadas",
+          "w": 90,
+          "h": 24
+        }
+      ]
+    },
+    {
+      "route": "word-cloud",
+      "path": "/word-cloud",
+      "viewport": "390x844",
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "h1": "Nuvens de palavras",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 8,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 64,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Nova nuvem",
+          "w": 118,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Todas",
+          "w": 54,
+          "h": 24
+        },
+        {
+          "tag": "button",
+          "text": "Ativas",
+          "w": 56,
+          "h": 24
+        },
+        {
+          "tag": "button",
+          "text": "Desativadas",
+          "w": 90,
+          "h": 24
+        }
+      ]
+    },
+    {
+      "route": "word-cloud",
+      "path": "/word-cloud",
+      "viewport": "768x1024",
+      "overflowX": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "h1": "Nuvens de palavras",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "word-cloud",
+      "path": "/word-cloud",
+      "viewport": "1366x768",
+      "overflowX": false,
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "h1": "Nuvens de palavras",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "word-cloud",
+      "path": "/word-cloud",
+      "viewport": "1440x900",
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Nuvens de palavras",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "word-cloud",
+      "path": "/word-cloud",
+      "viewport": "1920x1080",
+      "overflowX": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "h1": "Nuvens de palavras",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-raffle",
+      "path": "/raffle",
+      "viewport": "320x568",
+      "overflowX": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "h1": "Draw Studio — Sorteios ao vivo",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 13,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 64,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Live Control Room",
+          "w": 151,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Novo sorteio",
+          "w": 118,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Grid view",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Table view",
+          "w": 28,
+          "h": 28
+        }
+      ]
+    },
+    {
+      "route": "live-raffle",
+      "path": "/raffle",
+      "viewport": "390x844",
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "h1": "Draw Studio — Sorteios ao vivo",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 13,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 64,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Live Control Room",
+          "w": 151,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Novo sorteio",
+          "w": 118,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Grid view",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Table view",
+          "w": 28,
+          "h": 28
+        }
+      ]
+    },
+    {
+      "route": "live-raffle",
+      "path": "/raffle",
+      "viewport": "768x1024",
+      "overflowX": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "h1": "Draw Studio — Sorteios ao vivo",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-raffle",
+      "path": "/raffle",
+      "viewport": "1366x768",
+      "overflowX": false,
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "h1": "Draw Studio — Sorteios ao vivo",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-raffle",
+      "path": "/raffle",
+      "viewport": "1440x900",
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Draw Studio — Sorteios ao vivo",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-raffle",
+      "path": "/raffle",
+      "viewport": "1920x1080",
+      "overflowX": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "h1": "Draw Studio — Sorteios ao vivo",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "mascot-racer",
+      "path": "/mascot-racer",
+      "viewport": "320x568",
+      "overflowX": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "h1": "Mascot Racer",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 11,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 64,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Nova corrida",
+          "w": 118,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ativas1",
+          "w": 73,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Desativadas",
+          "w": 94,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Todos1",
+          "w": 71,
+          "h": 28
+        }
+      ]
+    },
+    {
+      "route": "mascot-racer",
+      "path": "/mascot-racer",
+      "viewport": "390x844",
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "h1": "Mascot Racer",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 11,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 64,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Nova corrida",
+          "w": 118,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ativas1",
+          "w": 73,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Desativadas",
+          "w": 94,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Todos1",
+          "w": 71,
+          "h": 28
+        }
+      ]
+    },
+    {
+      "route": "mascot-racer",
+      "path": "/mascot-racer",
+      "viewport": "768x1024",
+      "overflowX": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "h1": "Mascot Racer",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "mascot-racer",
+      "path": "/mascot-racer",
+      "viewport": "1366x768",
+      "overflowX": false,
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "h1": "Mascot Racer",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "mascot-racer",
+      "path": "/mascot-racer",
+      "viewport": "1440x900",
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Mascot Racer",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "mascot-racer",
+      "path": "/mascot-racer",
+      "viewport": "1920x1080",
+      "overflowX": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "h1": "Mascot Racer",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "settings",
+      "path": "/settings",
+      "viewport": "320x568",
+      "overflowX": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "h1": null,
+      "hasMainId": false,
+      "hasSkipLink": false,
+      "smallTargetCount": 5,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Abrir menu de navegação",
+          "w": 30,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Buscar configurações...",
+          "w": 36,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 84,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Ativar tema claro",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Ver infraestrutura",
+          "w": 142,
+          "h": 28
+        }
+      ]
+    },
+    {
+      "route": "settings",
+      "path": "/settings",
+      "viewport": "390x844",
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "h1": null,
+      "hasMainId": false,
+      "hasSkipLink": false,
+      "smallTargetCount": 5,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Abrir menu de navegação",
+          "w": 30,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Buscar configurações...",
+          "w": 36,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 84,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Ativar tema claro",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Ver infraestrutura",
+          "w": 142,
+          "h": 28
+        }
+      ]
+    },
+    {
+      "route": "settings",
+      "path": "/settings",
+      "viewport": "768x1024",
+      "overflowX": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "h1": null,
+      "hasMainId": false,
+      "hasSkipLink": false,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "settings",
+      "path": "/settings",
+      "viewport": "1366x768",
+      "overflowX": false,
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "h1": null,
+      "hasMainId": false,
+      "hasSkipLink": false,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "settings",
+      "path": "/settings",
+      "viewport": "1440x900",
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": null,
+      "hasMainId": false,
+      "hasSkipLink": false,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "settings",
+      "path": "/settings",
+      "viewport": "1920x1080",
+      "overflowX": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "h1": null,
+      "hasMainId": false,
+      "hasSkipLink": false,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    }
+  ],
+  "axeResults": [
+    {
+      "route": "catalog",
+      "path": "/",
+      "violationCount": 1,
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "tags": [
+            "cat.semantics",
+            "wcag21a",
+            "wcag253",
+            "EN-301-549",
+            "EN-9.2.5.3",
+            "RGAAv4",
+            "RGAA-6.1.5"
+          ],
+          "nodeCount": 1,
+          "targets": [
+            ".hover\\:bg-accent\\/50"
+          ]
+        }
+      ]
+    },
+    {
+      "route": "live-presentations",
+      "path": "/presentations",
+      "violationCount": 1,
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "tags": [
+            "cat.semantics",
+            "wcag21a",
+            "wcag253",
+            "EN-301-549",
+            "EN-9.2.5.3",
+            "RGAAv4",
+            "RGAA-6.1.5"
+          ],
+          "nodeCount": 1,
+          "targets": [
+            ".hover\\:bg-accent\\/50"
+          ]
+        }
+      ]
+    },
+    {
+      "route": "live-quiz",
+      "path": "/quiz",
+      "violationCount": 1,
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "tags": [
+            "cat.semantics",
+            "wcag21a",
+            "wcag253",
+            "EN-301-549",
+            "EN-9.2.5.3",
+            "RGAAv4",
+            "RGAA-6.1.5"
+          ],
+          "nodeCount": 1,
+          "targets": [
+            ".hover\\:bg-accent\\/50"
+          ]
+        }
+      ]
+    },
+    {
+      "route": "word-cloud",
+      "path": "/word-cloud",
+      "violationCount": 1,
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "tags": [
+            "cat.semantics",
+            "wcag21a",
+            "wcag253",
+            "EN-301-549",
+            "EN-9.2.5.3",
+            "RGAAv4",
+            "RGAA-6.1.5"
+          ],
+          "nodeCount": 1,
+          "targets": [
+            ".hover\\:bg-accent\\/50"
+          ]
+        }
+      ]
+    },
+    {
+      "route": "live-raffle",
+      "path": "/raffle",
+      "violationCount": 1,
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "tags": [
+            "cat.semantics",
+            "wcag21a",
+            "wcag253",
+            "EN-301-549",
+            "EN-9.2.5.3",
+            "RGAAv4",
+            "RGAA-6.1.5"
+          ],
+          "nodeCount": 1,
+          "targets": [
+            ".hover\\:bg-accent\\/50"
+          ]
+        }
+      ]
+    },
+    {
+      "route": "mascot-racer",
+      "path": "/mascot-racer",
+      "violationCount": 1,
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "tags": [
+            "cat.semantics",
+            "wcag21a",
+            "wcag253",
+            "EN-301-549",
+            "EN-9.2.5.3",
+            "RGAAv4",
+            "RGAA-6.1.5"
+          ],
+          "nodeCount": 1,
+          "targets": [
+            ".hover\\:bg-accent\\/50"
+          ]
+        }
+      ]
+    },
+    {
+      "route": "settings",
+      "path": "/settings",
+      "violationCount": 1,
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "tags": [
+            "cat.semantics",
+            "wcag21a",
+            "wcag253",
+            "EN-301-549",
+            "EN-9.2.5.3",
+            "RGAAv4",
+            "RGAA-6.1.5"
+          ],
+          "nodeCount": 1,
+          "targets": [
+            ".bg-background\\/80"
+          ]
+        }
+      ]
+    }
+  ],
+  "themeResults": [
+    {
+      "theme": "default",
+      "mode": "light",
+      "contrastViolations": 1,
+      "sample": [
+        ".tracking-\\[0\\.18em\\]"
+      ]
+    },
+    {
+      "theme": "default",
+      "mode": "dark",
+      "contrastViolations": 0,
+      "sample": []
+    },
+    {
+      "theme": "emerald",
+      "mode": "light",
+      "contrastViolations": 1,
+      "sample": [
+        ".tracking-\\[0\\.18em\\]"
+      ]
+    },
+    {
+      "theme": "emerald",
+      "mode": "dark",
+      "contrastViolations": 0,
+      "sample": []
+    },
+    {
+      "theme": "ocean",
+      "mode": "light",
+      "contrastViolations": 1,
+      "sample": [
+        ".tracking-\\[0\\.18em\\]"
+      ]
+    },
+    {
+      "theme": "ocean",
+      "mode": "dark",
+      "contrastViolations": 0,
+      "sample": []
+    },
+    {
+      "theme": "amber",
+      "mode": "light",
+      "contrastViolations": 1,
+      "sample": [
+        ".tracking-\\[0\\.18em\\]"
+      ]
+    },
+    {
+      "theme": "amber",
+      "mode": "dark",
+      "contrastViolations": 0,
+      "sample": []
+    },
+    {
+      "theme": "violet",
+      "mode": "light",
+      "contrastViolations": 1,
+      "sample": [
+        ".tracking-\\[0\\.18em\\]"
+      ]
+    },
+    {
+      "theme": "violet",
+      "mode": "dark",
+      "contrastViolations": 0,
+      "sample": []
+    },
+    {
+      "theme": "slate",
+      "mode": "light",
+      "contrastViolations": 1,
+      "sample": [
+        ".tracking-\\[0\\.18em\\]"
+      ]
+    },
+    {
+      "theme": "slate",
+      "mode": "dark",
+      "contrastViolations": 0,
+      "sample": []
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ],
+  "pageErrors": []
+}
