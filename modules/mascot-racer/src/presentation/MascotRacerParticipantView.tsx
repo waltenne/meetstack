@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createSerializedPoller } from "@meetstack/realtime";
 import {
   Check,
   CheckCircle2,
@@ -153,9 +154,15 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
   }, [code]);
 
   useEffect(() => {
-    void fetchState();
-    const id = window.setInterval(() => void fetchState(), 1200);
-    return () => window.clearInterval(id);
+    const poller = createSerializedPoller(
+      async (signal) => {
+        if (signal.aborted) return;
+        await fetchState();
+      },
+      { intervalMs: 1200, maxBackoffMs: 6000 },
+    );
+    poller.start();
+    return () => poller.stop();
   }, [fetchState]);
 
   useEffect(() => {

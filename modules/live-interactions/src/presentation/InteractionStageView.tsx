@@ -2,6 +2,7 @@ import type { InteractionPublicState } from "@meetstack/contracts";
 import { LoadingState, SessionQRCode, usePublicOrigin } from "@meetstack/ui";
 import { CheckCircle2, Trophy, Users } from "lucide-react";
 import { useEffect, useState } from "react";
+import { createSerializedPoller } from "@meetstack/realtime";
 import { interactionApi } from "./client.js";
 import "./quiz-motion.css";
 
@@ -17,9 +18,15 @@ export function InteractionStageView({ code }: { code: string }) {
         /* ignore */
       }
     };
-    void load();
-    const id = setInterval(() => void load(), 1500);
-    return () => clearInterval(id);
+    const poller = createSerializedPoller(
+      async (signal) => {
+        if (signal.aborted) return;
+        await load();
+      },
+      { intervalMs: 1500, maxBackoffMs: 6000 },
+    );
+    poller.start();
+    return () => poller.stop();
   }, [code]);
 
   const publicOrigin = usePublicOrigin();

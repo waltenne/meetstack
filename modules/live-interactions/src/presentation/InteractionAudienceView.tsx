@@ -2,6 +2,7 @@ import type { InteractionPublicState } from "@meetstack/contracts";
 import { Button, ErrorState, Input, LoadingState } from "@meetstack/ui";
 import { CheckCircle2, Trophy, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
+import { createSerializedPoller } from "@meetstack/realtime";
 import { getOrCreateParticipantId, interactionApi } from "./client.js";
 import "./quiz-motion.css";
 
@@ -22,9 +23,15 @@ export function InteractionAudienceView({ code }: { code: string }) {
   };
 
   useEffect(() => {
-    void load();
-    const id = setInterval(() => void load(), 1500);
-    return () => clearInterval(id);
+    const poller = createSerializedPoller(
+      async (signal) => {
+        if (signal.aborted) return;
+        await load();
+      },
+      { intervalMs: 1500, maxBackoffMs: 6000 },
+    );
+    poller.start();
+    return () => poller.stop();
   }, [code, participantId]);
 
   const handleJoin = async (e: React.FormEvent) => {

@@ -45,6 +45,33 @@ describe("Data Lifecycle Primitives (@meetstack/realtime)", () => {
     poller.stop();
     expect(signals[0]?.aborted).toBe(true);
     expect(poller.isRunning()).toBe(false);
+    // Idempotent stop()
+    poller.stop();
+    expect(poller.isRunning()).toBe(false);
+  });
+
+  it("discards stale completion/error when transport ignores AbortSignal", async () => {
+    const onError = vi.fn();
+    let rejectInFlight!: (err: unknown) => void;
+
+    const poller = createSerializedPoller(
+      async () =>
+        new Promise<void>((_, reject) => {
+          rejectInFlight = reject;
+        }),
+      { intervalMs: 100, onError },
+    );
+
+    poller.start();
+    expect(poller.isInFlight()).toBe(true);
+    // Stop while transport does NOT listen to signal
+    poller.stop();
+    rejectInFlight(new Error("late failure after unmount"));
+    await vi.advanceTimersByTimeAsync(50);
+
+    expect(onError).not.toHaveBeenCalled();
+    expect(poller.getConsecutiveFailures()).toBe(0);
+    expect(poller.isRunning()).toBe(false);
   });
 
   it("applies bounded exponential backoff on failures and resets on success", async () => {
@@ -81,7 +108,7 @@ describe("Data Lifecycle Primitives (@meetstack/realtime)", () => {
     poller.stop();
   });
 
-  it("deduplicates concurrent requests and isolates scoped invalidations", async () => {
+  it("deduplicates concurrent requests, handles sync throws, and isolates scoped invalidations", async () => {
     const dedup = createRequestDeduplicator();
     let calls = 0;
     let resolveFirst!: (val: string) => void;
@@ -96,8 +123,10 @@ describe("Data Lifecycle Primitives (@meetstack/realtime)", () => {
       calls += 1;
       return "should-not-run";
     });
+    const pOtherUser = dedup.run("user:b:/api/auth/me", async () => "user-b");
 
     expect(calls).toBe(1);
+    expect(await pOtherUser).toBe("user-b");
     expect(dedup.size()).toBe(1);
 
     // Invalidate user:a scope; a new call must not reuse the old promise
@@ -114,6 +143,14 @@ describe("Data Lifecycle Primitives (@meetstack/realtime)", () => {
     expect(await p1).toBe("stale");
     expect(await p2).toBe("stale");
     expect(await p3).toBe("fresh");
+
+    // Synchronous throw is converted into rejection and cleaned up
+    await expect(
+      dedup.run("sync:throw", () => {
+        throw new Error("boom");
+      }),
+    ).rejects.toThrow("boom");
+    expect(dedup.size()).toBe(0);
   });
 
   it("protects realtime state from obsolete HTTP snapshots and session switches", () => {
@@ -131,6 +168,9 @@ describe("Data Lifecycle Primitives (@meetstack/realtime)", () => {
     // Equal version allowed by default, rejected in strict mode
     expect(guard.accept(5)).toBe(true);
     expect(guard.accept(5, { strict: true })).toBe(false);
+
+    // NaN rejected
+    expect(guard.accept(Number.NaN)).toBe(false);
 
     // Session switch resets version and invalidates old epoch
     guard.reset();

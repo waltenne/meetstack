@@ -26,6 +26,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ParticipantActions } from "./ParticipantActions.js";
 import { quizApi } from "./quiz-client.js";
+import { createSerializedPoller } from "@meetstack/realtime";
 
 export interface QuizSessionLobbyProps {
   sessionId: string;
@@ -71,11 +72,15 @@ export function QuizSessionLobby({
   }, [sessionId, hostToken, onStarted]);
 
   useEffect(() => {
-    void fetchState();
-    const timer = window.setInterval(() => {
-      void fetchState();
-    }, 1500);
-    return () => window.clearInterval(timer);
+    const poller = createSerializedPoller(
+      async (signal) => {
+        if (signal.aborted) return;
+        await fetchState();
+      },
+      { intervalMs: 1500, maxBackoffMs: 6000 },
+    );
+    poller.start();
+    return () => poller.stop();
   }, [fetchState]);
 
   const publicOrigin = usePublicOrigin();

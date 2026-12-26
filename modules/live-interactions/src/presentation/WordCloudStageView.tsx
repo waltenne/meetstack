@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { createSerializedPoller } from "@meetstack/realtime";
 import { wordCloudApi } from "./word-cloud-client.js";
 import { WordCloudVisualization } from "./WordCloudVisualization.js";
 
@@ -37,11 +38,17 @@ export function WordCloudStageView({ code }: { code: string }) {
         /* ignore transient poll failure */
       }
     };
-    void poll();
-    const id = window.setInterval(() => void poll(), 1200);
+    const poller = createSerializedPoller(
+      async (signal) => {
+        if (signal.aborted) return;
+        await poll();
+      },
+      { intervalMs: 1200, maxBackoffMs: 5000 },
+    );
+    poller.start();
     return () => {
       active = false;
-      window.clearInterval(id);
+      poller.stop();
     };
   }, [code]);
 

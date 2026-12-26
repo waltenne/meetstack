@@ -32,6 +32,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { wordCloudApi } from "./word-cloud-client.js";
 import { WordCloudVisualization } from "./WordCloudVisualization.js";
+import { createSerializedPoller } from "@meetstack/realtime";
 
 interface WordCloudControlRoomProps {
   sessionId: string;
@@ -70,9 +71,15 @@ export function WordCloudControlRoom({
   }, [sessionId, hostToken, onFinished]);
 
   useEffect(() => {
-    void refresh();
-    const id = window.setInterval(() => void refresh(), 1200);
-    return () => window.clearInterval(id);
+    const poller = createSerializedPoller(
+      async (signal) => {
+        if (signal.aborted) return;
+        await refresh();
+      },
+      { intervalMs: 1200, maxBackoffMs: 5000 },
+    );
+    poller.start();
+    return () => poller.stop();
   }, [refresh]);
 
   const publicOrigin = usePublicOrigin();

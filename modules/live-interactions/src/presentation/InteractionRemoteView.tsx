@@ -2,6 +2,7 @@ import type { InteractionPublicState } from "@meetstack/contracts";
 import { Button, ErrorState, LoadingState } from "@meetstack/ui";
 import { ArrowRight, Eye, Play, Square, Trophy } from "lucide-react";
 import { useEffect, useState } from "react";
+import { createSerializedPoller } from "@meetstack/realtime";
 import { interactionApi } from "./client.js";
 
 export function InteractionRemoteView({
@@ -24,9 +25,15 @@ export function InteractionRemoteView({
   };
 
   useEffect(() => {
-    void refresh();
-    const id = setInterval(() => void refresh(), 2000);
-    return () => clearInterval(id);
+    const poller = createSerializedPoller(
+      async (signal) => {
+        if (signal.aborted) return;
+        await refresh();
+      },
+      { intervalMs: 2000, maxBackoffMs: 8000 },
+    );
+    poller.start();
+    return () => poller.stop();
   }, [code]);
 
   const runAction = async (

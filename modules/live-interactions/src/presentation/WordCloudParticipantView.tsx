@@ -2,6 +2,7 @@ import type { WordCloudPublicState } from "@meetstack/contracts";
 import { Button, ErrorState, Input, LoadingState } from "@meetstack/ui";
 import { CheckCircle2, Clock, Cloud, PauseCircle, Send } from "lucide-react";
 import { useEffect, useState } from "react";
+import { createSerializedPoller } from "@meetstack/realtime";
 import { useTranslation } from "react-i18next";
 import {
   getStoredWordCloudParticipant,
@@ -44,11 +45,17 @@ export function WordCloudParticipantView({ code }: { code: string }) {
         }
       }
     };
-    void poll();
-    const id = window.setInterval(() => void poll(), 1500);
+    const poller = createSerializedPoller(
+      async (signal) => {
+        if (signal.aborted) return;
+        await poll();
+      },
+      { intervalMs: 1500, maxBackoffMs: 6000 },
+    );
+    poller.start();
     return () => {
       active = false;
-      window.clearInterval(id);
+      poller.stop();
     };
   }, [code, credentials]);
 
