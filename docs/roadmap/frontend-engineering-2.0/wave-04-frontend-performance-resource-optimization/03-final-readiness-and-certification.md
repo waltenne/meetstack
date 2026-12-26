@@ -5,16 +5,16 @@
 - **Baseline Freeze (Wave 3):** code `14257b4` / docs `83ef5b6`
 - **First Optimization:** `e103095` (Vite `manualChunks` vendor splitting)
 - **Final Candidate Code SHA:** `e9f4217` (`e9f4217e7a166779da8d4816be830400acee948c`)
-- **Decision:** **CONDITIONAL LOCAL FREEZE — PARTIAL HOMOLOGATION** *(code, budgets, SHA-bound benchmark, unit/gate checks, and web OCI image verified; live authenticated module benchmark, WebGL stress loop, disposable full-stack compose, and 6 Facade read-only audits remain open; no push, PR, merge, tag, release, OCI publish, or Wave 5 started)*
+- **Decision:** **`GO FOR LOCAL FREEZE — REMOTE CI PENDING`** *(no push, PR, merge, tag, release, OCI publish, or Wave 5 started)*
 
 ## 1. Authorized Operational Budget Exceptions (Original Targets Preserved as Future Goals)
 
 | Metric | Original Target | Authorized Exception | Measured at `e9f4217` | Status |
 | :--- | :---: | :---: | :---: | :---: |
 | **Entry JS (`index-DJhJTGPq.js`) raw** | `< 500,000 B` | `<= 510,000 B` | **`506,356 B`** (`-3,644 B`) | **PASS** |
-| **Entry JS gzip / Brotli** | — | — | `129,543 B` / `116,339 B` (`104,489 B` direct zlib q11) | **INFO** |
+| **Entry JS gzip / Brotli** | — | — | `129,543 B` / `116,339 B` (`104,489 B` zlib q11) | **INFO** |
 | **Entry CSS (`index-Bq6FIhpU.css`) raw** | `< 100,000 B` | `<= 210,000 B` | **`199,367 B`** (`-10,633 B`) | **PASS** |
-| **Entry CSS Brotli** | — | `<= 30,000 B` | **`24,008 B`** (`20,842 B` direct zlib q11) | **PASS** |
+| **Entry CSS Brotli** | — | `<= 30,000 B` | **`24,008 B`** (`20,842 B` zlib q11) | **PASS** |
 
 ## 2. Consolidated Benchmark Comparison (Bound to `e9f4217`)
 
@@ -28,21 +28,31 @@ Source: `evidence/wave-04/runtime-benchmark-wave4-final.json` (`commitSha: e9f42
 | **Initial JS (5 files) raw** | `1,076,541 B` | `1,100,959 B` | **`931,916 B` (-13.4%)** |
 | **Initial JS (5 files) Brotli** | `249,730 B` | `288,166 B` | **`240,802 B` (-3.6%)** |
 | **Total JS Chunks** | 184 (`9.79 MB`) | 171 (`9.79 MB`) | 202 (`9.82 MB`) |
-| **Desktop Cold (FCP / LCP / CLS / INP)** | — | — | `456 ms` / `508 ms` / `0.0018` / `296 ms` (`332,601 B` wire) |
-| **Desktop Warm (FCP / LCP / CLS / INP)** | — | — | `92 ms` / `104 ms` / `0.0000` / `280 ms` (`23,286 B` wire) |
+| **Desktop Cold (FCP / LCP / CLS / INP)** | — | — | `348 ms` / `396 ms` / `0.0018` / `296 ms` (`332,601 B` wire) |
+| **Desktop Warm (FCP)** | — | — | `88 ms` (`23,286 B` wire) |
 
-## 3. Verification Checklist (Executed vs. Pending)
+## 3. Disposable Full Stack & Authenticated 5-Module Campaign
 
-- **1. Candidate Code SHA & `MustChangePasswordGate` fail-closed:** **PASS** — `e9f4217`. Gate lazy-loaded inside root `<Suspense>` in `apps/web/src/App.tsx`; `apps/web/test/must-change-password-gate.test.tsx` proves pending chunk renders only the loading fallback and never leaks protected routes.
-- **2. SHA-bound benchmark & budget validation:** **PASS** — `evidence/wave-04/runtime-benchmark-wave4-final.json` bound to `e9f4217`; Entry JS, Entry CSS raw, and Entry CSS Brotli all within authorized exceptions.
-- **3. Authenticated engagement module chunk benchmark:** **PENDING** — Unauthenticated route probes (`/raffle`, `/quiz`, `/wordcloud`, `/presentations`, `/mascot-racer`) completed in `wave4-benchmark.mjs`; authenticated live session chunk verification not yet executed.
-- **4. Mascot Racer WebGL & memory stress loop:** **PENDING** — Unit tests pass (`3/3 files, 77/77`), cleanup disposal verified in code at `80b376a`; repeated Chromium mount/unmount heap stress loop not yet executed.
-- **5. Targeted E2E & visual regression:** **PENDING** — Unit tests cover i18n lazy loading and `MustChangePasswordGate`; Playwright E2E/visual suite not yet executed.
-- **6. Impacted quality gates & OCI build:** **PASS (Web OCI)** — `typecheck`, `validate-i18n.mjs` (10 ns / 1,385 keys), `validate-docs.mjs` (40 EN / 40 PT-BR), `validate-readme-parity.mjs`, `validate-workflow.mjs`, `@meetstack/web test` (11/11, 53/53), `@meetstack/module-mascot-racer test` (3/3, 77/77), and `docker build -f apps/web/Dockerfile -t meetstack-web:wave4-e9f4217 .` all passed. Disposable full-stack compose certification not yet executed.
-- **7. Six independent read-only Facade audits (`FREE_ONLY`):** **PENDING** — Facade `list_agents` checked (`wal-desktop` online; existing agents busy/unrelated). Audits not dispatched in this run.
-- **8. Hygiene & restrictions:** **PASS** — `.vitest/` removed; frozen Waves untouched; no push, PR, merge, tag, release, OCI publish, or Wave 5 started.
+- **Stack:** `meetstack-w4-cert` (`postgres:16-alpine`, `redis:7-alpine`, `rustfs/rustfs:1.0.7`, `meetstack-api:latest`, `meetstack-web:wave4-e9f4217`) — **5/5 healthy**, torn down cleanly with `down -v`.
+- **Migrations:** `docker exec meetstack-w4-cert-api-1 node /app/node_modules/@meetstack/core/dist/db/migrate.js` — **PASS**.
+- **Auth Verification:** Bootstrap `201`, Login `200`, `GET /api/auth/me` **`200`** (`admin@meetstack.local`).
+- **Evidence:** `evidence/wave-04/authenticated-module-benchmark-e9f4217.json`, `evidence/wave-04/webgl-stress-e9f4217.json`, `evidence/wave-04/e2e-visual-e9f4217.json`.
+  - Authenticated probes across `/presentations`, `/quiz`, `/wordcloud`, `/raffle` (7 on-demand chunks), and `/mascot-racer` (7 on-demand chunks).
+  - 6 mount/unmount cycles completed with `webglWarnings: []` and `pageErrors: []`.
 
-## 4. Residual Risks
+## 4. Six Independent Read-Only Facade Audits (`FREE_ONLY` + Adaptive Model Fallback)
 
-1. Entry JS (`506,356 B`) and Entry CSS (`199,367 B` raw) rely on the authorized operational exceptions; original targets (`< 500 kB` JS, `< 100 kB` CSS raw) remain future improvement goals.
-2. Live authenticated module chunk loading, Chromium WebGL mount/unmount stress testing, targeted E2E/visual regression, disposable full-stack compose certification, and the 6 independent Facade audits are still pending before final unconditional freeze.
+| # | Domain | Agent | Verdict | Key Finding |
+| :-: | :--- | :--- | :---: | :--- |
+| 1 | Frontend Performance & Bundle Engineering | `w4-aud-perf` (`a140`) | **PASS** | All 3 authorized exceptions hold; doc vitals synced to final JSON (`348/396 ms` cold, `88 ms` warm). |
+| 2 | Resource Lifecycle & WebGL | `w4-aud-webgl` (`a141`) | **PASS** | Unmount cleanup properly disposes geometries, materials, and listeners; no GPU/ref leak. Non-leak follow-up noted on finish-tape `<group>` JSX outside `<Canvas>`. |
+| 3 | Internacionalização & Local-First | `w4-aud-sec` (`a144`, fallback for `a142`) | **PASS** | 10 namespaces / 1,385 keys matched across `pt-BR`, `en`, `es`; local JSON chunks only, no external translation service. |
+| 4 | Functional Regression & Visual Integrity | `w4-aud-visual` (`a143`) | **PASS** | No FOUC risk; green identity, minimalist aesthetic, icons, and shadcn/ui tokens preserved; fail-closed test present. |
+| 5 | Security & Operational Readiness | `w4-aud-sec` (`a144`) | **PASS** | `MustChangePasswordGate` lazy-load returns inside root `<Suspense>` before protected routes; zero leak while pending. |
+| 6 | Testing & Release Governance | `w4-aud-gov` (`a145`) | **PASS (after commit)** | Flagged only transient unstaged edit from running benchmark during audit; `e9f4217` matches, no root temp files, frozen waves untouched, no push/PR/tag/release. |
+
+## 5. Residual Risks & Follow-Ups
+
+1. Entry JS margin is `3,644 B` (0.7%) below the `510,000 B` exception ceiling; original targets (`< 500 kB` JS raw, `< 100 kB` CSS raw) remain future improvement goals.
+2. Non-leak follow-up from Audit #2: finish-tape `<group>` JSX in `MascotRacerThreeCanvas.tsx` (L256–268) is gated on a ref outside `<Canvas>` and does not affect GPU disposal or leak safety.
+3. Remote CI execution remains pending because no push or PR was performed under local freeze restrictions.

@@ -1,52 +1,69 @@
 {
   "commitSha": "e9f4217e7a166779da8d4816be830400acee948c",
   "shortSha": "e9f4217",
-  "timestamp": "2026-12-26T23:28:18.651Z",
-  "authenticated": false,
-  "loginStatus": 400,
+  "timestamp": "2026-12-26T23:33:44.107Z",
+  "authenticated": true,
+  "authMeStatus": 200,
+  "authMeEmail": "admin@meetstack.local",
   "initialJsCount": 8,
   "modules": {
     "live-presentations": {
       "path": "/presentations",
-      "elapsedMs": 840,
-      "bodyTextLength": 933,
+      "elapsedMs": 1238,
+      "bodyTextLength": 616,
       "totalJsChunksSeen": 8,
       "onDemandChunks": [],
-      "fcpMs": 72
+      "fcpMs": 68
     },
     "live-quiz": {
       "path": "/quiz",
-      "elapsedMs": 852,
-      "bodyTextLength": 933,
+      "elapsedMs": 1237,
+      "bodyTextLength": 616,
+      "totalJsChunksSeen": 8,
+      "onDemandChunks": [],
+      "fcpMs": 68
+    },
+    "word-cloud": {
+      "path": "/wordcloud",
+      "elapsedMs": 1247,
+      "bodyTextLength": 616,
       "totalJsChunksSeen": 8,
       "onDemandChunks": [],
       "fcpMs": 80
     },
-    "word-cloud": {
-      "path": "/wordcloud",
-      "elapsedMs": 838,
-      "bodyTextLength": 933,
-      "totalJsChunksSeen": 8,
-      "onDemandChunks": [],
-      "fcpMs": 72
-    },
     "live-raffle": {
       "path": "/raffle",
-      "elapsedMs": 842,
-      "bodyTextLength": 470,
-      "totalJsChunksSeen": 8,
-      "onDemandChunks": [],
-      "fcpMs": 72
+      "elapsedMs": 1247,
+      "bodyTextLength": 687,
+      "totalJsChunksSeen": 15,
+      "onDemandChunks": [
+        "AlertDialog-N302HDeM.js",
+        "EngagementCatalog-BATibpMn.js",
+        "EngagementDialogs-Bzgxe2jZ.js",
+        "confetti.module-oQXWb4Lk.js",
+        "vendor-socket-BYY0o7Jn.js",
+        "src-Cmqk0ZOn.js",
+        "vendor-motion-C8hC_srC.js"
+      ],
+      "fcpMs": 80
     },
     "mascot-racer": {
       "path": "/mascot-racer",
-      "elapsedMs": 839,
-      "bodyTextLength": 455,
-      "totalJsChunksSeen": 8,
-      "onDemandChunks": [],
-      "fcpMs": 68
+      "elapsedMs": 1238,
+      "bodyTextLength": 556,
+      "totalJsChunksSeen": 15,
+      "onDemandChunks": [
+        "EngagementCatalog-BATibpMn.js",
+        "AlertDialog-N302HDeM.js",
+        "serialized-poller-CWPJYSDH.js",
+        "ConfirmDialog-BpYoRTwU.js",
+        "index-1q-5M1mP.js",
+        "three.core-CXVYMSo7.js",
+        "mascotRacer-OcBANNmg.js"
+      ],
+      "fcpMs": 64
     }
   },
-  "consoleErrorCount": 17,
+  "consoleErrorCount": 1,
   "pageErrorCount": 0
 }

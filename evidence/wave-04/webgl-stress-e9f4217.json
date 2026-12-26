@@ -1,63 +1,54 @@
 {
   "commitSha": "e9f4217e7a166779da8d4816be830400acee948c",
   "shortSha": "e9f4217",
-  "timestamp": "2026-12-26T23:28:25.674Z",
+  "timestamp": "2026-12-26T23:33:52.984Z",
+  "authenticated": true,
+  "authMeStatus": 200,
   "cycles": [
     {
       "cycle": 1,
       "canvasMounted": 0,
       "canvasUnmounted": 0,
-      "heapMountedBytes": 23481352,
-      "heapUnmountedBytes": 34531876
+      "heapMountedBytes": 31208104,
+      "heapUnmountedBytes": 43654432
     },
     {
       "cycle": 2,
       "canvasMounted": 0,
       "canvasUnmounted": 0,
-      "heapMountedBytes": 28957148,
-      "heapUnmountedBytes": 40008932
+      "heapMountedBytes": 36441292,
+      "heapUnmountedBytes": 49214004
     },
     {
       "cycle": 3,
       "canvasMounted": 0,
       "canvasUnmounted": 0,
-      "heapMountedBytes": 10153064,
-      "heapUnmountedBytes": 21214540
+      "heapMountedBytes": 20868268,
+      "heapUnmountedBytes": 33646808
     },
     {
       "cycle": 4,
       "canvasMounted": 0,
       "canvasUnmounted": 0,
-      "heapMountedBytes": 32234204,
-      "heapUnmountedBytes": 26643336
+      "heapMountedBytes": 46908492,
+      "heapUnmountedBytes": 39072508
     },
     {
       "cycle": 5,
       "canvasMounted": 0,
       "canvasUnmounted": 0,
-      "heapMountedBytes": 37681412,
-      "heapUnmountedBytes": 37456096
+      "heapMountedBytes": 52124008,
+      "heapUnmountedBytes": 52621000
     },
     {
       "cycle": 6,
       "canvasMounted": 0,
       "canvasUnmounted": 0,
-      "heapMountedBytes": 48493852,
-      "heapUnmountedBytes": 12450956
+      "heapMountedBytes": 65645908,
+      "heapUnmountedBytes": 61794320
     }
   ],
   "webglWarnings": [],
-  "consoleErrors": [
-    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
-    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
-    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
-    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
-    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
-    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
-    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
-    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
-    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
-    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
-  ],
+  "consoleErrorCount": 1,
   "pageErrors": []
 }
