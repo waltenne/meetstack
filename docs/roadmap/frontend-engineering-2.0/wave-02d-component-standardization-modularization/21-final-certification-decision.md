@@ -2,34 +2,42 @@
 
 - **Branch:** `refactor/frontend-component-modularization`
 - **Worktree:** `~/Documents/projects/github-waltenne/meetstack-wave-2d-component-modularization`
-- **Candidate Code SHA:** `fa84eb6`
-- **Decision:** **GO FOR LOCAL FREEZE — REMOTE CI PENDING** (all mandatory local gates, OCI/disposable stack, Trivy `0 HIGH/CRITICAL`, local OWASP ZAP `0 FAIL`, authenticated runtime benchmark, and Auditor #2 DS Governance **GO** are verified on `fa84eb6`; GitHub Actions CodeQL remains pending remote CI)
+- **Frozen Code SHA:** `fa84eb6`
+- **Previous Docs SHA:** `193bf07` (superseded by the reconciliation commit containing this document)
+- **Decision:** **GO FOR LOCAL FREEZE — REMOTE CI PENDING**
+
+All mandatory local gates, the re-executed 528-pair visual matrix (`b85c1c3` vs `fa84eb6`), OCI/disposable R1 stack certification, Trivy (`0 HIGH/CRITICAL`), local OWASP ZAP (`0 FAIL`), authenticated runtime benchmark, and **6/6 independent read-only Facade audits** (4 `GO`, 2 `GO WITH RESERVATIONS` on pre-existing/provenance notes) are complete for `fa84eb6`. GitHub Actions CodeQL remains pending remote CI.
 
 ## Evidence Summary (`fa84eb6`)
 
-| Gate                                   |          Result          | Evidence                                                                                                                                                       |
-| :------------------------------------- | :----------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Global `pnpm test`                     |         **PASS**         | 20/20 tasks, exit code `0` (0 new skips)                                                                                                                       |
-| `@meetstack/ui` tests                  |         **PASS**         | 7 files / 65 passed                                                                                                                                            |
-| `pnpm format:check`                    | **PASS (Wave 2D scope)** | Only unformatted file outside Wave 2D docs reconciliation is frozen Wave 2 `docs/roadmap/frontend-engineering-2.0/evidence/wave-02/visual-matrix-summary.json` |
-| `check-component-governance.mjs`       |         **PASS**         | 0 boundary violations, 0 cross-module imports                                                                                                                  |
-| `wave2d-metrics.mjs`                   |         **PASS**         | 10 monoliths `>= 1,000 LOC` (`5 .tsx + 5 .ts`); 104 documented exceptions (`93 <button>`, `4 <table>`, `7 modal`); CSS `199,310 bytes <= 210,000`              |
-| CSS & CI policy tests                  |         **PASS**         | 10/10 (`validate-web-css.test.mjs` + `scripts/ci/*.test.mjs`)                                                                                                  |
-| Docs / i18n / README / Workflow        |         **PASS**         | 40 EN + 40 PT-BR; 10 namespaces / 1,385 keys; parity OK; workflow OK                                                                                           |
-| `pnpm audit --prod --audit-level=high` |         **PASS**         | 0 known vulnerabilities                                                                                                                                        |
-| `pnpm test:security`                   |         **PASS**         | 57/57 (55 API + 2 core)                                                                                                                                        |
-| OCI Build & Disposable R1 Stack        |         **PASS**         | `w2d-cert-fa84eb6` built from `fa84eb6`; all 5 containers healthy; migrations, PG/Redis/RustFS, auth/CSRF, Socket.IO OK; clean teardown                        |
-| Authenticated Runtime Benchmark        |         **PASS**         | `/api/auth/me` `p50=5.50ms / p95=59.00ms`; `/api/tools` `p50=3.44ms / p95=4.40ms` (`n=20`)                                                                     |
-| Trivy Container Scan (`fa84eb6`)       |         **PASS**         | `web` (`sha256:762a6a09...`) & `api` (`sha256:ea8834f5...`): **0 HIGH/CRITICAL, 0 secrets**                                                                    |
-| OWASP ZAP DAST (Local)                 |         **PASS**         | `ghcr.io/zaproxy/zaproxy:stable` vs `meetstack-r1-web:8080`: `exit 0`, `FAIL-NEW: 0                                                                            | WARN-NEW: 10 | PASS: 58` |
-| Gitleaks secret scan (Docker)          |         **PASS**         | `29.26 MB` scanned in `8.16s`, 0 leaks found                                                                                                                   |
-| Semgrep SAST (Docker)                  |    **2 pre-existing**    | `qrSvg` `dangerouslySetInnerHTML` and `SlidevRenderer.tsx:127` nonce-authenticated `postMessage` (outside Wave 2D delta)                                       |
-| Independent Audit #2 (DS Governance)   |          **GO**          | `W2D-Audit-2-DS-Final` (`codex`) on `fa84eb6`                                                                                                                  |
-| Visual Remediation (`fa84eb6`)         |      **REMEDIATED**      | CRM header single-row & `rounded-xl` tabs restored; Live Quiz `<EmptyState>` scoped `p-10 rounded-2xl border-solid bg-card` parity applied                     |
+| Gate                                   |          Result          | Evidence                                                                                                                                      |
+| :------------------------------------- | :----------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------- |
+| Global `pnpm test`                     |         **PASS**         | 20/20 tasks, exit code `0` (0 new skips)                                                                                                      |
+| `@meetstack/ui` tests                  |         **PASS**         | 7 files / 65 passed                                                                                                                           |
+| `pnpm format:check`                    | **PASS (Wave 2D scope)** | Only unformatted file outside Wave 2D docs is frozen Wave 2 `visual-matrix-summary.json`                                                      |
+| `check-component-governance.mjs`       |         **PASS**         | 0 boundary violations, 0 cross-module imports                                                                                                 |
+| `wave2d-metrics.mjs`                   |         **PASS**         | 322 files / 92,355 LOC; 10 monoliths (`5 .tsx + 5 .ts`); 104 eligible legacy; CSS `199,310 B <= 210,000 B`; `186` JS chunks / `9,784,007 B`   |
+| Visual Matrix (528 pairs vs `b85c1c3`) |         **PASS**         | `3,192,258 / 592,045,344 px` (**0.5392%**), **270/528 exact 0 px**, `−93.62%` vs `e4aa712`                                                    |
+| 5 Embedded-Server Playwright Specs     |         **PASS**         | **26/26 PASS, 0 FAIL, 0 SKIP, exit code `0` (45.6s)** on `fa84eb6`                                                                            |
+| Docs / i18n / README / Workflow        |         **PASS**         | 40 EN + 40 PT-BR; 10 namespaces / 1,385 keys; parity OK; workflow OK                                                                          |
+| `pnpm audit --prod --audit-level=high` |         **PASS**         | 0 known vulnerabilities                                                                                                                       |
+| `pnpm test:security`                   |         **PASS**         | 57/57 (55 API + 2 core)                                                                                                                       |
+| OCI Build & Disposable R1 Stack        |         **PASS**         | `w2d-cert-fa84eb6` (`web` `sha256:762a6a09...`, `api` `sha256:ea8834f5...`); 5/5 healthy; migrations, PG/Redis/RustFS, Socket.IO; clean tear. |
+| Trivy / OWASP ZAP / Gitleaks           |         **PASS**         | Trivy: **0 HIGH/CRITICAL, 0 secrets**; ZAP: `exit 0`, `FAIL-NEW: 0 \| WARN-NEW: 10 \| PASS: 58`; Gitleaks: **0 leaks**                        |
+| Semgrep SAST (Docker)                  |    **2 pre-existing**    | `qrSvg` `dangerouslySetInnerHTML` and `SlidevRenderer.tsx:127` nonce-authenticated `postMessage` (outside Wave 2D delta)                      |
+| Independent Facade Audits (6/6)        | **4 GO / 2 GO w/ RES.**  | #1 Arch (`GO w/ RES.`), #2 DS (`GO`), #3 Func (`GO`), #4 Vis/A11y (`GO`), #5 SecOps (`GO`), #6 Perf/Rel (`GO w/ RES.`)                        |
 
-## Remote CI Pending (Not Executed Locally)
+## Accepted Residual Risks
+
+1. **Pre-existing architecture debt (Audit #1):** `UserQuickSettingsContext` ↔ quick-settings dialog import cycles and service-layer disk coupling remain unchanged from baseline.
+2. **Wave 1 E2E env mismatch (Report 19):** `e2e/wave1-session-isolation-pairing.spec.ts` returned `401` against the pre-existing local stack DB (`r1-admin@example.test` not seeded there); Wave 1 frozen `b0f3141` previously certified 18/18 PASS.
+3. **Semgrep pre-existing findings:** 2 pre-existing findings outside the Wave 2D delta.
+4. **Visual residual (0.5392%):** Minor anti-aliasing and canonical `@meetstack/ui` typography/border differences on Live Quiz (`3.5555%`), CRM enabled (`1.3218%`), and inherited Theme Studio backdrop (`0.8562%`).
+
+## Remote CI Pending (Merge / Release Prerequisites)
 
 1. **GitHub-hosted CodeQL SAST:** Runs in `.github/workflows/security.yml:109` (`github/codeql-action`) on push/PR. Not executed locally; no push or PR opened per restrictions.
+2. **Full remote CI matrix:** Required before merge to `main` or release.
 
 ## Restrictions Honored
 

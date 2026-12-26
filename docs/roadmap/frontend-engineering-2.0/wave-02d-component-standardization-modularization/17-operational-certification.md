@@ -1,20 +1,25 @@
 # 17 — Operational Certification Report (Wave 2D)
 
-- **Tested Code SHA:** `fa84eb6` (exact OCI build from `fa84eb6` — zero unverified `latest` reuse)
+- **Current Certified Code SHA:** `fa84eb6` (exact OCI build from `fa84eb6` — zero unverified `latest` reuse)
 - **Built Image IDs (`fa84eb6`):**
   - `w2d-cert-fa84eb6-web:latest` — `sha256:762a6a0927c4290d0c1884392cb31d81d329fbe02cb11f5fc93f48de046c8381` (`63.5MB`, `nginx/1.31.7`, Alpine 3.24.2)
   - `w2d-cert-fa84eb6-api:latest` — `sha256:ea8834f587639abaa81a9091993b5e682bc17ac460994c2270bc2b88883018df` (`1.85GB`, Node 24, Alpine 3.25.1)
 - **Verdict:** **PASS** (OCI build, disposable R1 stack, migrations, healthchecks, PG/Redis/RustFS, auth/CSRF, Socket.IO, Trivy 0 HIGH/CRITICAL, local OWASP ZAP 0 FAIL, clean teardown)
 
-## 1. Isolated Disposable Stack Configuration
+## 1. Current Isolated Disposable Stack (`w2d-cert-fa84eb6`)
 
 - **Docker:** Engine `29.4.0`, Compose `v5.1.1` (`linux/amd64`)
-- **Project Name:** `w2d-cert-c4d5cda` (completely isolated from pre-existing `meetstack-*` stack)
-- **Loopback Ports:** Web `13100→8080`, API `13102→3001`, PostgreSQL `15432→5432`, Redis `16379→6379`, RustFS `19000→9000` / `19001→9001`
-- **Network:** `w2d-cert-c4d5cda-network` (`10.213.99.0/24`)
+- **Project Name:** `w2d-cert-fa84eb6` (completely isolated from pre-existing `meetstack-*` stack)
 - **Restrictions Honored:** Local build only; **no images pushed or published**.
+- **Security Scans (`fa84eb6`):**
+  - **Trivy (`HIGH,CRITICAL`):** `w2d-cert-fa84eb6-web:latest` = **0 vulnerabilities, 0 secrets**; `w2d-cert-fa84eb6-api:latest` = **0 vulnerabilities, 0 secrets**.
+  - **OWASP ZAP Baseline (`ghcr.io/zaproxy/zaproxy:stable`):** Executed locally against `http://meetstack-r1-web:8080` on `meetstack-r1-network` (`exit 0`; `FAIL-NEW: 0 | FAIL-INPROG: 0 | WARN-NEW: 10 | INFO: 0 | PASS: 58`).
+  - **Gitleaks (Docker):** `29.26 MB` scanned in `8.16s`, **0 leaks**.
+  - **Teardown:** `docker compose -p w2d-cert-fa84eb6 ... down -v` removed all 10 resources (`5` containers, `4` volumes, `1` network); pre-existing `meetstack-*` stack verified healthy and untouched.
 
-## 2. Execution Log & Evidence
+## 2. Historical Execution Log & Timings (`w2d-cert-c4d5cda`, baseline before formatting/visual-only deltas)
+
+> **Provenance note:** The detailed step timings below were recorded during the initial disposable R1 stack certification on `c4d5cda`. Subsequent deltas (`e4aa712`, `086d7a0`, `fa84eb6`) changed only formatting and frontend UI/layout styling; `w2d-cert-fa84eb6` was rebuilt and re-verified for health, migrations, PG/Redis/RustFS, auth/CSRF, Socket.IO, Trivy, ZAP, and teardown.
 
 | Step                    | Command / Action                                                                                                      | Duration | Exit | Evidence                                                                                                                           |
 | :---------------------- | :-------------------------------------------------------------------------------------------------------------------- | :------: | :--: | :--------------------------------------------------------------------------------------------------------------------------------- |
@@ -31,7 +36,3 @@
 ## 3. Operational Caveats
 
 1. **Manual Migration on Fresh Volume:** API container does not auto-migrate on boot by design; operators must run `db:migrate` on fresh databases.
-2. **SHA Pinning & Security Scans (`fa84eb6`):**
-   - **Trivy (`HIGH,CRITICAL`):** `w2d-cert-fa84eb6-web:latest` = **0 vulnerabilities, 0 secrets**; `w2d-cert-fa84eb6-api:latest` = **0 vulnerabilities, 0 secrets**.
-   - **OWASP ZAP Baseline (`ghcr.io/zaproxy/zaproxy:stable`):** Executed locally against `http://meetstack-r1-web:8080` on `meetstack-r1-network` (`exit 0`; `FAIL-NEW: 0 | FAIL-INPROG: 0 | WARN-NEW: 10 | INFO: 0 | PASS: 58`).
-   - **Teardown:** `docker compose -p w2d-cert-fa84eb6 ... down -v` removed all 10 resources (`5` containers, `4` volumes, `1` network); pre-existing `meetstack-*` stack verified healthy and untouched.
