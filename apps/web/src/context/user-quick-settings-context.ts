@@ -1,12 +1,7 @@
 import { createContext, useContext } from "react";
 
 export type QuickSettingsModalId =
-  | "profile"
-  | "password"
-  | "language"
-  | "appearance"
-  | "accent"
-  | "interface";
+  "profile" | "password" | "language" | "appearance" | "accent" | "interface";
 
 export interface UserQuickSettingsContextValue {
   activeModal: QuickSettingsModalId | null;

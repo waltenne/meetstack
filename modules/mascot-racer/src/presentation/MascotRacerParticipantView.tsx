@@ -947,16 +947,17 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                     style={{ width: `${readyPct}%` }}
                   />
                 </div>
-                {state.selectionExpiresAt &&
-                  state.status === "ready_check" && (
-                    <div className="text-[11px] text-muted-foreground text-right font-mono">
-                      {t("mascotRacer:timeRemaining", "Tempo restante")}:{" "}
-                      <RaceClock
-                        targetTimeMs={new Date(state.selectionExpiresAt).getTime()}
-                        format="clock"
-                      />
-                    </div>
-                  )}
+                {state.selectionExpiresAt && state.status === "ready_check" && (
+                  <div className="text-[11px] text-muted-foreground text-right font-mono">
+                    {t("mascotRacer:timeRemaining", "Tempo restante")}:{" "}
+                    <RaceClock
+                      targetTimeMs={new Date(
+                        state.selectionExpiresAt,
+                      ).getTime()}
+                      format="clock"
+                    />
+                  </div>
+                )}
               </div>
 
               {myParticipant.readinessStatus === "READY" &&

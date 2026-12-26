@@ -107,4 +107,97 @@ describe("Wave 3 Auth Bootstrap & Local Availability", () => {
     });
     expect(down.state).toBe("server_unavailable");
   });
+
+  it("shares settled bootstrap result across sequential consumers and simulated StrictMode abort/remount", async () => {
+    let calls = 0;
+    globalThis.fetch = vi.fn(async () => {
+      calls += 1;
+      await new Promise((r) => setTimeout(r, 15));
+      return new Response(
+        JSON.stringify({
+          user: {
+            id: "u-strict",
+            email: "strict@example.test",
+            name: "Strict",
+          },
+          csrfToken: "csrf-strict",
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }) as typeof fetch;
+
+    const firstController = new AbortController();
+    const firstMount = resolveAuthSession({ signal: firstController.signal });
+    // Simulate React StrictMode unmount aborting the first caller
+    firstController.abort();
+    await expect(firstMount).rejects.toMatchObject({ name: "AbortError" });
+
+    // Remount joins the still-running shared request without issuing a second fetch
+    const secondMount = await resolveAuthSession();
+    expect(secondMount.status).toBe("authenticated");
+    expect(secondMount.user?.id).toBe("u-strict");
+
+    // Subsequent consumer inside the same bootstrap cycle reuses the settled cache
+    const sequential = await resolveAuthSession();
+    expect(sequential.status).toBe("authenticated");
+    expect(sequential.user?.id).toBe("u-strict");
+    expect(calls).toBe(1);
+  });
+
+  it("recovers from server_unavailable after invalidation or force refresh", async () => {
+    let calls = 0;
+    globalThis.fetch = vi.fn(async () => {
+      calls += 1;
+      if (calls === 1) {
+        throw new TypeError("Failed to fetch");
+      }
+      return new Response(
+        JSON.stringify({
+          user: { id: "u-recovered", email: "rec@example.test" },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }) as typeof fetch;
+
+    const offline = await resolveAuthSession();
+    expect(offline.status).toBe("server_unavailable");
+    expect(calls).toBe(1);
+
+    // Still cached inside the same bootstrap cycle without invalidation
+    const stillCached = await resolveAuthSession();
+    expect(stillCached.status).toBe("server_unavailable");
+    expect(calls).toBe(1);
+
+    // Connectivity recovery invalidates and re-resolves
+    invalidateAuthSession();
+    const recovered = await resolveAuthSession();
+    expect(recovered.status).toBe("authenticated");
+    expect(recovered.user?.id).toBe("u-recovered");
+    expect(calls).toBe(2);
+  });
+
+  it("isolates settled cache by workspaceId and invalidates per workspace", async () => {
+    let calls = 0;
+    globalThis.fetch = vi.fn(async () => {
+      calls += 1;
+      return new Response(
+        JSON.stringify({
+          user: { id: `u-${calls}`, email: `u${calls}@example.test` },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }) as typeof fetch;
+
+    const wsA = await resolveAuthSession({ workspaceId: "ws-a" });
+    const wsB = await resolveAuthSession({ workspaceId: "ws-b" });
+    expect(wsA.user?.id).toBe("u-1");
+    expect(wsB.user?.id).toBe("u-2");
+    expect(calls).toBe(2);
+
+    // Invalidating ws-a clears ws-a cache
+    invalidateAuthSession("ws-a");
+    const wsAAfter = await resolveAuthSession({ workspaceId: "ws-a" });
+    expect(wsAAfter.user?.id).toBe("u-3");
+    expect(calls).toBe(3);
+  });
 });

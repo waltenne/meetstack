@@ -15,6 +15,7 @@ import type {
 } from "@meetstack/contracts";
 import { setStudioCsrf } from "@meetstack/ui";
 import {
+  invalidateAuthSession,
   resolveAuthSession,
   type AuthBootstrapStatus,
 } from "../lib/auth-bootstrap.js";
@@ -88,12 +89,13 @@ export function CapabilitiesProvider({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const refreshAuth = useCallback(async () => {
+  const refreshAuth = useCallback(async (options?: { force?: boolean }) => {
+    const force = options?.force ?? true;
     setAuthLoading(true);
     setPermissionsStatus("loading");
     setPermissionsError(null);
     try {
-      const authResult = await resolveAuthSession({ force: true });
+      const authResult = await resolveAuthSession({ force });
       const authStatus: AuthBootstrapStatus = authResult.status;
       if (authStatus === "authenticated" && authResult.user) {
         if (typeof authResult.csrfToken === "string") {
@@ -155,6 +157,11 @@ export function CapabilitiesProvider({
 
   const refreshCapabilities = useCallback(async () => {
     try {
+      const authResult = await resolveAuthSession({ force: false });
+      if (authResult.status === "server_unavailable") {
+        setError(authResult.error ?? "SERVER_UNAVAILABLE");
+        return;
+      }
       const res = await fetch("/api/me/capabilities", {
         credentials: "include",
         headers: {
@@ -177,23 +184,31 @@ export function CapabilitiesProvider({
   }, []);
 
   useEffect(() => {
+    void refreshAuth({ force: false });
     void refreshCapabilities();
-    void refreshAuth();
   }, [refreshCapabilities, refreshAuth]);
 
   useEffect(() => {
     const onAuthChanged = () => {
-      void refreshAuth();
+      invalidateAuthSession();
+      void refreshAuth({ force: true });
+      void refreshCapabilities();
+    };
+    const onOnline = () => {
+      invalidateAuthSession();
+      void refreshAuth({ force: true });
       void refreshCapabilities();
     };
     window.addEventListener("meetstack:auth-changed", onAuthChanged);
     window.addEventListener("meetstack:auth-session-changed", onAuthChanged);
+    window.addEventListener("online", onOnline);
     return () => {
       window.removeEventListener("meetstack:auth-changed", onAuthChanged);
       window.removeEventListener(
         "meetstack:auth-session-changed",
         onAuthChanged,
       );
+      window.removeEventListener("online", onOnline);
     };
   }, [refreshAuth, refreshCapabilities]);
 

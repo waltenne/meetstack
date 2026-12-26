@@ -21,10 +21,7 @@ import {
 } from "@meetstack/contracts";
 import { studioFetch } from "@meetstack/ui";
 import { useTheme } from "./ThemeContext.js";
-import {
-  getSessionEpoch,
-  resolveAuthSession,
-} from "../lib/auth-bootstrap.js";
+import { getSessionEpoch, resolveAuthSession } from "../lib/auth-bootstrap.js";
 import { useWorkspaceSettings } from "./WorkspaceSettingsContext.js";
 import { isSupportedLanguage, setLanguage } from "../i18n/index.js";
 import {

@@ -38,7 +38,10 @@ export function createSerializedPoller(
   options: SerializedPollerOptions,
 ): SerializedPoller {
   const intervalMs = Math.max(50, options.intervalMs);
-  const maxBackoffMs = Math.max(intervalMs, options.maxBackoffMs ?? intervalMs * 8);
+  const maxBackoffMs = Math.max(
+    intervalMs,
+    options.maxBackoffMs ?? intervalMs * 8,
+  );
   const backoffMultiplier = options.backoffMultiplier ?? 2;
   const immediate = options.immediate ?? true;
 
@@ -58,7 +61,8 @@ export function createSerializedPoller(
 
   const nextDelayMs = () => {
     if (consecutiveFailures === 0) return intervalMs;
-    const scaled = intervalMs * Math.pow(backoffMultiplier, consecutiveFailures);
+    const scaled =
+      intervalMs * Math.pow(backoffMultiplier, consecutiveFailures);
     return Math.min(maxBackoffMs, scaled);
   };
 

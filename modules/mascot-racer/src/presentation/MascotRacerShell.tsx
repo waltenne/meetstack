@@ -614,13 +614,16 @@ export function MascotRacerShell() {
                   {eligibleTotal}{" "}
                   {t("mascotRacer:readyCount", "Prontos").toLowerCase()}
                 </span>
-                {selectionRemainingMs !== null && activeSession.selectionExpiresAt && (
-                  <Badge variant="outline" className="font-mono text-xs">
-                    <RaceClock
-                      targetTimeMs={new Date(activeSession.selectionExpiresAt).getTime()}
-                    />
-                  </Badge>
-                )}
+                {selectionRemainingMs !== null &&
+                  activeSession.selectionExpiresAt && (
+                    <Badge variant="outline" className="font-mono text-xs">
+                      <RaceClock
+                        targetTimeMs={new Date(
+                          activeSession.selectionExpiresAt,
+                        ).getTime()}
+                      />
+                    </Badge>
+                  )}
               </div>
             )}
             {activeSession.status === "ready_to_start" && (

@@ -14,10 +14,7 @@ import {
   type AccentColor,
   type WorkspaceSettings,
 } from "@meetstack/contracts";
-import {
-  getSessionEpoch,
-  resolveAuthSession,
-} from "../lib/auth-bootstrap.js";
+import { getSessionEpoch, resolveAuthSession } from "../lib/auth-bootstrap.js";
 import { DEFAULT_ACCENT_COLOR } from "../lib/accent-tokens.js";
 import type { AppearanceWorkspaceDefaults } from "../lib/theme-registry.js";
 
