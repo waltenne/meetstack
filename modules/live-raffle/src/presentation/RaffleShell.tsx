@@ -414,7 +414,7 @@ export function RaffleShell() {
             const active = statusFilter === tab.id;
             const count = statusCounts[tab.id];
             return (
-              <button
+              <Button
                 key={tab.id}
                 type="button"
                 role="tab"
@@ -432,7 +432,7 @@ export function RaffleShell() {
                     {count}
                   </span>
                 )}
-              </button>
+              </Button>
             );
           })}
         </div>

@@ -640,7 +640,7 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                         },
                       ] as const
                     ).map(({ id, label, Icon }) => (
-                      <button
+                      <Button
                         key={id}
                         type="button"
                         aria-pressed={previewAnim === id}
@@ -653,7 +653,7 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                       >
                         <Icon className="w-3.5 h-3.5 shrink-0" />
                         <span>{label}</span>
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -688,7 +688,7 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                           if (!entry) return null;
                           const selected = activeSpecies === spId;
                           return (
-                            <button
+                            <Button
                               key={spId}
                               type="button"
                               role="radio"
@@ -732,7 +732,7 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                               <span className="text-[10px] leading-tight font-medium text-center line-clamp-2 w-full">
                                 {t(`mascotRacer:mascots.${spId}`, entry.namePt)}
                               </span>
-                            </button>
+                            </Button>
                           );
                         })}
                       </div>
@@ -765,7 +765,7 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                               ? `rgb(${myMascotMeta.defaultColors.secondary.join(",")})`
                               : `rgb(${pal.secondary.join(",")})`;
                           return (
-                            <button
+                            <Button
                               key={palId}
                               type="button"
                               role="radio"
@@ -798,7 +798,7 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                               <span className="whitespace-nowrap">
                                 {t(`mascotRacer:palettes.${palId}`, pal.namePt)}
                               </span>
-                            </button>
+                            </Button>
                           );
                         })}
                       </div>
