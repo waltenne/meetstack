@@ -1,7 +1,7 @@
 # 15 — Functional Regression Certification (Wave 2D)
 
-- **Candidate Code SHA:** `e4aa712` (fix introduced in `c4d5cda`, Prettier-formatted in `e4aa712`)
-- **Status:** **PASS (with 1 load-sensitive benchmark flake noted and verified in isolation)**
+- **Candidate Code SHA:** `939f8b2` (built on certified `fa84eb6`; restores baseline `Criar quiz` empty-state CTA in `QuizDashboard.tsx`)
+- **Status:** **PASS (all affected gates and Live Quiz responsive E2E 5/5 PASS)**
 
 ## 1. Root-Cause Analysis: HTTP 403 on `bootstrapAdminSession`
 
@@ -31,6 +31,7 @@ Both test helpers omitted `bootstrapToken` in their bootstrap request payload:
 | Web Shell Tests                       | `pnpm --filter @meetstack/web test`                                                                                                                                                                                                                     |    **PASS**    | **8 files / 41 passed** (652ms)                                                                                                                                                                 |
 | Live Presentations Tests              | `pnpm --filter @meetstack/module-live-presentations test`                                                                                                                                                                                               |    **PASS**    | **5 files / 37 passed** (1 file / 3 skipped)                                                                                                                                                    |
 | Global Workspace Tests                | `pnpm test`                                                                                                                                                                                                                                             | **19/20 PASS** | Sole failure under heavy parallel host load: `apps/api/test/wave5-observability-performance-certification.test.ts` p95 `263.6ms` vs `<250ms` budget. Re-run in isolation: **3/3 PASS (1.56s)**. |
+| Live Quiz Responsive E2E (`939f8b2`)  | `MEETSTACK_BOOTSTRAP_TOKEN=test-bootstrap-token-wave2d pnpm exec playwright test e2e/live-quiz-v21-responsive.spec.ts`                                                                                                                                  |    **PASS**    | **5/5 PASS, 0 FAIL, 0 SKIP** (13.1s; log `/tmp/w2d-rec-quiz-fixed.log`). E2E spec untouched.                                                                                                    |
 | Real Stack Integration (Phase E)      | Disposable Docker Compose + PG/Redis/RustFS + Socket.IO + `/api/sessions`                                                                                                                                                                               |    **PASS**    | Bootstrap 403/201/409, login 200/401, Socket.IO handshake 200, session persisted in PostgreSQL.                                                                                                 |
 
 ## 3. Frozen Wave 1 / Wave 2 Preservation
