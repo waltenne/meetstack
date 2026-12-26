@@ -388,18 +388,20 @@ export function PresentationLibrary({
                 ["canva", "Canva"],
               ] as Array<[string, string]>
             ).map(([key, label]) => (
-              <button
+              <Button
                 key={key}
                 type="button"
+                variant={sourceFilter === key ? "secondary" : "ghost"}
+                size="sm"
                 onClick={() => setSourceFilter(key)}
-                className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`h-7 whitespace-nowrap px-2.5 text-xs ${
                   sourceFilter === key
                     ? "bg-card text-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {label}
-              </button>
+              </Button>
             ))}
           </div>
         }
@@ -421,13 +423,15 @@ export function PresentationLibrary({
             const active = statusFilter === tab.id;
             const count = statusCounts[tab.id];
             return (
-              <button
+              <Button
                 key={tab.id}
                 type="button"
+                variant={active ? "secondary" : "ghost"}
+                size="sm"
                 role="tab"
                 aria-selected={active}
                 onClick={() => setStatusFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors inline-flex items-center gap-1.5 ${
+                className={`h-8 whitespace-nowrap px-3 text-xs gap-1.5 ${
                   active
                     ? "bg-card text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -439,7 +443,7 @@ export function PresentationLibrary({
                     {count}
                   </span>
                 )}
-              </button>
+              </Button>
             );
           })}
         </div>
