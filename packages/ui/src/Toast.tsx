@@ -61,10 +61,7 @@ export const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
   ) => {
     const resolvedVariant = variant ?? "default";
     const Icon = variantIcons[resolvedVariant];
-    const role =
-      resolvedVariant === "error" || resolvedVariant === "warning"
-        ? "alert"
-        : "status";
+    const role = resolvedVariant === "error" ? "alert" : "status";
     const ariaLive = resolvedVariant === "error" ? "assertive" : "polite";
 
     return (
@@ -117,7 +114,7 @@ export const ToastContainer = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "pointer-events-none fixed bottom-4 right-4 z-50 flex w-full max-w-sm flex-col gap-2",
+      "pointer-events-none fixed bottom-4 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2",
       className,
     )}
     {...props}
