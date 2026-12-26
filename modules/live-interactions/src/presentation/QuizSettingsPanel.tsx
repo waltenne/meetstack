@@ -1,3 +1,4 @@
+import { Select } from "@meetstack/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -323,7 +324,7 @@ export function QuizSettingsPanel({
                       "Frequência do ranking intermediário",
                     )}
                   </label>
-                  <select
+                  <Select
                     value={
                       settings.competitionFlow?.leaderboardFrequency ??
                       "after_each"
@@ -361,13 +362,13 @@ export function QuizSettingsPanel({
                     <option value="end_only">
                       {t("quiz:settings.freqEndOnly", "Apenas ao final")}
                     </option>
-                  </select>
+                  </Select>
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-foreground">
                     {t("quiz:settings.advanceModeLabel", "Modo de avanço")}
                   </label>
-                  <select
+                  <Select
                     value={settings.competitionFlow?.advanceMode ?? "manual"}
                     onChange={(e) =>
                       onChangeSettings({
@@ -388,7 +389,7 @@ export function QuizSettingsPanel({
                     <option value="auto">
                       {t("quiz:settings.advanceAuto", "Avanço automático")}
                     </option>
-                  </select>
+                  </Select>
                 </div>
               </div>
               <div className="pt-2">
@@ -598,7 +599,7 @@ export function QuizSettingsPanel({
                   <label className="text-xs font-medium text-foreground">
                     {t("quiz:settings.defaultScoringModeLabel", "Modo padrão")}
                   </label>
-                  <select
+                  <Select
                     value={settings.defaultScoringMode}
                     onChange={(e) =>
                       onChangeSettings({
@@ -620,7 +621,7 @@ export function QuizSettingsPanel({
                     <option value="none">
                       {t("quiz:scoringModes.none", "Sem pontuação")}
                     </option>
-                  </select>
+                  </Select>
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-foreground">
@@ -700,7 +701,7 @@ export function QuizSettingsPanel({
                     "Política de nomes duplicados",
                   )}
                 </label>
-                <select
+                <Select
                   value={settings.duplicateNamePolicy}
                   onChange={(e) =>
                     onChangeSettings({
@@ -722,7 +723,7 @@ export function QuizSettingsPanel({
                   <option value="reject">
                     {t("quiz:settings.policyReject", "Rejeitar duplicados")}
                   </option>
-                </select>
+                </Select>
               </div>
               <div className="pt-2">
                 <SettingSwitch
@@ -842,7 +843,7 @@ export function QuizSettingsPanel({
                   <label className="text-xs font-medium text-foreground">
                     {t("quiz:settings.visualThemeLabel", "Tema visual do quiz")}
                   </label>
-                  <select
+                  <Select
                     value={settings.visualTheme ?? "classic"}
                     onChange={(e) =>
                       onChangeSettings({
@@ -856,14 +857,14 @@ export function QuizSettingsPanel({
                     <option value="arcade">Arcade</option>
                     <option value="gameshow">Game Show</option>
                     <option value="cozy">Cozy</option>
-                  </select>
+                  </Select>
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-foreground">
                     {t("quiz:settings.themeLabel", "Modo claro / escuro")}
                   </label>
-                  <select
+                  <Select
                     value={settings.theme}
                     onChange={(e) =>
                       onChangeSettings({
@@ -881,7 +882,7 @@ export function QuizSettingsPanel({
                     <option value="system">
                       {t("quiz:settings.themeSystem", "Sistema")}
                     </option>
-                  </select>
+                  </Select>
                 </div>
 
                 <div className="space-y-1.5">
@@ -915,7 +916,7 @@ export function QuizSettingsPanel({
                       "Intensidade das animações",
                     )}
                   </label>
-                  <select
+                  <Select
                     value={settings.motionIntensity ?? "standard"}
                     onChange={(e) =>
                       onChangeSettings({
@@ -935,7 +936,7 @@ export function QuizSettingsPanel({
                     <option value="enhanced">
                       {t("quiz:settings.motionEnhanced", "Expressivo")}
                     </option>
-                  </select>
+                  </Select>
                 </div>
 
                 <div className="space-y-1.5">
@@ -1089,7 +1090,7 @@ export function QuizSettingsPanel({
                         <label className="text-xs font-medium text-foreground">
                           {t("quiz:settings.soundThemeLabel", "Tema sonoro")}
                         </label>
-                        <select
+                        <Select
                           value={settings.audio?.soundTheme ?? "classic"}
                           onChange={(e) =>
                             onChangeSettings({
@@ -1106,7 +1107,7 @@ export function QuizSettingsPanel({
                           <option value="arcade">Arcade</option>
                           <option value="gameshow">Game Show</option>
                           <option value="cozy">Cozy</option>
-                        </select>
+                        </Select>
                       </div>
 
                       <div className="space-y-1.5">
@@ -1309,7 +1310,7 @@ export function QuizSettingsPanel({
                   <label className="text-xs font-medium text-foreground">
                     {t("quiz:podium.styleLabel", "Estilo visual do pódio")}
                   </label>
-                  <select
+                  <Select
                     value={podiumConfig.style}
                     onChange={(e) =>
                       updatePodium({
@@ -1333,14 +1334,14 @@ export function QuizSettingsPanel({
                     <option value="classic">
                       {t("quiz:podium.styleClassic", "MeetStack Classic")}
                     </option>
-                  </select>
+                  </Select>
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-foreground">
                     {t("quiz:podium.durationLabel", "Duração da cerimônia")}
                   </label>
-                  <select
+                  <Select
                     value={String(podiumConfig.durationSeconds)}
                     onChange={(e) =>
                       updatePodium({
@@ -1352,14 +1353,14 @@ export function QuizSettingsPanel({
                     <option value="10">10s — Rápida</option>
                     <option value="20">20s — Cinematográfica (Padrão)</option>
                     <option value="30">30s — Evento / Palco</option>
-                  </select>
+                  </Select>
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-foreground">
                     {t("quiz:podium.revealModeLabel", "Modo de revelação")}
                   </label>
-                  <select
+                  <Select
                     value={podiumConfig.reveal}
                     onChange={(e) =>
                       updatePodium({
@@ -1380,14 +1381,14 @@ export function QuizSettingsPanel({
                         "Simultânea (Todos juntos)",
                       )}
                     </option>
-                  </select>
+                  </Select>
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-foreground">
                     {t("quiz:podium.qualityLabel", "Qualidade gráfica WebGL")}
                   </label>
-                  <select
+                  <Select
                     value={podiumConfig.quality}
                     onChange={(e) =>
                       updatePodium({
@@ -1401,7 +1402,7 @@ export function QuizSettingsPanel({
                     <option value="low">Leve (Máxima fluidez)</option>
                     <option value="medium">Balanceada</option>
                     <option value="high">Alta (Palco dedicado)</option>
-                  </select>
+                  </Select>
                 </div>
               </div>
 
@@ -1412,7 +1413,7 @@ export function QuizSettingsPanel({
                     "Intensidade de efeitos",
                   )}
                 </label>
-                <select
+                <Select
                   value={podiumConfig.effectsIntensity}
                   onChange={(e) =>
                     updatePodium({
@@ -1425,7 +1426,7 @@ export function QuizSettingsPanel({
                   <option value="low">Reduzida</option>
                   <option value="medium">Normal</option>
                   <option value="high">Alta</option>
-                </select>
+                </Select>
               </div>
 
               <div className="pt-2">

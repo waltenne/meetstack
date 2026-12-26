@@ -1,3 +1,4 @@
+import { Select } from "@meetstack/ui";
 import React, {
   useCallback,
   useEffect,
@@ -577,7 +578,7 @@ export function OrganizerScreen({
                     "Quantidade de ganhadores",
                   )}
                 />
-                <select
+                <Select
                   value={winnersCount}
                   onChange={(event) =>
                     setWinnersCount?.(Number(event.target.value))
@@ -594,7 +595,7 @@ export function OrganizerScreen({
                       {count}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               {/* 2. Sortear */}

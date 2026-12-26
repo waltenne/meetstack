@@ -45,7 +45,7 @@ import type {
 import { quizApi } from "./quiz-client.js";
 import { QuizSettingsPanel } from "./QuizSettingsPanel.js";
 import { QuizPreviewModal } from "./QuizPreviewModal.js";
-import { StudioSaveIndicator, type StudioSaveState } from "@meetstack/ui";
+import { StudioSaveIndicator, type StudioSaveState, Select } from "@meetstack/ui";
 
 interface QuizBuilderProps {
   quizId: string;
@@ -1295,7 +1295,7 @@ export function QuizBuilder({
                 {/* 1. Type & Round Selector */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <select
+                    <Select
                       value={selectedQuestion.type}
                       aria-label="Tipo de item"
                       onChange={(e) => {
@@ -1345,10 +1345,10 @@ export function QuizBuilder({
                           )}
                         </option>
                       ))}
-                    </select>
+                    </Select>
 
                     {quiz.rounds.length > 0 && (
-                      <select
+                      <Select
                         value={selectedQuestion.roundId ?? ""}
                         aria-label="Rodada"
                         onChange={(e) =>
@@ -1364,7 +1364,7 @@ export function QuizBuilder({
                             {r.title} ({r.scoreMultiplier}x)
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     )}
                   </div>
 

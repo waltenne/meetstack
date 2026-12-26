@@ -32,7 +32,7 @@ import {
   SUPPORTED_LANGUAGE_VALUES,
 } from "@meetstack/contracts";
 import { presentationApi, connectPresentationSocket } from "./client.js";
-import { SlideMarkdownRenderer } from "@meetstack/ui";
+import { SlideMarkdownRenderer, Select } from "@meetstack/ui";
 
 interface AudienceViewProps {
   sessionCode: string;
@@ -1210,7 +1210,7 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                 >
                   Filtrar por status:
                 </label>
-                <select
+                <Select
                   id="qa-status-filter"
                   value={qaFilter}
                   onChange={(e) => {
@@ -1232,7 +1232,7 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                   <option value="approved">Aprovadas</option>
                   <option value="pending">Aguardando</option>
                   <option value="answered">Respondidas</option>
-                </select>
+                </Select>
               </div>
             )}
 

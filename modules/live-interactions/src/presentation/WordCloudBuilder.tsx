@@ -23,8 +23,7 @@ import type {
 } from "@meetstack/contracts";
 import { wordCloudApi } from "./word-cloud-client.js";
 import { WordCloudVisualization } from "./WordCloudVisualization.js";
-import {
-  AlertDialog,
+import { AlertDialog,
   Button,
   Input,
   Sheet,
@@ -33,8 +32,7 @@ import {
   StudioShell,
   StudioUnsavedChangesGuard,
   type PreviewTarget,
-  type StudioSaveState,
-} from "@meetstack/ui";
+  type StudioSaveState, Select } from "@meetstack/ui";
 
 interface WordCloudBuilderProps {
   activityId: string;
@@ -756,7 +754,7 @@ export function WordCloudBuilder({
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="space-y-1">
               <label className="font-medium text-foreground">Escala</label>
-              <select
+              <Select
                 value={activity.settings.scaleMode}
                 onChange={(e) =>
                   updateSettings({
@@ -769,12 +767,12 @@ export function WordCloudBuilder({
                 <option value="sqrt">Raiz quadrada</option>
                 <option value="linear">Linear</option>
                 <option value="log">Logarítmica</option>
-              </select>
+              </Select>
             </div>
 
             <div className="space-y-1">
               <label className="font-medium text-foreground">Orientação</label>
-              <select
+              <Select
                 value={activity.settings.orientation}
                 onChange={(e) =>
                   updateSettings({
@@ -785,7 +783,7 @@ export function WordCloudBuilder({
               >
                 <option value="horizontal">Horizontal</option>
                 <option value="mixed">Mista</option>
-              </select>
+              </Select>
             </div>
           </div>
 
@@ -820,7 +818,7 @@ export function WordCloudBuilder({
               <label className="font-medium text-foreground">
                 Palavras / envio
               </label>
-              <select
+              <Select
                 value={currentQ.maxWordsPerSubmission}
                 onChange={(e) =>
                   updateQuestion({
@@ -833,14 +831,14 @@ export function WordCloudBuilder({
                 <option value={2}>Até 2</option>
                 <option value={3}>Até 3</option>
                 <option value={5}>Até 5</option>
-              </select>
+              </Select>
             </div>
 
             <div className="space-y-1">
               <label className="font-medium text-foreground">
                 Envios / pessoa
               </label>
-              <select
+              <Select
                 value={currentQ.maxSubmissionsPerParticipant}
                 onChange={(e) =>
                   updateQuestion({
@@ -854,13 +852,13 @@ export function WordCloudBuilder({
                 <option value={3}>3 envios</option>
                 <option value={5}>5 envios</option>
                 <option value={10}>10 envios</option>
-              </select>
+              </Select>
             </div>
           </div>
 
           <div className="space-y-1.5 text-xs">
             <label className="font-medium text-foreground">Moderação</label>
-            <select
+            <Select
               value={activity.settings.moderationMode}
               onChange={(e) =>
                 updateSettings({
@@ -871,7 +869,7 @@ export function WordCloudBuilder({
             >
               <option value="auto">Automática (exibir imediatamente)</option>
               <option value="manual">Manual (aprovar antes do telão)</option>
-            </select>
+            </Select>
           </div>
 
           {[

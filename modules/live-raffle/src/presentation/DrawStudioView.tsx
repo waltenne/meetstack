@@ -12,15 +12,13 @@ import {
   Users,
   RotateCcw,
 } from "lucide-react";
-import {
-  Badge,
+import { Badge,
   Button,
   Input,
   StudioHeader,
   StudioPreviewFrame,
   StudioShell,
-  type PreviewTarget,
-} from "@meetstack/ui";
+  type PreviewTarget, Select } from "@meetstack/ui";
 
 export interface DrawDraftConfig {
   id: string;
@@ -403,7 +401,7 @@ export function DrawStudioView({
             <label className="font-medium text-foreground">
               Vencedores por rodada
             </label>
-            <select
+            <Select
               value={draft.winnersCount}
               onChange={(e) =>
                 onChange({
@@ -419,7 +417,7 @@ export function DrawStudioView({
                   {n} {n === 1 ? "vencedor" : "vencedores"}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border bg-background px-3 py-2">
             <span>Excluir vencedores anteriores</span>
@@ -529,7 +527,7 @@ export function DrawStudioView({
             <label className="font-medium text-foreground">
               Animação de revelação
             </label>
-            <select
+            <Select
               value={draft.celebrationStyle}
               onChange={(e) =>
                 onChange({
@@ -544,7 +542,7 @@ export function DrawStudioView({
               <option value="confetti">Confetes + Destaque</option>
               <option value="spotlight">Spotlight</option>
               <option value="minimal">Minimalista</option>
-            </select>
+            </Select>
           </div>
         </div>
       )}

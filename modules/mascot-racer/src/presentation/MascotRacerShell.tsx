@@ -1,4 +1,4 @@
-import { studioFetch } from "@meetstack/ui";
+import { studioFetch, Select } from "@meetstack/ui";
 import { useCallback, useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -1452,7 +1452,7 @@ export function MascotRacerShell() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <select
+                      <Select
                         aria-label={t(
                           "mascotRacer:graphicsQuality",
                           "Qualidade gráfica",
@@ -1479,7 +1479,7 @@ export function MascotRacerShell() {
                         <option value="cinematic">
                           {t("mascotRacer:qualityCinematic", "Alta qualidade")}
                         </option>
-                      </select>
+                      </Select>
                       <Button
                         type="button"
                         size="sm"
@@ -1748,7 +1748,7 @@ export function MascotRacerShell() {
                   className="h-8 pl-8 text-xs"
                 />
               </div>
-              <select
+              <Select
                 aria-label={t("mascotRacer:sortRaces", "Ordenar corridas")}
                 value={raceSort}
                 onChange={(e) =>
@@ -1762,7 +1762,7 @@ export function MascotRacerShell() {
                 <option value="name">
                   {t("mascotRacer:sortName", "Nome (A–Z)")}
                 </option>
-              </select>
+              </Select>
             </div>
           </div>
 

@@ -1,3 +1,4 @@
+import { Select } from "@meetstack/ui";
 import { useEngagementPermissions } from "./EngagementAccess.js";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -586,7 +587,7 @@ export function QuizDashboard({
             />
           </div>
 
-          <select
+          <Select
             value={`${sortBy}:${sortOrder}`}
             onChange={(e) => {
               const [sb, so] = e.target.value.split(":") as [
@@ -611,7 +612,7 @@ export function QuizDashboard({
             <option value="title:desc">
               {t("quiz:dashboard.sortNameDesc", "Nome (Z-A)")}
             </option>
-          </select>
+          </Select>
 
           <div className="flex items-center gap-0.5 p-1 rounded-lg bg-muted/60 border border-border">
             <button
