@@ -42,8 +42,8 @@ import {
   friendlyRoleName,
   permissionDomain,
   friendlyPermissionDomain,
-import { UsersAdminDialogs } from "./users/UsersAdminDialogs.js";
 } from "./users/types.js";
+import { UsersAdminDialogs } from "./users/UsersAdminDialogs.js";
 
 export function UsersAdminPanel({
   selectedUserId = null,

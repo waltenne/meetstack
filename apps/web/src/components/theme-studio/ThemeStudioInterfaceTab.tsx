@@ -188,6 +188,5 @@ export function ThemeStudioInterfaceTab({
                       />
                     </section>
                   </>
-                )}
   );
 }
