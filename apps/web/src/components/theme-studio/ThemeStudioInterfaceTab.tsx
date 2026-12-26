@@ -1,18 +1,23 @@
 import { useTranslation } from "react-i18next";
+import { Check } from "lucide-react";
 import { Switch, cn } from "@meetstack/ui";
-import type { AppearanceDraft } from "../../lib/theme-registry.js";
+import type { DensityPreference, MotionPreference } from "@meetstack/contracts";
 
 export interface ThemeStudioInterfaceOption<T extends string = string> {
   value: T;
   label: string;
-  description: string;
+  description?: string;
 }
 
 export interface ThemeStudioInterfaceTabProps {
-  draft: AppearanceDraft;
-  updateDraft: (patch: Partial<AppearanceDraft>) => void;
-  densityOptions: ThemeStudioInterfaceOption<AppearanceDraft["density"]>[];
-  motionOptions: ThemeStudioInterfaceOption<AppearanceDraft["motion"]>[];
+  draft: {
+    density: DensityPreference;
+    motion: MotionPreference;
+    highContrast: boolean;
+  };
+  updateDraft: (patch: Partial<ThemeStudioInterfaceTabProps["draft"]>) => void;
+  densityOptions: ThemeStudioInterfaceOption<DensityPreference>[];
+  motionOptions: ThemeStudioInterfaceOption<MotionPreference>[];
 }
 
 export function ThemeStudioInterfaceTab({

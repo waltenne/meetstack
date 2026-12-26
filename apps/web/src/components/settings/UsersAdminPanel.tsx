@@ -4,13 +4,9 @@ import {
   CheckCircle2,
   ChevronDown,
   Edit3,
-  Eye,
-  EyeOff,
-  History,
   KeyRound,
   LockKeyhole,
   MoreHorizontal,
-  Plus,
   Search,
   Shield,
   UserCheck,
@@ -18,7 +14,7 @@ import {
   Users as UsersIcon,
   UserX,
 } from "lucide-react";
-import { Badge, Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, studioFetch, Select, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
+import { Badge, Button, Card, Input, studioFetch, Select, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
 import type {
   EffectivePermissions,
   RoleRecord,
@@ -40,8 +36,6 @@ import {
   type UserAuditEvent,
   initials,
   friendlyRoleName,
-  permissionDomain,
-  friendlyPermissionDomain,
 } from "./users/types.js";
 import { UsersAdminDialogs } from "./users/UsersAdminDialogs.js";
 
@@ -1025,6 +1019,9 @@ export function UsersAdminPanel({
         handleRevokeSessions={handleRevokeSessions}
         resetResult={resetResult}
         setResetResult={setResetResult}
+        onNavigatePath={onNavigatePath}
+        canManageRoles={hasPermission("roles.manage")}
+        authUser={authUser}
       />
     </div>
   );

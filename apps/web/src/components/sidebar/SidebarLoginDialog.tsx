@@ -16,7 +16,7 @@ export interface SidebarLoginDialogProps {
   authError: string | null;
   mutationRef: React.MutableRefObject<boolean>;
   closeLogin: () => void;
-  submitLogin: (event: React.FormEvent) => Promise<void>;
+  submitLogin: (event: React.FormEvent<HTMLFormElement>) => Promise<void>;
 }
 
 export function SidebarLoginDialog({

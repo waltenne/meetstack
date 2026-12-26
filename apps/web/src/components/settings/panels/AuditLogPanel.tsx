@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { History, Search } from "lucide-react";
-import { Badge, Button, Card, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Input, Select, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
+import { Badge, Card, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Input, Select, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
 import { SettingsPagination } from "../SettingsPrimitives.js";
 import { useUserPreferences } from "../../../context/UserPreferencesContext.js";
 import { formatRegionalDateTime } from "../../../lib/regional-format.js";

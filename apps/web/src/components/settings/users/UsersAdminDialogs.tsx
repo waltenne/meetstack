@@ -1,52 +1,29 @@
-import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   CheckCircle2,
-  ChevronDown,
-  Edit3,
   Eye,
   EyeOff,
   History,
   KeyRound,
   LockKeyhole,
-  MoreHorizontal,
   Plus,
-  Search,
-  Shield,
-  UserCheck,
-  UserPlus,
-  Users as UsersIcon,
-  UserX,
 } from "lucide-react";
-import { Badge, Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, studioFetch, Select, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
-import type {
-  EffectivePermissions,
-  RoleRecord,
-  SystemRoleSlug,
-  UserStatus,
-} from "@meetstack/contracts";
-import { useCapabilities } from "../../context/CapabilitiesContext.js";
-import { useUserPreferences } from "../../context/UserPreferencesContext.js";
-import { formatRegionalDateTime } from "../../lib/regional-format.js";
-import { SettingsPagination } from "./SettingsPrimitives.js";
-import {
-  AuthenticationGate,
-  requestGlobalLogin,
-} from "../AuthenticationGate.js";
+import { Badge, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Select } from "@meetstack/ui";
+import type { EffectivePermissions, RoleRecord } from "@meetstack/contracts";
+import type { useUserPreferences } from "../../../context/UserPreferencesContext.js";
+import { formatRegionalDateTime } from "../../../lib/regional-format.js";
 import {
   type AdminUserRow,
-  type UsersListResponse,
   type EditUserPreferencesTab,
   type UserAuditEvent,
-  initials,
   friendlyRoleName,
   permissionDomain,
   friendlyPermissionDomain,
-} from "./users/types.js";
+} from "./types.js";
 
 export interface UsersAdminDialogsProps {
   t: ReturnType<typeof useTranslation>["t"];
-  roles: RoleSummary[];
+  roles: RoleRecord[];
   preferences: ReturnType<typeof useUserPreferences>["preferences"];
   createOpen: boolean;
   setCreateOpen: (open: boolean) => void;
@@ -88,12 +65,18 @@ export interface UsersAdminDialogsProps {
   setResetResult: (v: { email: string; tempPassword?: string; message: string } | null) => void;
   onUserUpdated?: () => void;
   isLastAdmin?: (u: AdminUserRow) => boolean;
+  onNavigatePath?: (path: string) => void;
+  canManageRoles?: boolean;
+  authUser?: { id: string } | null;
 }
 
 export function UsersAdminDialogs({
   t,
   roles,
   preferences,
+  onNavigatePath,
+  canManageRoles = false,
+  authUser = null,
   createOpen,
   setCreateOpen,
   createName,

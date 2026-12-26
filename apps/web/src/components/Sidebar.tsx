@@ -3,8 +3,6 @@ import {
   BriefcaseBusiness,
   ChevronDown,
   Cloud,
-  Eye,
-  EyeOff,
   Gift,
   House,
   Loader2,
@@ -19,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { UserAccountMenu } from "./quick-settings/UserAccountMenu.js";
-import { cn, Input, MeetStackLogo, setStudioCsrf } from "@meetstack/ui";
+import { cn, MeetStackLogo, setStudioCsrf } from "@meetstack/ui";
 import { livePresentationsManifest } from "@meetstack/module-live-presentations/manifest";
 import { liveRaffleManifest } from "@meetstack/module-live-raffle/manifest";
 import {

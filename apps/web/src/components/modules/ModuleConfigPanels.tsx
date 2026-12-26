@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { Badge, Button, Card, Input, Select } from "@meetstack/ui";
+import { RotateCcw } from "lucide-react";
+import { Button, Card, Input, Select } from "@meetstack/ui";
 import type {
   AdminFeatureSummary,
   AvailabilityMode,

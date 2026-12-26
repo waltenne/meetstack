@@ -15,7 +15,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Switch,
   cn,
 } from "@meetstack/ui";
 import {

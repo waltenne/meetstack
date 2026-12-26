@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RotateCcw, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import { Badge,
   Button,
   Card,
