@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-12-26T17:58:00.000Z",
+  "candidateSha": "fa84eb6",
+  "disposableStack": {
+    "project": "w2d-cert-fa84eb6",
+    "webImage": "w2d-cert-fa84eb6-web:latest (sha256:762a6a0927c4290d0c1884392cb31d81d329fbe02cb11f5fc93f48de046c8381)",
+    "apiImage": "w2d-cert-fa84eb6-api:latest (sha256:ea8834f587639abaa81a9091993b5e682bc17ac460994c2270bc2b88883018df)",
+    "ports": {
+      "web": 3100,
+      "api": 3102,
+      "postgres": 55432,
+      "redis": 56379,
+      "rustfs": [59000, 59001]
+    },
+    "migrations": "PASS",
+    "teardown": "PASS (5 containers, 4 volumes, 1 network removed; pre-existing meetstack-* stack healthy)"
+  },
+  "suites": [
+    {
+      "file": "e2e/wave1-session-isolation-pairing.spec.ts",
+      "total": 18,
+      "pass": 18,
+      "fail": 0,
+      "skip": 0,
+      "duration": "2.3s",
+      "exitCode": 0,
+      "log": "/tmp/w2d-rec-wave1.log"
+    },
+    {
+      "file": "e2e/i18n-and-sidebar.spec.ts",
+      "total": 6,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0,
+      "duration": "6.1s",
+      "exitCode": 0,
+      "log": "/tmp/w2d-rec-i18n.log"
+    },
+    {
+      "file": "e2e/live-quiz-v21-responsive.spec.ts",
+      "total": 5,
+      "pass": 0,
+      "fail": 5,
+      "skip": 0,
+      "duration": "21s",
+      "exitCode": 1,
+      "log": "/tmp/w2d-rec-quiz.log",
+      "rootCause": "Playwright strict mode violation on empty dashboard: getByRole('button', { name: /Novo quiz/i }) matches 2 buttons (QuizDashboard.tsx:363 header and QuizDashboard.tsx:701 empty state). Test uses embedded engagementFixture()."
+    },
+    {
+      "file": "5 embedded-server specs (accent-color-experience, appearance-3.0, settings-experience-v2, user-quick-settings, access-control-settings)",
+      "total": 26,
+      "pass": 26,
+      "fail": 0,
+      "skip": 0,
+      "duration": "45.6s",
+      "exitCode": 0,
+      "log": "/tmp/w2d-5specs-fa84eb6.log"
+    }
+  ]
+}

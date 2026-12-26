@@ -30,9 +30,14 @@ All mandatory local gates, the re-executed 528-pair visual matrix (`b85c1c3` vs 
 ## Accepted Residual Risks
 
 1. **Pre-existing architecture debt (Audit #1):** `UserQuickSettingsContext` ↔ quick-settings dialog import cycles and service-layer disk coupling remain unchanged from baseline.
-2. **Wave 1 E2E env mismatch (Report 19):** `e2e/wave1-session-isolation-pairing.spec.ts` returned `401` against the pre-existing local stack DB (`r1-admin@example.test` not seeded there); Wave 1 frozen `b0f3141` previously certified 18/18 PASS.
+2. **Live Quiz responsive E2E selector ambiguity (`e2e/live-quiz-v21-responsive.spec.ts`):** `0/5 PASS, 5 FAIL, exit 1` due to Playwright strict-mode violation (`getByRole('button', { name: /Novo quiz/i })` matches both header `QuizDashboard.tsx:363` and empty state `QuizDashboard.tsx:701`). Not an overflow or runtime crash; left unmodified to avoid altering frozen `fa84eb6` code or weakening tests.
 3. **Semgrep pre-existing findings:** 2 pre-existing findings outside the Wave 2D delta.
 4. **Visual residual (0.5392%):** Minor anti-aliasing and canonical `@meetstack/ui` typography/border differences on Live Quiz (`3.5555%`), CRM enabled (`1.3218%`), and inherited Theme Studio backdrop (`0.8562%`).
+
+## Persisted Evidence
+
+- `docs/roadmap/frontend-engineering-2.0/evidence/wave-02d/visual-matrix-summary.json` (528-pair `b85c1c3` vs `fa84eb6` matrix)
+- `docs/roadmap/frontend-engineering-2.0/evidence/wave-02d/e2e-recovery-summary.json` (disposable `w2d-cert-fa84eb6` E2E recovery: `18/18` Wave 1 PASS, `6/6` i18n/sidebar PASS, `26/26` embedded-server PASS, `0/5` strict-selector Live Quiz)
 
 ## Remote CI Pending (Merge / Release Prerequisites)
 
