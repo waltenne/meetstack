@@ -43,7 +43,7 @@ export function Header({ currentRoute, onOpenMobileMenu }: HeaderProps) {
             variant="outline"
             size="icon"
             onClick={handleSidebarTrigger}
-            className="h-auto w-auto p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-0"
+            className="min-h-11 min-w-11 md:min-h-0 md:min-w-0 h-auto w-auto p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-0"
             aria-label={t("navigation:openMenu", "Abrir menu de navegação")}
           >
             <Menu className="w-4 h-4 md:hidden" />
@@ -64,6 +64,9 @@ export function Header({ currentRoute, onOpenMobileMenu }: HeaderProps) {
                 />
               )}
               <span
+                aria-current={
+                  index === breadcrumbs.length - 1 ? "page" : undefined
+                }
                 className={
                   index === breadcrumbs.length - 1
                     ? "font-medium text-foreground"
@@ -88,7 +91,7 @@ export function Header({ currentRoute, onOpenMobileMenu }: HeaderProps) {
           onClick={toggleTheme}
           aria-label={themeActionLabel}
           title={themeActionLabel}
-          className="h-auto w-auto p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-0"
+          className="min-h-11 min-w-11 md:min-h-0 md:min-w-0 h-auto w-auto p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-0"
         >
           {resolvedTheme === "dark" ? (
             <Sun className="w-3.5 h-3.5 text-amber-400" />

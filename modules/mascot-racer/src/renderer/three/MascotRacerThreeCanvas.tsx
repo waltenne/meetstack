@@ -53,8 +53,10 @@ export function MascotRacerThreeCanvas({
   const quality = QUALITY_PRESETS[qualityProfile] ?? QUALITY_PRESETS.balanced;
   const prefersReduced =
     typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    ((typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches) ||
+      (typeof document !== "undefined" &&
+        document.documentElement.dataset.motion === "reduced"));
   const reducedMotion = animationIntensity === "reduced" || prefersReduced;
 
   const visibleRacers = useMemo(() => racers.slice(0, 24), [racers]);
