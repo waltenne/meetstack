@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-26T18:50:40Z",
+  "candidate": "4b95d5c",
+  "mascotRacerViews": {
+    "viewsChecked": [
+      "MascotRacerShell.tsx",
+      "MascotRacerStageView.tsx",
+      "MascotRacerParticipantView.tsx"
+    ],
+    "rootSetNowMsIntervals": 0,
+    "raceClockLeafUsages": 6,
+    "leafComponent": "modules/mascot-racer/src/presentation/RaceClock.tsx",
+    "intervalMs": 500,
+    "expectedRootRendersPerTick": 0,
+    "method": "structural-isolation-audit"
+  },
+  "segmentedContexts": {
+    "CapabilitiesContext.tsx": [
+      "AuthSessionContext",
+      "FeatureCapabilitiesContext",
+      "CapabilitiesContext"
+    ],
+    "UserPreferencesContext.tsx": [
+      "UserPreferencesActionsContext",
+      "UserPreferencesContext"
+    ],
+    "method": "structural-segmentation-audit"
+  },
+  "verdict": "PASS"
+}

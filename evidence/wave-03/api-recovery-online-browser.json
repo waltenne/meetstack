@@ -1,0 +1,22 @@
+{
+  "timestamp": "2026-12-26T18:49:24.701Z",
+  "candidate": "4b95d5c",
+  "navigatorOnLineInitial": true,
+  "navigatorOnLineAfter": true,
+  "phaseA_offlineApi": [
+    "GET /api/auth/me",
+    "GET /api/auth/bootstrap/status"
+  ],
+  "phaseB_recoveredWithoutOnlineEvent": [
+    "GET /api/auth/me",
+    "GET /api/auth/me",
+    "GET /api/auth/me/permissions",
+    "GET /api/me/capabilities",
+    "GET /api/settings/preferences",
+    "GET /api/settings/workspace"
+  ],
+  "recoveredAuthMe": true,
+  "recoveredCapabilities": true,
+  "recoveredPermissions": true,
+  "verdict": "PASS"
+}

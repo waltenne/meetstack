@@ -1,0 +1,17 @@
+# Targeted Security Revalidation (Wave 3 — Candidate 4b95d5c)
+
+Date: 2026-12-26
+Scope: auth bootstrap cache, workspaceId isolation, sessionEpoch invalidation, security shell
+
+## Web Targeted Security
+- `apps/web/src/lib/__tests__/wave3-lifecycle.test.ts`: 7/7 PASS (65ms)
+- `apps/web/src/wave1-security-shell.test.ts`: 6/6 PASS (6ms)
+- Subtotal: 2 files, 13/13 PASS
+
+## API Targeted Security
+- `apps/api/test/session-security.test.ts`: 7/7 PASS (783ms)
+- `apps/api/test/phase1b2-identity-auth.test.ts`: 7/7 PASS (1241ms)
+- Subtotal: 2 files, 14/14 PASS
+
+## Verdict
+PASS — 4/4 files, 27/27 tests passed. No IAM/RBAC/CSRF regressions detected.

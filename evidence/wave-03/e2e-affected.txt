@@ -1,0 +1,502 @@
+
+Running 26 tests using 1 worker
+
+[1/26] [chromium] › e2e/live-engagement-v22.spec.ts:10:5 › Live Engagement 2.2 — Word Cloud & Quiz Fixes E2E › Full Word Cloud flow: Hub -> Create -> Publish -> Session -> Stage & 2 Participants -> Merge -> Bubble/Ranking -> Finish & Export @mocked-functional
+[chromium] › e2e/live-engagement-v22.spec.ts:10:5 › Live Engagement 2.2 — Word Cloud & Quiz Fixes E2E › Full Word Cloud flow: Hub -> Create -> Publish -> Session -> Stage & 2 Participants -> Merge -> Bubble/Ranking -> Finish & Export @mocked-functional
+{"level":30,"time":1798310996689,"pid":1181796,"hostname":"wal-desktop","reqId":"e7877e6b-c827-4b72-a080-06d441095eed","req":{"method":"POST","url":"/api/auth/bootstrap","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310996730,"pid":1181796,"hostname":"wal-desktop","reqId":"e7877e6b-c827-4b72-a080-06d441095eed","res":{"statusCode":201},"responseTime":39.80206299999986,"msg":"request completed"}
+
+{"level":30,"time":1798310997370,"pid":1181796,"hostname":"wal-desktop","reqId":"163c66ad-b847-41ca-8ce8-69a3540264e6","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310997372,"pid":1181796,"hostname":"wal-desktop","reqId":"163c66ad-b847-41ca-8ce8-69a3540264e6","res":{"statusCode":401},"responseTime":1.3403779999998733,"msg":"request completed"}
+
+{"level":30,"time":1798310997375,"pid":1181796,"hostname":"wal-desktop","reqId":"a6f27d15-98a9-4d4f-bffc-0ad6002c9b27","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310997377,"pid":1181796,"hostname":"wal-desktop","reqId":"a6f27d15-98a9-4d4f-bffc-0ad6002c9b27","res":{"statusCode":200},"responseTime":0.6337450000000899,"msg":"request completed"}
+
+{"level":30,"time":1798310997470,"pid":1181796,"hostname":"wal-desktop","reqId":"bcb71d9e-bf76-4ab5-a49f-d8ebe0e7dea5","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310997473,"pid":1181796,"hostname":"wal-desktop","reqId":"bcb71d9e-bf76-4ab5-a49f-d8ebe0e7dea5","res":{"statusCode":200},"responseTime":2.4251279999998587,"msg":"request completed"}
+
+{"level":30,"time":1798310997803,"pid":1181796,"hostname":"wal-desktop","reqId":"f03bc676-239f-49f0-8680-b8507dee64e8","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310997803,"pid":1181796,"hostname":"wal-desktop","reqId":"f03bc676-239f-49f0-8680-b8507dee64e8","res":{"statusCode":401},"responseTime":0.3797610000001441,"msg":"request completed"}
+
+{"level":30,"time":1798310998371,"pid":1181796,"hostname":"wal-desktop","reqId":"7f34ca84-5ed9-4846-839a-10fa6c4cb70d","req":{"method":"POST","url":"/api/auth/login","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310998404,"pid":1181796,"hostname":"wal-desktop","reqId":"7f34ca84-5ed9-4846-839a-10fa6c4cb70d","res":{"statusCode":200},"responseTime":33.399083000000246,"msg":"request completed"}
+
+{"level":30,"time":1798310998410,"pid":1181796,"hostname":"wal-desktop","reqId":"822d86a7-3c42-47f5-97ac-ef7c07f4d471","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310998411,"pid":1181796,"hostname":"wal-desktop","reqId":"822d86a7-3c42-47f5-97ac-ef7c07f4d471","res":{"statusCode":200},"responseTime":0.9198620000001938,"msg":"request completed"}
+
+{"level":30,"time":1798310998414,"pid":1181796,"hostname":"wal-desktop","reqId":"eefc28c8-ab0d-4aae-89be-3252537a4211","req":{"method":"GET","url":"/api/auth/me/permissions?workspaceId=default","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310998415,"pid":1181796,"hostname":"wal-desktop","reqId":"eefc28c8-ab0d-4aae-89be-3252537a4211","res":{"statusCode":200},"responseTime":0.7661729999999807,"msg":"request completed"}
+
+{"level":30,"time":1798310998422,"pid":1181796,"hostname":"wal-desktop","reqId":"3afdd496-0218-4068-8c83-e8cb1a0282eb","req":{"method":"GET","url":"/api/word-clouds/metrics","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310998423,"pid":1181796,"hostname":"wal-desktop","reqId":"3afdd496-0218-4068-8c83-e8cb1a0282eb","res":{"statusCode":200},"responseTime":0.8756979999998293,"msg":"request completed"}
+
+{"level":30,"time":1798310998424,"pid":1181796,"hostname":"wal-desktop","reqId":"932b73c4-29e4-46a7-8aff-17a1a5ef54a9","req":{"method":"GET","url":"/api/word-clouds?status=all","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310998426,"pid":1181796,"hostname":"wal-desktop","reqId":"932b73c4-29e4-46a7-8aff-17a1a5ef54a9","res":{"statusCode":200},"responseTime":1.649695999999949,"msg":"request completed"}
+
+{"level":30,"time":1798310998597,"pid":1181796,"hostname":"wal-desktop","reqId":"0638b0c7-abf7-406f-bffc-2e314bcea2a6","req":{"method":"POST","url":"/api/word-clouds","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310998606,"pid":1181796,"hostname":"wal-desktop","reqId":"0638b0c7-abf7-406f-bffc-2e314bcea2a6","res":{"statusCode":201},"responseTime":8.685019999999895,"msg":"request completed"}
+
+{"level":30,"time":1798310998613,"pid":1181796,"hostname":"wal-desktop","reqId":"afd2fd1b-5b18-4758-bb10-d6c12421846b","req":{"method":"GET","url":"/api/word-clouds/25c9a11e-5f4e-4920-9638-f49cfcae1f8e","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310998614,"pid":1181796,"hostname":"wal-desktop","reqId":"afd2fd1b-5b18-4758-bb10-d6c12421846b","res":{"statusCode":200},"responseTime":0.936102000000119,"msg":"request completed"}
+
+{"level":30,"time":1798310998676,"pid":1181796,"hostname":"wal-desktop","reqId":"464c694f-83ee-472b-bdff-50e926d3de7a","req":{"method":"POST","url":"/api/word-clouds/25c9a11e-5f4e-4920-9638-f49cfcae1f8e/publish","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310998681,"pid":1181796,"hostname":"wal-desktop","reqId":"464c694f-83ee-472b-bdff-50e926d3de7a","res":{"statusCode":200},"responseTime":4.601670000000013,"msg":"request completed"}
+
+{"level":30,"time":1798310998711,"pid":1181796,"hostname":"wal-desktop","reqId":"409168f5-c49b-4c47-aa27-0f7bbc17d5c2","req":{"method":"POST","url":"/api/word-clouds/25c9a11e-5f4e-4920-9638-f49cfcae1f8e/sessions","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310998716,"pid":1181796,"hostname":"wal-desktop","reqId":"409168f5-c49b-4c47-aa27-0f7bbc17d5c2","res":{"statusCode":201},"responseTime":5.08246999999983,"msg":"request completed"}
+
+{"level":30,"time":1798310998730,"pid":1181796,"hostname":"wal-desktop","reqId":"7e05b3b9-702c-43d3-8d48-f77786b2eb8b","req":{"method":"GET","url":"/api/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310998731,"pid":1181796,"hostname":"wal-desktop","reqId":"7e05b3b9-702c-43d3-8d48-f77786b2eb8b","res":{"statusCode":200},"responseTime":1.1394920000002458,"msg":"request completed"}
+
+{"level":30,"time":1798310998733,"pid":1181796,"hostname":"wal-desktop","reqId":"c13106cc-f12d-411a-8a99-52dcb49e8cc1","req":{"method":"GET","url":"/api/tunnel","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310998734,"pid":1181796,"hostname":"wal-desktop","reqId":"c13106cc-f12d-411a-8a99-52dcb49e8cc1","res":{"statusCode":200},"responseTime":0.9051030000000537,"msg":"request completed"}
+
+{"level":30,"time":1798310999053,"pid":1181796,"hostname":"wal-desktop","reqId":"f4adcea9-ff15-4192-a3e8-e9598ee33efc","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999054,"pid":1181796,"hostname":"wal-desktop","reqId":"f4adcea9-ff15-4192-a3e8-e9598ee33efc","res":{"statusCode":401},"responseTime":0.5802949999997509,"msg":"request completed"}
+
+{"level":30,"time":1798310999060,"pid":1181796,"hostname":"wal-desktop","reqId":"1d97f6de-5d82-4f93-b384-b3f1a517b762","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999061,"pid":1181796,"hostname":"wal-desktop","reqId":"1d97f6de-5d82-4f93-b384-b3f1a517b762","res":{"statusCode":200},"responseTime":0.5847539999999753,"msg":"request completed"}
+
+{"level":30,"time":1798310999073,"pid":1181796,"hostname":"wal-desktop","reqId":"de892a6b-ebd1-409f-b5be-04825901568e","req":{"method":"GET","url":"/api/public/word-cloud-sessions/63ZKHA","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999074,"pid":1181796,"hostname":"wal-desktop","reqId":"de892a6b-ebd1-409f-b5be-04825901568e","res":{"statusCode":200},"responseTime":0.8865390000000843,"msg":"request completed"}
+
+{"level":30,"time":1798310999076,"pid":1181796,"hostname":"wal-desktop","reqId":"6e364baa-3879-439a-8abe-4720e1a9430b","req":{"method":"GET","url":"/api/tunnel","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999076,"pid":1181796,"hostname":"wal-desktop","reqId":"6e364baa-3879-439a-8abe-4720e1a9430b","res":{"statusCode":401},"responseTime":0.4531680000000051,"msg":"request completed"}
+
+{"level":30,"time":1798310999077,"pid":1181796,"hostname":"wal-desktop","reqId":"20c68276-a176-421c-96f7-0cc63f36bb0f","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999078,"pid":1181796,"hostname":"wal-desktop","reqId":"20c68276-a176-421c-96f7-0cc63f36bb0f","res":{"statusCode":200},"responseTime":0.4865909999998621,"msg":"request completed"}
+
+{"level":30,"time":1798310999113,"pid":1181796,"hostname":"wal-desktop","reqId":"44eaa3c0-ae62-4101-87c9-d134e2eeafcc","req":{"method":"GET","url":"/api/tunnel","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999114,"pid":1181796,"hostname":"wal-desktop","reqId":"44eaa3c0-ae62-4101-87c9-d134e2eeafcc","res":{"statusCode":401},"responseTime":0.4796080000000984,"msg":"request completed"}
+
+{"level":30,"time":1798310999161,"pid":1181796,"hostname":"wal-desktop","reqId":"2abb4628-904d-4db9-ad2b-af0a12ab9fb7","req":{"method":"POST","url":"/api/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/open","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999163,"pid":1181796,"hostname":"wal-desktop","reqId":"2abb4628-904d-4db9-ad2b-af0a12ab9fb7","res":{"statusCode":200},"responseTime":2.002907999999934,"msg":"request completed"}
+
+{"level":30,"time":1798310999469,"pid":1181796,"hostname":"wal-desktop","reqId":"74f0e1b0-354c-457d-9c50-b183c0286d63","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999470,"pid":1181796,"hostname":"wal-desktop","reqId":"74f0e1b0-354c-457d-9c50-b183c0286d63","res":{"statusCode":401},"responseTime":0.5762679999997999,"msg":"request completed"}
+
+{"level":30,"time":1798310999490,"pid":1181796,"hostname":"wal-desktop","reqId":"6c1a0a2f-fc08-4361-bbb6-4cc08b73140a","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999491,"pid":1181796,"hostname":"wal-desktop","reqId":"6c1a0a2f-fc08-4361-bbb6-4cc08b73140a","res":{"statusCode":200},"responseTime":0.40468699999928504,"msg":"request completed"}
+
+{"level":30,"time":1798310999503,"pid":1181796,"hostname":"wal-desktop","reqId":"a74272a3-d3f3-4d4e-b17d-3a16e85d0ceb","req":{"method":"GET","url":"/api/public/word-cloud-sessions/63ZKHA","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999505,"pid":1181796,"hostname":"wal-desktop","reqId":"a74272a3-d3f3-4d4e-b17d-3a16e85d0ceb","res":{"statusCode":200},"responseTime":1.260468000000401,"msg":"request completed"}
+
+{"level":30,"time":1798310999507,"pid":1181796,"hostname":"wal-desktop","reqId":"6fcc073f-b5d5-470f-9e63-d20569bc632a","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999508,"pid":1181796,"hostname":"wal-desktop","reqId":"6fcc073f-b5d5-470f-9e63-d20569bc632a","res":{"statusCode":200},"responseTime":0.4832539999997607,"msg":"request completed"}
+
+{"level":30,"time":1798310999578,"pid":1181796,"hostname":"wal-desktop","reqId":"6f3925d3-ad0d-484e-a42c-13a1f200ef23","req":{"method":"POST","url":"/api/public/word-cloud-sessions/63ZKHA/join","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999580,"pid":1181796,"hostname":"wal-desktop","reqId":"6f3925d3-ad0d-484e-a42c-13a1f200ef23","res":{"statusCode":201},"responseTime":1.8959769999992204,"msg":"request completed"}
+
+{"level":30,"time":1798310999596,"pid":1181796,"hostname":"wal-desktop","reqId":"ee442aac-13e8-4bf4-80ec-e3848e821aa5","req":{"method":"GET","url":"/api/public/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/state?participantId=6ba3d3eb-6d45-4e1d-9fc2-76ae37335584","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999598,"pid":1181796,"hostname":"wal-desktop","reqId":"ee442aac-13e8-4bf4-80ec-e3848e821aa5","res":{"statusCode":200},"responseTime":1.5087929999999687,"msg":"request completed"}
+
+{"level":30,"time":1798310999644,"pid":1181796,"hostname":"wal-desktop","reqId":"f75ef0d2-02f8-41e8-bf68-fbfc20bd36cb","req":{"method":"POST","url":"/api/public/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/responses","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999646,"pid":1181796,"hostname":"wal-desktop","reqId":"f75ef0d2-02f8-41e8-bf68-fbfc20bd36cb","res":{"statusCode":201},"responseTime":2.1829850000003717,"msg":"request completed"}
+
+{"level":30,"time":1798310999937,"pid":1181796,"hostname":"wal-desktop","reqId":"6c944012-1f0c-44a6-bf3d-9af85414c9ca","req":{"method":"GET","url":"/api/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999938,"pid":1181796,"hostname":"wal-desktop","reqId":"6c944012-1f0c-44a6-bf3d-9af85414c9ca","res":{"statusCode":200},"responseTime":0.8323869999994713,"msg":"request completed"}
+
+{"level":30,"time":1798310999977,"pid":1181796,"hostname":"wal-desktop","reqId":"0fbd19dc-f5fd-415d-810b-50be8614db4a","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999977,"pid":1181796,"hostname":"wal-desktop","reqId":"0fbd19dc-f5fd-415d-810b-50be8614db4a","res":{"statusCode":401},"responseTime":0.41065900000012334,"msg":"request completed"}
+
+{"level":30,"time":1798310999983,"pid":1181796,"hostname":"wal-desktop","reqId":"a44882b6-382d-4644-8b15-6773ed5155c6","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999983,"pid":1181796,"hostname":"wal-desktop","reqId":"a44882b6-382d-4644-8b15-6773ed5155c6","res":{"statusCode":200},"responseTime":0.4432300000007672,"msg":"request completed"}
+
+{"level":30,"time":1798310999993,"pid":1181796,"hostname":"wal-desktop","reqId":"3b74ec67-5661-4738-8e19-7138e1ba6c9d","req":{"method":"GET","url":"/api/public/word-cloud-sessions/63ZKHA","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999993,"pid":1181796,"hostname":"wal-desktop","reqId":"3b74ec67-5661-4738-8e19-7138e1ba6c9d","res":{"statusCode":200},"responseTime":0.5426750000005995,"msg":"request completed"}
+
+{"level":30,"time":1798310999994,"pid":1181796,"hostname":"wal-desktop","reqId":"2412e5a3-4baf-450f-bfbc-c30eacf886ed","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798310999994,"pid":1181796,"hostname":"wal-desktop","reqId":"2412e5a3-4baf-450f-bfbc-c30eacf886ed","res":{"statusCode":200},"responseTime":0.228357999999389,"msg":"request completed"}
+
+{"level":30,"time":1798311000046,"pid":1181796,"hostname":"wal-desktop","reqId":"820b2a91-9c13-4298-96c0-ccbfe69561a4","req":{"method":"POST","url":"/api/public/word-cloud-sessions/63ZKHA/join","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311000047,"pid":1181796,"hostname":"wal-desktop","reqId":"820b2a91-9c13-4298-96c0-ccbfe69561a4","res":{"statusCode":201},"responseTime":1.1888950000002296,"msg":"request completed"}
+
+{"level":30,"time":1798311000060,"pid":1181796,"hostname":"wal-desktop","reqId":"a26759c5-4bb5-4060-8d35-1f5939e5d22e","req":{"method":"GET","url":"/api/public/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/state?participantId=48da1206-1225-4801-a3c3-e0583c1a8311","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311000061,"pid":1181796,"hostname":"wal-desktop","reqId":"a26759c5-4bb5-4060-8d35-1f5939e5d22e","res":{"statusCode":200},"responseTime":1.079359000000295,"msg":"request completed"}
+
+{"level":30,"time":1798311000112,"pid":1181796,"hostname":"wal-desktop","reqId":"8bfaef9f-db6a-4aeb-8cb1-548da20a4e37","req":{"method":"POST","url":"/api/public/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/responses","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311000114,"pid":1181796,"hostname":"wal-desktop","reqId":"8bfaef9f-db6a-4aeb-8cb1-548da20a4e37","res":{"statusCode":201},"responseTime":1.6801129999994373,"msg":"request completed"}
+
+{"level":30,"time":1798311000278,"pid":1181796,"hostname":"wal-desktop","reqId":"8d0b3b04-67a3-431e-9e36-280606f5dafd","req":{"method":"GET","url":"/api/public/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/state","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311000279,"pid":1181796,"hostname":"wal-desktop","reqId":"8d0b3b04-67a3-431e-9e36-280606f5dafd","res":{"statusCode":200},"responseTime":0.5664299999998548,"msg":"request completed"}
+
+{"level":30,"time":1798311000326,"pid":1181796,"hostname":"wal-desktop","reqId":"40b29d21-0c0b-42d7-ae88-be207a2b2f9e","req":{"method":"PATCH","url":"/api/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/visualization","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311000334,"pid":1181796,"hostname":"wal-desktop","reqId":"40b29d21-0c0b-42d7-ae88-be207a2b2f9e","res":{"statusCode":200},"responseTime":7.370490999999674,"msg":"request completed"}
+
+{"level":30,"time":1798311000378,"pid":1181796,"hostname":"wal-desktop","reqId":"395a26b8-81ce-4bc4-a7c2-e99e0640778e","req":{"method":"PATCH","url":"/api/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/visualization","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311000379,"pid":1181796,"hostname":"wal-desktop","reqId":"395a26b8-81ce-4bc4-a7c2-e99e0640778e","res":{"statusCode":200},"responseTime":1.0669260000004215,"msg":"request completed"}
+
+{"level":30,"time":1798311000413,"pid":1181796,"hostname":"wal-desktop","reqId":"697cc33d-903c-42c9-962b-ce8aa5d5cc74","req":{"method":"POST","url":"/api/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/finish","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311000414,"pid":1181796,"hostname":"wal-desktop","reqId":"697cc33d-903c-42c9-962b-ce8aa5d5cc74","res":{"statusCode":200},"responseTime":0.8608709999998609,"msg":"request completed"}
+
+{"level":30,"time":1798311000430,"pid":1181796,"hostname":"wal-desktop","reqId":"2d61aa83-febe-45ae-a2ee-5ec72b49623f","req":{"method":"GET","url":"/api/word-cloud-sessions/03060b6c-b898-4efe-ba16-370699f09dd5/results","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311000431,"pid":1181796,"hostname":"wal-desktop","reqId":"2d61aa83-febe-45ae-a2ee-5ec72b49623f","res":{"statusCode":200},"responseTime":0.8054769999998825,"msg":"request completed"}
+
+[2/26] [chromium] › e2e/live-engagement-v22.spec.ts:110:5 › Live Engagement 2.2 — Word Cloud & Quiz Fixes E2E › Quiz Builder has zero outer page scrollbar at 1440x900 and supports True/False @mocked-functional
+[chromium] › e2e/live-engagement-v22.spec.ts:110:5 › Live Engagement 2.2 — Word Cloud & Quiz Fixes E2E › Quiz Builder has zero outer page scrollbar at 1440x900 and supports True/False @mocked-functional
+{"level":30,"time":1798311000799,"pid":1181796,"hostname":"wal-desktop","reqId":"8c89bd27-31b8-4975-8e0e-e499cf9fa8b1","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311000799,"pid":1181796,"hostname":"wal-desktop","reqId":"8c89bd27-31b8-4975-8e0e-e499cf9fa8b1","res":{"statusCode":401},"responseTime":0.4209179999998014,"msg":"request completed"}
+
+{"level":30,"time":1798311000801,"pid":1181796,"hostname":"wal-desktop","reqId":"0da7a958-76a8-4938-8ab8-827d553f88c5","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311000801,"pid":1181796,"hostname":"wal-desktop","reqId":"0da7a958-76a8-4938-8ab8-827d553f88c5","res":{"statusCode":200},"responseTime":0.30075200000010227,"msg":"request completed"}
+
+{"level":30,"time":1798311000809,"pid":1181796,"hostname":"wal-desktop","reqId":"7a54b003-f2fe-4241-8b37-d68dba5b6e89","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311000810,"pid":1181796,"hostname":"wal-desktop","reqId":"7a54b003-f2fe-4241-8b37-d68dba5b6e89","res":{"statusCode":200},"responseTime":0.5036820000004809,"msg":"request completed"}
+
+{"level":30,"time":1798311000947,"pid":1181796,"hostname":"wal-desktop","reqId":"befa871c-b6be-4a55-af49-a877fb8c9025","req":{"method":"POST","url":"/api/auth/login","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311000978,"pid":1181796,"hostname":"wal-desktop","reqId":"befa871c-b6be-4a55-af49-a877fb8c9025","res":{"statusCode":200},"responseTime":30.963684999999714,"msg":"request completed"}
+
+{"level":30,"time":1798311001129,"pid":1181796,"hostname":"wal-desktop","reqId":"8c7de996-f511-4ccb-a17e-0fc5b044d5f3","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311001130,"pid":1181796,"hostname":"wal-desktop","reqId":"8c7de996-f511-4ccb-a17e-0fc5b044d5f3","res":{"statusCode":200},"responseTime":0.447186999999758,"msg":"request completed"}
+
+{"level":30,"time":1798311001132,"pid":1181796,"hostname":"wal-desktop","reqId":"4e09b262-15c0-45ce-ae7d-3e510c4204d3","req":{"method":"GET","url":"/api/auth/me/permissions?workspaceId=default","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311001133,"pid":1181796,"hostname":"wal-desktop","reqId":"4e09b262-15c0-45ce-ae7d-3e510c4204d3","res":{"statusCode":200},"responseTime":0.35313999999925727,"msg":"request completed"}
+
+{"level":30,"time":1798311001145,"pid":1181796,"hostname":"wal-desktop","reqId":"eccb381c-3043-4541-9353-3eea547ee5a5","req":{"method":"GET","url":"/api/quizzes/metrics","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311001146,"pid":1181796,"hostname":"wal-desktop","reqId":"eccb381c-3043-4541-9353-3eea547ee5a5","res":{"statusCode":200},"responseTime":0.7097180000000662,"msg":"request completed"}
+
+{"level":30,"time":1798311001147,"pid":1181796,"hostname":"wal-desktop","reqId":"c61a28b1-420a-47d2-b35d-76def3ac90ff","req":{"method":"GET","url":"/api/quizzes?status=active&sortBy=updatedAt&sortOrder=desc&page=1&pageSize=10","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311001149,"pid":1181796,"hostname":"wal-desktop","reqId":"c61a28b1-420a-47d2-b35d-76def3ac90ff","res":{"statusCode":200},"responseTime":1.6753740000003745,"msg":"request completed"}
+
+  1) [chromium] › e2e/live-engagement-v22.spec.ts:110:5 › Live Engagement 2.2 — Word Cloud & Quiz Fixes E2E › Quiz Builder has zero outer page scrollbar at 1440x900 and supports True/False @mocked-functional 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('dialog').locator('form').locator('input[autocomplete="username"], input[name="email"]')
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('dialog').locator('form').locator('input[autocomplete="username"], input[name="email"]') with timeout 5000ms
+      - waiting for getByRole('dialog').locator('form').locator('input[autocomplete="username"], input[name="email"]')
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+       at helpers/engagement.ts:145
+
+      143 |       await passwordInput.fill(user.password);
+      144 |       await loginSubmit.click();
+    > 145 |       await expect(emailInput).toHaveCount(0);
+          |                                ^
+      146 |       await expect(page).toHaveURL(destination);
+      147 |     },
+      148 |   };
+        at Object.login (/home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/helpers/engagement.ts:145:32)
+        at /home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/live-engagement-v22.spec.ts:120:7
+
+    Error Context: test-results/live-engagement-v22-Live-E-7bd7b-900-and-supports-True-False-chromium/error-context.md
+
+    Error Context: test-results/live-engagement-v22-Live-E-7bd7b-900-and-supports-True-False-chromium/error-context.md
+
+
+[3/26] [chromium] › e2e/mascot-racer-v31-ready-check.spec.ts:12:5 › Mascot Racer 3.1 — Live Lobby, Ready Check, Timeout & Authoritative Start Gate › enforces mascot selection, Ready Check timeout auto-assignment, 409 premature start gate, persistence & next round @mocked-functional
+[chromium] › e2e/mascot-racer-v31-ready-check.spec.ts:12:5 › Mascot Racer 3.1 — Live Lobby, Ready Check, Timeout & Authoritative Start Gate › enforces mascot selection, Ready Check timeout auto-assignment, 409 premature start gate, persistence & next round @mocked-functional
+{"level":30,"time":1798311007388,"pid":1182794,"hostname":"wal-desktop","reqId":"ad668607-6acc-422e-b74a-7e9a6615b016","req":{"method":"POST","url":"/api/auth/bootstrap","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311007428,"pid":1182794,"hostname":"wal-desktop","reqId":"ad668607-6acc-422e-b74a-7e9a6615b016","res":{"statusCode":201},"responseTime":40.21186999999986,"msg":"request completed"}
+
+{"level":30,"time":1798311007885,"pid":1182794,"hostname":"wal-desktop","reqId":"e5f76c80-f14d-4210-8710-14fb97d3998b","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311007885,"pid":1182794,"hostname":"wal-desktop","reqId":"e5f76c80-f14d-4210-8710-14fb97d3998b","res":{"statusCode":401},"responseTime":0.6416100000001279,"msg":"request completed"}
+
+{"level":30,"time":1798311007887,"pid":1182794,"hostname":"wal-desktop","reqId":"50819a37-a6d7-4363-9dd8-30b54f37c81d","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311007888,"pid":1182794,"hostname":"wal-desktop","reqId":"50819a37-a6d7-4363-9dd8-30b54f37c81d","res":{"statusCode":200},"responseTime":0.4546700000000783,"msg":"request completed"}
+
+{"level":30,"time":1798311007894,"pid":1182794,"hostname":"wal-desktop","reqId":"9ea96348-fc20-4f0e-9403-303525c2f25c","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311007896,"pid":1182794,"hostname":"wal-desktop","reqId":"9ea96348-fc20-4f0e-9403-303525c2f25c","res":{"statusCode":200},"responseTime":1.7346860000000106,"msg":"request completed"}
+
+{"level":30,"time":1798311007913,"pid":1182794,"hostname":"wal-desktop","reqId":"0387e4e3-9a2f-4fef-90ff-0fc0ddec3fff","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311007913,"pid":1182794,"hostname":"wal-desktop","reqId":"0387e4e3-9a2f-4fef-90ff-0fc0ddec3fff","res":{"statusCode":401},"responseTime":0.48048900000003414,"msg":"request completed"}
+
+{"level":30,"time":1798311008051,"pid":1182794,"hostname":"wal-desktop","reqId":"f78c78db-38d0-452f-bda4-04bfcf04dc6e","req":{"method":"POST","url":"/api/auth/login","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311008085,"pid":1182794,"hostname":"wal-desktop","reqId":"f78c78db-38d0-452f-bda4-04bfcf04dc6e","res":{"statusCode":200},"responseTime":33.47908200000006,"msg":"request completed"}
+
+  2) [chromium] › e2e/mascot-racer-v31-ready-check.spec.ts:12:5 › Mascot Racer 3.1 — Live Lobby, Ready Check, Timeout & Authoritative Start Gate › enforces mascot selection, Ready Check timeout auto-assignment, 409 premature start gate, persistence & next round @mocked-functional 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('dialog').locator('form').locator('input[autocomplete="username"], input[name="email"]')
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('dialog').locator('form').locator('input[autocomplete="username"], input[name="email"]') with timeout 5000ms
+      - waiting for getByRole('dialog').locator('form').locator('input[autocomplete="username"], input[name="email"]')
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+       at helpers/engagement.ts:145
+
+      143 |       await passwordInput.fill(user.password);
+      144 |       await loginSubmit.click();
+    > 145 |       await expect(emailInput).toHaveCount(0);
+          |                                ^
+      146 |       await expect(page).toHaveURL(destination);
+      147 |     },
+      148 |   };
+        at Object.login (/home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/helpers/engagement.ts:145:32)
+        at /home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/mascot-racer-v31-ready-check.spec.ts:25:7
+
+    Error Context: test-results/mascot-racer-v31-ready-che-194ad-gate-persistence-next-round-chromium/error-context.md
+
+    Error Context: test-results/mascot-racer-v31-ready-che-194ad-gate-persistence-next-round-chromium/error-context.md
+
+
+[4/26] [chromium] › e2e/phase1b1-security.spec.ts:8:5 › Phase 1B.1 — Security Hardening E2E (Isolated Ports) › verifies health endpoints, security headers, metrics protection, and public audience session without future slides @local-application
+[5/26] [chromium] › e2e/phase1b1-security.spec.ts:193:5 › Phase 1B.1 — Security Hardening E2E (Isolated Ports) › renders home catalog cleanly without login wall and supports navigation @local-application
+[6/26] [chromium] › e2e/settings-iam-closure.spec.ts:27:3 › Settings & IAM Integration Closure (Scenarios A-D) › Scenarios A, B, C, D + 9 screenshots
+[7/26] [chromium] › e2e/user-quick-settings.spec.ts:67:3 › User Quick Settings Experience › preferences dialogs work without route reload, sync with header/settings, and preserve tool state
+[chromium] › e2e/user-quick-settings.spec.ts:67:3 › User Quick Settings Experience › preferences dialogs work without route reload, sync with header/settings, and preserve tool state
+{"level":30,"time":1798311020351,"pid":1183093,"hostname":"wal-desktop","reqId":"7a6caed6-2646-44af-8c85-9eff2158a033","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311020356,"pid":1183093,"hostname":"wal-desktop","reqId":"7a6caed6-2646-44af-8c85-9eff2158a033","res":{"statusCode":200},"responseTime":4.4372220000004745,"msg":"request completed"}
+
+{"level":30,"time":1798311020356,"pid":1183093,"hostname":"wal-desktop","reqId":"9594e5b3-e6ef-4165-9af8-9d1663a1eb24","req":{"method":"POST","url":"/api/auth/bootstrap","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311020390,"pid":1183093,"hostname":"wal-desktop","reqId":"9594e5b3-e6ef-4165-9af8-9d1663a1eb24","res":{"statusCode":201},"responseTime":33.92458500000066,"msg":"request completed"}
+
+{"level":30,"time":1798311020391,"pid":1183093,"hostname":"wal-desktop","reqId":"6767733c-a03c-43df-9641-011d0d0655b0","req":{"method":"POST","url":"/api/settings/preferences/reset","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311020396,"pid":1183093,"hostname":"wal-desktop","reqId":"6767733c-a03c-43df-9641-011d0d0655b0","res":{"statusCode":200},"responseTime":5.172647999999754,"msg":"request completed"}
+
+{"level":30,"time":1798311020396,"pid":1183093,"hostname":"wal-desktop","reqId":"3fb25c6a-44c5-49b0-bd85-2e9a98cf67af","req":{"method":"PATCH","url":"/api/settings/workspace","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311020402,"pid":1183093,"hostname":"wal-desktop","reqId":"3fb25c6a-44c5-49b0-bd85-2e9a98cf67af","res":{"statusCode":200},"responseTime":5.685938999999962,"msg":"request completed"}
+
+{"level":30,"time":1798311020714,"pid":1183093,"hostname":"wal-desktop","reqId":"cf5a8e86-a3b3-491a-97fb-65c64bb24cd3","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311020715,"pid":1183093,"hostname":"wal-desktop","reqId":"cf5a8e86-a3b3-491a-97fb-65c64bb24cd3","res":{"statusCode":200},"responseTime":0.6289670000005572,"msg":"request completed"}
+
+{"level":30,"time":1798311020717,"pid":1183093,"hostname":"wal-desktop","reqId":"cd7d928e-6077-4a84-8090-2510466cc6bf","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311020717,"pid":1183093,"hostname":"wal-desktop","reqId":"cd7d928e-6077-4a84-8090-2510466cc6bf","res":{"statusCode":200},"responseTime":0.5654679999997825,"msg":"request completed"}
+
+{"level":30,"time":1798311020733,"pid":1183093,"hostname":"wal-desktop","reqId":"07da780c-c0b2-403d-b69b-3781c32f94fc","req":{"method":"GET","url":"/api/auth/me/permissions","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311020734,"pid":1183093,"hostname":"wal-desktop","reqId":"07da780c-c0b2-403d-b69b-3781c32f94fc","res":{"statusCode":200},"responseTime":0.695701999999983,"msg":"request completed"}
+
+{"level":30,"time":1798311020736,"pid":1183093,"hostname":"wal-desktop","reqId":"5f88e9c9-7ffd-4e50-ab4f-ff1d24e97077","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311020738,"pid":1183093,"hostname":"wal-desktop","reqId":"5f88e9c9-7ffd-4e50-ab4f-ff1d24e97077","res":{"statusCode":200},"responseTime":2.1896569999998974,"msg":"request completed"}
+
+{"level":30,"time":1798311020739,"pid":1183093,"hostname":"wal-desktop","reqId":"35b6a6c0-d344-4cca-ad9a-d9e06399aae6","req":{"method":"GET","url":"/api/settings/preferences","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311020740,"pid":1183093,"hostname":"wal-desktop","reqId":"35b6a6c0-d344-4cca-ad9a-d9e06399aae6","res":{"statusCode":200},"responseTime":0.6411399999997229,"msg":"request completed"}
+
+{"level":30,"time":1798311020741,"pid":1183093,"hostname":"wal-desktop","reqId":"197f79be-6b30-4667-8674-fa261adb7a2f","req":{"method":"GET","url":"/api/settings/workspace","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311020742,"pid":1183093,"hostname":"wal-desktop","reqId":"197f79be-6b30-4667-8674-fa261adb7a2f","res":{"statusCode":200},"responseTime":0.5538159999996424,"msg":"request completed"}
+
+{"level":30,"time":1798311020917,"pid":1183093,"hostname":"wal-desktop","reqId":"e0ebe157-b781-44db-9eef-f9ee30e84d4c","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311020918,"pid":1183093,"hostname":"wal-desktop","reqId":"e0ebe157-b781-44db-9eef-f9ee30e84d4c","res":{"statusCode":200},"responseTime":0.5428060000003825,"msg":"request completed"}
+
+{"level":30,"time":1798311020929,"pid":1183093,"hostname":"wal-desktop","reqId":"cac36f2d-5aa8-4bd2-b181-bd22e49fd166","req":{"method":"GET","url":"/api/auth/me/permissions?workspaceId=default","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311020930,"pid":1183093,"hostname":"wal-desktop","reqId":"cac36f2d-5aa8-4bd2-b181-bd22e49fd166","res":{"statusCode":200},"responseTime":0.44971199999963574,"msg":"request completed"}
+
+{"level":30,"time":1798311020939,"pid":1183093,"hostname":"wal-desktop","reqId":"90941aa1-5c71-44ab-9c99-e978df446f4d","req":{"method":"GET","url":"/api/quizzes/metrics","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311020940,"pid":1183093,"hostname":"wal-desktop","reqId":"90941aa1-5c71-44ab-9c99-e978df446f4d","res":{"statusCode":200},"responseTime":0.8982509999996182,"msg":"request completed"}
+
+{"level":30,"time":1798311020941,"pid":1183093,"hostname":"wal-desktop","reqId":"9ed55ed0-aa50-40b2-83bc-a6ad1ba1fb6f","req":{"method":"GET","url":"/api/quizzes?status=active&sortBy=updatedAt&sortOrder=desc&page=1&pageSize=10","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311020943,"pid":1183093,"hostname":"wal-desktop","reqId":"9ed55ed0-aa50-40b2-83bc-a6ad1ba1fb6f","res":{"statusCode":200},"responseTime":2.1134140000003754,"msg":"request completed"}
+
+{"level":30,"time":1798311021159,"pid":1183093,"hostname":"wal-desktop","reqId":"d87ed2ba-209c-49ab-91c7-a18bbaee6061","req":{"method":"PATCH","url":"/api/settings/preferences","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311021165,"pid":1183093,"hostname":"wal-desktop","reqId":"d87ed2ba-209c-49ab-91c7-a18bbaee6061","res":{"statusCode":200},"responseTime":6.048055999999633,"msg":"request completed"}
+
+{"level":30,"time":1798311021333,"pid":1183093,"hostname":"wal-desktop","reqId":"a2ba05bd-75a3-4df3-8bb6-95130348439e","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311021334,"pid":1183093,"hostname":"wal-desktop","reqId":"a2ba05bd-75a3-4df3-8bb6-95130348439e","res":{"statusCode":200},"responseTime":0.4688270000006014,"msg":"request completed"}
+
+{"level":30,"time":1798311021335,"pid":1183093,"hostname":"wal-desktop","reqId":"1662c4e6-b0e8-450c-8819-42a3bc677e12","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311021336,"pid":1183093,"hostname":"wal-desktop","reqId":"1662c4e6-b0e8-450c-8819-42a3bc677e12","res":{"statusCode":200},"responseTime":0.5164359999998851,"msg":"request completed"}
+
+{"level":30,"time":1798311021341,"pid":1183093,"hostname":"wal-desktop","reqId":"a0bdd357-e643-4591-a04b-d189de48d6cd","req":{"method":"GET","url":"/api/auth/me/permissions","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311021342,"pid":1183093,"hostname":"wal-desktop","reqId":"a0bdd357-e643-4591-a04b-d189de48d6cd","res":{"statusCode":200},"responseTime":0.44674599999962084,"msg":"request completed"}
+
+{"level":30,"time":1798311021344,"pid":1183093,"hostname":"wal-desktop","reqId":"acb49e7c-6b6a-4dc8-949b-6a15af93638c","req":{"method":"GET","url":"/api/me/capabilities","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311021344,"pid":1183093,"hostname":"wal-desktop","reqId":"acb49e7c-6b6a-4dc8-949b-6a15af93638c","res":{"statusCode":200},"responseTime":0.48220299999957206,"msg":"request completed"}
+
+{"level":30,"time":1798311021345,"pid":1183093,"hostname":"wal-desktop","reqId":"3fb51ba6-48c0-4f12-9a7e-1d1868d3e1ca","req":{"method":"GET","url":"/api/settings/preferences","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311021345,"pid":1183093,"hostname":"wal-desktop","reqId":"3fb51ba6-48c0-4f12-9a7e-1d1868d3e1ca","res":{"statusCode":200},"responseTime":0.23564100000021426,"msg":"request completed"}
+
+{"level":30,"time":1798311021345,"pid":1183093,"hostname":"wal-desktop","reqId":"a796af0a-2c26-4ab0-a1e0-a7206b92534a","req":{"method":"GET","url":"/api/settings/workspace","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311021346,"pid":1183093,"hostname":"wal-desktop","reqId":"a796af0a-2c26-4ab0-a1e0-a7206b92534a","res":{"statusCode":200},"responseTime":0.263742999999522,"msg":"request completed"}
+
+{"level":30,"time":1798311021458,"pid":1183093,"hostname":"wal-desktop","reqId":"e454758b-e4f5-4864-b96d-41e27383cced","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311021458,"pid":1183093,"hostname":"wal-desktop","reqId":"e454758b-e4f5-4864-b96d-41e27383cced","res":{"statusCode":200},"responseTime":0.4030640000000858,"msg":"request completed"}
+
+{"level":30,"time":1798311021463,"pid":1183093,"hostname":"wal-desktop","reqId":"9050bbbf-9897-4ffe-80e2-c6a2facc21cb","req":{"method":"GET","url":"/api/auth/me/permissions?workspaceId=default","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311021464,"pid":1183093,"hostname":"wal-desktop","reqId":"9050bbbf-9897-4ffe-80e2-c6a2facc21cb","res":{"statusCode":200},"responseTime":0.3710640000008425,"msg":"request completed"}
+
+{"level":30,"time":1798311021471,"pid":1183093,"hostname":"wal-desktop","reqId":"299ac2d5-ccf7-416d-a161-096f97783b48","req":{"method":"GET","url":"/api/quizzes/metrics","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311021471,"pid":1183093,"hostname":"wal-desktop","reqId":"299ac2d5-ccf7-416d-a161-096f97783b48","res":{"statusCode":200},"responseTime":0.4436200000000099,"msg":"request completed"}
+
+{"level":30,"time":1798311021472,"pid":1183093,"hostname":"wal-desktop","reqId":"6a962559-85ed-4a68-892a-7a3121e640d4","req":{"method":"GET","url":"/api/quizzes?status=active&sortBy=updatedAt&sortOrder=desc&page=1&pageSize=10","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311021474,"pid":1183093,"hostname":"wal-desktop","reqId":"6a962559-85ed-4a68-892a-7a3121e640d4","res":{"statusCode":200},"responseTime":1.6929780000009487,"msg":"request completed"}
+
+{"level":30,"time":1798311021686,"pid":1183093,"hostname":"wal-desktop","reqId":"a119439d-df3f-4eaf-8078-b357d45ef1ca","req":{"method":"PATCH","url":"/api/settings/preferences","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311021693,"pid":1183093,"hostname":"wal-desktop","reqId":"a119439d-df3f-4eaf-8078-b357d45ef1ca","res":{"statusCode":200},"responseTime":6.522854000000734,"msg":"request completed"}
+
+[8/26] [chromium] › e2e/user-quick-settings.spec.ts:96:3 › User Quick Settings Experience › mobile viewport (390x844) renders sidebar trigger without horizontal overflow
+[chromium] › e2e/user-quick-settings.spec.ts:96:3 › User Quick Settings Experience › mobile viewport (390x844) renders sidebar trigger without horizontal overflow
+{"level":30,"time":1798311021717,"pid":1183093,"hostname":"wal-desktop","reqId":"8db9cfdf-c00f-4dd3-83ec-f02ac557899e","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311021718,"pid":1183093,"hostname":"wal-desktop","reqId":"8db9cfdf-c00f-4dd3-83ec-f02ac557899e","res":{"statusCode":200},"responseTime":0.4899759999989328,"msg":"request completed"}
+
+{"level":30,"time":1798311021718,"pid":1183093,"hostname":"wal-desktop","reqId":"1df6bece-d578-4f82-b3fb-4aa634786434","req":{"method":"POST","url":"/api/auth/login","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311021750,"pid":1183093,"hostname":"wal-desktop","reqId":"1df6bece-d578-4f82-b3fb-4aa634786434","res":{"statusCode":200},"responseTime":31.929662999998982,"msg":"request completed"}
+
+{"level":30,"time":1798311021751,"pid":1183093,"hostname":"wal-desktop","reqId":"f3cc7184-e88e-4a32-95e2-2a33e9be97b5","req":{"method":"POST","url":"/api/settings/preferences/reset","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311021755,"pid":1183093,"hostname":"wal-desktop","reqId":"f3cc7184-e88e-4a32-95e2-2a33e9be97b5","res":{"statusCode":200},"responseTime":4.321094999999332,"msg":"request completed"}
+
+{"level":30,"time":1798311021755,"pid":1183093,"hostname":"wal-desktop","reqId":"ee3509e3-8059-48cf-8a30-4e71ec48f691","req":{"method":"PATCH","url":"/api/settings/workspace","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311021760,"pid":1183093,"hostname":"wal-desktop","reqId":"ee3509e3-8059-48cf-8a30-4e71ec48f691","res":{"statusCode":200},"responseTime":4.280378999999812,"msg":"request completed"}
+
+{"level":30,"time":1798311022079,"pid":1183093,"hostname":"wal-desktop","reqId":"83b4c996-361c-48f5-b8e6-9d65c3dfb8de","req":{"method":"GET","url":"/api/auth/me","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311022080,"pid":1183093,"hostname":"wal-desktop","reqId":"83b4c996-361c-48f5-b8e6-9d65c3dfb8de","res":{"statusCode":200},"responseTime":0.46518100000139384,"msg":"request completed"}
+
+{"level":30,"time":1798311022081,"pid":1183093,"hostname":"wal-desktop","reqId":"15086660-ef52-40a4-9b08-b2037ef59489","req":{"method":"GET","url":"/api/auth/bootstrap/status","host":"localhost:80","remoteAddress":"127.0.0.1"},"msg":"incoming request"}
+
+{"level":30,"time":1798311022082,"pid":1183093,"hostname":"wal-desktop","reqId":"15086660-ef52-40a4-9b08-b2037ef59489","res":{"statusCode":200},"responseTime":0.47791399999914574,"msg":"request completed"}
+
+[9/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:91:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 01. canonical GET /api/sessions/:code resolves presentation toolId @local-application
+  3) [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:91:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 01. canonical GET /api/sessions/:code resolves presentation toolId @local-application 
+
+    Error: apiRequestContext.get: connect ECONNREFUSED 127.0.0.1:3102
+    Call log:
+      - → GET http://localhost:3102/api/auth/me
+        - user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.19 Safari/537.36
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+        - cookie: meetstack_session=uwt6DuW2LdwaJ60mG9JZsK7Ev9avKtOBhzCgu1Ennq0
+
+
+       at helpers/real-integration.ts:193
+
+      191 |     storageState: entry.storageState,
+      192 |   });
+    > 193 |   const meRes = await api.get("/api/auth/me");
+          |                           ^
+      194 |   if (meRes.status() === 200) {
+      195 |     const meBody = (await meRes.json()) as {
+      196 |       csrfToken?: string;
+        at tryRestoreCachedSession (/home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/helpers/real-integration.ts:193:27)
+        at ensureAdminSession (/home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/helpers/real-integration.ts:267:20)
+        at /home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/wave1-session-isolation-pairing.spec.ts:74:23
+
+    TypeError: Cannot read properties of undefined (reading 'post')
+
+      83 |     test.afterAll(async () => {
+      84 |       await admin
+    > 85 |         .post(`${API_BASE}/api/presentations/${pres.code}/end`, {
+         |          ^
+      86 |           headers: { ...csrf, Authorization: `Bearer ${pres.hostToken}` },
+      87 |         })
+      88 |         .catch(() => {});
+        at /home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/wave1-session-isolation-pairing.spec.ts:85:10
+
+    Error Context: test-results/wave1-session-isolation-pa-055ce-esolves-presentation-toolId-chromium/error-context.md
+
+    Error Context: test-results/wave1-session-isolation-pa-055ce-esolves-presentation-toolId-chromium/error-context.md
+
+
+[10/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:106:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 02. GET /api/sessions/:code returns 404 for unknown session @local-application
+[11/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:113:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 03. public session endpoint omits speakerNotes, hostToken, and future slide titles @local-application
+[12/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:127:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 04. admin endpoint rejects unauthenticated access @local-application
+[13/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:136:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 05. admin endpoint rejects forged bearer token @local-application
+[14/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:146:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 06. admin endpoint succeeds with real hostToken and includes speakerNotes @local-application
+[15/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:158:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 07. cross-tool isolation: presentation code rejected by raffle public API @local-application
+[16/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:167:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 08. cross-tool isolation: presentation code rejected by quiz public API @local-application
+[17/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:176:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 09. cross-tool isolation: presentation code rejected by word-cloud public API @local-application
+[18/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:185:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 10. endpoint resolution ignores forged Host and X-Forwarded-Host headers @local-application
+[19/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:204:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 11. pairing issue requires host authorization @local-application
+[20/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:214:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 12. pairing issue + exchange returns scoped remoteToken and single-use rejects replay @local-application
+[21/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:250:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 13. pairing exchange rejects invalid code @local-application
+[22/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:258:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 14. pairing revocation rejects subsequent admin/nav and disconnects passive socket @local-application
+[23/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:330:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 15. /session/:code renders audience route without leaking token in URL @local-application
+[24/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:339:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 16. /stage/:code renders stage route without leaking token in URL @local-application
+[25/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:348:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 17. /remote/:code strips/avoids URL token leaks and offers pairing modal @local-application
+[26/26] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:357:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 18. Socket.IO /presentations rejects invalid role and unknown handshake fields @local-application
+  3 failed
+    [chromium] › e2e/live-engagement-v22.spec.ts:110:5 › Live Engagement 2.2 — Word Cloud & Quiz Fixes E2E › Quiz Builder has zero outer page scrollbar at 1440x900 and supports True/False @mocked-functional 
+    [chromium] › e2e/mascot-racer-v31-ready-check.spec.ts:12:5 › Mascot Racer 3.1 — Live Lobby, Ready Check, Timeout & Authoritative Start Gate › enforces mascot selection, Ready Check timeout auto-assignment, 409 premature start gate, persistence & next round @mocked-functional 
+    [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:91:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 01. canonical GET /api/sessions/:code resolves presentation toolId @local-application 
+  17 did not run
+  6 passed (33.2s)
