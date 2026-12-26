@@ -8,7 +8,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { SessionQRCode } from "@meetstack/ui";
-import { usePublicOrigin } from "./usePublicOrigin.js";
+import { usePublicOrigin } from "@meetstack/ui";
 import type { WordCloudPublicState } from "@meetstack/contracts";
 import { wordCloudApi } from "./word-cloud-client.js";
 import { WordCloudVisualization } from "./WordCloudVisualization.js";

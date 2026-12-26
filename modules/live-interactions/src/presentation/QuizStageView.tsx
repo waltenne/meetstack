@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { SessionQRCode } from "@meetstack/ui";
 import type { QuizPublicStateV2 } from "@meetstack/contracts";
-import { usePublicOrigin } from "./usePublicOrigin.js";
+import { usePublicOrigin } from "@meetstack/ui";
 import { quizApi } from "./quiz-client.js";
 import { useQuizRealtime } from "./useQuizRealtime.js";
 import { getAnswerStyle, resolveQuizThemeStyle } from "./quiz-themes.js";

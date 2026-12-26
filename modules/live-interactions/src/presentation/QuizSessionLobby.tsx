@@ -15,7 +15,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { SessionQRCode } from "@meetstack/ui";
-import { usePublicOrigin } from "./usePublicOrigin.js";
+import { usePublicOrigin } from "@meetstack/ui";
 import type {
   QuizHostStateV2,
   QuizParticipantSummary,

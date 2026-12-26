@@ -2,7 +2,7 @@ import "./quiz-motion.css";
 import { useEffect, useState } from "react";
 import { Trophy, CheckCircle2, Users } from "lucide-react";
 import { SessionQRCode } from "@meetstack/ui";
-import { usePublicOrigin } from "./usePublicOrigin.js";
+import { usePublicOrigin } from "@meetstack/ui";
 import type { InteractionPublicState } from "@meetstack/contracts";
 import { interactionApi } from "./client.js";
 
