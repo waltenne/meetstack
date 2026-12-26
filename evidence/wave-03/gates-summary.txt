@@ -1,0 +1,91 @@
+=== ESLINT (Wave 3 changed files) ===
+
+/home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/modules/live-interactions/src/presentation/InteractionAudienceView.tsx
+  20:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  47:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  62:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/modules/live-interactions/src/presentation/InteractionRemoteView.tsx
+  22:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  45:19  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 5 problems (0 errors, 5 warnings)
+
+
+=== CONTRACT TESTS ===
+
+> meetstack-monorepo@0.4.1 test:contract /home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management
+> node scripts/ci/suite-runner.mjs contract
+
+
+ RUN  v5.1.2 /home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/packages/contracts
+
+ ✓ test/mascot-racer.test.ts (20 tests) 20ms
+ ✓ test/partial-updates.test.ts (4 tests) 28ms
+ ✓ test/contracts.test.ts (6 tests) 22ms
+ ✓ test/storage.test.ts (21 tests) 18ms
+ ✓ test/session.test.ts (15 tests) 27ms
+ ✓ test/iam.test.ts (23 tests) 19ms
+ ✓ test/manifest.test.ts (31 tests) 23ms
+ ✓ test/raffle.test.ts (30 tests) 25ms
+ ✓ test/presentation.test.ts (30 tests) 34ms
+
+ Test Files  9 passed (9)
+      Tests  180 passed (180)
+   Start at  15:38:41
+   Duration  572ms (import 47%, transform 45%, tests 6%, worker 2%)
+
+
+=== SECURITY TESTS ===
+ ✓ test/phase1b1-security-hardening.test.ts (19 tests) 819ms
+ ✓ test/phase1b3-rbac-authorization.test.ts (6 tests) 1234ms
+   ✓ Phase 1B.3 — RBAC, Authorization, Legacy Token Removal & 1B.2 Remediations (6)
+     ✓ enforces RBAC matrix across all 5 system roles (ADMIN, ORGANIZER, HOST, MODERATOR, VIEWER) 378ms
+ ✓ test/session-security.test.ts (7 tests) 775ms
+ ✓ test/phase1b2-identity-auth.test.ts (7 tests) 1444ms
+   ✓ Phase 1B.2 — Identity & Authentication Security Suite (7)
+     ✓ enforces atomic bootstrap, blocks concurrent/repeat bootstrap, and requires token when remote 308ms
+     ✓ handles dual-mode password recovery, anti-enumeration, atomic single-use reset, and brute-force rate limiting 376ms
+
+ Test Files  9 passed (9)
+      Tests  55 passed (55)
+   Start at  15:38:42
+   Duration  3.69s (import 48%, transform 26%, tests 26%)
+
+
+ RUN  v5.1.2 /home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/packages/core
+
+ ✓ test/settings-rbac-closure.test.ts (2 tests) 8ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:38:46
+   Duration  765ms (import 65%, transform 33%, tests 1%, worker 1%)
+
+
+=== GOVERNANCE TESTS ===
+   Start at  15:38:48
+   Duration  1.13s (tests 45%, transform 43%, import 11%, worker 1%)
+
+✔ only internal prose is eligible for docs-only (1.069962ms)
+✔ module changes include downstream apps (0.81221ms)
+✔ missing diff, forced run and release cannot downgrade (6.826302ms)
+✔ integration gate fails on missing reports and unexpected skips (9.489105ms)
+✔ failed suite teardown blocks even when assertions pass (3.593614ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.212641
+PASS workflow validation
+- canonical AGENTS.md sections present
+- workflow documents present
+- Facade roster and FREE_ONLY policy present
+- project skill frontmatter valid
+- WARNING: .github/skills/impeccable is a physical adapter; review provenance and hook compatibility before replacing it
+i18n parity check PASSED: 10 namespaces, 1385 keys matched across pt-BR and en, es.
+Documentation validation passed: 40 EN and 40 PT-BR docs verified + release manifest links + generated index + README bilingual parity OK.
+README parity validation passed: {"README.md":{"h2Count":17,"localLinks":71,"anchors":6,"images":16,"mermaidDiagrams":1},"README.pt-BR.md":{"h2Count":17,"localLinks":71,"anchors":6,"images":16,"mermaidDiagrams":1}}

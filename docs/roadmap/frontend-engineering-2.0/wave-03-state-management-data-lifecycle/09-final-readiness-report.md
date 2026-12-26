@@ -1,41 +1,40 @@
-# 09 — Wave 3 Final Readiness Report
+# 09 — Wave 3 Final Homologation Report
 
 - **Branch:** `refactor/frontend-state-management-lifecycle`
 - **Worktree:** `~/Documents/projects/github-waltenne/meetstack-wave-3-state-management`
 - **Baseline SHA (Frozen Wave 2D):** `1b049c0`
 - **Candidate Code SHA:** `ae6eb6b`
-- **Decision:** **GO FOR LOCAL FREEZE — REMOTE CI PENDING**
+- **Decision:** **NO-GO — BLOCKERS IDENTIFIED BY REAL RUNTIME BENCHMARK**
 
-## Summary of Completed Integrations (`ae6eb6b`)
+## Runtime Benchmark (`1b049c0` vs `ae6eb6b`)
 
-1. **Data Lifecycle Foundation (`@meetstack/realtime`):**
-   - `createSerializedPoller`, `createRequestDeduplicator`, `createVersionGuard` — browser-safe, zero new external dependencies.
-2. **All 14 HTTP Polling Sites Migrated:**
-   - All Live Quiz, Word Cloud, Live Interactions, Mascot Racer (`Shell`, `StageView`, `ParticipantView`), `AsyncImportJobsPanel`, `InfrastructureStatus`, and `InfrastructureCenterPanel` polling loops migrated to `createSerializedPoller` with bounded exponential backoff, `AbortSignal`, and unmount cancellation.
-3. **Authentication Bootstrap & Local-First Connectivity (`apps/web`):**
-   - Centralized deduplicated `/api/auth/me` resolver (`auth-bootstrap.ts`) with session-epoch invalidation.
-   - Gated `CapabilitiesContext`, `UserPreferencesContext`, and `WorkspaceSettingsContext` fetches on confirmed session.
-   - Mounted `AppAvailabilityBannerHost` / `<LocalAvailabilityBanner />` in `App.tsx`, preserving Local-First semantics (`offline_external_lan_available`, `server_unavailable`, `reconnecting`, `session_expired`).
-4. **Timer Isolation & Context Segmentation:**
-   - Wired `<RaceClock />` into all 3 Mascot Racer views (`MascotRacerShell`, `MascotRacerStageView`, `MascotRacerParticipantView`), preserving exact `MM:SS` formatting and eliminating all 500ms root re-renders.
-   - Segmented `CapabilitiesContext` (`AuthSessionContext` / `FeatureCapabilitiesContext`) and `UserPreferencesContext` (`UserPreferencesActionsContext`) with full backward compatibility.
-5. **Reconciled Inventory & Verified Exception:**
-   - All **28/28** original `setInterval` sites from `1b049c0` accounted for in `10-polling-timer-inventory-final.md`.
-   - `EngagementAccess.tsx:111` verified safe (monotonic `generation` guard, `document.hidden` check, full listener/interval/CSRF cleanup).
+Raw evidence: `evidence/wave-03/runtime-benchmark-playwright.json`
 
-## Quality Gates (`ae6eb6b`)
+| Metric | Baseline (`1b049c0`) | Candidate (`ae6eb6b`) | Target | Status |
+| :--- | :---: | :---: | :---: | :---: |
+| Total API requests on `/` | 8 | 6 | Lower | Improved (-25%) |
+| `GET /api/auth/me` count | 3 | **4** | **1** | **FAIL** |
+| Premature authenticated calls | 3 (`/permissions`, `/preferences`, `/workspace`) | **0** | **0** | **PASS** |
+| Console errors (offline bootstrap) | 8 | **6** | **<= 2** | **FAIL** |
 
-- `pnpm typecheck`: **PASS** (12/12 packages)
-- `@meetstack/module-mascot-racer`: **3 files / 77 passed**
-- `@meetstack/module-live-interactions`: **7 files / 38 passed**
-- `@meetstack/module-live-presentations`: **5 passed | 1 skipped (37 passed | 3 skipped)**
-- `@meetstack/web` & `@meetstack/realtime`: **PASS**
-- Web production build (`vite build`): **PASS** (28.41s, 4965 modules)
-- CSS budget (`validate-web-css.test.mjs`): **5/5 PASS** (`<= 210,000 bytes raw`)
-- Governance validators (`validate-docs`, `validate-i18n`, `validate-workflow`): **PASS**
+## Quality Gates Executed & Reused (`ae6eb6b`)
 
-## Restrictions Honored
+| Gate | Status | Notes |
+| :--- | :---: | :--- |
+| `pnpm typecheck` (reused) | **PASS** | 12/12 packages |
+| Unit tests (reused) | **PASS** | `mascot-racer` 77/77, `live-interactions` 38/38, `live-presentations` 37/37 (3 skipped), `web`, `realtime` |
+| `vite build` (reused) | **PASS** | 28.41s, 4965 modules |
+| CSS budget (reused) | **PASS** | 5/5 (`<= 210,000 B raw`) |
+| `eslint` (changed files) | **PASS** | 0 errors, 5 pre-existing warnings |
+| `prettier --check` (changed files) | **FAIL** | 7 files need formatting |
+| `pnpm test:contract` | **PASS** | 9 files / 180 passed |
+| `pnpm test:security` | **PASS** | 10 files / 57 passed |
+| `pnpm test:governance` | **PASS** | 5/5 CI policy + workflow + i18n + docs + README parity |
+| E2E, Docker smoke, 6 Facade audits | **PENDING** | Deferred until runtime blockers are remediated |
 
-- No edits to frozen Wave 1 (`b0f3141`), Wave 2 (`b85c1c3`), or Wave 2D (`1b049c0`).
-- No `git push`, PR, merge, tags, releases, or OCI publish.
-- Wave 4 not started.
+## Objective Blockers for `GO FOR LOCAL FREEZE`
+
+1. **`GET /api/auth/me` fired 4× on initial `/` load** (`CapabilitiesContext.tsx` calls `resolveAuthSession({ force: true })` and `auth-bootstrap.ts` only deduplicates in-flight promises, not settled bootstrap results).
+2. **Offline bootstrap console errors at 6 (target `<= 2`)** — directly inflated by the 4× `/api/auth/me` calls.
+3. **Prettier formatting drift** in 7 changed files.
+4. **Pending verification gates:** full affected E2E matrix, disposable Docker stack smoke test, and 6 independent read-only Facade audits.
