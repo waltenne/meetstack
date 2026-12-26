@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ShieldAlert } from "lucide-react";
-import { Badge,
+import {
+  Badge,
   Button,
   Card,
   Input,
@@ -10,7 +11,9 @@ import { Badge,
   TabsContent,
   TabsList,
   TabsTrigger,
-  studioFetch, Select } from "@meetstack/ui";
+  studioFetch,
+  Select,
+} from "@meetstack/ui";
 import type {
   AdminFeatureSummary,
   AvailabilityMode,
@@ -27,7 +30,15 @@ import {
 } from "../../lib/module-domains.js";
 import { ModuleCriticalConfirmDialog } from "./ModuleCriticalConfirmDialog.js";
 
-import { ConfigSummary, Field, WorkspaceOverrides, PresentationSettings, ImpactPanel, AccessPanel, HistoryPanel } from "./ModuleConfigPanels.js";
+import {
+  ConfigSummary,
+  Field,
+  WorkspaceOverrides,
+  PresentationSettings,
+  ImpactPanel,
+  AccessPanel,
+  HistoryPanel,
+} from "./ModuleConfigPanels.js";
 import { ADMIN_HEADERS } from "../settings/panels/shared.js";
 
 export function ModuleConfigSheet({

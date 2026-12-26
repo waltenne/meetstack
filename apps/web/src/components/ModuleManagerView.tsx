@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshCw, ShieldAlert } from "lucide-react";
-import { Badge,
+import {
+  Badge,
   Button,
   Card,
   Tabs,
@@ -9,7 +10,9 @@ import { Badge,
   TabsList,
   TabsTrigger,
   cn,
-  studioFetch, Select } from "@meetstack/ui";
+  studioFetch,
+  Select,
+} from "@meetstack/ui";
 import type {
   AdminFeatureSummary,
   AvailabilityMode,

@@ -1666,10 +1666,7 @@ export function RemoteControlView({
         onDismissQuestion={handleDismissQuestion}
       />
 
-      <RemoteHelpDialog
-        open={showHelpModal}
-        onOpenChange={setShowHelpModal}
-      />
+      <RemoteHelpDialog open={showHelpModal} onOpenChange={setShowHelpModal} />
 
       <RemoteAuthDialog
         open={showAuthModal}

@@ -221,7 +221,10 @@ export function ShareSessionDialog({
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <QrCode className="h-4 w-4 text-primary" />
-            <h2 id={titleId} className="text-base font-semibold text-foreground">
+            <h2
+              id={titleId}
+              className="text-base font-semibold text-foreground"
+            >
               {title}
             </h2>
           </div>

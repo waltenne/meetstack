@@ -18,16 +18,16 @@ Wave 2D (**Cross-Module Component Standardization, Reuse & Modularization**) tra
 
 ## Baseline Metrics (at `b85c1c31085a8ed1c96c465cb5f41a160ffdd99b`)
 
-| Domain | TS/TSX Files (excl. tests) | Implementation LOC | CSS LOC |
-| :----- | -------------------------: | -----------------: | ------: |
-| `apps/web/src` | 90 | 26,638 | 871 |
-| `packages/ui/src` | 35 | 4,014 | 0 |
-| `modules/crm/src` | 6 | 3,793 | 0 |
-| `modules/live-interactions/src` | 54 | 26,039 | 169 |
-| `modules/live-presentations/src` | 33 | 15,811 | 1,735 |
-| `modules/live-raffle/src` | 21 | 5,913 | 0 |
-| `modules/mascot-racer/src` | 17 | 8,132 | 0 |
-| **Total** | **256** | **90,340** | **2,775** |
+| Domain                           | TS/TSX Files (excl. tests) | Implementation LOC |   CSS LOC |
+| :------------------------------- | -------------------------: | -----------------: | --------: |
+| `apps/web/src`                   |                         90 |             26,638 |       871 |
+| `packages/ui/src`                |                         35 |              4,014 |         0 |
+| `modules/crm/src`                |                          6 |              3,793 |         0 |
+| `modules/live-interactions/src`  |                         54 |             26,039 |       169 |
+| `modules/live-presentations/src` |                         33 |             15,811 |     1,735 |
+| `modules/live-raffle/src`        |                         21 |              5,913 |         0 |
+| `modules/mascot-racer/src`       |                         17 |              8,132 |         0 |
+| **Total**                        |                    **256** |         **90,340** | **2,775** |
 
 - **Test LOC (frontend):** 6,507
 - **Files >= 500 LOC (excl. tests):** 52

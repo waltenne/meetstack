@@ -13,7 +13,23 @@ import {
   ShieldCheck,
   WifiOff,
 } from "lucide-react";
-import { Badge, Button, Card, Dialog, DialogContent, DialogHeader, DialogTitle, Switch, cn, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  Switch,
+  cn,
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@meetstack/ui";
 import type {
   InfrastructureReport,
   InfrastructureServiceItem,

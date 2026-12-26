@@ -1,8 +1,7 @@
 import React from "react";
 import { cn } from "./cn.js";
 
-export interface LoadingStateProps
-  extends React.HTMLAttributes<HTMLDivElement> {
+export interface LoadingStateProps extends React.HTMLAttributes<HTMLDivElement> {
   label?: string;
   description?: string;
   variant?: "compact" | "inline" | "fullscreen";
@@ -29,7 +28,8 @@ export const LoadingState = React.forwardRef<HTMLDivElement, LoadingStateProps>(
   ) => {
     const VARIANT_STYLES = {
       compact: "rounded-lg border border-dashed border-border bg-card/50 p-4",
-      inline: "flex items-center gap-2 rounded-md border border-border bg-card/50 px-3 py-1.5 text-sm",
+      inline:
+        "flex items-center gap-2 rounded-md border border-border bg-card/50 px-3 py-1.5 text-sm",
       fullscreen: "rounded-lg border border-border bg-card p-6",
     };
 
@@ -55,7 +55,9 @@ export const LoadingState = React.forwardRef<HTMLDivElement, LoadingStateProps>(
         )}
         {...props}
       >
-        {label && <h3 className="text-sm font-medium text-foreground">{label}</h3>}
+        {label && (
+          <h3 className="text-sm font-medium text-foreground">{label}</h3>
+        )}
         {description && (
           <p className="text-xs text-muted-foreground">{description}</p>
         )}

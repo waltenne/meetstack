@@ -9,7 +9,20 @@ import {
   UserPlus,
   Users as UsersIcon,
 } from "lucide-react";
-import { Badge, Button, Card, Input, studioFetch, Select, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  Input,
+  studioFetch,
+  Select,
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@meetstack/ui";
 import type {
   EffectivePermissions,
   RoleRecord,
@@ -724,7 +737,9 @@ export function UsersAdminPanel({
                         ? roleBadge(u.assignedRoles[0])
                         : roleBadge({ slug: u.role })}
                     </TableCell>
-                    <TableCell className="px-4 py-3">{statusBadge(u.status)}</TableCell>
+                    <TableCell className="px-4 py-3">
+                      {statusBadge(u.status)}
+                    </TableCell>
                     <TableCell className="px-4 py-3 text-muted-foreground">
                       {u.lastLoginAt
                         ? formatRegionalDateTime(u.lastLoginAt, preferences)

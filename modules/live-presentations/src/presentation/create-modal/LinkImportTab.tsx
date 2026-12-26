@@ -90,7 +90,10 @@ export function LinkImportTab({
           variant="secondary"
           size="sm"
           onClick={() =>
-            onApplyExample("https://canva.link/lvqol96sgc5ukmn", "Canva Deck Test")
+            onApplyExample(
+              "https://canva.link/lvqol96sgc5ukmn",
+              "Canva Deck Test",
+            )
           }
           className="h-6 px-2 text-[11px]"
         >

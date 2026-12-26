@@ -367,7 +367,11 @@ export function PresentationShell({
             {(
               [
                 { id: "library", label: "Biblioteca", Icon: Layers },
-                { id: "details", label: "Apresentação (Slides)", Icon: Presentation },
+                {
+                  id: "details",
+                  label: "Apresentação (Slides)",
+                  Icon: Presentation,
+                },
                 { id: "stage", label: "Telão (Stage)", Icon: Tv },
                 { id: "remote", label: "Controle Remoto", Icon: Smartphone },
                 { id: "audience", label: "Plateia (Mobile)", Icon: Users },

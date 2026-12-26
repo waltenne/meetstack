@@ -21,7 +21,10 @@ const SHORTCUTS = [
   { label: "Tela Cheia (Telão)", key: "F" },
 ];
 
-export function RemoteHelpDialog({ open, onOpenChange }: RemoteHelpDialogProps) {
+export function RemoteHelpDialog({
+  open,
+  onOpenChange,
+}: RemoteHelpDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-[#1D2420] border-[#334139] rounded-2xl p-5 max-w-sm w-full space-y-4 shadow-2xl text-white">

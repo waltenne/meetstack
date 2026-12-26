@@ -2,17 +2,18 @@
 
 ## 1. Five-Layer Component Architecture
 
-| Layer | Location | Allowed Dependencies | Forbidden Dependencies |
-| :---- | :------- | :------------------- | :--------------------- |
-| **1. Design Tokens** | `apps/web/src/styles/tokens.css`, `base.css`, `accessibility.css` | CSS custom properties only | Hardcoded theme overrides, `hsl(undefined)` |
-| **2. UI Primitives** | `packages/ui/src/*.tsx` | `react`, `lucide-react`, `@radix-ui/*`, `cva`, `clsx`, `tailwind-merge` | `apps/web`, `modules/*`, business logic, domain APIs |
-| **3. UI Compositions** | `packages/ui/src/*.tsx` & `engagement/*.tsx` | Layer 2 primitives + browser APIs | `apps/web`, `modules/*`, module-specific state |
-| **4. Domain Components** | `packages/ui/src/engagement/*` or `apps/web/src/components/{admin,settings,docs}/*` | Layers 1–3 + `@meetstack/contracts` | Cross-module imports (`modules/a` → `modules/b`) |
-| **5. Feature Components** | `modules/<tool-id>/src/presentation/*` | Layers 1–4 + own module's `domain`/`application`/`infrastructure` | Other modules' internals |
+| Layer                     | Location                                                                            | Allowed Dependencies                                                    | Forbidden Dependencies                               |
+| :------------------------ | :---------------------------------------------------------------------------------- | :---------------------------------------------------------------------- | :--------------------------------------------------- |
+| **1. Design Tokens**      | `apps/web/src/styles/tokens.css`, `base.css`, `accessibility.css`                   | CSS custom properties only                                              | Hardcoded theme overrides, `hsl(undefined)`          |
+| **2. UI Primitives**      | `packages/ui/src/*.tsx`                                                             | `react`, `lucide-react`, `@radix-ui/*`, `cva`, `clsx`, `tailwind-merge` | `apps/web`, `modules/*`, business logic, domain APIs |
+| **3. UI Compositions**    | `packages/ui/src/*.tsx` & `engagement/*.tsx`                                        | Layer 2 primitives + browser APIs                                       | `apps/web`, `modules/*`, module-specific state       |
+| **4. Domain Components**  | `packages/ui/src/engagement/*` or `apps/web/src/components/{admin,settings,docs}/*` | Layers 1–3 + `@meetstack/contracts`                                     | Cross-module imports (`modules/a` → `modules/b`)     |
+| **5. Feature Components** | `modules/<tool-id>/src/presentation/*`                                              | Layers 1–4 + own module's `domain`/`application`/`infrastructure`       | Other modules' internals                             |
 
 ## 2. Governance Rules for New Components
 
 Before creating any new React component, contributors and agents MUST:
+
 1. Check `01-component-inventory.md` and `04-canonical-component-registry.md`.
 2. Check `packages/ui/src/index.ts` for an existing primitive or composition.
 3. Check the target domain's shared components (`apps/web/src/components/settings/SettingsPrimitives.tsx`, `AdminDialogSystem.tsx`, etc.).

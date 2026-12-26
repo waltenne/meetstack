@@ -15,7 +15,12 @@ import {
   normalizeCode,
   winnerPositionLabel,
 } from "../sorteioClient.js";
-import { screenVariants, type ParticipantItem, type SessionData, type WinnerItem } from "./types.js";
+import {
+  screenVariants,
+  type ParticipantItem,
+  type SessionData,
+  type WinnerItem,
+} from "./types.js";
 import { FieldLabel, iconButtonClass, inputClass } from "./formHelpers.js";
 
 export function ParticipantScreen({

@@ -31,9 +31,7 @@ export function DeckReviewStep({
   const contentSlides = preparedDeck.slides.filter((s) => !s.showAudienceQr);
   const isEmbedOnly =
     contentSlides.length <= 1 &&
-    contentSlides.some((s) =>
-      Boolean((s as { embedUrl?: string }).embedUrl),
-    );
+    contentSlides.some((s) => Boolean((s as { embedUrl?: string }).embedUrl));
 
   return (
     <div className="space-y-5">

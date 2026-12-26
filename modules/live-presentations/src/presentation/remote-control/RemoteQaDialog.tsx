@@ -36,9 +36,7 @@ interface RemoteQaDialogProps {
   qaTab: "pending" | "approved" | "answered" | "all";
   onQaTabChange: (tab: "pending" | "approved" | "answered" | "all") => void;
   qaOpenConfig: QaOpenConfig;
-  onQaOpenConfigChange: (
-    updater: (prev: QaOpenConfig) => QaOpenConfig,
-  ) => void;
+  onQaOpenConfigChange: (updater: (prev: QaOpenConfig) => QaOpenConfig) => void;
   onOpenQa: () => void;
   onCloseQaRound: () => void;
   onToggleStageVisibility: (show: boolean) => void;

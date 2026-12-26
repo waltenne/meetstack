@@ -8,19 +8,19 @@
 
 ## Benchmark Before / After (`node scripts/ci/wave2d-metrics.mjs`)
 
-| Metric | Before (`e56dda2`) | After (`e3e431e`) | Delta |
-| :--- | :---: | :---: | :---: |
-| Impl files / LOC | 252 files / 89,879 LOC | 321 files / 92,158 LOC | +69 files / +2,279 LOC (extracted modules) |
-| Monoliths `>= 1,000 LOC` | 27 (22 `.tsx` + 5 `.ts`) | **11 (6 `.tsx` + 5 `.ts`)** | **−16 `.tsx` (−73%)** |
-| Eligible `<button>` (non-canonical) | 512 | **134** | **−378 (−74%)** |
-| Eligible `<input>` / `<select>` / `<textarea>` | 0 / 0 / 0 | **0 / 0 / 0** | 100% consolidated |
-| Eligible `<table>` (non-canonical) | 4 | **4** | Documented exceptions (`DocMarkdownRenderer.tsx` + 3 miniature `ThemePreview.tsx` mockups) |
-| Eligible `fixed-inset-modal` | 28 | **7** | **−21 (−75%)** |
-| Justified `<input>` exceptions | 27 | 27 | Hidden file/color/range/checkbox inputs |
-| `@meetstack/ui` consumers | 85 files | **139 files** | **+54 (+64%)** |
-| Component governance | PASS | **PASS** | 0 boundary violations, 0 cross-module imports |
-| Dist CSS entry | — | **198,599 bytes** | Within `<= 210,000 bytes` budget |
-| Dist JS | 185 chunks / 9,783,688 bytes | 186 chunks / 9,782,234 bytes | −1,454 bytes |
+| Metric                                         |      Before (`e56dda2`)      |      After (`e3e431e`)       |                                           Delta                                            |
+| :--------------------------------------------- | :--------------------------: | :--------------------------: | :----------------------------------------------------------------------------------------: |
+| Impl files / LOC                               |    252 files / 89,879 LOC    |    321 files / 92,158 LOC    |                         +69 files / +2,279 LOC (extracted modules)                         |
+| Monoliths `>= 1,000 LOC`                       |   27 (22 `.tsx` + 5 `.ts`)   | **11 (6 `.tsx` + 5 `.ts`)**  |                                   **−16 `.tsx` (−73%)**                                    |
+| Eligible `<button>` (non-canonical)            |             512              |           **134**            |                                      **−378 (−74%)**                                       |
+| Eligible `<input>` / `<select>` / `<textarea>` |          0 / 0 / 0           |        **0 / 0 / 0**         |                                     100% consolidated                                      |
+| Eligible `<table>` (non-canonical)             |              4               |            **4**             | Documented exceptions (`DocMarkdownRenderer.tsx` + 3 miniature `ThemePreview.tsx` mockups) |
+| Eligible `fixed-inset-modal`                   |              28              |            **7**             |                                       **−21 (−75%)**                                       |
+| Justified `<input>` exceptions                 |              27              |              27              |                          Hidden file/color/range/checkbox inputs                           |
+| `@meetstack/ui` consumers                      |           85 files           |        **139 files**         |                                       **+54 (+64%)**                                       |
+| Component governance                           |             PASS             |           **PASS**           |                       0 boundary violations, 0 cross-module imports                        |
+| Dist CSS entry                                 |              —               |      **198,599 bytes**       |                              Within `<= 210,000 bytes` budget                              |
+| Dist JS                                        | 185 chunks / 9,783,688 bytes | 186 chunks / 9,782,234 bytes |                                        −1,454 bytes                                        |
 
 ## Multi-Agent Facade Execution Summary
 
@@ -33,19 +33,19 @@
 
 ## Global Quality Gates Verified on `e3e431e`
 
-| Gate | Status |
-| :--- | :----: |
-| `pnpm typecheck` (12 packages / 20 tasks) | **PASS** |
-| `pnpm --filter @meetstack/ui test` | **PASS** |
-| `pnpm --filter @meetstack/web test` | **PASS** |
-| `pnpm --filter @meetstack/web build` | **PASS** (28.91s) |
-| `node --test scripts/ci/build-checks/validate-web-css.test.mjs` | **PASS** (5/5) |
-| `node --test scripts/ci/*.test.mjs` | **PASS** (5/5) |
-| `node scripts/ci/check-component-governance.mjs` | **PASS** |
-| `node scripts/validate-docs.mjs` | **PASS** (40 EN + 40 PT-BR) |
-| `node scripts/validate-i18n.mjs` | **PASS** (10 namespaces, 1,385 keys) |
-| `node scripts/validate-readme-parity.mjs` | **PASS** |
-| `node scripts/agents/validate-workflow.mjs` | **PASS** |
+| Gate                                                            |                Status                |
+| :-------------------------------------------------------------- | :----------------------------------: |
+| `pnpm typecheck` (12 packages / 20 tasks)                       |               **PASS**               |
+| `pnpm --filter @meetstack/ui test`                              |               **PASS**               |
+| `pnpm --filter @meetstack/web test`                             |               **PASS**               |
+| `pnpm --filter @meetstack/web build`                            |          **PASS** (28.91s)           |
+| `node --test scripts/ci/build-checks/validate-web-css.test.mjs` |            **PASS** (5/5)            |
+| `node --test scripts/ci/*.test.mjs`                             |            **PASS** (5/5)            |
+| `node scripts/ci/check-component-governance.mjs`                |               **PASS**               |
+| `node scripts/validate-docs.mjs`                                |     **PASS** (40 EN + 40 PT-BR)      |
+| `node scripts/validate-i18n.mjs`                                | **PASS** (10 namespaces, 1,385 keys) |
+| `node scripts/validate-readme-parity.mjs`                       |               **PASS**               |
+| `node scripts/agents/validate-workflow.mjs`                     |               **PASS**               |
 
 ## Remaining `.tsx` Monoliths (`>= 1,000 LOC`)
 

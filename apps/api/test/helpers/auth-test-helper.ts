@@ -51,8 +51,7 @@ export async function bootstrapAdminSession(
         ...(status.requiresToken
           ? {
               bootstrapToken:
-                creds.bootstrapToken ??
-                process.env.MEETSTACK_BOOTSTRAP_TOKEN,
+                creds.bootstrapToken ?? process.env.MEETSTACK_BOOTSTRAP_TOKEN,
             }
           : {}),
       },

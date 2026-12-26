@@ -68,7 +68,10 @@ export function Sheet({
       >
         <div className="flex items-start justify-between border-b border-border px-5 py-4">
           <div className="min-w-0 pr-3">
-            <h2 id={titleId} className="truncate text-base font-semibold text-foreground">
+            <h2
+              id={titleId}
+              className="truncate text-base font-semibold text-foreground"
+            >
               {title}
             </h2>
             {description && (

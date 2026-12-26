@@ -8,7 +8,18 @@ import {
   Minus,
   Search,
 } from "lucide-react";
-import { Badge, Card, Input, Select, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
+import {
+  Badge,
+  Card,
+  Input,
+  Select,
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@meetstack/ui";
 import type {
   PermissionDescriptor,
   RoleRecord,
@@ -244,7 +255,10 @@ export function PermissionMatrixView({
                       {selectedRoles.map((r) => {
                         const allowed = r.permissions.includes(perm.key);
                         return (
-                          <TableCell key={r.id} className="px-3 py-2.5 text-center">
+                          <TableCell
+                            key={r.id}
+                            className="px-3 py-2.5 text-center"
+                          >
                             {allowed ? (
                               <span
                                 className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"

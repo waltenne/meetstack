@@ -1,7 +1,23 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { History, Search } from "lucide-react";
-import { Badge, Card, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Input, Select, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
+import {
+  Badge,
+  Card,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  Input,
+  Select,
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@meetstack/ui";
 import { SettingsPagination } from "../SettingsPrimitives.js";
 import { useUserPreferences } from "../../../context/UserPreferencesContext.js";
 import { formatRegionalDateTime } from "../../../lib/regional-format.js";
@@ -136,12 +152,24 @@ export function AuditLogPanel() {
             <Table className="w-full text-left text-xs">
               <TableHeader className="bg-muted/40 border-b border-border text-muted-foreground">
                 <TableRow>
-                  <TableHead className="py-2.5 px-3 font-semibold">Data/Hora</TableHead>
-                  <TableHead className="py-2.5 px-3 font-semibold">Usuário</TableHead>
-                  <TableHead className="py-2.5 px-3 font-semibold">Categoria</TableHead>
-                  <TableHead className="py-2.5 px-3 font-semibold">Alvo</TableHead>
-                  <TableHead className="py-2.5 px-3 font-semibold">Ação</TableHead>
-                  <TableHead className="py-2.5 px-3 font-semibold">Transição</TableHead>
+                  <TableHead className="py-2.5 px-3 font-semibold">
+                    Data/Hora
+                  </TableHead>
+                  <TableHead className="py-2.5 px-3 font-semibold">
+                    Usuário
+                  </TableHead>
+                  <TableHead className="py-2.5 px-3 font-semibold">
+                    Categoria
+                  </TableHead>
+                  <TableHead className="py-2.5 px-3 font-semibold">
+                    Alvo
+                  </TableHead>
+                  <TableHead className="py-2.5 px-3 font-semibold">
+                    Ação
+                  </TableHead>
+                  <TableHead className="py-2.5 px-3 font-semibold">
+                    Transição
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody className="divide-y divide-border/60">
@@ -168,7 +196,9 @@ export function AuditLogPanel() {
                       </div>
                     </TableCell>
                     <TableCell className="py-2.5 px-3">{ev.category}</TableCell>
-                    <TableCell className="py-2.5 px-3 font-mono">{ev.target}</TableCell>
+                    <TableCell className="py-2.5 px-3 font-mono">
+                      {ev.target}
+                    </TableCell>
                     <TableCell className="py-2.5 px-3 font-medium">
                       {actionLabel(ev.action)}
                     </TableCell>

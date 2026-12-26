@@ -51,7 +51,9 @@ export function createTapeGroup(
   return { group, ribbons };
 }
 
-export function getEnvironmentPropUrl(propKind: TrackManifest["propKind"]): string {
+export function getEnvironmentPropUrl(
+  propKind: TrackManifest["propKind"],
+): string {
   switch (propKind) {
     case "mushrooms":
       return "/assets/mascot-racer/environments/mushroom-glow.png?v=3.3";

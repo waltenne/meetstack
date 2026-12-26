@@ -12,13 +12,16 @@ import {
   Users,
   RotateCcw,
 } from "lucide-react";
-import { Badge,
+import {
+  Badge,
   Button,
   Input,
   StudioHeader,
   StudioPreviewFrame,
   StudioShell,
-  type PreviewTarget, Select } from "@meetstack/ui";
+  type PreviewTarget,
+  Select,
+} from "@meetstack/ui";
 
 export interface DrawDraftConfig {
   id: string;

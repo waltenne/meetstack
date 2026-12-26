@@ -9,7 +9,10 @@ import type {
   RacerEntry,
   TrackId,
 } from "@meetstack/contracts";
-import { computeTrackLayout, TRACK_CATALOG } from "../../engine/track-engine.js";
+import {
+  computeTrackLayout,
+  TRACK_CATALOG,
+} from "../../engine/track-engine.js";
 import { computeTimelineSnapshot } from "../../engine/race-timeline.js";
 import { QUALITY_PRESETS } from "../../engine/quality-manager.js";
 import { createTapeGroup } from "./textures.js";
@@ -304,4 +307,3 @@ export function MascotRacerThreeCanvas({
     </div>
   );
 }
-

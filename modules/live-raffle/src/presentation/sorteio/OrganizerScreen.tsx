@@ -15,10 +15,7 @@ import {
   Sliders,
   Sparkles,
 } from "lucide-react";
-import {
-  sortWinnersByPosition,
-  WINNER_OPTIONS,
-} from "../sorteioClient.js";
+import { sortWinnersByPosition, WINNER_OPTIONS } from "../sorteioClient.js";
 import {
   screenVariants,
   type DrawRoundItem,

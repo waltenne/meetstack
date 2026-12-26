@@ -12,5 +12,8 @@ export { OrganizerScreen } from "./sorteio/OrganizerScreen.js";
 export { AdditionalDrawModal } from "./sorteio/AdditionalDrawModal.js";
 export { DrawHistory } from "./sorteio/DrawHistory.js";
 export { EntryStage, DrawingStage, WinnerStage } from "./sorteio/StageViews.js";
-export { ParticipantScreen, ParticipantResult } from "./sorteio/ParticipantViews.js";
+export {
+  ParticipantScreen,
+  ParticipantResult,
+} from "./sorteio/ParticipantViews.js";
 export { BouncingDrawName, NameCloud } from "./sorteio/DrawVisuals.js";

@@ -8,7 +8,18 @@ import {
   LockKeyhole,
   Plus,
 } from "lucide-react";
-import { Badge, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Select } from "@meetstack/ui";
+import {
+  Badge,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  Select,
+} from "@meetstack/ui";
 import type { EffectivePermissions, RoleRecord } from "@meetstack/contracts";
 import type { useUserPreferences } from "../../../context/UserPreferencesContext.js";
 import { formatRegionalDateTime } from "../../../lib/regional-format.js";
@@ -62,7 +73,9 @@ export interface UsersAdminDialogsProps {
   handleResetPassword: (user: AdminUserRow) => Promise<void> | void;
   handleRevokeSessions: (user: AdminUserRow) => Promise<void> | void;
   resetResult: { email: string; tempPassword?: string; message: string } | null;
-  setResetResult: (v: { email: string; tempPassword?: string; message: string } | null) => void;
+  setResetResult: (
+    v: { email: string; tempPassword?: string; message: string } | null,
+  ) => void;
   onUserUpdated?: () => void;
   isLastAdmin?: (u: AdminUserRow) => boolean;
   onNavigatePath?: (path: string) => void;

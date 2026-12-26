@@ -63,16 +63,10 @@ export function AlertDialog({
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        <h2
-          id={titleId}
-          className="text-base font-semibold text-foreground"
-        >
+        <h2 id={titleId} className="text-base font-semibold text-foreground">
           {title}
         </h2>
-        <p
-          id={descId}
-          className="mt-2 text-sm text-muted-foreground"
-        >
+        <p id={descId} className="mt-2 text-sm text-muted-foreground">
           {description}
         </p>
         <div className="mt-6 flex items-center justify-end gap-2">
