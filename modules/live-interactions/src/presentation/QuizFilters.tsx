@@ -89,7 +89,7 @@ export function QuizFilters({
               "Buscar quizzes...",
             )}
             aria-label={t("quiz:dashboard.searchPlaceholder", "Buscar quizzes")}
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-card border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className="h-auto w-full pl-9 pr-3 py-1.5 rounded-lg bg-card border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
 
@@ -105,7 +105,7 @@ export function QuizFilters({
           }}
           aria-label={t("quiz:dashboard.sortAria", "Ordenar quizzes")}
           wrapperClassName="w-auto"
-          className="px-3 py-1.5 rounded-lg bg-card border border-border text-sm text-foreground"
+          className="h-auto px-3 py-1.5 rounded-lg bg-card border border-border text-sm text-foreground"
         >
           <option value="updatedAt:desc">
             {t("quiz:dashboard.sortUpdated", "Atualizados recentemente")}

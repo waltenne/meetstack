@@ -1759,6 +1759,7 @@ export function MascotRacerShell() {
                 onChange={(e) =>
                   setRaceSort(e.target.value as "recent" | "name")
                 }
+                wrapperClassName="w-auto"
                 className="h-8 rounded-md border border-border bg-card px-2.5 text-xs"
               >
                 <option value="recent">

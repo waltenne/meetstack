@@ -392,9 +392,9 @@ export function PresentationLibrary({
                 key={key}
                 type="button"
                 variant={sourceFilter === key ? "secondary" : "ghost"}
-                size="sm"
+                size="2xs"
                 onClick={() => setSourceFilter(key)}
-                className={`h-7 whitespace-nowrap px-2.5 text-xs ${
+                className={`whitespace-nowrap ${
                   sourceFilter === key
                     ? "bg-card text-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground"
