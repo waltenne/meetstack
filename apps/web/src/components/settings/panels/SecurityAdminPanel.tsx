@@ -1,38 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { readSettingsTab, pushSettingsTab } from "./shared.js";
 import { useTranslation } from "react-i18next";
-import {
-  Lock,
-  Shield,
-} from "lucide-react";
-import {
-  Badge,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@meetstack/ui";
-import type {
-  InfrastructureReport,
-  InfrastructureServiceItem,
-  InfrastructureServiceState,
-  SystemAbout,
-  AccentColor,
-  ThemeFamily,
-  ThemePreference,
-  WorkspaceSettings,
-} from "@meetstack/contracts";
-import {
-  SettingsRow,
-  SettingsSection,
-} from "../SettingsPrimitives.js";
-import {
-  THEME_FAMILIES,
-  getThemeFamilyDefinition,
-  resolveThemeVariant,
-} from "../../../lib/theme-registry.js";
-import { AccessControlRows } from "../AccessControlToggle.js";
+import { SettingsRow, SettingsSection } from "../SettingsPrimitives.js";
+import { Lock, Shield } from "lucide-react";
+import { Badge, Tabs, TabsContent, TabsList, TabsTrigger } from "@meetstack/ui";
 
+import { AccessControlRows } from "../AccessControlToggle.js";
 
 export function SecurityAdminPanel() {
   const { t } = useTranslation("settings");
@@ -154,19 +127,3 @@ export function SecurityAdminPanel() {
     </div>
   );
 }
-
-interface CombinedAuditRow {
-  id: string;
-  timestamp: string;
-  actorId: string | null;
-  actorName: string;
-  category: string;
-  target: string;
-  scope: string;
-  action: string;
-  previousValue: string | null;
-  newValue: string | null;
-  reason: string | null;
-  result: "success" | "failure";
-}
-

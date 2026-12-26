@@ -25,10 +25,7 @@ export interface UsersListResponse {
 }
 
 export type EditUserPreferencesTab =
-  | "information"
-  | "access"
-  | "security"
-  | "activity";
+  "information" | "access" | "security" | "activity";
 
 export interface UserAuditEvent {
   id: string;

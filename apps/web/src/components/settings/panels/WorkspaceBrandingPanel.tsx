@@ -1,11 +1,7 @@
 import { useEffect, useState } from "react";
 import { ADMIN_HEADERS, readSettingsTab, pushSettingsTab } from "./shared.js";
 import { useTranslation } from "react-i18next";
-import {
-  Check,
-  Layers,
-  Palette,
-} from "lucide-react";
+import { Check, Layers, Palette } from "lucide-react";
 import {
   Button,
   Card,
@@ -22,9 +18,7 @@ import type {
   ThemePreference,
   WorkspaceSettings,
 } from "@meetstack/contracts";
-import {
-  SettingsSection,
-} from "../SettingsPrimitives.js";
+import { SettingsSection } from "../SettingsPrimitives.js";
 import { AccentColorPicker } from "../AccentColorPicker.js";
 import { ThemePreview } from "../../theme-studio/ThemePreview.js";
 import { ThemeFamilyThumbnail } from "../../theme-studio/ThemeFamilyThumbnail.js";
@@ -36,7 +30,6 @@ import {
 import { useUserPreferences } from "../../../context/UserPreferencesContext.js";
 import { useTheme } from "../../../context/ThemeContext.js";
 import { useWorkspaceSettings } from "../../../context/WorkspaceSettingsContext.js";
-
 
 export function WorkspaceBrandingPanel() {
   const { t, i18n } = useTranslation("settings");
@@ -440,4 +433,3 @@ function ColorPrecedenceRow({
     </div>
   );
 }
-

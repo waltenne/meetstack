@@ -2,48 +2,15 @@ import { useEffect, useMemo, useState } from "react";
 import { ADMIN_HEADERS } from "./shared.js";
 import { useTranslation } from "react-i18next";
 import {
-  Activity,
-  AlertTriangle,
-  Check,
-  CheckCircle2,
-  Clock,
-  Copy,
-  Database,
-  HardDrive,
-  History,
-  Info,
-  Layers,
-  Lock,
-  Palette,
-  RefreshCw,
-  Search,
-  Server,
-  Shield,
-  ShieldCheck,
-  WifiOff,
-  X,
-} from "lucide-react";
-import {
   Button,
   Input,
   Textarea,
   studioFetch,
   MeetStackLogo,
 } from "@meetstack/ui";
-import type {
-  WorkspaceSettings,
-} from "@meetstack/contracts";
-import {
-  SettingsRow,
-  SettingsSection,
-} from "../SettingsPrimitives.js";
-import {
-  THEME_FAMILIES,
-  getThemeFamilyDefinition,
-  resolveThemeVariant,
-} from "../../../lib/theme-registry.js";
+import type { WorkspaceSettings } from "@meetstack/contracts";
+import { SettingsRow, SettingsSection } from "../SettingsPrimitives.js";
 import { useWorkspaceSettings } from "../../../context/WorkspaceSettingsContext.js";
-
 
 export function WorkspaceSettingsPanel() {
   const { t } = useTranslation("settings");
@@ -182,4 +149,3 @@ export function WorkspaceSettingsPanel() {
     </div>
   );
 }
-

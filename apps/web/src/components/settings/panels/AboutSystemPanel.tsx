@@ -1,24 +1,9 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Check,
-  Copy,
-} from "lucide-react";
-import {
-  Button,
-} from "@meetstack/ui";
-import type {
-  SystemAbout,
-} from "@meetstack/contracts";
-import {
-  SettingsRow,
-  SettingsSection,
-} from "../SettingsPrimitives.js";
-import {
-  THEME_FAMILIES,
-  getThemeFamilyDefinition,
-  resolveThemeVariant,
-} from "../../../lib/theme-registry.js";
-
+import { Check, Copy } from "lucide-react";
+import { Button } from "@meetstack/ui";
+import type { SystemAbout } from "@meetstack/contracts";
+import { SettingsRow, SettingsSection } from "../SettingsPrimitives.js";
 
 export function AboutSystemPanel() {
   const { t } = useTranslation("settings");
@@ -137,4 +122,3 @@ export function AboutSystemPanel() {
     </div>
   );
 }
-

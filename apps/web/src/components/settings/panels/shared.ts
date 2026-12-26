@@ -1,3 +1,18 @@
+export interface CombinedAuditRow {
+  id: string;
+  timestamp: string;
+  actorId: string | null;
+  actorName: string;
+  category: string;
+  target: string;
+  scope: string;
+  action: string;
+  previousValue: string | null;
+  newValue: string | null;
+  reason: string | null;
+  result: "success" | "failure";
+}
+
 export const ADMIN_HEADERS = {
   "Content-Type": "application/json",
 };

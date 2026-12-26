@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Activity,
@@ -13,31 +14,15 @@ import {
   WifiOff,
   X,
 } from "lucide-react";
-import {
-  Badge,
-  Button,
-  Card,
-  Switch,
-  cn,
-} from "@meetstack/ui";
+import { Badge, Button, Card, Switch, cn } from "@meetstack/ui";
 import type {
   InfrastructureReport,
   InfrastructureServiceItem,
   InfrastructureServiceState,
 } from "@meetstack/contracts";
-import {
-  SettingsPagination,
-  SettingsRow,
-  SettingsSection,
-} from "../SettingsPrimitives.js";
-import {
-  THEME_FAMILIES,
-  getThemeFamilyDefinition,
-  resolveThemeVariant,
-} from "../../../lib/theme-registry.js";
 import { useUserPreferences } from "../../../context/UserPreferencesContext.js";
 import { formatRegionalDateTime } from "../../../lib/regional-format.js";
-
+import { formatUptime } from "./shared.js";
 
 export function InfrastructureCenterPanel() {
   const { t } = useTranslation("settings");
@@ -365,4 +350,3 @@ export function InfrastructureCenterPanel() {
     </div>
   );
 }
-

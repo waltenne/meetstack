@@ -1,36 +1,11 @@
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  History,
-  Search,
-  X,
-} from "lucide-react";
-import {
-  Badge,
-  Button,
-  Card,
-  Input,
-} from "@meetstack/ui";
-import type {
-  InfrastructureReport,
-  InfrastructureServiceItem,
-  InfrastructureServiceState,
-  SystemAbout,
-  AccentColor,
-  ThemeFamily,
-  ThemePreference,
-  WorkspaceSettings,
-} from "@meetstack/contracts";
-import {
-  SettingsPagination,
-} from "../SettingsPrimitives.js";
-import {
-  THEME_FAMILIES,
-  getThemeFamilyDefinition,
-  resolveThemeVariant,
-} from "../../../lib/theme-registry.js";
+import { History, Search, X } from "lucide-react";
+import { Badge, Button, Card, Input } from "@meetstack/ui";
+import { SettingsPagination } from "../SettingsPrimitives.js";
 import { useUserPreferences } from "../../../context/UserPreferencesContext.js";
 import { formatRegionalDateTime } from "../../../lib/regional-format.js";
-
+import { ADMIN_HEADERS, type CombinedAuditRow } from "./shared.js";
 
 export function AuditLogPanel() {
   const { t } = useTranslation("settings");
@@ -274,4 +249,3 @@ export function AuditLogPanel() {
     </div>
   );
 }
-

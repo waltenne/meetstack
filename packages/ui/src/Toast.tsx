@@ -1,6 +1,12 @@
 import React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { AlertCircle, CheckCircle2, Info, X, AlertTriangle } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Info,
+  X,
+  AlertTriangle,
+} from "lucide-react";
 import { cn } from "./cn.js";
 
 export const toastVariants = cva(
@@ -22,7 +28,8 @@ export const toastVariants = cva(
 );
 
 export interface ToastProps
-  extends React.HTMLAttributes<HTMLDivElement>,
+  extends
+    React.HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof toastVariants> {
   title?: string;
   description?: React.ReactNode;
@@ -54,7 +61,10 @@ export const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
   ) => {
     const resolvedVariant = variant ?? "default";
     const Icon = variantIcons[resolvedVariant];
-    const role = resolvedVariant === "error" || resolvedVariant === "warning" ? "alert" : "status";
+    const role =
+      resolvedVariant === "error" || resolvedVariant === "warning"
+        ? "alert"
+        : "status";
     const ariaLive = resolvedVariant === "error" ? "assertive" : "polite";
 
     return (
