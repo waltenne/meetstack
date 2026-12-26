@@ -2336,7 +2336,10 @@ export function RemoteControlView({
               const last = focusable[focusable.length - 1]!;
               const active = document.activeElement;
               if (e.shiftKey) {
-                if (active === first || !authModalRef.current.contains(active)) {
+                if (
+                  active === first ||
+                  !authModalRef.current.contains(active)
+                ) {
                   e.preventDefault();
                   last.focus();
                 }

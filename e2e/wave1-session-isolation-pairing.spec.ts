@@ -4,7 +4,10 @@ import { ensureAdminSession } from "./helpers/real-integration";
 
 const require = createRequire(import.meta.url);
 const { io } = require("../apps/api/node_modules/socket.io-client") as {
-  io: (url: string, opts?: Record<string, unknown>) => {
+  io: (
+    url: string,
+    opts?: Record<string, unknown>,
+  ) => {
     on: (ev: string, cb: (...args: unknown[]) => void) => void;
     close: () => void;
   };
@@ -48,7 +51,10 @@ async function createPresentationSession(
     headers: { ...csrf, Authorization: `Bearer ${deck.hostToken}` },
     data: { deckId: deck.id },
   });
-  expect(sessRes.ok(), `session create failed: ${sessRes.status()}`).toBeTruthy();
+  expect(
+    sessRes.ok(),
+    `session create failed: ${sessRes.status()}`,
+  ).toBeTruthy();
   const sess = (await sessRes.json()) as {
     code: string;
     hostToken: string;
@@ -195,7 +201,9 @@ test.describe(
       expect(res.headers()["cache-control"]).toContain("no-store");
     });
 
-    test("11. pairing issue requires host authorization", async ({ request }) => {
+    test("11. pairing issue requires host authorization", async ({
+      request,
+    }) => {
       const res = await request.post(
         `${API_BASE}/api/presentations/${pres.code}/pair`,
         { data: { ttlSeconds: 120 } },

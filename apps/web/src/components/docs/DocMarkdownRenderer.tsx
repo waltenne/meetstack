@@ -1,9 +1,17 @@
 import React, { useMemo, useState } from "react";
 
+function hasControlChars(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+}
+
 export function sanitizeDocUrl(value: string): string | null {
   const input = value.trim();
   if (!input) return null;
-  if (/[\u0000-\u001f\u007f]/.test(input)) return null;
+  if (hasControlChars(input)) return null;
   if (/^(javascript|data|vbscript):/i.test(input)) return null;
   // Block protocol-relative URLs (e.g. //evil.example/path, /\evil.example) — TD-12 / FE-13
   if (/^\/[\\/]/.test(input)) return null;
