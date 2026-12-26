@@ -2,16 +2,16 @@
 
 > Escala de maturidade: **1** (inicial) → **5** (produção consolidada). Avaliação baseada em inspeção estática do código, build, testes existentes e screenshots laboratoriais (`vite preview` sem API backend).
 
-| Módulo | Organizador | Apresentador | Stage | Audience | Mobile | Responsividade | Consistência Visual | Acessibilidade | Performance | Resiliência | Testabilidade | Maturidade |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Live Presentations** | 4 | 4 | 4 | 4 | 3 | 4 | 4 | 3 | 3 | 2 | 4 | **3.5** |
-| **Live Quiz** | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 3 | 3 | 4 | 4 | **3.8** |
-| **Word Cloud** | 4 | 3 | 3 | 4 | 4 | 4 | 3 | 2 | 4 | 3 | 3 | **3.3** |
-| **Live Draw (Raffle)** | 4 | 4 | 4 | 4 | 4 | 4 | 4 | 3 | 4 | 4 | 4 | **3.9** |
-| **Mascot Racer** | 3 | 3 | 4 | 3 | 3 | 3 | 3 | 2 | 2 | 2 | 2 | **2.7** |
-| **Settings** | 4 | N/A | N/A | N/A | 3 | 3 | 4 | 2 | 3 | 3 | 3 | **3.2** |
-| **Module Manager** | 4 | N/A | N/A | N/A | 3 | 3 | 4 | 3 | 3 | 3 | 3 | **3.3** |
-| **IAM (Users & Roles)** | 4 | N/A | N/A | N/A | 3 | 3 | 4 | 3 | 3 | 3 | 3 | **3.3** |
+| Módulo                  | Organizador | Apresentador | Stage | Audience | Mobile | Responsividade | Consistência Visual | Acessibilidade | Performance | Resiliência | Testabilidade | Maturidade |
+| :---------------------- | :---------: | :----------: | :---: | :------: | :----: | :------------: | :-----------------: | :------------: | :---------: | :---------: | :-----------: | :--------: |
+| **Live Presentations**  |      4      |      4       |   4   |    4     |   3    |       4        |          4          |       3        |      3      |      2      |       4       |  **3.5**   |
+| **Live Quiz**           |      4      |      4       |   4   |    4     |   4    |       4        |          4          |       3        |      3      |      4      |       4       |  **3.8**   |
+| **Word Cloud**          |      4      |      3       |   3   |    4     |   4    |       4        |          3          |       2        |      4      |      3      |       3       |  **3.3**   |
+| **Live Draw (Raffle)**  |      4      |      4       |   4   |    4     |   4    |       4        |          4          |       3        |      4      |      4      |       4       |  **3.9**   |
+| **Mascot Racer**        |      3      |      3       |   4   |    3     |   3    |       3        |          3          |       2        |      2      |      2      |       2       |  **2.7**   |
+| **Settings**            |      4      |     N/A      |  N/A  |   N/A    |   3    |       3        |          4          |       2        |      3      |      3      |       3       |  **3.2**   |
+| **Module Manager**      |      4      |     N/A      |  N/A  |   N/A    |   3    |       3        |          4          |       3        |      3      |      3      |       3       |  **3.3**   |
+| **IAM (Users & Roles)** |      4      |     N/A      |  N/A  |   N/A    |   3    |       3        |          4          |       3        |      3      |      3      |       3       |  **3.3**   |
 
 ## Principais Gaps por Módulo
 

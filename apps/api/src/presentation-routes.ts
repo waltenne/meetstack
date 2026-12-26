@@ -72,11 +72,9 @@ export function registerPresentationRoutes(
       if (error instanceof PresentationConflictError)
         return reply.code(409).send({ message: error.message });
       if (error instanceof RedisUnavailableError)
-        return reply
-          .code(503)
-          .send({
-            message: "Serviço de pareamento temporariamente indisponível",
-          });
+        return reply.code(503).send({
+          message: "Serviço de pareamento temporariamente indisponível",
+        });
       return reply.code(503).send({ message: "Apresentação indisponível" });
     });
     async function quota(
@@ -273,12 +271,9 @@ export function registerPresentationRoutes(
           pairingCode: body.pairingCode,
         });
         if (!exchanged)
-          return reply
-            .code(401)
-            .send({
-              message:
-                "Código de pareamento inválido, expirado ou já utilizado",
-            });
+          return reply.code(401).send({
+            message: "Código de pareamento inválido, expirado ou já utilizado",
+          });
         return reply.code(200).send(exchanged);
       },
     );

@@ -16,12 +16,14 @@
 ## 2. Remediations Implemented
 
 ### Wave 1A — Session Isolation & Presenter Notes (TD-01 / FE-01)
+
 - `modules/live-presentations/src/presentation/PresentationShell.tsx`: Stopped persisting the global `meetstack_saved_deck` key so Studio selections cannot leak into live routes.
 - `modules/live-presentations/src/presentation/StageView.tsx`: Removed `meetstack_saved_deck` and `DEMO_PRESENTATION_DECK` fallbacks on live `sessionCode`; gated the `N` keyboard shortcut (presenter notes toggle) strictly on `Boolean(hostToken)`.
 - `modules/live-presentations/src/presentation/RemoteControlView.tsx`: Removed `meetstack_saved_deck` and `DEMO_PRESENTATION_DECK` fallbacks on live `sessionCode`.
 - Verified backend route `apps/api/src/presentation-routes.ts` already gates `stageDeck` vs `publicDeck` by `hostToken`.
 
 ### Wave 1A — Secure Remote Pairing Hygiene & Server-Side Endpoints (TD-02 / FE-02)
+
 - Removed `?token=${hostToken}` from generated remote control URLs in:
   - `modules/live-presentations/src/presentation/PresentationShell.tsx`
   - `modules/live-presentations/src/presentation/DeckPreparationView.tsx`
@@ -34,24 +36,30 @@
   - Unit tests (`apps/api/src/presentation-pairing-service.test.ts`): **2/2 passed** (issue, exchange, concurrent atomic consumption, replay rejection, cross-session isolation, revocation, expired/malformed code rejection).
 
 ### Wave 1 — Audit Reconciliation & Accessibility Remediation (TD-15 / FE-16)
+
 - Archived `audit-report.md` (SHA `599fb08`) verbatim as historical evidence at `docs/roadmap/frontend-engineering-2.0/wave-01-architecture-session-isolation-shell/audit-report-599fb08-historical.md` and reconciled all findings (`UXA-01..UXA-20`) in `12-independent-audit.md`, `11-technical-debt-register.md`, `13-prioritized-backlog.md`, and `14-frontend-engineering-roadmap.md`.
 - Remediated Wave 1 shell accessibility blocker in `apps/web/src/components/FeatureGuard.tsx` (`role="alert"`, `aria-live="assertive"`, `autoFocus` on primary action, `aria-hidden="true"` on decorative icon containers).
 
 ### Wave 1B — Application & Module Error Boundaries (TD-05 / FE-03)
+
 - Created `apps/web/src/components/ErrorBoundary.tsx` with `AppErrorBoundary`, `ModuleErrorBoundary`, and `classifyError` (`chunk` | `async` | `render`), structured logging, and bounded retry (`maxRetries = 2`) to prevent infinite reload loops.
 - Wired both boundaries into `apps/web/src/App.tsx`.
 
 ### Wave 1C — Declarative Navigation & Route Registry (FE-08)
+
 - Created `apps/web/src/navigation/route-registry.ts` defining `ROUTE_REGISTRY`, `getRoutesByDomain`, and `findRouteById` aligned with Event OS domains (`platform-core`, `live-engagement`, `event-management`, `event-business`), preserving existing routes, layouts, auth flags, and module IDs.
 
 ### Documentation Link Security (TD-12 / FE-13)
+
 - Hardened `sanitizeDocUrl` in `apps/web/src/components/docs/DocMarkdownRenderer.tsx` to explicitly block protocol-relative URLs (`//host`) in addition to `javascript:`, `data:`, and `vbscript:`.
 
 ## 3. Verification
+
 - Unit tests (`apps/web/src/wave1-security-shell.test.ts`): **5/5 passed** (`sanitizeDocUrl`, `classifyError`, `ROUTE_REGISTRY`).
 - Build (`pnpm --filter @meetstack/web build`): triggered; see CI/task output for final status.
 - Documentation, i18n, README parity, and workflow validators: executed in parallel.
 
 ## 4. Release Classification
+
 - Change scope: security hardening (`fix`), resilience (`feat`), and architectural foundation without breaking existing public URLs.
 - Recommended classification under Release Engineering 2.0: **MINOR** (new ErrorBoundary / RouteRegistry capabilities) with security fixes. No force push, no auto-merge, Wave 2 not started.

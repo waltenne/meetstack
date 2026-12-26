@@ -3,6 +3,7 @@
 ## 1. Arquitetura Socket.IO no Frontend
 
 Canais ativos encontrados por inspeção estática:
+
 - `modules/live-interactions/src/presentation/useQuizRealtime.ts:60` → namespace `/quiz`
 - `modules/live-presentations/src/presentation/client.ts:1143` → namespace `/presentations`
 - `modules/live-raffle/src/presentation/client.ts:214` → namespace raiz

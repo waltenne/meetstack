@@ -3,6 +3,7 @@
 ## 1. Estrutura Atual do Shell
 
 O Application Shell em `apps/web/src/` organiza-se em:
+
 - **Layouts (`apps/web/src/layouts/`):** `DashboardLayout.tsx`, `AdministrationLayout.tsx`, `DocumentationLayout.tsx`, `StageLayout.tsx`, `AudienceLayout.tsx`, `RemoteLayout.tsx`.
 - **Navegação e Chrome:** `Header.tsx`, `Sidebar.tsx` (1.032 LOC), `WorkspaceHome.tsx` (389 LOC), `CatalogView.tsx` (419 LOC), `ModuleManagerView.tsx` (422 LOC), `SettingsView.tsx` (573 LOC).
 - **Autenticação e IAM:** `AuthenticationGate.tsx`, `GlobalLoginModal.tsx`, `MustChangePasswordGate.tsx`, `InitialSetupWizard.tsx`, `AuthCompactUser.tsx`, `ProfileDropdown.tsx`, `FeatureGuard.tsx` (`RouteFeatureBoundary`, `ToolAccessBoundary`).

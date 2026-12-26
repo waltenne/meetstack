@@ -16,6 +16,7 @@
 **Finding:** The pointer layer divs and floating brand/QR chrome divs lack proper ARIA labels. The pointer layer visual feedback (laser/spotlight) is purely decorative but contains no `aria-label` or `role="presentation"`. Similarly, the floating brand/QR chrome at the bottom of slides contains session information that screen readers may not announce.
 
 **Evidence:**
+
 - Line 1411-1477: `<div className="pointer-events-none absolute inset-0 z-40 overflow-hidden">` — no ARIA attributes
 - Line 1780-1786: `<div className="absolute left-16 bottom-6 z-20 text-[#A1AAAA2] text-sm font-mono flex items-center gap-2">` — no `aria-label`
 - Line 1788-1819: `<div className="absolute right-12 bottom-8 z-20 flex items-center gap-3 bg-[#1D2420]/95 backdrop-blur-md p-2.5 rounded-2xl border border-[#334139] shadow-2xl">` — no `aria-label`
@@ -36,6 +37,7 @@
 **Finding:** The blackout mode overlay and the `b` key handler that toggles it do not announce the blackout state change to screen readers. When a presenter enables blackout, audience members using screen readers have no indication that the screen has been blacked out.
 
 **Evidence:**
+
 - Line 1138-1147: `<div className="fixed inset-0 z-50 bg-black flex items-center justify-center cursor-none">` — no `aria-live` or status announcement
 - Line 1031-1035: `setIsBlackout((b) => { const next = !b; channel.current?.postMessage({ type: "black", on: next }); return next; })` — no ARIA announcement
 
@@ -55,6 +57,7 @@
 **Finding:** When `RouteFeatureBoundary` blocks access to a feature, the `UnavailableFeatureView` is rendered but keyboard focus management is unclear. The view contains a "Voltar ao Catálogo" button but focus return path is not explicitly managed.
 
 **Evidence:**
+
 - Line 124-136: `<Button variant="outline" size="sm" onClick={onNavigateHome}>` — focus returns to catalog but no `autofocus` or explicit focus management
 - The modal overlay patterns in `packages/ui/src/Dialog.tsx` properly trap focus via Radix, but the feature unavailable boundary does not
 
@@ -76,6 +79,7 @@
 **Finding:** The word-by-word reveal effect (lines 878-907) applies CSS animation `wordReveal 0.4s cubic-bezier(0.16, 1, 0.3, 1)` to all text fragments unconditionally. While `onQaReaction` (lines 629-639) gated burst animations behind `!prefersReducedMotion`, the word-by-word reveal itself is not gated. This could trigger motion sensitivity for users with reduced motion preferences.
 
 **Evidence:**
+
 - Line 899: `w.style.animation = \`wordReveal 0.4s cubic-bezier(0.16, 1, 0.3, 1) ${i * 35}ms both\`;`
 - Line 629: `if (!prefersReducedMotion) {` — only QA bursts are gated
 - Line 1619: `!prefersReducedMotion && qaBursts.length > 0` — QA burst container gated
@@ -96,6 +100,7 @@
 **Finding:** Progressive fragment steps (lines 1753-1776) use transition animations (`transition-all duration-500`, `opacity-20`/`opacity-100`) that are not gated by the `prefersReducedMotion` state. The step visibility is controlled by `isVisible = idx <= stepIndex` but the transitions between steps are purely CSS.
 
 **Evidence:**
+
 - Lines 1753-1776: Steps map with `className={`flex items-start gap-4 p-5 rounded-2xl border transition-all duration-500 ${isVisible ? "bg-zinc-900/90 border-blue-500/40 opacity-100 translate-y-0 scale-100 shadow-lg" : "opacity-20 border-zinc-800 translate-y-2 scale-98"}``
 - No `prefersReducedMotion` check in the step rendering logic
 
@@ -135,6 +140,7 @@
 **Finding:** When `RouteFeatureBoundary` denies access, the `UnavailableFeatureView` is shown but may not announce the reason clearly to keyboard-only users. The view has data-reason-code attribute (line 103) but no explicit announcement of why access was denied.
 
 **Evidence:**
+
 - Line 103: `data-reason-code={reason}` — present but not programmatically announced
 - The view's `title` and `description` come from `useTranslation` but may not be announced by screen readers without explicit focus
 
@@ -156,6 +162,7 @@
 **Finding:** The BroadcastChannel for deck link sync (lines 240-278) posts messages like `go`, `black`, `pointer`, `poll`, `qa` but no screen reader announcements are made when these events occur. Audience members using screen readers have no indication of slide changes, poll updates, or QA activity via the BroadcastChannel.
 
 **Evidence:**
+
 - Lines 244-276: `ch.onmessage` handler processes various message types but only updates state, no ARIA announcements
 - No `announce` or visually hidden element updates when messages received
 
@@ -175,6 +182,7 @@
 **Finding:** The QR code component shows status indicators (local vs public badge) but these are purely visual. The "Rede Local"/"Público" badge text (lines 262-273) is not announced to screen readers, and the QR code image itself has no `aria-label`.
 
 **Evidence:**
+
 - Lines 260-274: Status badge with `Badge variant="warning"/"success"` — no `aria-label`
 - Line 164-169: `<img src={qrDataUrl} alt={`QR Code para entrar na sessão ${sessionCode}`} />` — has alt text but may not be sufficient
 - The `showCode` option displays session code but `showStatus` badge is visual-only
@@ -195,6 +203,7 @@
 **Finding:** Reaction bursts (emoji reactions that float up) are purely visual with no screen reader announcement. The `onQaReaction` handler (lines 610-640) conditionally sets `!prefersReducedMotion` but even when allowed, the bursts are not announced. The `qaBursts` state updates (lines 1619-1636) animate emoji floating up with no auditory alternative.
 
 **Evidence:**
+
 - Lines 1149-1165: `<div className="pointer-events-none fixed inset-0 z-40 overflow-hidden">` with reaction emoji — no ARIA
 - Lines 630-639: QA burst creation gated by `!prefersReducedMotion` only
 - Lines 1619-1636: Burst animation container — no announcement mechanism
@@ -215,6 +224,7 @@
 **Finding:** The slide overview grid (triggered by `[O]` key) renders a grid of slide buttons, but while individual buttons have `className` styling for active/hover states, there's no explicit `aria-current` or `aria-selected` to indicate the current slide. Focus management when opening/closing the overview is also not explicit.
 
 **Evidence:**
+
 - Lines 1851-1880: `{deck.slides.map((s, idx) => ...)` — buttons with conditional border/background styling
 - Line 1858-1861: `idx === slideIndex ? "border-[#A8C5AE] bg-[#1D2420] shadow-xl ring-1 ring-[#A8C5AE]/40" : ...` — visual only
 - No `aria-current="page"` on the current slide button
@@ -235,6 +245,7 @@
 **Finding:** The `toggleFullscreen` function (lines 838-850) and the `f` key handler (lines 575-577) toggle fullscreen mode but no announcement is made when entering or exiting fullscreen. The `isFullscreen` state is tracked but not communicated to audience/users.
 
 **Evidence:**
+
 - Line 838-850: `toggleFullscreen()` — calls `requestFullscreen()` / `exitFullscreen()`, sets `setIsFullscreen` state
 - Line 575-577: `keyData.key === "f"` handler — calls `toggleFullscreen()`
 - No `aria-live` or announcement on fullscreen state change
@@ -255,6 +266,7 @@
 **Finding:** While buttons have `p-2` padding (line 1224), which typically gives ~44px minimum touch target, the overview grid buttons (lines 1852-1879) and the keyboard shortcuts tooltip (lines 1302-1346) may have smaller effective touch areas. The tooltip hover panel (lines 1311-1345) is `w-60` which may be difficult to target on touch devices.
 
 **Evidence:**
+
 - Line 1223-1277: Action buttons with `p-2` — approximately 44px target, acceptable
 - Lines 1852-1879: Overview grid buttons with `p-5` — 44px+ but tightly packed grid
 - Lines 1302-1346: Tooltip at `w-60` — 240px wide, may overflow on narrow mobile
@@ -315,11 +327,13 @@
 **Lines:** 205-213, 231-236, 242-249
 
 **Finding:** The session code extraction regexes use `[A-Za-z0-9]{6}` pattern (6 alphanumeric characters). While this matches the common pattern, it may not handle:
+
 - Session codes with hyphens or special characters
 - Codes longer/shorter than 6 characters
 - Case sensitivity inconsistencies (uppercase conversion is applied, but regex is case-insensitive)
 
 **Evidence:**
+
 - Line 208: `/\/(?:session|stage|remote|raffle|sorteio)\/([A-Za-z0-9]{6})/i`
 - Line 217: `/^\/stage\/[A-Za-z0-9]{6}/i`
 - Line 233: `/^\/remote\/[A-Za-z0-9]{6}/i`
@@ -340,6 +354,7 @@
 **Finding:** The default route logic (lines 380-416) checks `isAllowed(featureKey, preferredRoute === "catalog")` but if `capabilitiesLoading` is true, the effect may not run properly. The dependency array includes `capabilitiesLoading` but the logic at line 402 may allow navigation before capabilities are fully loaded from the API.
 
 **Evidence:**
+
 - Line 380-416: `useEffect` with `[capabilitiesLoading, isAllowed, ...]` dependencies
 - Line 402: `if (featureKey && isAllowed(featureKey, preferredRoute === "catalog"))` — may evaluate before API data loads
 - The effect returns early if `preferencesLoading || capabilitiesLoading || window.location.pathname !== "/"` (line 382-388)
@@ -360,6 +375,7 @@
 **Finding:** The poll overlay shows up/down counts but does not announce when a poll is opened/closed or the options change. The `togglePoll` function (lines 852-875) posts to BroadcastChannel and calls API, but no live region announcement is made.
 
 **Evidence:**
+
 - Lines 1372-1399: Poll overlay div with up/down counts — no `aria-live`
 - Line 852-875: `togglePoll` — state change, no ARIA announcement
 
@@ -379,6 +395,7 @@
 **Finding:** When a session ends (`sessionEndedReason` is set), the entire component renders a "session ended" screen (lines 1085-1122) but no polite announcement is made to screen readers about the session ending. The screen replaces the entire presentation view.
 
 **Evidence:**
+
 - Lines 1085-1122: Returns `div` with `data-testid="stage-session-ended"` — no `aria-live` or announcement
 - The component unmounts the presentation and renders the ended screen silently
 
@@ -392,22 +409,22 @@
 
 ## Summary of Findings
 
-| Severity | Count | P0 | P1 | P2 | P3 |
-|----------|-------|----|----|----|----|
-| **Critical** | 3 | 3 | — | — | — |
-| **High** | 6 | — | 6 | — | — |
-| **Medium** | 5 | — | — | 5 | — |
-| **Low** | 6 | — | — | — | 6 |
+| Severity     | Count | P0  | P1  | P2  | P3  |
+| ------------ | ----- | --- | --- | --- | --- |
+| **Critical** | 3     | 3   | —   | —   | —   |
+| **High**     | 6     | —   | 6   | —   | —   |
+| **Medium**   | 5     | —   | —   | 5   | —   |
+| **Low**      | 6     | —   | —   | —   | 6   |
 
 **Total:** 20 findings across all severity levels
 
 ### By Focus Area
 
-| Focus Area | Critical | High | Medium | Low | Total |
-|------------|----------|------|--------|-----|-------|
-| **Accessibility** | 3 | 5 | 4 | 4 | 16 |
-| **Architecture** | — | 1 | 1 | 1 | 3 |
-| **UI/UX** | — | — | — | 1 | 1 |
+| Focus Area        | Critical | High | Medium | Low | Total |
+| ----------------- | -------- | ---- | ------ | --- | ----- |
+| **Accessibility** | 3        | 5    | 4      | 4   | 16    |
+| **Architecture**  | —        | 1    | 1      | 1   | 3     |
+| **UI/UX**         | —        | —    | —      | 1   | 1     |
 
 ### Key Observations
 
@@ -428,11 +445,13 @@
 ## Recommendations by Priority
 
 ### P0 (Must Fix Before Release)
+
 1. Add ARIA labels/roles to pointer layer and floating brand/QR chrome
 2. Add `aria-live` to blackout mode announcements
 3. Fix keyboard focus management in `RouteFeatureBoundary`/`UnavailableFeatureView`
 
 ### P1 (Fix Before Next Sprint)
+
 1. Gate word-by-word reveal and progressive steps behind `prefersReducedMotion`
 2. Add contrast verification for design tokens
 3. Add ARIA labels/announcements for QR code status, poll overlay, QA reactions
@@ -440,16 +459,19 @@
 5. Announce fullscreen state changes
 
 ### P2 (Plan for Next Release Cycle)
+
 1. Add skip links or ensure first focusable element is content
 2. Verify touch target sizes on mobile
 3. Add announcements for BroadcastChannel messages
 4. Enhance session ended screen announcements
 
 ### P3 (Backlog / Optional)
+
 1. Add `lang` attribute propagation
 2. Broaden session code regex patterns
 3. Fix poll state announcements
 4. Enhance session ended screen announcements
 
 ---
-*Report generated from read-only inspection of branch docs/frontend-engineering-2.0-discovery (SHA 599fb08). All findings are evidence-based with exact file paths and line numbers.*
+
+_Report generated from read-only inspection of branch docs/frontend-engineering-2.0-discovery (SHA 599fb08). All findings are evidence-based with exact file paths and line numbers._

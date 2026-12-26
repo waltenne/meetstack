@@ -26,22 +26,22 @@
 
 ## 3. Mapa de Entregáveis (`docs/roadmap/frontend-engineering-2.0/`)
 
-| Documento | Conteúdo |
-| :--- | :--- |
-| [00-execution-plan.md](00-execution-plan.md) | Plano de execução, governança, ambiente e mapa de entregáveis da Wave 0 |
-| [01-current-state-assessment.md](01-current-state-assessment.md) | Avaliação executiva do estado atual do frontend e prontidão para Event OS |
-| [02-frontend-architecture-audit.md](02-frontend-architecture-audit.md) | Inventário de código, God components, acoplamento, lazy loading, build e Three.js |
-| [03-application-shell-audit.md](03-application-shell-audit.md) | Auditoria de Header, Sidebar, Layouts, Auth, Dashboard, Catálogo, Settings e navegação |
-| [04-design-system-audit.md](04-design-system-audit.md) | Auditoria de tokens CSS, Tailwind, `packages/ui`, shadcn/ui, temas e divergências |
-| [05-module-experience-matrix.md](05-module-experience-matrix.md) | Matriz 8 módulos × 12 dimensões de experiência e maturidade |
-| [06-state-management-audit.md](06-state-management-audit.md) | Auditoria de Contexts, estado global vs local, polling, lifecycle e tipos |
-| [07-performance-baseline.md](07-performance-baseline.md) | Baseline de build, chunks, métricas laboratoriais Playwright e perfis de dispositivos |
-| [08-responsive-accessibility-audit.md](08-responsive-accessibility-audit.md) | Auditoria WCAG 2.2 AA, teclado, foco, contraste, reduced motion e responsividade |
-| [09-realtime-local-first-audit.md](09-realtime-local-first-audit.md) | Auditoria Socket.IO, reconexão, LAN local vs internet externa e resiliência offline |
-| [10-testing-strategy-audit.md](10-testing-strategy-audit.md) | Inventário de testes unitários, componente, E2E, lacunas e alinhamento ao CI/CD |
-| [11-technical-debt-register.md](11-technical-debt-register.md) | Registro estruturado de dívida técnica por severidade e esforço |
-| [12-independent-audit.md](12-independent-audit.md) | Consolidação da auditoria independente read-only via Facade |
-| [13-prioritized-backlog.md](13-prioritized-backlog.md) | Backlog priorizado (P0–P3) com rastreabilidade para findings |
-| [14-frontend-engineering-roadmap.md](14-frontend-engineering-roadmap.md) | Roadmap detalhado das Waves 1–7 com critérios de aceite, quality gates e GO/NO-GO |
-| `evidence/screenshots/` | Screenshots reais capturados com Playwright (Desktop, Mobile, Stage 1080p, Light/Dark) |
-| `evidence/baseline-metrics.json` | Métricas laboratoriais reproduzíveis por rota |
+| Documento                                                                    | Conteúdo                                                                               |
+| :--------------------------------------------------------------------------- | :------------------------------------------------------------------------------------- |
+| [00-execution-plan.md](00-execution-plan.md)                                 | Plano de execução, governança, ambiente e mapa de entregáveis da Wave 0                |
+| [01-current-state-assessment.md](01-current-state-assessment.md)             | Avaliação executiva do estado atual do frontend e prontidão para Event OS              |
+| [02-frontend-architecture-audit.md](02-frontend-architecture-audit.md)       | Inventário de código, God components, acoplamento, lazy loading, build e Three.js      |
+| [03-application-shell-audit.md](03-application-shell-audit.md)               | Auditoria de Header, Sidebar, Layouts, Auth, Dashboard, Catálogo, Settings e navegação |
+| [04-design-system-audit.md](04-design-system-audit.md)                       | Auditoria de tokens CSS, Tailwind, `packages/ui`, shadcn/ui, temas e divergências      |
+| [05-module-experience-matrix.md](05-module-experience-matrix.md)             | Matriz 8 módulos × 12 dimensões de experiência e maturidade                            |
+| [06-state-management-audit.md](06-state-management-audit.md)                 | Auditoria de Contexts, estado global vs local, polling, lifecycle e tipos              |
+| [07-performance-baseline.md](07-performance-baseline.md)                     | Baseline de build, chunks, métricas laboratoriais Playwright e perfis de dispositivos  |
+| [08-responsive-accessibility-audit.md](08-responsive-accessibility-audit.md) | Auditoria WCAG 2.2 AA, teclado, foco, contraste, reduced motion e responsividade       |
+| [09-realtime-local-first-audit.md](09-realtime-local-first-audit.md)         | Auditoria Socket.IO, reconexão, LAN local vs internet externa e resiliência offline    |
+| [10-testing-strategy-audit.md](10-testing-strategy-audit.md)                 | Inventário de testes unitários, componente, E2E, lacunas e alinhamento ao CI/CD        |
+| [11-technical-debt-register.md](11-technical-debt-register.md)               | Registro estruturado de dívida técnica por severidade e esforço                        |
+| [12-independent-audit.md](12-independent-audit.md)                           | Consolidação da auditoria independente read-only via Facade                            |
+| [13-prioritized-backlog.md](13-prioritized-backlog.md)                       | Backlog priorizado (P0–P3) com rastreabilidade para findings                           |
+| [14-frontend-engineering-roadmap.md](14-frontend-engineering-roadmap.md)     | Roadmap detalhado das Waves 1–7 com critérios de aceite, quality gates e GO/NO-GO      |
+| `evidence/screenshots/`                                                      | Screenshots reais capturados com Playwright (Desktop, Mobile, Stage 1080p, Light/Dark) |
+| `evidence/baseline-metrics.json`                                             | Métricas laboratoriais reproduzíveis por rota                                          |

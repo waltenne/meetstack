@@ -3,6 +3,7 @@
 ## 1. Arquitetura Atual de Estado
 
 O estado global em `apps/web/src/App.tsx:105-126` é composto por 4 React Contexts aninhados:
+
 1. `WorkspaceSettingsProvider`
 2. `UserPreferencesProvider` (647 LOC)
 3. `CapabilitiesProvider` (256 LOC — carrega `/api/auth/me`, `/api/auth/me/permissions`, `/api/me/capabilities` e injeta `setStudioCsrf`)

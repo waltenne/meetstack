@@ -89,7 +89,10 @@ export function RemoteControlView({
       // Capture short-lived pairing code before URL sanitization strips it.
       if (urlPair) {
         try {
-          sessionStorage.setItem(`meetstack_pending_pair_${sessionCode}`, urlPair);
+          sessionStorage.setItem(
+            `meetstack_pending_pair_${sessionCode}`,
+            urlPair,
+          );
         } catch {
           /* ignore */
         }
