@@ -190,12 +190,17 @@ async function run() {
   // Dynamic reduced-motion & real MascotRacerThreeCanvas mount check
   await page.goto(`${BASE_URL}/mascot-racer`, { waitUntil: "networkidle" });
   await page.waitForTimeout(500);
-  // Capture contextual delete button labels if any race exists
-  const mascotDeleteLabels = await page.evaluate(() =>
-    Array.from(document.querySelectorAll('[data-testid^="racer-delete-"]')).map(
-      (el) => el.getAttribute("aria-label") || "",
-    ),
-  );
+  // Capture contextual delete button label presence/format without logging user-entered titles
+  const mascotDeleteLabelCheck = await page.evaluate(() => {
+    const labels = Array.from(
+      document.querySelectorAll('[data-testid^="racer-delete-"]'),
+    ).map((el) => el.getAttribute("aria-label") || "");
+    return {
+      count: labels.length,
+      allNonEmpty: labels.every((l) => l.trim().length > 0),
+      allContextualized: labels.every((l) => l.includes(":")),
+    };
+  });
   // Try launching an existing race or creating a new race session so MascotRacerThreeCanvas mounts
   let canvasMounted = false;
   let canvasMotionNormal = null;
@@ -263,7 +268,7 @@ async function run() {
 
   const mascotCheck = {
     canvasMounted,
-    mascotDeleteLabels,
+    mascotDeleteLabelCheck,
     canvasMotionNormal,
     canvasMotionReduced,
     motionDataset: canvasMotionReduced.motionDataset,
