@@ -1,5 +1,5 @@
 import React from "react";
-import { Dialog, DialogPortal, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription } from "./Dialog.js";
+import { Dialog, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription } from "./Dialog.js";
 import { Button } from "./Button.js";
 
 export interface ConfirmDialogProps {
@@ -34,37 +34,35 @@ export function ConfirmDialog({
   const descId = React.useId();
 
   return (
-    <DialogPortal>
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle id={titleId}>{title}</DialogTitle>
-            {description && (
-              <DialogDescription id={descId}>{description}</DialogDescription>
-            )}
-          </DialogHeader>
-          <DialogFooter>
-            <div className="flex items-center justify-end gap-2">
-              <Button
-                variant={variant === "destructive" ? "destructive" : "default"}
-                size="sm"
-                disabled={loading}
-                onClick={() => void onConfirm()}
-              >
-                {loading ? "..." : confirmLabel}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={loading}
-                onClick={() => onOpenChange(false)}
-              >
-                {cancelLabel}
-              </Button>
-            </div>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </DialogPortal>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle id={titleId}>{title}</DialogTitle>
+          {description && (
+            <DialogDescription id={descId}>{description}</DialogDescription>
+          )}
+        </DialogHeader>
+        <DialogFooter>
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              variant={variant === "destructive" ? "destructive" : "default"}
+              size="sm"
+              disabled={loading}
+              onClick={() => void onConfirm()}
+            >
+              {loading ? "..." : confirmLabel}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={loading}
+              onClick={() => onOpenChange(false)}
+            >
+              {cancelLabel}
+            </Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
