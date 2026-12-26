@@ -18,17 +18,7 @@ import {
   Users as UsersIcon,
   UserX,
 } from "lucide-react";
-import { Badge,
-  Button,
-  Card,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  Input,
-  studioFetch, Select } from "@meetstack/ui";
+import { Badge, Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, studioFetch, Select, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
 import type {
   EffectivePermissions,
   RoleRecord,
@@ -692,35 +682,35 @@ export function UsersAdminPanel({
         <>
           {/* Desktop Table */}
           <div className="hidden md:block rounded-xl border border-border bg-card overflow-visible">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-border bg-muted/30 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  <th className="px-4 py-2.5 first:rounded-tl-xl last:rounded-tr-xl">
+            <Table className="w-full text-left border-collapse">
+              <TableHeader>
+                <TableRow className="border-b border-border bg-muted/30 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <TableHead className="px-4 py-2.5 first:rounded-tl-xl last:rounded-tr-xl">
                     {t("settings:users.colUser", "Usuário")}
-                  </th>
-                  <th className="px-4 py-2.5 first:rounded-tl-xl last:rounded-tr-xl">
+                  </TableHead>
+                  <TableHead className="px-4 py-2.5 first:rounded-tl-xl last:rounded-tr-xl">
                     {t("settings:users.colRole", "Perfil")}
-                  </th>
-                  <th className="px-4 py-2.5 first:rounded-tl-xl last:rounded-tr-xl">
+                  </TableHead>
+                  <TableHead className="px-4 py-2.5 first:rounded-tl-xl last:rounded-tr-xl">
                     {t("settings:users.colStatus", "Status")}
-                  </th>
-                  <th className="px-4 py-2.5 first:rounded-tl-xl last:rounded-tr-xl">
+                  </TableHead>
+                  <TableHead className="px-4 py-2.5 first:rounded-tl-xl last:rounded-tr-xl">
                     {t("settings:users.colLastLogin", "Último acesso")}
-                  </th>
+                  </TableHead>
                   {canManageUsers && (
-                    <th className="px-4 py-2.5 text-right first:rounded-tl-xl last:rounded-tr-xl">
+                    <TableHead className="px-4 py-2.5 text-right first:rounded-tl-xl last:rounded-tr-xl">
                       {t("settings:users.colActions", "Ações")}
-                    </th>
+                    </TableHead>
                   )}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border text-xs">
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-border text-xs">
                 {users.map((u) => (
-                  <tr
+                  <TableRow
                     key={u.id}
                     className="hover:bg-accent/30 transition-colors"
                   >
-                    <td className="px-4 py-3">
+                    <TableCell className="px-4 py-3">
                       <div className="flex min-w-0 items-center gap-2.5">
                         <span
                           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary"
@@ -737,20 +727,20 @@ export function UsersAdminPanel({
                           </div>
                         </div>
                       </div>
-                    </td>
-                    <td className="px-4 py-3">
+                    </TableCell>
+                    <TableCell className="px-4 py-3">
                       {u.assignedRoles && u.assignedRoles[0]
                         ? roleBadge(u.assignedRoles[0])
                         : roleBadge({ slug: u.role })}
-                    </td>
-                    <td className="px-4 py-3">{statusBadge(u.status)}</td>
-                    <td className="px-4 py-3 text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="px-4 py-3">{statusBadge(u.status)}</TableCell>
+                    <TableCell className="px-4 py-3 text-muted-foreground">
                       {u.lastLoginAt
                         ? formatRegionalDateTime(u.lastLoginAt, preferences)
                         : "—"}
-                    </td>
+                    </TableCell>
                     {canManageUsers && (
-                      <td className="px-4 py-3 text-right">
+                      <TableCell className="px-4 py-3 text-right">
                         <div
                           className="relative inline-block text-left"
                           data-user-action-menu
@@ -843,12 +833,12 @@ export function UsersAdminPanel({
                             </div>
                           )}
                         </div>
-                      </td>
+                      </TableCell>
                     )}
-                  </tr>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
 
           {/* Mobile Cards */}

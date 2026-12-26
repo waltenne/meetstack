@@ -14,7 +14,7 @@ import {
   WifiOff,
   X,
 } from "lucide-react";
-import { Badge, Button, Card, Switch, cn } from "@meetstack/ui";
+import { Badge, Button, Card, Switch, cn, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
 import type {
   InfrastructureReport,
   InfrastructureServiceItem,
@@ -214,31 +214,31 @@ export function InfrastructureCenterPanel() {
       {/* Compact Operational Service Table */}
       <Card className="border border-border bg-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-muted/40 border-b border-border text-muted-foreground">
-              <tr>
-                <th className="py-2.5 px-4 font-semibold">
+          <Table className="w-full text-left text-xs">
+            <TableHeader className="bg-muted/40 border-b border-border text-muted-foreground">
+              <TableRow>
+                <TableHead className="py-2.5 px-4 font-semibold">
                   {t("settings:infra.colService", "Serviço")}
-                </th>
-                <th className="py-2.5 px-4 font-semibold">
+                </TableHead>
+                <TableHead className="py-2.5 px-4 font-semibold">
                   {t("settings:infra.colCategory", "Categoria")}
-                </th>
-                <th className="py-2.5 px-4 font-semibold">
+                </TableHead>
+                <TableHead className="py-2.5 px-4 font-semibold">
                   {t("settings:infra.colStatus", "Estado")}
-                </th>
-                <th className="py-2.5 px-4 font-semibold">
+                </TableHead>
+                <TableHead className="py-2.5 px-4 font-semibold">
                   {t("settings:infra.colLatency", "Latência")}
-                </th>
-                <th className="py-2.5 px-4 font-semibold text-right">
+                </TableHead>
+                <TableHead className="py-2.5 px-4 font-semibold text-right">
                   {t("settings:infra.colMode", "Modo")}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/60">
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y divide-border/60">
               {(report?.services ?? []).map((svc) => {
                 const meta = statusMeta(svc.status);
                 return (
-                  <tr
+                  <TableRow
                     key={svc.key}
                     tabIndex={0}
                     role="button"
@@ -252,16 +252,16 @@ export function InfrastructureCenterPanel() {
                     data-testid={`infra-service-row-${svc.key}`}
                     className="hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer transition-colors"
                   >
-                    <td className="py-3 px-4">
+                    <TableCell className="py-3 px-4">
                       <div className="flex items-center gap-2.5 font-medium text-foreground">
                         {serviceIcon(svc.key)}
                         <span>{svc.name}</span>
                       </div>
-                    </td>
-                    <td className="py-3 px-4 text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="py-3 px-4 text-muted-foreground">
                       {svc.category}
-                    </td>
-                    <td className="py-3 px-4">
+                    </TableCell>
+                    <TableCell className="py-3 px-4">
                       <Badge
                         variant="outline"
                         className={cn("gap-1 text-[11px]", meta.badge)}
@@ -269,18 +269,18 @@ export function InfrastructureCenterPanel() {
                         {meta.icon}
                         <span>{meta.label}</span>
                       </Badge>
-                    </td>
-                    <td className="py-3 px-4 font-mono text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="py-3 px-4 font-mono text-muted-foreground">
                       {svc.latencyMs !== null ? `${svc.latencyMs}ms` : "—"}
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="py-3 px-4 text-right font-mono text-muted-foreground">
                       {modeLabel(svc.mode)}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </Card>
 

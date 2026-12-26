@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { History, Search, X } from "lucide-react";
-import { Badge, Button, Card, Input, Select } from "@meetstack/ui";
+import { Badge, Button, Card, Input, Select, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
 import { SettingsPagination } from "../SettingsPrimitives.js";
 import { useUserPreferences } from "../../../context/UserPreferencesContext.js";
 import { formatRegionalDateTime } from "../../../lib/regional-format.js";
@@ -142,20 +142,20 @@ export function AuditLogPanel() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-muted/40 border-b border-border text-muted-foreground">
-                <tr>
-                  <th className="py-2.5 px-3 font-semibold">Data/Hora</th>
-                  <th className="py-2.5 px-3 font-semibold">Usuário</th>
-                  <th className="py-2.5 px-3 font-semibold">Categoria</th>
-                  <th className="py-2.5 px-3 font-semibold">Alvo</th>
-                  <th className="py-2.5 px-3 font-semibold">Ação</th>
-                  <th className="py-2.5 px-3 font-semibold">Transição</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
+            <Table className="w-full text-left text-xs">
+              <TableHeader className="bg-muted/40 border-b border-border text-muted-foreground">
+                <TableRow>
+                  <TableHead className="py-2.5 px-3 font-semibold">Data/Hora</TableHead>
+                  <TableHead className="py-2.5 px-3 font-semibold">Usuário</TableHead>
+                  <TableHead className="py-2.5 px-3 font-semibold">Categoria</TableHead>
+                  <TableHead className="py-2.5 px-3 font-semibold">Alvo</TableHead>
+                  <TableHead className="py-2.5 px-3 font-semibold">Ação</TableHead>
+                  <TableHead className="py-2.5 px-3 font-semibold">Transição</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-border/60">
                 {paged.map((ev) => (
-                  <tr
+                  <TableRow
                     key={ev.id}
                     className="hover:bg-muted/20 cursor-pointer"
                     tabIndex={0}
@@ -167,28 +167,28 @@ export function AuditLogPanel() {
                       }
                     }}
                   >
-                    <td className="py-2.5 px-3 whitespace-nowrap text-muted-foreground">
+                    <TableCell className="py-2.5 px-3 whitespace-nowrap text-muted-foreground">
                       {formatRegionalDateTime(ev.timestamp, preferences)}
-                    </td>
-                    <td className="py-2.5 px-3">
+                    </TableCell>
+                    <TableCell className="py-2.5 px-3">
                       <div className="font-medium">{ev.actorName}</div>
                       <div className="font-mono text-[10px] text-muted-foreground">
                         {ev.actorId ?? "—"}
                       </div>
-                    </td>
-                    <td className="py-2.5 px-3">{ev.category}</td>
-                    <td className="py-2.5 px-3 font-mono">{ev.target}</td>
-                    <td className="py-2.5 px-3 font-medium">
+                    </TableCell>
+                    <TableCell className="py-2.5 px-3">{ev.category}</TableCell>
+                    <TableCell className="py-2.5 px-3 font-mono">{ev.target}</TableCell>
+                    <TableCell className="py-2.5 px-3 font-medium">
                       {actionLabel(ev.action)}
-                    </td>
-                    <td className="py-2.5 px-3 text-muted-foreground">
+                    </TableCell>
+                    <TableCell className="py-2.5 px-3 text-muted-foreground">
                       {ev.previousValue ? `${ev.previousValue} → ` : ""}
                       {ev.newValue ?? "—"}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </Card>

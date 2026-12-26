@@ -1,3 +1,4 @@
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
 import { useEngagementPermissions } from "./EngagementAccess.js";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -289,30 +290,30 @@ export function QuizResultsView({
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead>
-                  <tr className="border-b border-border text-xs text-muted-foreground">
-                    <th className="py-2.5 pr-3 font-medium">
+              <Table className="w-full text-sm text-left">
+                <TableHeader>
+                  <TableRow className="border-b border-border text-xs text-muted-foreground">
+                    <TableHead className="py-2.5 pr-3 font-medium">
                       {t("quiz:results.colQuestion", "Pergunta")}
-                    </th>
-                    <th className="py-2.5 px-2 font-medium text-right">
+                    </TableHead>
+                    <TableHead className="py-2.5 px-2 font-medium text-right">
                       {t("quiz:results.colResponses", "Resp.")}
-                    </th>
-                    <th className="py-2.5 px-2 font-medium text-right">
+                    </TableHead>
+                    <TableHead className="py-2.5 px-2 font-medium text-right">
                       {t("quiz:results.colAccuracy", "Acerto")}
-                    </th>
-                    <th className="py-2.5 px-2 font-medium text-right">
+                    </TableHead>
+                    <TableHead className="py-2.5 px-2 font-medium text-right">
                       {t("quiz:results.colTime", "Tempo")}
-                    </th>
-                    <th className="py-2.5 pl-2 font-medium text-right">
+                    </TableHead>
+                    <TableHead className="py-2.5 pl-2 font-medium text-right">
                       {t("quiz:results.colAvgPoints", "Pts méd.")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y divide-border">
                   {analytics.questionBreakdown.map((q, idx) => (
-                    <tr key={q.questionId}>
-                      <td className="py-3 pr-3 max-w-[260px]">
+                    <TableRow key={q.questionId}>
+                      <TableCell className="py-3 pr-3 max-w-[260px]">
                         <p className="font-medium text-foreground truncate">
                           {idx + 1}. {q.title}
                         </p>
@@ -324,23 +325,23 @@ export function QuizResultsView({
                             }}
                           />
                         </div>
-                      </td>
-                      <td className="py-3 px-2 text-right tabular-nums text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="py-3 px-2 text-right tabular-nums text-muted-foreground">
                         {q.totalResponses}
-                      </td>
-                      <td className="py-3 px-2 text-right tabular-nums font-semibold">
+                      </TableCell>
+                      <TableCell className="py-3 px-2 text-right tabular-nums font-semibold">
                         {formatPct(q.accuracyRate)}
-                      </td>
-                      <td className="py-3 px-2 text-right tabular-nums text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="py-3 px-2 text-right tabular-nums text-muted-foreground">
                         {formatMs(q.averageTimeMs)}
-                      </td>
-                      <td className="py-3 pl-2 text-right tabular-nums text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="py-3 pl-2 text-right tabular-nums text-muted-foreground">
                         {Math.round(q.averagePoints)}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </section>
@@ -363,40 +364,40 @@ export function QuizResultsView({
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead>
-                  <tr className="border-b border-border text-xs text-muted-foreground">
-                    <th className="py-2.5 pr-2 font-medium">#</th>
-                    <th className="py-2.5 px-2 font-medium">
+              <Table className="w-full text-sm text-left">
+                <TableHeader>
+                  <TableRow className="border-b border-border text-xs text-muted-foreground">
+                    <TableHead className="py-2.5 pr-2 font-medium">#</TableHead>
+                    <TableHead className="py-2.5 px-2 font-medium">
                       {t("quiz:results.colParticipant", "Participante")}
-                    </th>
-                    <th className="py-2.5 px-2 font-medium text-right">
+                    </TableHead>
+                    <TableHead className="py-2.5 px-2 font-medium text-right">
                       {t("quiz:results.colCorrect", "Acertos")}
-                    </th>
-                    <th className="py-2.5 pl-2 font-medium text-right">
+                    </TableHead>
+                    <TableHead className="py-2.5 pl-2 font-medium text-right">
                       {t("quiz:results.colPoints", "Pontos")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y divide-border">
                   {analytics.leaderboard.map((entry) => (
-                    <tr key={entry.participantId}>
-                      <td className="py-2.5 pr-2 font-bold tabular-nums text-muted-foreground">
+                    <TableRow key={entry.participantId}>
+                      <TableCell className="py-2.5 pr-2 font-bold tabular-nums text-muted-foreground">
                         #{entry.rank}
-                      </td>
-                      <td className="py-2.5 px-2 font-medium text-foreground truncate max-w-[160px]">
+                      </TableCell>
+                      <TableCell className="py-2.5 px-2 font-medium text-foreground truncate max-w-[160px]">
                         {entry.displayName}
-                      </td>
-                      <td className="py-2.5 px-2 text-right tabular-nums text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="py-2.5 px-2 text-right tabular-nums text-muted-foreground">
                         {entry.correctCount}
-                      </td>
-                      <td className="py-2.5 pl-2 text-right tabular-nums font-semibold text-primary">
+                      </TableCell>
+                      <TableCell className="py-2.5 pl-2 text-right tabular-nums font-semibold text-primary">
                         {entry.score}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </section>

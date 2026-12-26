@@ -8,7 +8,7 @@ import {
   Minus,
   Search,
 } from "lucide-react";
-import { Badge, Card, Input, Select } from "@meetstack/ui";
+import { Badge, Card, Input, Select, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
 import type {
   PermissionDescriptor,
   RoleRecord,
@@ -171,14 +171,14 @@ export function PermissionMatrixView({
 
       {/* Desktop Matrix Table */}
       <div className="hidden md:block rounded-xl border border-border bg-card overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          <thead className="sticky top-0 z-10 bg-card">
-            <tr className="border-b border-border bg-muted/30 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              <th className="px-4 py-2.5 min-w-[240px]">
+        <Table className="w-full text-left border-collapse">
+          <TableHeader className="sticky top-0 z-10 bg-card">
+            <TableRow className="border-b border-border bg-muted/30 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <TableHead className="px-4 py-2.5 min-w-[240px]">
                 {t("settings:roles.colCapability", "Permissão")}
-              </th>
+              </TableHead>
               {selectedRoles.map((r) => (
-                <th
+                <TableHead
                   key={r.id}
                   className="px-3 py-2.5 text-center min-w-[110px]"
                 >
@@ -191,15 +191,15 @@ export function PermissionMatrixView({
                       (Nativo)
                     </span>
                   )}
-                </th>
+                </TableHead>
               ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border text-xs">
+            </TableRow>
+          </TableHeader>
+          <TableBody className="divide-y divide-border text-xs">
             {groupedPermissions.map(([domain, perms]) => (
               <>
-                <tr key={`group-${domain}`} className="bg-muted/20">
-                  <td
+                <TableRow key={`group-${domain}`} className="bg-muted/20">
+                  <TableCell
                     colSpan={selectedRoles.length + 1}
                     className="px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
                   >
@@ -222,15 +222,15 @@ export function PermissionMatrixView({
                       )}
                       {domain}
                     </button>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
                 {!collapsedGroups[domain] &&
                   perms.map((perm) => (
-                    <tr
+                    <TableRow
                       key={perm.key}
                       className={`hover:bg-accent/20 ${selectedRoles.length > 1 && new Set(selectedRoles.map((role) => role.permissions.includes(perm.key))).size > 1 ? "bg-amber-500/5" : ""}`}
                     >
-                      <td className="px-4 py-2.5">
+                      <TableCell className="px-4 py-2.5">
                         <div className="font-medium text-foreground flex items-center gap-1.5">
                           <span>{perm.description}</span>
                           {perm.critical && (
@@ -240,11 +240,11 @@ export function PermissionMatrixView({
                         <div className="text-[10px] font-mono text-muted-foreground">
                           {perm.key}
                         </div>
-                      </td>
+                      </TableCell>
                       {selectedRoles.map((r) => {
                         const allowed = r.permissions.includes(perm.key);
                         return (
-                          <td key={r.id} className="px-3 py-2.5 text-center">
+                          <TableCell key={r.id} className="px-3 py-2.5 text-center">
                             {allowed ? (
                               <span
                                 className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
@@ -272,15 +272,15 @@ export function PermissionMatrixView({
                                 />
                               </span>
                             )}
-                          </td>
+                          </TableCell>
                         );
                       })}
-                    </tr>
+                    </TableRow>
                   ))}
               </>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       {/* Mobile Grouped Cards */}

@@ -1,4 +1,4 @@
-import { Input, Select, Textarea } from "@meetstack/ui";
+import { Input, Select, Textarea, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
 import { useEngagementPermissions } from "./EngagementAccess.js";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -760,10 +760,10 @@ export function QuizDashboard({
       ) : viewMode === "table" ? (
         <div className="rounded-xl border border-border bg-card">
           <div className="overflow-x-auto lg:overflow-visible">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                  <th className="py-3 pl-4 pr-2 w-8">
+            <Table className="w-full text-sm">
+              <TableHeader>
+                <TableRow className="border-b border-border text-left text-xs text-muted-foreground">
+                  <TableHead className="py-3 pl-4 pr-2 w-8">
                     <input
                       type="checkbox"
                       aria-label={t(
@@ -777,42 +777,42 @@ export function QuizDashboard({
                       onChange={toggleSelectAll}
                       className="accent-primary rounded"
                     />
-                  </th>
-                  <th className="py-3 px-3 font-medium">
+                  </TableHead>
+                  <TableHead className="py-3 px-3 font-medium">
                     {t("quiz:dashboard.colName", "Nome")}
-                  </th>
-                  <th className="py-3 px-3 font-medium">
+                  </TableHead>
+                  <TableHead className="py-3 px-3 font-medium">
                     {t("quiz:dashboard.colQuestions", "Perguntas")}
-                  </th>
-                  <th className="py-3 px-3 font-medium">
+                  </TableHead>
+                  <TableHead className="py-3 px-3 font-medium">
                     {t("quiz:dashboard.colStatus", "Status")}
-                  </th>
-                  <th className="py-3 px-3 font-medium hidden sm:table-cell">
+                  </TableHead>
+                  <TableHead className="py-3 px-3 font-medium hidden sm:table-cell">
                     {t("quiz:dashboard.colSessions", "Sessões")}
-                  </th>
-                  <th className="py-3 px-3 font-medium hidden md:table-cell">
+                  </TableHead>
+                  <TableHead className="py-3 px-3 font-medium hidden md:table-cell">
                     {t("quiz:dashboard.colDuration", "Duração est.")}
-                  </th>
-                  <th className="py-3 px-3 font-medium hidden lg:table-cell">
+                  </TableHead>
+                  <TableHead className="py-3 px-3 font-medium hidden lg:table-cell">
                     {t("quiz:dashboard.colUpdated", "Atualização")}
-                  </th>
-                  <th className="py-3 px-4 font-medium text-right">
+                  </TableHead>
+                  <TableHead className="py-3 px-4 font-medium text-right">
                     {t("quiz:dashboard.colActions", "Ações")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody className="divide-y divide-border">
                 {quizzes.map((quiz, qRowIdx) => {
                   const badge = STATUS_BADGE[quiz.status];
                   const openUpwards =
                     quizzes.length > 2 && qRowIdx >= quizzes.length - 2;
                   const count = scorableCount(quiz);
                   return (
-                    <tr
+                    <TableRow
                       key={quiz.id}
                       className="hover:bg-muted/35 transition-colors"
                     >
-                      <td className="py-3 pl-4 pr-2">
+                      <TableCell className="py-3 pl-4 pr-2">
                         <input
                           type="checkbox"
                           aria-label={`Selecionar ${quiz.title}`}
@@ -820,8 +820,8 @@ export function QuizDashboard({
                           onChange={() => toggleSelect(quiz.id)}
                           className="accent-primary rounded"
                         />
-                      </td>
-                      <td className="py-3 px-3">
+                      </TableCell>
+                      <TableCell className="py-3 px-3">
                         <button
                           type="button"
                           onClick={() => onOpenBuilder(quiz.id)}
@@ -836,27 +836,27 @@ export function QuizDashboard({
                             </div>
                           )}
                         </button>
-                      </td>
-                      <td className="py-3 px-3 text-muted-foreground tabular-nums">
+                      </TableCell>
+                      <TableCell className="py-3 px-3 text-muted-foreground tabular-nums">
                         {count}
-                      </td>
-                      <td className="py-3 px-3">
+                      </TableCell>
+                      <TableCell className="py-3 px-3">
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded-md border text-xs font-medium ${badge.className}`}
                         >
                           {t(badge.labelKey, badge.fallback)}
                         </span>
-                      </td>
-                      <td className="py-3 px-3 text-muted-foreground tabular-nums hidden sm:table-cell">
+                      </TableCell>
+                      <TableCell className="py-3 px-3 text-muted-foreground tabular-nums hidden sm:table-cell">
                         {quiz.sessionsCount}
-                      </td>
-                      <td className="py-3 px-3 text-muted-foreground hidden md:table-cell">
+                      </TableCell>
+                      <TableCell className="py-3 px-3 text-muted-foreground hidden md:table-cell">
                         {formatDuration(quiz.estimatedDurationSeconds)}
-                      </td>
-                      <td className="py-3 px-3 text-muted-foreground hidden lg:table-cell">
+                      </TableCell>
+                      <TableCell className="py-3 px-3 text-muted-foreground hidden lg:table-cell">
                         {formatDate(quiz.updatedAt)}
-                      </td>
-                      <td className="py-3 px-4 text-right">
+                      </TableCell>
+                      <TableCell className="py-3 px-4 text-right">
                         <div
                           className="inline-flex items-center gap-1.5 relative"
                           onClick={(e) => e.stopPropagation()}
@@ -1030,12 +1030,12 @@ export function QuizDashboard({
                             </div>
                           )}
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
       ) : (
