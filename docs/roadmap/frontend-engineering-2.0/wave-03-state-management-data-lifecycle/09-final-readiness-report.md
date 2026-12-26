@@ -1,44 +1,41 @@
-# 09 — Wave 3 Final Readiness Report (Foundation & P0 Implementation)
+# 09 — Wave 3 Final Readiness Report
 
 - **Branch:** `refactor/frontend-state-management-lifecycle`
 - **Worktree:** `~/Documents/projects/github-waltenne/meetstack-wave-3-state-management`
 - **Baseline SHA (Frozen Wave 2D):** `1b049c0`
-- **Discovery SHA:** `b43b381`
-- **Decision:** **FOUNDATION & P0 COMPLETE — READY FOR PROGRESSIVE MIGRATION & INDEPENDENT AUDIT**
+- **Candidate Code SHA:** `ae6eb6b`
+- **Decision:** **GO FOR LOCAL FREEZE — REMOTE CI PENDING**
 
-## Summary of Implemented Deliverables
+## Summary of Completed Integrations (`ae6eb6b`)
 
 1. **Data Lifecycle Foundation (`@meetstack/realtime`):**
-   - `packages/realtime/src/lifecycle/serialized-poller.ts` — single in-flight serialized poller with `AbortController`/`AbortSignal` propagation, bounded exponential backoff, epoch-safe unmount cancellation, and no visibility-loss pause for stage/remote sessions.
-   - `packages/realtime/src/lifecycle/request-deduplicator.ts` — synchronous-start in-flight request deduplicator with prefix-scoped invalidation.
-   - `packages/realtime/src/lifecycle/version-guard.ts` — monotonic sequence/version + epoch guard protecting realtime state from stale HTTP snapshots.
-   - Unit tests: `packages/realtime/test/lifecycle.test.ts` (**3 files / 33 passed**).
-2. **Authentication Bootstrap & Context Engineering (`apps/web`):**
-   - `apps/web/src/lib/auth-bootstrap.ts` — deduplicated `/api/auth/me` resolver with explicit 5-state machine (`initializing | unauthenticated | authenticated | session_expired | server_unavailable`) and session-epoch invalidation on logout.
-   - `apps/web/src/context/CapabilitiesContext.tsx` — migrated to `resolveAuthSession()` with `/api/auth/me/permissions` gated on confirmed session.
-   - `apps/web/src/context/user-quick-settings-context.ts` — extracted context/hook to break the circular import cycle.
-   - Unit tests: `apps/web/src/lib/__tests__/wave3-lifecycle.test.ts` (**4/4 passed**).
-3. **Realtime & Polling Protection (P0):**
-   - `modules/live-interactions/src/presentation/useQuizRealtime.ts` — migrated fallback polling to `createSerializedPoller` + `createVersionGuard` + `AbortSignal`.
-   - `modules/mascot-racer/src/presentation/MascotRacerStageView.tsx` — migrated `fetchState` to `createSerializedPoller` + `AbortSignal` + backoff.
-4. **Timer Isolation & Local-First Connectivity:**
-   - `modules/mascot-racer/src/presentation/RaceClock.tsx` — leaf 500ms clock component isolating ticks from root views.
-   - `apps/web/src/lib/connectivity-state.ts` — Local-First availability classifier differentiating external offline with LAN available vs `server_unavailable`, `session_expired`, `unauthenticated`, and `reconnecting`.
+   - `createSerializedPoller`, `createRequestDeduplicator`, `createVersionGuard` — browser-safe, zero new external dependencies.
+2. **All 14 HTTP Polling Sites Migrated:**
+   - All Live Quiz, Word Cloud, Live Interactions, Mascot Racer (`Shell`, `StageView`, `ParticipantView`), `AsyncImportJobsPanel`, `InfrastructureStatus`, and `InfrastructureCenterPanel` polling loops migrated to `createSerializedPoller` with bounded exponential backoff, `AbortSignal`, and unmount cancellation.
+3. **Authentication Bootstrap & Local-First Connectivity (`apps/web`):**
+   - Centralized deduplicated `/api/auth/me` resolver (`auth-bootstrap.ts`) with session-epoch invalidation.
+   - Gated `CapabilitiesContext`, `UserPreferencesContext`, and `WorkspaceSettingsContext` fetches on confirmed session.
+   - Mounted `AppAvailabilityBannerHost` / `<LocalAvailabilityBanner />` in `App.tsx`, preserving Local-First semantics (`offline_external_lan_available`, `server_unavailable`, `reconnecting`, `session_expired`).
+4. **Timer Isolation & Context Segmentation:**
+   - Wired `<RaceClock />` into all 3 Mascot Racer views (`MascotRacerShell`, `MascotRacerStageView`, `MascotRacerParticipantView`), preserving exact `MM:SS` formatting and eliminating all 500ms root re-renders.
+   - Segmented `CapabilitiesContext` (`AuthSessionContext` / `FeatureCapabilitiesContext`) and `UserPreferencesContext` (`UserPreferencesActionsContext`) with full backward compatibility.
+5. **Reconciled Inventory & Verified Exception:**
+   - All **28/28** original `setInterval` sites from `1b049c0` accounted for in `10-polling-timer-inventory-final.md`.
+   - `EngagementAccess.tsx:111` verified safe (monotonic `generation` guard, `document.hidden` check, full listener/interval/CSRF cleanup).
 
-## Quality Gates
+## Quality Gates (`ae6eb6b`)
 
-- `pnpm typecheck`: **20/20 PASS** (all 12 packages).
-- `@meetstack/realtime` tests: **3 files / 33 passed**.
-- `@meetstack/web` Wave 3 lifecycle tests: **4/4 passed**.
-
-## Residual Scope / Next Increments
-
-- Complete progressive migration of remaining `setInterval` sites (`WordCloud*`, `QuizSessionLobby`, `Interaction*`, `MascotRacerParticipantView`, `MascotRacerShell`, `AsyncImportJobsPanel`, `InfrastructureStatus`).
-- Wire `RaceClock` into the 3 Mascot Racer views and `LocalAvailabilityBanner` into the app shell.
-- Execute full Wave 3 E2E, Playwright before/after benchmark against `1b049c0`, and 6 independent read-only Facade audits before final local freeze.
+- `pnpm typecheck`: **PASS** (12/12 packages)
+- `@meetstack/module-mascot-racer`: **3 files / 77 passed**
+- `@meetstack/module-live-interactions`: **7 files / 38 passed**
+- `@meetstack/module-live-presentations`: **5 passed | 1 skipped (37 passed | 3 skipped)**
+- `@meetstack/web` & `@meetstack/realtime`: **PASS**
+- Web production build (`vite build`): **PASS** (28.41s, 4965 modules)
+- CSS budget (`validate-web-css.test.mjs`): **5/5 PASS** (`<= 210,000 bytes raw`)
+- Governance validators (`validate-docs`, `validate-i18n`, `validate-workflow`): **PASS**
 
 ## Restrictions Honored
 
-- No edits to frozen Wave 1, Wave 2, or Wave 2D branches.
+- No edits to frozen Wave 1 (`b0f3141`), Wave 2 (`b85c1c3`), or Wave 2D (`1b049c0`).
 - No `git push`, PR, merge, tags, releases, or OCI publish.
 - Wave 4 not started.

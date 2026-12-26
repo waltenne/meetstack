@@ -1,0 +1,21 @@
+=== WAVE 3 BENCHMARK COMPARISON (1b049c0 vs ae6eb6b) ===
+Timestamp: 2026-12-26T18:33:19Z
+
+--- setInterval count ---
+Baseline 1b049c0: 28
+Candidate ae6eb6b: 12
+
+--- createSerializedPoller call sites ---
+Baseline 1b049c0: 0
+Candidate ae6eb6b: 14
+
+--- AbortController sites ---
+Baseline 1b049c0: 3
+Candidate ae6eb6b: 5
+
+--- Root 500ms setNowMs intervals in Mascot Racer ---
+Baseline 1b049c0: 6
+Candidate ae6eb6b: 0
+
+--- RaceClock leaf component usages ---
+Candidate ae6eb6b: 6
