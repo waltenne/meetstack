@@ -8,7 +8,7 @@ import {
   Minus,
   Search,
 } from "lucide-react";
-import { Badge, Card, Input } from "@meetstack/ui";
+import { Badge, Card, Input, Select } from "@meetstack/ui";
 import type {
   PermissionDescriptor,
   RoleRecord,
@@ -113,7 +113,7 @@ export function PermissionMatrixView({
             className="h-8 pl-8 text-xs"
           />
         </div>
-        <select
+        <Select
           value={domainFilter}
           onChange={(event) => setDomainFilter(event.target.value)}
           className="h-8 rounded-md border border-input bg-background px-2 text-xs"
@@ -127,7 +127,7 @@ export function PermissionMatrixView({
               {domain}
             </option>
           ))}
-        </select>
+        </Select>
         <label className="inline-flex items-center gap-2 whitespace-nowrap text-xs text-muted-foreground">
           <input
             type="checkbox"

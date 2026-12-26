@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw, ShieldAlert } from "lucide-react";
-import {
-  Badge,
+import { Badge,
   Button,
   Card,
   Input,
@@ -11,8 +10,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-  studioFetch,
-} from "@meetstack/ui";
+  studioFetch, Select } from "@meetstack/ui";
 import type {
   AdminFeatureSummary,
   AvailabilityMode,
@@ -389,7 +387,7 @@ export function ModuleConfigSheet({
                   "Disponibilidade",
                 )}
               >
-                <select
+                <Select
                   value={mode}
                   disabled={summary.definition.isSystemCritical}
                   onChange={(event) =>
@@ -403,10 +401,10 @@ export function ModuleConfigSheet({
                       {t(`settings:modules.modes.${value}`, value)}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Field>
               <Field label={t("settings:modules.lifecycle", "Maturidade")}>
-                <select
+                <Select
                   value={lifecycle}
                   onChange={(event) =>
                     setLifecycle(event.target.value as LifecycleStatus)
@@ -418,7 +416,7 @@ export function ModuleConfigSheet({
                       {t(`settings:modules.lifecycleStatuses.${value}`, value)}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Field>
             </div>
             {mode === "MAINTENANCE" && (
@@ -444,7 +442,7 @@ export function ModuleConfigSheet({
                 "Política de desativação",
               )}
             >
-              <select
+              <Select
                 value={disablePolicy}
                 onChange={(event) =>
                   setDisablePolicy(event.target.value as DisablePolicy)
@@ -454,7 +452,7 @@ export function ModuleConfigSheet({
               >
                 <option value="graceful">Graceful</option>
                 <option value="immediate">Imediata</option>
-              </select>
+              </Select>
             </Field>
             <Field
               label={t(
@@ -720,7 +718,7 @@ function WorkspaceOverrides({
           data-testid="workspace-override-id"
           className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
-        <select
+        <Select
           value={workspaceMode}
           disabled={summary.definition.isSystemCritical}
           onChange={(event) =>
@@ -733,7 +731,7 @@ function WorkspaceOverrides({
               {t(`settings:modules.shortModes.${value}`, value)}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       <Input
         value={workspaceReason}
@@ -828,7 +826,7 @@ function PresentationSettings({
           </label>
         ))}
       </div>
-      <select
+      <Select
         value={settings.existingPresentationPolicy}
         onChange={(event) =>
           onChange({
@@ -851,7 +849,7 @@ function PresentationSettings({
             "Bloquear novas execuções",
           )}
         </option>
-      </select>
+      </Select>
       <Input
         value={reason}
         onChange={(event) => onReasonChange(event.target.value)}

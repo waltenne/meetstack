@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshCw, ShieldAlert } from "lucide-react";
-import {
-  Badge,
+import { Badge,
   Button,
   Card,
   Tabs,
@@ -10,8 +9,7 @@ import {
   TabsList,
   TabsTrigger,
   cn,
-  studioFetch,
-} from "@meetstack/ui";
+  studioFetch, Select } from "@meetstack/ui";
 import type {
   AdminFeatureSummary,
   AvailabilityMode,
@@ -342,7 +340,7 @@ export function ModuleManagerView({
               )}
             </TabsTrigger>
           </TabsList>
-          <select
+          <Select
             value={activeTab}
             onChange={(event) => selectTab(event.target.value)}
             aria-label={t(
@@ -367,7 +365,7 @@ export function ModuleManagerView({
                     )}
               </option>
             ))}
-          </select>
+          </Select>
           <TabsContent value="overview">
             <ModuleOverviewTab
               modules={modules}

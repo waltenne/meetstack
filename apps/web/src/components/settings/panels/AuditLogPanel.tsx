@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { History, Search, X } from "lucide-react";
-import { Badge, Button, Card, Input } from "@meetstack/ui";
+import { Badge, Button, Card, Input, Select } from "@meetstack/ui";
 import { SettingsPagination } from "../SettingsPrimitives.js";
 import { useUserPreferences } from "../../../context/UserPreferencesContext.js";
 import { formatRegionalDateTime } from "../../../lib/regional-format.js";
@@ -102,7 +102,7 @@ export function AuditLogPanel() {
             className="pl-8 h-8 text-xs"
           />
         </div>
-        <select
+        <Select
           value={categoryFilter}
           onChange={(event) => setCategoryFilter(event.target.value)}
           className="h-8 rounded-md border border-border bg-background px-2 text-xs"
@@ -116,7 +116,7 @@ export function AuditLogPanel() {
           </option>
           <option value="workspace">Workspace</option>
           <option value="iam">IAM</option>
-        </select>
+        </Select>
         <Badge variant="outline" className="text-xs">
           {t("settings:audit.recordCount", {
             count: filtered.length,

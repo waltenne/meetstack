@@ -18,8 +18,7 @@ import {
   Users as UsersIcon,
   UserX,
 } from "lucide-react";
-import {
-  Badge,
+import { Badge,
   Button,
   Card,
   Dialog,
@@ -29,8 +28,7 @@ import {
   DialogHeader,
   DialogTitle,
   Input,
-  studioFetch,
-} from "@meetstack/ui";
+  studioFetch, Select } from "@meetstack/ui";
 import type {
   EffectivePermissions,
   RoleRecord,
@@ -615,7 +613,7 @@ export function UsersAdminPanel({
             data-testid="users-search-input"
           />
         </div>
-        <select
+        <Select
           value={roleFilter}
           onChange={(e) => {
             setRoleFilter(e.target.value);
@@ -632,8 +630,8 @@ export function UsersAdminPanel({
               {r.displayName}
             </option>
           ))}
-        </select>
-        <select
+        </Select>
+        <Select
           value={statusFilter}
           onChange={(e) => {
             setStatusFilter(e.target.value);
@@ -651,7 +649,7 @@ export function UsersAdminPanel({
           <option value="disabled">
             {t("settings:users.statusDisabled", "Desativado")}
           </option>
-        </select>
+        </Select>
       </div>
 
       {feedback && (
@@ -1085,7 +1083,7 @@ export function UsersAdminPanel({
               <label className="text-xs font-medium text-foreground">
                 {t("settings:users.colRole", "Perfil de acesso")}
               </label>
-              <select
+              <Select
                 value={createRoleId}
                 onChange={(e) => setCreateRoleId(e.target.value)}
                 required
@@ -1121,7 +1119,7 @@ export function UsersAdminPanel({
                       ))}
                   </optgroup>
                 )}
-              </select>
+              </Select>
               {createRoleId &&
                 (() => {
                   const selected = roles.find(
@@ -1271,7 +1269,7 @@ export function UsersAdminPanel({
                         <label className="text-xs font-medium text-foreground">
                           {t("settings:users.colRole", "Perfil de acesso")}
                         </label>
-                        <select
+                        <Select
                           value={editRoleId}
                           onChange={(e) => setEditRoleId(e.target.value)}
                           className="w-full h-8 px-2.5 rounded-md border border-input bg-background text-xs text-foreground"
@@ -1314,7 +1312,7 @@ export function UsersAdminPanel({
                                 ))}
                             </optgroup>
                           )}
-                        </select>
+                        </Select>
                       </div>
                     )}
                     <p className="text-[11px] text-muted-foreground">

@@ -20,7 +20,7 @@ import {
 } from "../../lib/theme-registry.js";
 import { useTheme } from "../../context/ThemeContext.js";
 import { useWorkspaceSettings } from "../../context/WorkspaceSettingsContext.js";
-import { Button, Card, Switch, cn } from "@meetstack/ui";
+import { Button, Card, Switch, cn, Select } from "@meetstack/ui";
 import type {
   DateFormat,
   DefaultRoute,
@@ -303,7 +303,7 @@ export function GeneralPreferencesPanel({
             "Define qual área é carregada ao abrir o MeetStack.",
           )}
         >
-          <select
+          <Select
             value={
               routeOptions.some(
                 (option) => option.value === preferences.defaultRoute,
@@ -325,7 +325,7 @@ export function GeneralPreferencesPanel({
                 {option.label}
               </option>
             ))}
-          </select>
+          </Select>
         </SettingsRow>
 
         <SettingsRow

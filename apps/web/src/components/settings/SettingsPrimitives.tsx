@@ -9,7 +9,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
-import { Badge, Button, cn } from "@meetstack/ui";
+import { Badge, Button, cn, Select } from "@meetstack/ui";
 import type { SettingsScope } from "@meetstack/contracts";
 import type { SaveStatus } from "../../context/UserPreferencesContext.js";
 
@@ -227,7 +227,7 @@ export function SettingsPagination({
         {onPageSizeChange && typeof pageSize === "number" && (
           <label className="flex items-center gap-1.5">
             <span>{t("settings:pagination.perPage", "Por página")}</span>
-            <select
+            <Select
               value={pageSize}
               onChange={(event) => onPageSizeChange(Number(event.target.value))}
               data-testid="settings-pagination-size"
@@ -239,7 +239,7 @@ export function SettingsPagination({
                   {option}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         )}
         <span className="tabular-nums">
