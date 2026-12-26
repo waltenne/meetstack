@@ -1,0 +1,28 @@
+# 19 — Global Quality Gates Report (Wave 2D)
+
+- **Candidate Code SHA:** `e4aa712`
+
+| Quality Gate                       | Command / Source                                                |           Status           | Notes                                                                                               |
+| :--------------------------------- | :-------------------------------------------------------------- | :------------------------: | :-------------------------------------------------------------------------------------------------- |
+| Typecheck (12 packages / 20 tasks) | `pnpm typecheck`                                                |          **PASS**          | 20/20 successful                                                                                    |
+| Lint                               | `pnpm lint`                                                     |          **PASS**          | 0 errors, 77 warnings                                                                               |
+| Format Check                       | `pnpm format:check`                                             |          **PASS**          | All matched files use Prettier style (after `e4aa712`)                                              |
+| UI Unit Tests                      | `pnpm --filter @meetstack/ui test`                              |          **PASS**          | 6 files / 58 passed                                                                                 |
+| Web Unit Tests                     | `pnpm --filter @meetstack/web test`                             |          **PASS**          | 8 files / 41 passed                                                                                 |
+| Contract Tests                     | `pnpm test:contract`                                            |          **PASS**          | 9 files / 180 passed                                                                                |
+| Security Tests                     | `pnpm test:security`                                            |          **PASS**          | 10 files / 57 passed                                                                                |
+| Governance Suite                   | `pnpm test:governance`                                          |          **PASS**          | Workflow, i18n, docs, README parity all green                                                       |
+| Global Workspace Tests             | `pnpm test`                                                     | **PASS (with flake note)** | 19/20; `wave5-observability-performance-certification` p95 flake under load passed 3/3 in isolation |
+| Production Build                   | `pnpm --filter @meetstack/web build`                            |          **PASS**          | 43.94s; entry CSS 199,254 B (`<= 210,000 B`)                                                        |
+| CSS Budget & Checks                | `node --test scripts/ci/build-checks/validate-web-css.test.mjs` |          **PASS**          | 5/5 passed                                                                                          |
+| CI Policy Tests                    | `node --test scripts/ci/*.test.mjs`                             |          **PASS**          | 5/5 passed                                                                                          |
+| Component Governance               | `node scripts/ci/check-component-governance.mjs`                |          **PASS**          | 0 boundary violations, 0 cross-module imports                                                       |
+| Dependency Audit                   | `pnpm audit --audit-level=high`                                 |          **PASS**          | 0 known vulnerabilities                                                                             |
+| Docs Validation                    | `node scripts/validate-docs.mjs`                                |          **PASS**          | 40 EN + 40 PT-BR verified                                                                           |
+| i18n Parity                        | `node scripts/validate-i18n.mjs`                                |          **PASS**          | 10 namespaces, 1,385 keys                                                                           |
+| README Parity                      | `node scripts/validate-readme-parity.mjs`                       |          **PASS**          | EN/PT-BR parity OK                                                                                  |
+| Workflow Validation                | `node scripts/agents/validate-workflow.mjs`                     |          **PASS**          | 1 non-blocking warning (`.github/skills/impeccable`)                                                |
+| 5 Blocked Playwright Specs         | `MEETSTACK_BOOTSTRAP_TOKEN=... playwright test ...`             |          **PASS**          | 26/26 passed (HTTP 403 root cause fixed)                                                            |
+| OCI Build & Disposable Stack       | Phase E (`dc build api web`, `up`, `migrate`, smoke)            |          **PASS**          | Certified on `c4d5cda` (`c4d5cda..e4aa712` Prettier-only)                                           |
+| Visual Regression (528 pairs)      | Phase D vs frozen Wave 2 (`b85c1c3`)                            |          **FAIL**          | 288 module pairs show unapproved visual drift                                                       |
+| SAST / DAST / Secret Scanning      | Dedicated scanners                                              |      **NOT EXECUTED**      | Not run locally as standalone tools in this turn (diff regex scan performed by Audit #5)            |

@@ -2,9 +2,9 @@
 
 - **Branch:** `refactor/frontend-component-modularization`
 - **Isolated Worktree:** `~/Documents/projects/github-waltenne/meetstack-wave-2d-component-modularization`
-- **Candidate Code SHA:** `e3e431e` (docs updated on top of `e3e431e`)
+- **Candidate Code SHA:** `e4aa712` (remediation `c4d5cda` + Prettier formatting `e4aa712`)
 - **Base Branch (Wave 2 frozen):** `refactor/frontend-design-system-engineering` (`b85c1c3` / `f309355`)
-- **Status:** **LOCAL GO WITH RESERVATIONS**
+- **Status:** **NO-GO FOR CLOSURE** (Phase D Visual Regression FAIL on 288 module pairs; all other core gates PASS — see [21-final-certification-decision.md](21-final-certification-decision.md))
 
 ## Benchmark Before / After (`node scripts/ci/wave2d-metrics.mjs`)
 
@@ -63,6 +63,18 @@
 - Resolution of the 5 embedded-server Playwright specs returning `403` on `bootstrapAdminSession`.
 - 4-resolution × Light/Dark × 6 theme families visual regression matrix against frozen Wave 2.
 - 6 independent read-only Facade reviewer audits bound to the final candidate SHA.
+
+## Final Certification Reports (`e4aa712`)
+
+- [13-architectural-remediation.md](13-architectural-remediation.md) — Monolith audit (`10` remaining: `5 .tsx` + `5 .ts`) & legacy primitive classification.
+- [14-component-adoption-matrix.md](14-component-adoption-matrix.md) — Quantitative Design System adoption matrix (`90.93%` global canonical ratio).
+- [15-functional-regression-certification.md](15-functional-regression-certification.md) — HTTP 403 root-cause fix (`26/26` Playwright PASS) & test suites.
+- [16-visual-regression-certification.md](16-visual-regression-certification.md) — **FAIL:** 528-pair matrix vs frozen Wave 2 (`b85c1c3`), 288 module pairs drifting.
+- [17-operational-certification.md](17-operational-certification.md) — **PASS:** Isolated Docker/OCI stack (`w2d-cert-c4d5cda`), 15 migrations, Socket.IO, clean teardown.
+- [18-performance-benchmark.md](18-performance-benchmark.md) — Reproducible `e56dda2` vs `e4aa712` architecture/build/runtime benchmark.
+- [19-global-quality-gates.md](19-global-quality-gates.md) — Global quality gates matrix.
+- [20-independent-audit-consolidation.md](20-independent-audit-consolidation.md) — 6 independent read-only Facade audit verdicts.
+- [21-final-certification-decision.md](21-final-certification-decision.md) — Final readiness verdict (`NO-GO FOR CLOSURE` pending Phase D visual remediation).
 
 ## Restrictions Honored
 
