@@ -19,7 +19,7 @@ import {
   type CreateSessionResult,
   type RaffleSocketCallbacks,
 } from "./client.js";
-import { Input } from "@meetstack/ui";
+import { Button, Input } from "@meetstack/ui";
 import type {
   RafflePublicSnapshot,
   RaffleHistoryRound,
@@ -337,13 +337,13 @@ export function HostPanel({
             </div>
           </div>
 
-          <button
+          <Button
             type="submit"
             disabled={loading}
             className="w-full py-2.5 px-4 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-medium text-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm"
           >
             {loading ? "Criando..." : "Criar Sorteio"}
-          </button>
+          </Button>
         </form>
       </div>
     );
@@ -382,7 +382,7 @@ export function HostPanel({
 
         {/* Quick Actions */}
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          <Button
             onClick={copyLink}
             className="px-3 py-1.5 rounded-lg bg-muted hover:bg-muted/80 text-foreground text-xs font-medium border border-border flex items-center gap-1.5 transition-colors"
           >
@@ -392,18 +392,18 @@ export function HostPanel({
               <Copy className="w-3.5 h-3.5" />
             )}
             {copied ? "Copiado!" : "Copiar Link"}
-          </button>
+          </Button>
 
           {onOpenStage && (
-            <button
+            <Button
               onClick={() => onOpenStage(session.code)}
               className="px-3 py-1.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 text-xs font-medium border border-purple-500/20 flex items-center gap-1.5 transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" /> Abrir Telão
-            </button>
+            </Button>
           )}
 
-          <button
+          <Button
             onClick={() => {
               localStorage.removeItem("meetstack_host_session");
               setSession(null);
@@ -411,7 +411,7 @@ export function HostPanel({
             className="px-3 py-1.5 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive text-xs font-medium transition-colors"
           >
             Encerrar Painel
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -459,7 +459,7 @@ export function HostPanel({
             <label className="text-xs font-medium text-muted-foreground block">
               Entrada de Participantes
             </label>
-            <button
+            <Button
               onClick={handleToggleRegistration}
               disabled={loading}
               className={`w-full py-2 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-2 transition-colors border ${
@@ -477,7 +477,7 @@ export function HostPanel({
                   <Unlock className="w-3.5 h-3.5" /> Abrir Inscrições
                 </>
               )}
-            </button>
+            </Button>
           </div>
 
           {/* Winner count selector */}
@@ -487,7 +487,7 @@ export function HostPanel({
             </label>
             <div className="flex items-center gap-2">
               {[1, 2, 3, 5].map((n) => (
-                <button
+                <Button
                   key={n}
                   onClick={() => setWinnerCount(n)}
                   className={`flex-1 py-1.5 text-xs font-semibold rounded-lg border transition-colors ${
@@ -497,7 +497,7 @@ export function HostPanel({
                   }`}
                 >
                   {n}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -522,22 +522,22 @@ export function HostPanel({
                 </p>
               </div>
 
-              <button
+              <Button
                 onClick={handleReveal}
                 disabled={loading || (countdown !== null && countdown > 0)}
                 className="w-full py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs transition-colors disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm"
               >
                 <Eye className="w-4 h-4" /> Revelar Vencedores
-              </button>
+              </Button>
             </div>
           ) : (
-            <button
+            <Button
               onClick={handleDraw}
               disabled={loading || (snapshot?.totalParticipants || 0) === 0}
               className="w-full py-2.5 px-4 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-medium text-xs transition-colors disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm"
             >
               <Play className="w-4 h-4" /> Sortear Agora
-            </button>
+            </Button>
           )}
         </div>
 

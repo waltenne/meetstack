@@ -1,4 +1,4 @@
-import { studioFetch, Select } from "@meetstack/ui";
+import { studioFetch, Select, ConfirmDialog } from "@meetstack/ui";
 import { useCallback, useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -161,6 +161,7 @@ export function MascotRacerShell() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmFinishOpen, setConfirmFinishOpen] = useState(false);
 
   const [viewMode, setViewMode] = useState<"dashboard" | "editor" | "session">(
     "dashboard",
@@ -731,24 +732,26 @@ export function MascotRacerShell() {
                   size="sm"
                   variant="ghost"
                   data-testid="racer-finish-btn"
-                  onClick={() => {
-                    if (
-                      typeof window !== "undefined" &&
-                      !window.confirm(
-                        t(
-                          "mascotRacer:endRaceConfirm",
-                          "Deseja encerrar definitivamente esta corrida? Não será possível iniciar novas rodadas ou aceitar novos participantes.",
-                        ),
-                      )
-                    ) {
-                      return;
-                    }
-                    void handleSessionAction("finish");
-                  }}
+                  onClick={() => setConfirmFinishOpen(true)}
                   className="text-xs text-muted-foreground"
                 >
                   {t("mascotRacer:endRace", "Encerrar corrida")}
                 </Button>
+                <ConfirmDialog
+                  open={confirmFinishOpen}
+                  onOpenChange={setConfirmFinishOpen}
+                  title={t("mascotRacer:endRace", "Encerrar corrida")}
+                  description={t(
+                    "mascotRacer:endRaceConfirm",
+                    "Deseja encerrar definitivamente esta corrida? Não será possível iniciar novas rodadas ou aceitar novos participantes.",
+                  )}
+                  confirmLabel={t("mascotRacer:endRace", "Encerrar corrida")}
+                  variant="destructive"
+                  onConfirm={async () => {
+                    setConfirmFinishOpen(false);
+                    await handleSessionAction("finish");
+                  }}
+                />
               </>
             )}
           </div>
@@ -825,7 +828,7 @@ export function MascotRacerShell() {
                     ["results", t("mascotRacer:results", "Resultados")],
                   ] as const
                 ).map(([tabId, label]) => (
-                  <button
+                  <Button
                     key={tabId}
                     type="button"
                     onClick={() => setControlTab(tabId)}
@@ -837,7 +840,7 @@ export function MascotRacerShell() {
                     )}
                   >
                     {label}
-                  </button>
+                  </Button>
                 ))}
               </div>
 
@@ -926,7 +929,7 @@ export function MascotRacerShell() {
                           ],
                         ] as const
                       ).map(([fId, fLabel]) => (
-                        <button
+                        <Button
                           key={fId}
                           type="button"
                           onClick={() => setReadinessFilter(fId)}
@@ -938,7 +941,7 @@ export function MascotRacerShell() {
                           )}
                         >
                           {fLabel}
-                        </button>
+                        </Button>
                       ))}
                     </div>
 
@@ -1009,7 +1012,7 @@ export function MascotRacerShell() {
                                 </Badge>
                                 {(activeSession.status === "lobby" ||
                                   activeSession.status === "ready_check") && (
-                                  <button
+                                  <Button
                                     type="button"
                                     onClick={() =>
                                       void handleRemoveParticipant(p.id)
@@ -1021,7 +1024,7 @@ export function MascotRacerShell() {
                                     className="p-1 text-muted-foreground hover:text-rose-400"
                                   >
                                     <Trash2 className="w-3 h-3" />
-                                  </button>
+                                  </Button>
                                 )}
                               </div>
                             </div>
@@ -1205,7 +1208,7 @@ export function MascotRacerShell() {
                       const tr = TRACK_CATALOG[trId];
                       const selected = form.trackId === trId;
                       return (
-                        <button
+                        <Button
                           key={trId}
                           type="button"
                           data-testid={`racer-track-${trId}`}
@@ -1232,7 +1235,7 @@ export function MascotRacerShell() {
                               {t(`mascotRacer:scenarios.${trId}`, tr.namePt)}
                             </div>
                           </div>
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
@@ -1310,7 +1313,7 @@ export function MascotRacerShell() {
                     </div>
                     <div className="flex flex-wrap items-center gap-1">
                       {[15, 30, 45, 60, 90, 120].map((sec) => (
-                        <button
+                        <Button
                           key={sec}
                           type="button"
                           data-testid={`racer-timeout-preset-${sec}`}
@@ -1325,7 +1328,7 @@ export function MascotRacerShell() {
                           )}
                         >
                           {sec}s
-                        </button>
+                        </Button>
                       ))}
                       <Input
                         type="number"
@@ -1350,7 +1353,7 @@ export function MascotRacerShell() {
 
               {/* Section E — Rules & Advanced Options (Collapsed by default) */}
               <Card className="border border-border bg-card">
-                <button
+                <Button
                   type="button"
                   onClick={() => setShowAdvanced((v) => !v)}
                   className="w-full px-3 py-2 flex items-center justify-between text-xs font-semibold text-foreground"
@@ -1366,7 +1369,7 @@ export function MascotRacerShell() {
                   ) : (
                     <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                   )}
-                </button>
+                </Button>
                 {showAdvanced && (
                   <CardContent className="px-3 pb-3 pt-0 space-y-2 border-t border-border/60">
                     <div className="flex items-center justify-between text-xs pt-2">
@@ -1711,7 +1714,7 @@ export function MascotRacerShell() {
                 const active = raceStatusFilter === tab.id;
                 const count = statusCounts[tab.id];
                 return (
-                  <button
+                  <Button
                     key={tab.id}
                     type="button"
                     role="tab"
@@ -1730,7 +1733,7 @@ export function MascotRacerShell() {
                         {count}
                       </span>
                     )}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
