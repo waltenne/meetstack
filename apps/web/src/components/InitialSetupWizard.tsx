@@ -9,7 +9,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button, MeetStackLogo, setStudioCsrf } from "@meetstack/ui";
+import { Button, Input, MeetStackLogo, setStudioCsrf } from "@meetstack/ui";
 import { useTheme } from "../context/ThemeContext.js";
 import { useUserPreferences } from "../context/UserPreferencesContext.js";
 import { LanguageSelector } from "./LanguageSelector.js";
@@ -192,7 +192,7 @@ export function InitialSetupWizard({
               >
                 {isPt ? "Nome completo" : "Full name"}
               </label>
-              <input
+              <Input
                 id="setup-name"
                 data-testid="setup-name-input"
                 type="text"
@@ -225,7 +225,7 @@ export function InitialSetupWizard({
               >
                 {isPt ? "Usuário (username)" : "Username"}
               </label>
-              <input
+              <Input
                 id="setup-username"
                 data-testid="setup-username-input"
                 type="text"
@@ -249,7 +249,7 @@ export function InitialSetupWizard({
               >
                 {isPt ? "E-mail do administrador" : "Administrator email"}
               </label>
-              <input
+              <Input
                 id="setup-email"
                 data-testid="setup-email-input"
                 type="email"
@@ -269,7 +269,7 @@ export function InitialSetupWizard({
                 {isPt ? "Senha" : "Password"}
               </label>
               <div className="relative">
-                <input
+                <Input
                   id="setup-password"
                   data-testid="setup-password-input"
                   type={showPassword ? "text" : "password"}
@@ -315,7 +315,7 @@ export function InitialSetupWizard({
               >
                 {isPt ? "Confirmar senha" : "Confirm password"}
               </label>
-              <input
+              <Input
                 id="setup-confirm-password"
                 data-testid="setup-confirm-password-input"
                 type={showPassword ? "text" : "password"}
@@ -341,7 +341,7 @@ export function InitialSetupWizard({
                       : "Bootstrap token (MEETSTACK_BOOTSTRAP_TOKEN)"}
                   </span>
                 </label>
-                <input
+                <Input
                   id="setup-token"
                   data-testid="setup-token-input"
                   type="password"

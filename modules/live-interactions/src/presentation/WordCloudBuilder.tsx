@@ -28,6 +28,7 @@ import { AlertDialog,
   Input,
   Sheet,
   StudioHeader,
+  Textarea,
   StudioPreviewFrame,
   StudioShell,
   StudioUnsavedChangesGuard,
@@ -662,12 +663,12 @@ export function WordCloudBuilder({
             <label className="text-xs font-medium text-foreground">
               Enunciado da pergunta
             </label>
-            <textarea
+            <Textarea
               rows={3}
               value={currentQ.prompt}
               onChange={(e) => updateQuestion({ prompt: e.target.value })}
               placeholder="Ex: Em uma palavra, como você definiria nosso evento?"
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="min-h-0 rounded-lg border-border text-foreground"
             />
           </div>
 

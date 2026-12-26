@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { UserAccountMenu } from "./quick-settings/UserAccountMenu.js";
-import { cn, MeetStackLogo, setStudioCsrf } from "@meetstack/ui";
+import { cn, Input, MeetStackLogo, setStudioCsrf } from "@meetstack/ui";
 import { livePresentationsManifest } from "@meetstack/module-live-presentations/manifest";
 import { liveRaffleManifest } from "@meetstack/module-live-raffle/manifest";
 import {
@@ -956,7 +956,7 @@ export function Sidebar({
             <label htmlFor={`${id}-email`} className="text-sm font-medium">
               {tr("identifier", "Usuário ou e-mail", "Username or email")}
             </label>
-            <input
+            <Input
               id={`${id}-email`}
               name="identifier"
               type="text"
@@ -965,7 +965,7 @@ export function Sidebar({
               value={email}
               disabled={busy}
               onChange={(event) => setEmail(event.target.value)}
-              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+              className="disabled:opacity-60"
             />
           </div>
           <div className="space-y-2">
@@ -973,7 +973,7 @@ export function Sidebar({
               {tr("password", "Senha", "Password")}
             </label>
             <div className="relative">
-              <input
+              <Input
                 id={`${id}-password`}
                 name="password"
                 type={showPassword ? "text" : "password"}
@@ -982,7 +982,7 @@ export function Sidebar({
                 value={password}
                 disabled={busy}
                 onChange={(event) => setPassword(event.target.value)}
-                className="h-10 w-full rounded-md border border-input bg-background py-2 pl-3 pr-11 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                className="pr-11 disabled:opacity-60"
               />
               <button
                 type="button"

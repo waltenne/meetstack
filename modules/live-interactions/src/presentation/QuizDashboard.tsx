@@ -1,4 +1,4 @@
-import { Select } from "@meetstack/ui";
+import { Select, Textarea } from "@meetstack/ui";
 import { useEngagementPermissions } from "./EngagementAccess.js";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -1198,7 +1198,7 @@ export function QuizDashboard({
               >
                 {t("quiz:dashboard.quizDescLabel", "Descrição (opcional)")}
               </label>
-              <textarea
+              <Textarea
                 id="new-quiz-desc"
                 rows={3}
                 value={newDescription}
@@ -1207,7 +1207,7 @@ export function QuizDashboard({
                   "quiz:dashboard.quizDescPlaceholder",
                   "Descreva o tema e objetivo do quiz...",
                 )}
-                className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className="min-h-0 rounded-lg border-border text-foreground"
               />
             </div>
             <div className="flex items-center justify-between pt-2">

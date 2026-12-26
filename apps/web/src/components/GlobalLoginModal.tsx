@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { cn, Button } from "@meetstack/ui";
+import { cn, Button, Input } from "@meetstack/ui";
 import { Eye, EyeOff } from "lucide-react";
 import {
   Dialog,
@@ -104,13 +104,13 @@ export function GlobalLoginModal({
           className="space-y-4"
           aria-labelledby="modal-title-1"
         >
-          <input
+          <Input
             type="text"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t("modal:identifierPlaceholder", "Usuário ou e-mail")}
             className={cn(
-              "w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary/30",
+              "rounded-lg border-border text-foreground",
               "placeholder:text-muted-foreground",
             )}
             aria-label={t("modal:identifierLabel", "Usuário ou e-mail")}
@@ -118,13 +118,13 @@ export function GlobalLoginModal({
             required
           />
 
-          <input
+          <Input
             type={showPassword ? "text" : "password"}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder={t("modal:passwordPlaceholder", "Senha")}
             className={cn(
-              "w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary/30",
+              "rounded-lg border-border text-foreground",
               "placeholder:text-muted-foreground",
             )}
             aria-label={t("modal:passwordLabel", "Senha")}

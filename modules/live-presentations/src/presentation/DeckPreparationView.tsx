@@ -33,6 +33,7 @@ import type {
   PresentationLink,
   SlideContent,
 } from "@meetstack/contracts";
+import { Textarea } from "@meetstack/ui";
 import {
   presentationApi,
   type CreatePresentationSessionResult,
@@ -661,13 +662,13 @@ export function DeckPreparationView({
               <label className="text-xs font-medium text-foreground">
                 Conteúdo (Markdown)
               </label>
-              <textarea
+              <Textarea
                 rows={5}
                 value={currentSlide.content ?? ""}
                 onChange={(e) =>
                   handleUpdateSlideField("content", e.target.value)
                 }
-                className="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className="min-h-0 rounded-lg border-border font-mono text-xs text-foreground"
               />
             </div>
           )}
@@ -676,12 +677,12 @@ export function DeckPreparationView({
             <label className="text-xs font-medium text-foreground">
               Notas do orador (privadas)
             </label>
-            <textarea
+            <Textarea
               rows={5}
               value={currentSlide.notes ?? ""}
               onChange={(e) => handleUpdateSlideField("notes", e.target.value)}
               placeholder="Anotações visíveis apenas no Controle do Palestrante..."
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="min-h-0 rounded-lg border-border text-xs text-foreground"
             />
           </div>
         </div>

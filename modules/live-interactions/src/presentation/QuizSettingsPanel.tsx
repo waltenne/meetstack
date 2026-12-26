@@ -1,4 +1,4 @@
-import { Select } from "@meetstack/ui";
+import { Select, Textarea } from "@meetstack/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -271,13 +271,13 @@ export function QuizSettingsPanel({
                 <label className="text-xs font-medium text-foreground">
                   {t("quiz:settings.descriptionLabel", "Descrição")}
                 </label>
-                <textarea
+                <Textarea
                   rows={2}
                   value={description}
                   onChange={(e) =>
                     onChangeMeta({ description: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm"
+                  className="min-h-0 rounded-lg border-border"
                 />
               </div>
               <div className="space-y-1.5">
@@ -287,7 +287,7 @@ export function QuizSettingsPanel({
                     "Instruções na sala de espera",
                   )}
                 </label>
-                <textarea
+                <Textarea
                   rows={2}
                   value={settings.instructions ?? ""}
                   onChange={(e) =>
@@ -297,7 +297,7 @@ export function QuizSettingsPanel({
                     "quiz:settings.instructionsPlaceholder",
                     "Ex: Responda rápido para ganhar bônus de velocidade!",
                   )}
-                  className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm"
+                  className="min-h-0 rounded-lg border-border"
                 />
               </div>
             </div>

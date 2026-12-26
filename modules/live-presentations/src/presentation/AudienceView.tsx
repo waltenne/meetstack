@@ -32,7 +32,7 @@ import {
   SUPPORTED_LANGUAGE_VALUES,
 } from "@meetstack/contracts";
 import { presentationApi, connectPresentationSocket } from "./client.js";
-import { SlideMarkdownRenderer, Select } from "@meetstack/ui";
+import { SlideMarkdownRenderer, Select, Textarea } from "@meetstack/ui";
 
 interface AudienceViewProps {
   sessionCode: string;
@@ -1148,7 +1148,7 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                   </span>
                 </div>
 
-                <textarea
+                <Textarea
                   id="qa-question-input"
                   value={questionInput}
                   onChange={(e) =>
@@ -1156,7 +1156,7 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                   }
                   placeholder="Qual é a sua dúvida ou ponto para o apresentador responder?"
                   rows={3}
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#111513] border border-[#334139] text-[#F1F3EE] placeholder-zinc-500 text-sm focus:outline-none focus:border-emerald-500 transition-colors resize-none"
+                  className="min-h-0 px-3 py-2.5 rounded-xl bg-[#111513] border-[#334139] text-[#F1F3EE] placeholder-zinc-500 text-sm focus-visible:border-emerald-500 transition-colors resize-none"
                 />
 
                 <div className="flex flex-col sm:flex-row gap-2">

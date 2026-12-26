@@ -1,4 +1,5 @@
 import { useEngagementPermissions } from "./EngagementAccess.js";
+import { Textarea } from "@meetstack/ui";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -1381,7 +1382,7 @@ export function QuizBuilder({
                   <label className="text-xs font-medium text-muted-foreground">
                     {t("quiz:builder.promptLabel", "Enunciado / Título")}
                   </label>
-                  <textarea
+                  <Textarea
                     ref={promptRef}
                     rows={2}
                     value={selectedQuestion.title}
@@ -1390,7 +1391,7 @@ export function QuizBuilder({
                       "quiz:builder.promptPlaceholder",
                       "Digite o enunciado da pergunta...",
                     )}
-                    className="w-full px-4 py-3 rounded-xl bg-card border border-border text-base sm:text-lg font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    className="min-h-0 px-4 py-3 rounded-xl bg-card border-border text-base sm:text-lg font-semibold text-foreground"
                   />
                   {!selectedQuestion.title.trim() && (
                     <p className="text-xs text-amber-500">
@@ -1764,14 +1765,14 @@ export function QuizBuilder({
                     <label className="text-xs font-medium text-muted-foreground">
                       Explicação da resposta correta (exibida após revelação)
                     </label>
-                    <textarea
+                    <Textarea
                       rows={2}
                       value={selectedQuestion.explanation ?? ""}
                       onChange={(e) =>
                         updateSelected({ explanation: e.target.value })
                       }
                       placeholder="Explique por que esta é a resposta correta..."
-                      className="w-full px-3 py-2 rounded-lg bg-card border border-border text-sm"
+                      className="min-h-0 rounded-lg bg-card border-border"
                     />
                   </div>
                 )}
