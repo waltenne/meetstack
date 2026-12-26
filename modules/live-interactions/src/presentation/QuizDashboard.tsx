@@ -557,9 +557,29 @@ export function QuizDashboard({
                 {t("quiz:dashboard.clearFilters", "Limpar filtros")}
               </Button>
             ) : (
-              creationActions && (
-                <div className="flex items-center justify-center gap-2">
-                  {creationActions}
+              can("quiz.create") && (
+                <div className="flex items-center justify-center gap-2 pt-1">
+                  <Button
+                    variant="primary"
+                    type="button"
+                    onClick={() => {
+                      setCreateError(null);
+                      setNewModalOpen(true);
+                    }}
+                    className="h-auto quiz-pressable items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>{t("quiz:dashboard.createQuiz", "Criar quiz")}</span>
+                  </Button>
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={() => importRef.current?.click()}
+                    className="h-auto quiz-pressable items-center gap-2 px-3.5 py-2 rounded-lg bg-background text-sm font-medium hover:bg-muted"
+                  >
+                    <Upload className="w-4 h-4" />
+                    <span>{t("quiz:actions.importQuiz", "Importar quiz")}</span>
+                  </Button>
                 </div>
               )
             )
