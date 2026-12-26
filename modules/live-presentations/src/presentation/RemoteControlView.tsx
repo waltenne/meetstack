@@ -38,7 +38,7 @@ import {
   connectPresentationSocket,
   type PresentationSocketController,
 } from "./client.js";
-import { SlideMarkdownRenderer } from "@meetstack/ui";
+import { Input, SlideMarkdownRenderer } from "@meetstack/ui";
 
 interface RemoteControlViewProps {
   sessionCode: string;
@@ -1639,7 +1639,7 @@ export function RemoteControlView({
                   <label className="text-[10px] font-mono uppercase tracking-wider text-[#A1AAA2]">
                     Título
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={linkTitleInput}
                     onChange={(e) => setLinkTitleInput(e.target.value)}
@@ -1653,7 +1653,7 @@ export function RemoteControlView({
                   <label className="text-[10px] font-mono uppercase tracking-wider text-[#A1AAA2]">
                     URL
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={linkUrlInput}
                     onChange={(e) => setLinkUrlInput(e.target.value)}
@@ -2386,7 +2386,7 @@ export function RemoteControlView({
               Insira o token recebido ao iniciar a sessão no Deck Manager para
               habilitar controle restrito:
             </p>
-            <input
+            <Input
               type="text"
               autoFocus
               value={manualTokenInput}

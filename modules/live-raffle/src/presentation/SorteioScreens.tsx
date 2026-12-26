@@ -1,4 +1,4 @@
-import { Select } from "@meetstack/ui";
+import { Input, Select } from "@meetstack/ui";
 import React, {
   useCallback,
   useEffect,
@@ -192,7 +192,7 @@ export function CreateScreen({
           <div>
             <FieldLabel label="Código do sorteio" />
             <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-              <input
+              <Input
                 type="text"
                 value={manualCode}
                 onChange={(event) =>
@@ -799,7 +799,7 @@ export function AdditionalDrawModal({
 
         <div className="mt-5">
           <FieldLabel label="Quantidade de novos ganhadores" />
-          <input
+          <Input
             type="number"
             min={1}
             max={safeMax}
@@ -1335,7 +1335,7 @@ export function ParticipantScreen({
             </h1>
           </div>
           <div className="flex items-center gap-2">
-            <input
+            <Input
               type="text"
               value={activeCode || manualCode || "------"}
               readOnly
@@ -1349,7 +1349,7 @@ export function ParticipantScreen({
           <form onSubmit={onLoadSession} className="mb-5">
             <FieldLabel label={t("common:code", "Código do sorteio")} />
             <div className="flex gap-2">
-              <input
+              <Input
                 type="text"
                 value={manualCode}
                 onChange={(event) =>
@@ -1385,7 +1385,7 @@ export function ParticipantScreen({
               <FieldLabel
                 label={t("raffle:participantNameLabel", "Seu nome")}
               />
-              <input
+              <Input
                 type="text"
                 value={participantName}
                 onChange={(event) => setParticipantName(event.target.value)}

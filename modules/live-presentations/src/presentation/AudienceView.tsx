@@ -32,7 +32,7 @@ import {
   SUPPORTED_LANGUAGE_VALUES,
 } from "@meetstack/contracts";
 import { presentationApi, connectPresentationSocket } from "./client.js";
-import { SlideMarkdownRenderer, Select, Textarea } from "@meetstack/ui";
+import { Input, SlideMarkdownRenderer, Select, Textarea } from "@meetstack/ui";
 
 interface AudienceViewProps {
   sessionCode: string;
@@ -1160,7 +1160,7 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                 />
 
                 <div className="flex flex-col sm:flex-row gap-2">
-                  <input
+                  <Input
                     type="text"
                     value={authorNameInput}
                     onChange={(e) => setAuthorNameInput(e.target.value)}

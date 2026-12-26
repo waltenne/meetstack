@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { Input } from "@meetstack/ui";
 import { useTranslation } from "react-i18next";
 import {
   X,
@@ -433,7 +434,7 @@ export function PresentationCreateModal({
                       "Título da Apresentação (Opcional)",
                     )}
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={fileTitle}
                     onChange={(e) => setFileTitle(e.target.value)}
@@ -619,7 +620,7 @@ export function PresentationCreateModal({
                       "Título da Apresentação (Opcional)",
                     )}
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={linkTitle}
                     onChange={(e) => setLinkTitle(e.target.value)}
@@ -641,7 +642,7 @@ export function PresentationCreateModal({
                       </span>
                     )}
                   </div>
-                  <input
+                  <Input
                     type="url"
                     value={linkUrl}
                     onChange={(e) => {
@@ -795,7 +796,7 @@ export function PresentationCreateModal({
                       "Título da Apresentação (Opcional)",
                     )}
                   </label>
-                  <input
+                  <Input
                     type="text"
                     value={slidevTitle}
                     onChange={(e) => setSlidevTitle(e.target.value)}
@@ -961,7 +962,7 @@ export function PresentationCreateModal({
                   "Título da Apresentação (editável)",
                 )}
               </label>
-              <input
+              <Input
                 type="text"
                 value={editableTitle}
                 onChange={(e) => setEditableTitle(e.target.value)}
