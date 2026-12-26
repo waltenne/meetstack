@@ -426,15 +426,15 @@ export function PresentationLibrary({
               <Button
                 key={tab.id}
                 type="button"
-                variant={active ? "secondary" : "ghost"}
-                size="sm"
+                variant="ghost"
+                size="xs"
                 role="tab"
                 aria-selected={active}
                 onClick={() => setStatusFilter(tab.id)}
-                className={`h-8 whitespace-nowrap px-3 text-xs gap-1.5 ${
+                className={`rounded-md font-medium whitespace-nowrap ${
                   active
-                    ? "bg-card text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-card text-foreground shadow-sm hover:bg-card"
+                    : "text-muted-foreground hover:text-foreground hover:bg-transparent"
                 }`}
               >
                 <span>{tab.label}</span>

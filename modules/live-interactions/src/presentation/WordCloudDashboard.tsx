@@ -11,6 +11,7 @@ import {
   CreateResourceDialog,
   EmptyState,
   EngagementCatalogHeader,
+  EngagementEmptyState,
   EngagementResourceCard,
   EngagementResourceTable,
   ErrorState,
@@ -418,13 +419,12 @@ export function WordCloudDashboard({
       ) : loading ? (
         <LoadingState label={t("common:engagement.loading")} rows={3} />
       ) : items.length === 0 ? (
-        <EmptyState
+        <EngagementEmptyState
           icon={<Cloud className="h-5 w-5" />}
           title="Crie sua primeira nuvem de palavras"
           description="Faça uma pergunta aberta para a audiência e veja os termos mais mencionados crescerem em tempo real."
-          action={
-            <Button onClick={() => setNewModalOpen(true)}>Nova nuvem</Button>
-          }
+          actionLabel="Nova nuvem"
+          onAction={() => setNewModalOpen(true)}
         />
       ) : viewMode === "grid" ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

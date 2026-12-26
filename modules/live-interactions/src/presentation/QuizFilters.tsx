@@ -104,6 +104,7 @@ export function QuizFilters({
             setSortOrder(so);
           }}
           aria-label={t("quiz:dashboard.sortAria", "Ordenar quizzes")}
+          wrapperClassName="w-auto"
           className="px-3 py-1.5 rounded-lg bg-card border border-border text-sm text-foreground"
         >
           <option value="updatedAt:desc">

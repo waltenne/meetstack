@@ -66,6 +66,7 @@ export function CrmShell() {
             aria-label="Filtrar por edição do evento"
             value={selectedEventId}
             onChange={(e) => setSelectedEventId(e.target.value)}
+            wrapperClassName="w-auto"
             className="rounded-xl bg-card border-border text-sm text-foreground"
           >
             <option value="">Todas as edições</option>

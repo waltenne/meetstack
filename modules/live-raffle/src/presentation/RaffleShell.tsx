@@ -417,13 +417,15 @@ export function RaffleShell() {
               <Button
                 key={tab.id}
                 type="button"
+                variant="ghost"
+                size="xs"
                 role="tab"
                 aria-selected={active}
                 onClick={() => setStatusFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors inline-flex items-center gap-1.5 ${
+                className={`rounded-md font-medium whitespace-nowrap ${
                   active
-                    ? "bg-card text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-card text-foreground shadow-sm hover:bg-card"
+                    : "text-muted-foreground hover:text-foreground hover:bg-transparent"
                 }`}
               >
                 <span>{tab.label}</span>
