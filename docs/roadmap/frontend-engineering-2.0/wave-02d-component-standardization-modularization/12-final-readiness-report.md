@@ -2,51 +2,68 @@
 
 - **Branch:** `refactor/frontend-component-modularization`
 - **Isolated Worktree:** `~/Documents/projects/github-waltenne/meetstack-wave-2d-component-modularization`
-- **Base Branch (Wave 2 frozen):** `refactor/frontend-design-system-engineering`
-  - **Base SHA (docs-reconciled):** `b85c1c31085a8ed1c96c465cb5f41a160ffdd99b`
-  - **Wave 2 Certified Code/OCI SHA:** `f309355fb4f78ddc5138e0a0b17fcce0f46d0bd9`
-- **Status:** **LOCAL GO WITH RESERVATIONS (INCREMENTAL WAVE 2D FOUNDATION & DEDUP)**
+- **Candidate Code SHA:** `e3e431e` (docs updated on top of `e3e431e`)
+- **Base Branch (Wave 2 frozen):** `refactor/frontend-design-system-engineering` (`b85c1c3` / `f309355`)
+- **Status:** **LOCAL GO WITH RESERVATIONS**
 
-## What Was Completed in This Run
+## Benchmark Before / After (`node scripts/ci/wave2d-metrics.mjs`)
 
-1. **Isolated Worktree & Baseline Metrics:** Recorded all 7 frontend domains (256 impl files, 90,340 TS/TSX LOC, 2,775 CSS LOC, 6,507 test LOC, 52 files >= 500 LOC, 27 files >= 1,000 LOC).
-2. **Parallel Facade Discovery (5 read-only agents):** `w2d-disc-web`, `w2d-disc-ui`, `w2d-disc-pres`, `w2d-disc-inter`, `w2d-disc-other` completed full inventories, duplication analyses, and monolith decomposition blueprints.
-3. **Canonical Phase 1 Documentation (`a230f78`):** `00-execution-plan.md`, `01-component-inventory.md`, `02-duplication-analysis.md`, `03-component-adoption-matrix.md`, `04-canonical-component-registry.md`, `05-component-ownership-boundaries.md`.
-4. **Wave 2 Residuals Remediated in `@meetstack/ui` (`61d1c67`):**
-   - `Toast.tsx`: fixed `warning` variant conflicting `role="alert"` + `aria-live="polite"` (now `role="status"` + `aria-live="polite"`); fixed `ToastContainer` width to `w-[calc(100vw-2rem)] max-w-sm` to prevent 390px viewport clipping.
-   - `StatusBadge.tsx`: added `motion-reduce:animate-none` on `animate-ping`.
-   - `FormField.tsx`: created canonical accessible label/description/error wrapper.
-   - `index.ts`: exported previously orphaned `ParticipantCounter` and `PresentationTimer` (`formatElapsedTime`) alongside `FormField`.
-   - `test/wave2d-hardening.test.ts`: added 6 new unit tests (total `@meetstack/ui`: **4/4 files, 53/53 tests PASS**).
-5. **Cross-Module Deduplication & Dead Code Removal:**
-   - `c450cf5`: deduplicated `ADMIN_HEADERS` in `ModuleManagerView.tsx` & `ModuleConfigSheet.tsx` (now imported from `settings/panels/shared.ts`); retired zero-consumer `DeckManager.tsx` (663 LOC) and its export.
-   - `9c098b4`: migrated 5 `modules/live-interactions` views from local `usePublicOrigin.ts` to `@meetstack/ui` `usePublicOrigin` and removed the local duplicate.
-   - `fb71ff2` + `55f6ef9`: replaced verbatim `fmtTime` duplicates in `StageView.tsx` and `RemoteControlView.tsx` with `@meetstack/ui` `formatElapsedTime` (restoring `pad` for slide index formatting).
-   - `0d8e233`: removed 4 zero-consumer deprecated `apps/web` wrappers (`AccentColorDialog.tsx`, `AppearancePreferencesDialog.tsx`, `ProfileDropdown.tsx`, `AuthCompactUser.tsx`).
+| Metric | Before (`e56dda2`) | After (`e3e431e`) | Delta |
+| :--- | :---: | :---: | :---: |
+| Impl files / LOC | 252 files / 89,879 LOC | 321 files / 92,158 LOC | +69 files / +2,279 LOC (extracted modules) |
+| Monoliths `>= 1,000 LOC` | 27 (22 `.tsx` + 5 `.ts`) | **11 (6 `.tsx` + 5 `.ts`)** | **−16 `.tsx` (−73%)** |
+| Eligible `<button>` (non-canonical) | 512 | **134** | **−378 (−74%)** |
+| Eligible `<input>` / `<select>` / `<textarea>` | 0 / 0 / 0 | **0 / 0 / 0** | 100% consolidated |
+| Eligible `<table>` (non-canonical) | 4 | **4** | Documented exceptions (`DocMarkdownRenderer.tsx` + 3 miniature `ThemePreview.tsx` mockups) |
+| Eligible `fixed-inset-modal` | 28 | **7** | **−21 (−75%)** |
+| Justified `<input>` exceptions | 27 | 27 | Hidden file/color/range/checkbox inputs |
+| `@meetstack/ui` consumers | 85 files | **139 files** | **+54 (+64%)** |
+| Component governance | PASS | **PASS** | 0 boundary violations, 0 cross-module imports |
+| Dist CSS entry | — | **198,599 bytes** | Within `<= 210,000 bytes` budget |
+| Dist JS | 185 chunks / 9,783,688 bytes | 186 chunks / 9,782,234 bytes | −1,454 bytes |
 
-## Quality Gates Verified
+## Multi-Agent Facade Execution Summary
 
-| Gate | Status | Evidence |
-| :--- | :----: | :------- |
-| `pnpm typecheck` (global) | **PASS** | All 12 packages / 18 tasks successful, 0 errors |
-| `pnpm --filter @meetstack/ui test` | **PASS** | 4/4 files, 53/53 tests PASS |
-| `pnpm --filter @meetstack/web test` | **PASS** | 8/8 files, 41/41 tests PASS |
-| `pnpm --filter @meetstack/web build` | **PASS** | Built cleanly in 28.93s |
-| `node --test scripts/ci/build-checks/validate-web-css.test.mjs` | **PASS** | 5/5 PASS (6 families, 12 blocks, 0 `hsl(undefined)`, isolated module CSS, `<= 210,000 bytes raw`) |
-| `node --test scripts/ci/*.test.mjs` | **PASS** | 5/5 PASS |
-| `node scripts/validate-docs.mjs` | **PASS** | 40 EN + 40 PT-BR docs verified |
-| `node scripts/validate-i18n.mjs` | **PASS** | 10 namespaces, 1,385 keys matched |
-| `node scripts/agents/validate-workflow.mjs` | **PASS** | All canonical checks passed |
+- **Phase A — Agent 6 (`packages/ui`):** `da2ba79` + `186d122` (`LoadingState`, `ConfirmDialog` with outer `DialogPortal` fix, **58/58 tests PASS**).
+- **Phase B — Agent 1 (`apps/web`):** `a43265f` + `daf1bb2` + `e3e431e` (decomposed `ModuleConfigSheet`, `Sidebar`, `ThemeStudioDialog`, `UsersAdminPanel`; migrated `AuditLogPanel`, `InfrastructureCenterPanel` to `Dialog`, `UserQuickSettingsContext` to `Toast`).
+- **Phase B — Agent 2 (`modules/crm`):** `4becc86` (`CrmShell.tsx` 2,443 → 136 LOC; 0 raw buttons, 0 fixed overlays, **49/49 tests PASS**).
+- **Phase B — Agent 3 (`modules/live-presentations`):** `3cfbb27` (decomposed `PresentationCreateModal`, `DeckPreparationView`, `RemoteControlView`; **37/37 tests PASS**).
+- **Phase B — Agent 4 (`modules/live-interactions`):** `682363f` (decomposed 8 views; 0 raw buttons/tables/modals, **38/38 tests PASS**).
+- **Phase B — Agent 5 (`modules/live-raffle` & `modules/mascot-racer`):** `f728f34` (36/36 buttons consolidated, `SorteioScreens` 2,081 → 16 LOC barrel + 10 modules, `MascotRacerThreeCanvas` 1,391 → 316 LOC + 5 modules, **13/13** + **77/77 tests PASS**).
 
-## Remaining Deferred Items (Next Wave 2D Increments)
+## Global Quality Gates Verified on `e3e431e`
 
-- Full decomposition of the 22 monoliths >= 1,000 LOC (`CrmShell.tsx`, `RemoteControlView.tsx`, `SorteioScreens.tsx`, `QuizBuilder.tsx`, `StageView.tsx`, `MascotRacerShell.tsx`, `AudienceView.tsx`, `QuizControlRoom.tsx`, `UsersAdminPanel.tsx`, etc.) following the documented boundaries in `02-duplication-analysis.md`.
-- Focus trap/restoration/scroll lock & unique IDs for the 4 hand-rolled engagement modals in `packages/ui/src/engagement/`.
-- Mass migration of raw `<button>`/`<input>`/`<select>`/`<table>` and ad-hoc toasts/status badges onto `@meetstack/ui`.
-- Reconciliation of the 5 embedded-server Playwright specs hitting local `bootstrapAdminSession` `403`, full Docker/OCI + 4-resolution Playwright visual matrix, and 6 independent read-only Facade reviewer audits.
+| Gate | Status |
+| :--- | :----: |
+| `pnpm typecheck` (12 packages / 20 tasks) | **PASS** |
+| `pnpm --filter @meetstack/ui test` | **PASS** |
+| `pnpm --filter @meetstack/web test` | **PASS** |
+| `pnpm --filter @meetstack/web build` | **PASS** (28.91s) |
+| `node --test scripts/ci/build-checks/validate-web-css.test.mjs` | **PASS** (5/5) |
+| `node --test scripts/ci/*.test.mjs` | **PASS** (5/5) |
+| `node scripts/ci/check-component-governance.mjs` | **PASS** |
+| `node scripts/validate-docs.mjs` | **PASS** (40 EN + 40 PT-BR) |
+| `node scripts/validate-i18n.mjs` | **PASS** (10 namespaces, 1,385 keys) |
+| `node scripts/validate-readme-parity.mjs` | **PASS** |
+| `node scripts/agents/validate-workflow.mjs` | **PASS** |
 
-## Release Engineering 2.0 Impact Classification
+## Remaining `.tsx` Monoliths (`>= 1,000 LOC`)
 
-- **Type:** `refactor` (internal component standardization, deduplication, and dead-code removal) + `fix` (`Toast` ARIA/390px clip, `StatusBadge` reduced-motion).
-- **Breaking Changes:** None (all public contracts preserved; removed files had zero consumers).
-- **Restrictions Honored:** No `git push`, no PR, no merge to `main`, no tags/releases/OCI push, no edits to frozen Wave 1/2 branches or `docs/roadmap-2027`, no Wave 3 start.
+- `modules/live-presentations/src/presentation/StageView.tsx` (2,018 LOC)
+- `modules/mascot-racer/src/presentation/MascotRacerShell.tsx` (1,996 LOC)
+- `modules/live-presentations/src/presentation/AudienceView.tsx` (1,953 LOC)
+- `modules/live-presentations/src/presentation/RemoteControlView.tsx` (1,707 LOC)
+- `modules/mascot-racer/src/presentation/MascotRacerParticipantView.tsx` (1,137 LOC)
+- `apps/web/src/components/settings/UsersAdminPanel.tsx` (1,028 LOC)
+
+## Remaining Certification Items (Reservations)
+
+- Full Docker/OCI build & disposable stack run.
+- Real backend/DB/realtime integration suite + 18 Wave 1 E2E scenarios.
+- Resolution of the 5 embedded-server Playwright specs returning `403` on `bootstrapAdminSession`.
+- 4-resolution × Light/Dark × 6 theme families visual regression matrix against frozen Wave 2.
+- 6 independent read-only Facade reviewer audits bound to the final candidate SHA.
+
+## Restrictions Honored
+
+- No `git push`, no PR, no merge to `main`, no tags/releases/OCI publish, no edits to frozen Wave 1/2 branches or `docs/roadmap-2027`, no Wave 3 start.
