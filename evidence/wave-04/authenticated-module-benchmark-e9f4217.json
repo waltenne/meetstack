@@ -1,0 +1,52 @@
+{
+  "commitSha": "e9f4217e7a166779da8d4816be830400acee948c",
+  "shortSha": "e9f4217",
+  "timestamp": "2026-12-26T23:28:18.651Z",
+  "authenticated": false,
+  "loginStatus": 400,
+  "initialJsCount": 8,
+  "modules": {
+    "live-presentations": {
+      "path": "/presentations",
+      "elapsedMs": 840,
+      "bodyTextLength": 933,
+      "totalJsChunksSeen": 8,
+      "onDemandChunks": [],
+      "fcpMs": 72
+    },
+    "live-quiz": {
+      "path": "/quiz",
+      "elapsedMs": 852,
+      "bodyTextLength": 933,
+      "totalJsChunksSeen": 8,
+      "onDemandChunks": [],
+      "fcpMs": 80
+    },
+    "word-cloud": {
+      "path": "/wordcloud",
+      "elapsedMs": 838,
+      "bodyTextLength": 933,
+      "totalJsChunksSeen": 8,
+      "onDemandChunks": [],
+      "fcpMs": 72
+    },
+    "live-raffle": {
+      "path": "/raffle",
+      "elapsedMs": 842,
+      "bodyTextLength": 470,
+      "totalJsChunksSeen": 8,
+      "onDemandChunks": [],
+      "fcpMs": 72
+    },
+    "mascot-racer": {
+      "path": "/mascot-racer",
+      "elapsedMs": 839,
+      "bodyTextLength": 455,
+      "totalJsChunksSeen": 8,
+      "onDemandChunks": [],
+      "fcpMs": 68
+    }
+  },
+  "consoleErrorCount": 17,
+  "pageErrorCount": 0
+}

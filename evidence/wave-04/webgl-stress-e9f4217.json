@@ -1,0 +1,63 @@
+{
+  "commitSha": "e9f4217e7a166779da8d4816be830400acee948c",
+  "shortSha": "e9f4217",
+  "timestamp": "2026-12-26T23:28:25.674Z",
+  "cycles": [
+    {
+      "cycle": 1,
+      "canvasMounted": 0,
+      "canvasUnmounted": 0,
+      "heapMountedBytes": 23481352,
+      "heapUnmountedBytes": 34531876
+    },
+    {
+      "cycle": 2,
+      "canvasMounted": 0,
+      "canvasUnmounted": 0,
+      "heapMountedBytes": 28957148,
+      "heapUnmountedBytes": 40008932
+    },
+    {
+      "cycle": 3,
+      "canvasMounted": 0,
+      "canvasUnmounted": 0,
+      "heapMountedBytes": 10153064,
+      "heapUnmountedBytes": 21214540
+    },
+    {
+      "cycle": 4,
+      "canvasMounted": 0,
+      "canvasUnmounted": 0,
+      "heapMountedBytes": 32234204,
+      "heapUnmountedBytes": 26643336
+    },
+    {
+      "cycle": 5,
+      "canvasMounted": 0,
+      "canvasUnmounted": 0,
+      "heapMountedBytes": 37681412,
+      "heapUnmountedBytes": 37456096
+    },
+    {
+      "cycle": 6,
+      "canvasMounted": 0,
+      "canvasUnmounted": 0,
+      "heapMountedBytes": 48493852,
+      "heapUnmountedBytes": 12450956
+    }
+  ],
+  "webglWarnings": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "pageErrors": []
+}
