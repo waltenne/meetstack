@@ -169,12 +169,16 @@ export function CapabilitiesProvider({
         },
       });
       if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          setCapabilities(null);
+        }
         throw new Error(`HTTP ${res.status}`);
       }
       const data = (await res.json()) as UserCapabilities;
       setCapabilities(data);
       setError(null);
     } catch (err) {
+      setCapabilities(null);
       setError(
         err instanceof Error ? err.message : "Failed to load capabilities",
       );
