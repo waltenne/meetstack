@@ -1,3 +1,4 @@
+import "./live-presentation.css";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { SlidevRenderer, type SlidevRendererHandle } from "./SlidevRenderer.js";
 import { AudienceWelcomeScreen } from "./AudienceWelcomeScreen.js";

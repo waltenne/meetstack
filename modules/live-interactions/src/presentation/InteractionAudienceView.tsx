@@ -1,3 +1,4 @@
+import "./quiz-motion.css";
 import { useEffect, useState } from "react";
 import { CheckCircle2, XCircle, Trophy } from "lucide-react";
 import type { InteractionPublicState } from "@meetstack/contracts";

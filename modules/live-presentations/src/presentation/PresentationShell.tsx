@@ -1,3 +1,4 @@
+import "./live-presentation.css";
 import { useState, useEffect, useCallback } from "react";
 import {
   Presentation,

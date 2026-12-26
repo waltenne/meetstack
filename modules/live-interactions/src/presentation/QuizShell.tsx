@@ -1,3 +1,4 @@
+import "./quiz-motion.css";
 import { useState } from "react";
 import { quizApi } from "./quiz-client.js";
 import { QuizDashboard } from "./QuizDashboard.js";

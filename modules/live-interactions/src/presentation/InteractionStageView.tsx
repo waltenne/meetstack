@@ -1,3 +1,4 @@
+import "./quiz-motion.css";
 import { useEffect, useState } from "react";
 import { Trophy, CheckCircle2, Users } from "lucide-react";
 import { SessionQRCode } from "@meetstack/ui";
