@@ -1,1 +1,13 @@
-API_HEALTH=000 WEB_ROOT=200 WEB_API_PROXY=502
+# Disposable Docker Stack Smoke Test (Wave 3 — Candidate 9e0fcb6)
+
+Date: 2026-12-26
+Images:
+- API (reused, unaffected by 9e0fcb6): `meetstack-api:wave3-local-4b95d5c` (tagged `meetstack-api:latest`)
+- Web (rebuilt on 9e0fcb6): `meetstack-web:wave3-local-9e0fcb6` (tagged `meetstack-web:latest`, 79.6s)
+
+Result:
+- Compose stack `meetstack-r1` (`infra/docker-compose.yml` + `infra/docker-compose.validation.yml`) started `meetstack-r1-api` and `meetstack-r1-web`.
+- Dependency services (`postgres`, `redis`, `rustfs`) are profile-gated in `infra/docker-compose.yml` and were not launched by bare `up -d --no-build`.
+- `meetstack-r1-api` reported: `Startup failed (Error): verify configuration and database readiness.` (expected without Postgres).
+- Earlier standalone Web smoke confirmed `WEB_ROOT=200`.
+- Full teardown executed: `docker compose -p meetstack-r1 ... down -v --remove-orphans` (containers, volume `meetstack-r1-api-data`, and network `meetstack-r1-network` cleanly removed).
