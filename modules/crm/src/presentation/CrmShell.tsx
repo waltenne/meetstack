@@ -67,7 +67,7 @@ export function CrmShell() {
             value={selectedEventId}
             onChange={(e) => setSelectedEventId(e.target.value)}
             wrapperClassName="w-auto"
-            className="rounded-xl bg-card border-border text-sm text-foreground"
+            className="h-auto w-auto py-2 rounded-xl bg-card border-border text-sm text-foreground"
           >
             <option value="">Todas as edições</option>
             {events.map((ev) => (
@@ -81,7 +81,7 @@ export function CrmShell() {
             variant="outline"
             size="sm"
             onClick={() => setShowEventsModal(true)}
-            className="rounded-xl bg-card border-border text-xs font-semibold gap-1.5 hover:border-primary/40"
+            className="h-auto px-3 py-2 rounded-xl bg-card border-border text-xs font-semibold gap-1.5 hover:border-primary/40"
           >
             <CalendarPlus className="w-3.5 h-3.5 text-primary" />
             <span>Edições ({events.length})</span>

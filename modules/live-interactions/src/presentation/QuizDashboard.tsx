@@ -521,6 +521,7 @@ export function QuizDashboard({
         <LoadingState label={t("common:engagement.loading")} rows={3} />
       ) : quizzes.length === 0 ? (
         <EmptyState
+          className="p-10 rounded-2xl border-solid bg-card"
           icon={<Sparkles className="w-5 h-5" />}
           title={
             search || statusFilter !== "active"

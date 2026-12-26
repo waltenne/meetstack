@@ -30,7 +30,7 @@ export function ChoiceButton({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "font-semibold",
+        "h-auto px-3 py-2 rounded-xl gap-1.5 text-xs font-semibold whitespace-nowrap",
         active
           ? "bg-primary/15 text-primary border-primary/30"
           : "bg-card text-muted-foreground",
