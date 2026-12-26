@@ -1,7 +1,11 @@
 import { Suspense, lazy, useState, useEffect, useRef } from "react";
 import { TOOL_FEATURE_MAP, type NavRoute } from "./components/Sidebar.js";
 import { WorkspaceHome } from "./components/WorkspaceHome.js";
-import { MustChangePasswordGate } from "./components/MustChangePasswordGate.js";
+const MustChangePasswordGate = lazy(() =>
+  import("./components/MustChangePasswordGate.js").then((m) => ({
+    default: m.MustChangePasswordGate,
+  })),
+);
 import {
   sanitizeReturnPath,
   saveWorkspaceReturnPath,

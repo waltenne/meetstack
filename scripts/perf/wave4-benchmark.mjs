@@ -177,9 +177,10 @@ function startServer(distDir) {
   });
 }
 
-async function measureLoad(page, url) {
+async function measureLoad(page, url, options = {}) {
+  const { mobile = false, interactions = false, auth = false } = options;
   await page.addInitScript(() => {
-    window.__vitals = { fcp: null, lcp: null, cls: 0 };
+    window.__vitals = { fcp: null, lcp: null, cls: 0, inp: 0, eventDurations: [] };
     try {
       new PerformanceObserver((list) => {
         for (const e of list.getEntries()) {
@@ -199,13 +200,46 @@ async function measureLoad(page, url) {
           if (!e.hadRecentInput) window.__vitals.cls += e.value;
         }
       }).observe({ type: "layout-shift", buffered: true });
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) {
+          if (e.interactionId) {
+            window.__vitals.eventDurations.push(e.duration);
+            if (e.duration > window.__vitals.inp) {
+              window.__vitals.inp = e.duration;
+            }
+          }
+        }
+      }).observe({ type: "event", buffered: true, durationThreshold: 16 });
     } catch {}
   });
 
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Performance.enable");
+  if (mobile) {
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await cdp.send("Network.enable");
+    await cdp.send("Network.emulateNetworkConditions", {
+      offline: false,
+      latency: 150,
+      downloadThroughput: (1.6 * 1024 * 1024) / 8, // Slow 4G: 1.6 Mbps
+      uploadThroughput: (750 * 1024) / 8, // 750 kbps
+    });
+  }
   await page.goto(url, { waitUntil: "networkidle" });
   await page.waitForTimeout(500);
+
+  if (interactions) {
+    // Exercise interactive controls (buttons, theme/language toggles if present)
+    const buttons = page.locator("button:visible");
+    const count = Math.min(await buttons.count(), 4);
+    for (let i = 0; i < count; i++) {
+      try {
+        await buttons.nth(i).click({ timeout: 1000 });
+        await page.waitForTimeout(120);
+      } catch {}
+    }
+    await page.waitForTimeout(250);
+  }
 
   const perf = await cdp.send("Performance.getMetrics");
   const metrics = Object.fromEntries(perf.metrics.map((m) => [m.name, m.value]));
@@ -235,7 +269,18 @@ async function measureLoad(page, url) {
     };
   });
 
+  if (mobile) {
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    await cdp.send("Network.emulateNetworkConditions", {
+      offline: false,
+      latency: 0,
+      downloadThroughput: -1,
+      uploadThroughput: -1,
+    });
+  }
+
   return {
+    profile: mobile ? "mobile-slow4g-4xcpu" : auth ? "desktop-auth" : "desktop",
     ...clientData,
     scriptEvalMs: Math.round((metrics.ScriptDuration || 0) * 100000) / 100,
     taskDurationMs: Math.round((metrics.TaskDuration || 0) * 100000) / 100,
@@ -254,15 +299,28 @@ async function main() {
 
   const browser = await chromium.launch({ headless: true });
   try {
-    // Cold cache
+    // Cold cache (desktop + INP interactions)
     const coldCtx = await browser.newContext({
       viewport: { width: 1280, height: 720 },
     });
     const coldPage = await coldCtx.newPage();
-    const cold = await measureLoad(coldPage, `${baseUrl}/`);
+    const cold = await measureLoad(coldPage, `${baseUrl}/`, { interactions: true });
 
     // Warm cache (reload in same context)
-    const warm = await measureLoad(coldPage, `${baseUrl}/`);
+    const warm = await measureLoad(coldPage, `${baseUrl}/`, { interactions: true });
+
+    // Mobile profile (390x844, touch, 4x CPU throttle, Slow 4G)
+    const mobileCtx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const mobilePage = await mobileCtx.newPage();
+    const mobile = await measureLoad(mobilePage, `${baseUrl}/`, {
+      mobile: true,
+      interactions: true,
+    });
+    await mobileCtx.close();
 
     // Module navigation checks
     const moduleRoutes = [
@@ -284,7 +342,7 @@ async function main() {
       label,
       timestamp: new Date().toISOString(),
       structural,
-      runtime: { cold, warm, navigations },
+      runtime: { cold, warm, mobile, navigations },
     };
 
     if (outPath) {
