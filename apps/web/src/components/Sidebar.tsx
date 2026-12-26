@@ -28,7 +28,10 @@ import { mascotRacerManifest } from "@meetstack/module-mascot-racer/manifest";
 import { crmManifest } from "@meetstack/module-crm/manifest";
 import type { ToolManifest, PublicUser } from "@meetstack/contracts";
 import { useUserPreferences } from "../context/UserPreferencesContext.js";
-import { resolveAuthSession } from "../lib/auth-bootstrap.js";
+import {
+  invalidateAuthSession,
+  resolveAuthSession,
+} from "../lib/auth-bootstrap.js";
 import { useCapabilities } from "../context/CapabilitiesContext.js";
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
@@ -173,6 +176,7 @@ const DEFAULT_AUTH: SidebarAuthAdapter = {
       body: JSON.stringify(credentials),
     });
     if (!res.ok) throw new AuthHttpError(res.status);
+    invalidateAuthSession();
   },
   async logout() {
     const res = await fetch("/api/auth/logout", {
@@ -182,6 +186,7 @@ const DEFAULT_AUTH: SidebarAuthAdapter = {
       body: JSON.stringify({}),
     });
     if (!res.ok && res.status !== 401) throw new AuthHttpError(res.status);
+    invalidateAuthSession();
   },
 };
 
