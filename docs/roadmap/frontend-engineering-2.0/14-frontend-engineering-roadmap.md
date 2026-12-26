@@ -16,7 +16,7 @@
 - **Diretriz visual:** orientada pela [Visual Identity Preservation Policy](../../design/visual-identity-preservation-policy.md). Não iniciar antes de autorização explícita após a conclusão da Wave 1.
 - **Escopo:** Limpeza de `apps/web/src/index.css` (remover `hsl(undefined)`, duplicatas e `@import` global de CSS de módulos) + primitivos faltantes em `packages/ui` (`Input`, `Select`, `Table`, `Toast`, `EmptyState`, `Skeleton`) + início da decomposição de `UsersAdminPanel` e `SettingsAdminPanels`.
 - **Problemas:** TD-04, TD-06, TD-10.
-- **Critérios de aceite:** CSS global < 100 kB; zero `hsl(undefined)` no bundle; primitivos com testes unitários.
+- **Critérios de aceite:** CSS global `<= 210.000 bytes raw` (limite intermediário aprovado pelo mantenedor; meta `< 100.000 bytes raw` mantida para a Wave 4); 6 famílias de temas × Light/Dark preservadas; zero `hsl(undefined)` no bundle; primitivos com testes unitários.
 - **GO/NO-GO:** Wave 1 integrada e CI verde.
 
 ## Wave 3 — State Management & Data Lifecycle

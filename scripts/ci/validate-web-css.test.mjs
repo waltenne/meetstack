@@ -86,9 +86,9 @@ test("production CSS isolates module-specific styles from the global bundle", ()
   );
 });
 
-test("production CSS respects Wave 2 intermediate budget (<= 210 kB raw)", () => {
+test("production CSS respects Wave 2 intermediate budget (<= 210,000 bytes raw)", () => {
   const { name, bytes } = findIndexCss();
-  const limitBytes = 210 * 1024;
+  const limitBytes = 210_000;
   assert.ok(
     bytes <= limitBytes,
     `${name} is ${bytes} bytes raw, exceeding Wave 2 intermediate budget of ${limitBytes} bytes`,
