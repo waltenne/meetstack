@@ -1,0 +1,131 @@
+{
+  "timestamp": "2026-12-26T13:25:39.832Z",
+  "url": "http://127.0.0.1:3100",
+  "screenshots": [
+    "a11y-high-contrast-custom-accent-dark.png",
+    "home-1440x900-dark.png",
+    "home-1440x900-light.png",
+    "home-1920x1080-dark.png",
+    "home-1920x1080-light.png",
+    "home-390x844-dark.png",
+    "home-390x844-light.png",
+    "home-768x1024-dark.png",
+    "home-768x1024-light.png",
+    "theme-graphite-light.png",
+    "theme-midnight-dark.png",
+    "theme-midnight-light.png",
+    "theme-original-dark.png",
+    "theme-original-light.png",
+    "theme-slate-light.png",
+    "theme-stone-light.png",
+    "theme-studio-light.png"
+  ],
+  "checks": [
+    {
+      "check": "390x844-light",
+      "file": "home-390x844-light.png",
+      "overflow": "none"
+    },
+    {
+      "check": "390x844-dark",
+      "file": "home-390x844-dark.png",
+      "overflow": "none"
+    },
+    {
+      "check": "768x1024-light",
+      "file": "home-768x1024-light.png",
+      "overflow": "none"
+    },
+    {
+      "check": "768x1024-dark",
+      "file": "home-768x1024-dark.png",
+      "overflow": "none"
+    },
+    {
+      "check": "1440x900-light",
+      "file": "home-1440x900-light.png",
+      "overflow": "none"
+    },
+    {
+      "check": "1440x900-dark",
+      "file": "home-1440x900-dark.png",
+      "overflow": "none"
+    },
+    {
+      "check": "1920x1080-light",
+      "file": "home-1920x1080-light.png",
+      "overflow": "none"
+    },
+    {
+      "check": "1920x1080-dark",
+      "file": "home-1920x1080-dark.png",
+      "overflow": "none"
+    },
+    {
+      "check": "theme-original-light",
+      "bg": "rgb(248, 249, 246)",
+      "overflow": "none"
+    },
+    {
+      "check": "theme-original-dark",
+      "bg": "rgb(16, 20, 17)",
+      "overflow": "none"
+    },
+    {
+      "check": "theme-graphite-light",
+      "bg": "rgb(247, 247, 248)",
+      "overflow": "none"
+    },
+    {
+      "check": "theme-graphite-dark",
+      "bg": "rgb(17, 17, 19)",
+      "overflow": "none"
+    },
+    {
+      "check": "theme-slate-light",
+      "bg": "rgb(246, 247, 249)",
+      "overflow": "none"
+    },
+    {
+      "check": "theme-slate-dark",
+      "bg": "rgb(16, 19, 25)",
+      "overflow": "none"
+    },
+    {
+      "check": "theme-midnight-light",
+      "bg": "rgb(245, 247, 250)",
+      "overflow": "none"
+    },
+    {
+      "check": "theme-midnight-dark",
+      "bg": "rgb(11, 15, 25)",
+      "overflow": "none"
+    },
+    {
+      "check": "theme-stone-light",
+      "bg": "rgb(249, 248, 246)",
+      "overflow": "none"
+    },
+    {
+      "check": "theme-stone-dark",
+      "bg": "rgb(22, 20, 18)",
+      "overflow": "none"
+    },
+    {
+      "check": "theme-studio-light",
+      "bg": "rgb(255, 255, 255)",
+      "overflow": "none"
+    },
+    {
+      "check": "theme-studio-dark",
+      "bg": "rgb(10, 10, 10)",
+      "overflow": "none"
+    },
+    {
+      "check": "a11y-high-contrast-custom-accent-dark",
+      "file": "a11y-high-contrast-custom-accent-dark.png",
+      "overflow": "none"
+    }
+  ],
+  "consoleAndPageErrors": []
+}
