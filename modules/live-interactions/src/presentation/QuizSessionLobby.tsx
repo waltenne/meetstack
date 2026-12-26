@@ -1,25 +1,30 @@
-import { useCallback, useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import type {
+  QuizHostStateV2,
+  QuizParticipantSummary,
+} from "@meetstack/contracts";
+import {
+  Button,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  SessionQRCode,
+  usePublicOrigin,
+} from "@meetstack/ui";
 import {
   ArrowLeft,
-  Ban,
   Check,
   Copy,
   ExternalLink,
   Lock,
   Play,
   Share2,
-  Trash2,
   Unlock,
   Users,
   XCircle,
 } from "lucide-react";
-import { SessionQRCode } from "@meetstack/ui";
-import { usePublicOrigin } from "@meetstack/ui";
-import type {
-  QuizHostStateV2,
-  QuizParticipantSummary,
-} from "@meetstack/contracts";
+import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { ParticipantActions } from "./ParticipantActions.js";
 import { quizApi } from "./quiz-client.js";
 
 export interface QuizSessionLobbyProps {
@@ -193,19 +198,23 @@ export function QuizSessionLobby({
   if (!state) {
     return (
       <div className="min-h-[420px] flex flex-col items-center justify-center p-8 text-center">
-        <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin mb-3" />
-        <p className="text-sm text-muted-foreground">
-          {error ?? t("quiz:lobby.loading", "Carregando lobby da sessão...")}
-        </p>
+        {error ? (
+          <ErrorState title={error} />
+        ) : (
+          <LoadingState
+            label={t("quiz:lobby.loading", "Carregando lobby da sessão...")}
+          />
+        )}
         {error && (
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={onBack}
-            className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-card text-foreground text-sm font-medium hover:bg-muted transition-colors"
+            className="h-auto mt-4 items-center gap-2 px-4 py-2 rounded-lg bg-card text-foreground text-sm font-medium hover:bg-muted transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             {t("quiz:actions.back", "Voltar")}
-          </button>
+          </Button>
         )}
       </div>
     );
@@ -220,14 +229,15 @@ export function QuizSessionLobby({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-border">
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-card text-foreground text-sm font-medium hover:bg-muted transition-colors"
+            className="h-auto items-center gap-1.5 px-3 py-2 rounded-lg bg-card text-foreground text-sm font-medium hover:bg-muted transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             {t("quiz:actions.back", "Voltar")}
-          </button>
+          </Button>
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-semibold text-foreground">
@@ -258,11 +268,12 @@ export function QuizSessionLobby({
             {t("quiz:lobby.openStage", "Abrir Telão (Stage)")}
           </a>
 
-          <button
+          <Button
+            variant="ghost"
             type="button"
             onClick={() => void handleToggleLock()}
             disabled={busyAction === "lock"}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border text-sm font-medium transition-colors disabled:opacity-50 ${
+            className={`h-auto items-center gap-2 px-3.5 py-2 rounded-lg border text-sm font-medium ${
               state.joinLocked
                 ? "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20"
                 : "border-border bg-card text-foreground hover:bg-muted"
@@ -279,40 +290,35 @@ export function QuizSessionLobby({
                 {t("quiz:lobby.lockJoin", "Bloquear entrada")}
               </>
             )}
-          </button>
+          </Button>
 
-          <button
+          <Button
+            variant="ghost"
             type="button"
             onClick={() => void handleCancelSession()}
             disabled={busyAction === "cancel"}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-destructive/40 bg-destructive/10 text-destructive text-sm font-medium hover:bg-destructive/20 transition-colors disabled:opacity-50"
+            className="h-auto items-center gap-2 px-3.5 py-2 rounded-lg border border-destructive/40 bg-destructive/10 text-destructive text-sm font-medium hover:bg-destructive/20 disabled:opacity-50"
           >
             <XCircle className="w-4 h-4" />
             {t("quiz:lobby.endSession", "Encerrar sessão")}
-          </button>
+          </Button>
 
-          <button
+          <Button
+            variant="primary"
             type="button"
             onClick={() => void handleStartQuiz()}
             disabled={busyAction === "start"}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
+            className="h-auto items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
           >
             <Play className="w-4 h-4" />
             {busyAction === "start"
               ? t("quiz:lobby.starting", "Iniciando...")
               : t("quiz:lobby.startQuiz", "Iniciar Quiz")}
-          </button>
+          </Button>
         </div>
       </div>
 
-      {error && (
-        <div
-          role="alert"
-          className="p-3 rounded-lg border border-destructive/40 bg-destructive/10 text-destructive text-sm"
-        >
-          {error}
-        </div>
-      )}
+      {error && <ErrorState className="py-2" title={error} />}
 
       {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -326,21 +332,22 @@ export function QuizSessionLobby({
               <span className="text-3xl sm:text-4xl font-bold tracking-widest text-foreground tabular-nums">
                 {state.joinCode}
               </span>
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() => void handleCopy("code")}
                 aria-label={t(
                   "quiz:lobby.copyJoinCodeAria",
                   "Copiar código de entrada",
                 )}
-                className="p-2 rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                className="h-auto p-2 rounded-lg bg-background text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
               >
                 {copiedType === "code" ? (
                   <Check className="w-4 h-4 text-emerald-500" />
                 ) : (
                   <Copy className="w-4 h-4" />
                 )}
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -359,10 +366,11 @@ export function QuizSessionLobby({
               {joinUrl}
             </p>
             <div className="grid grid-cols-2 gap-2">
-              <button
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() => void handleCopy("link")}
-                className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-border bg-background text-foreground text-xs font-medium hover:bg-muted transition-colors"
+                className="h-auto items-center justify-center gap-2 px-3 py-2 rounded-lg bg-background text-foreground text-xs font-medium hover:bg-muted transition-colors"
               >
                 {copiedType === "link" ? (
                   <Check className="w-3.5 h-3.5 text-emerald-500" />
@@ -372,11 +380,12 @@ export function QuizSessionLobby({
                 {copiedType === "link"
                   ? t("quiz:lobby.linkCopied", "Link copiado")
                   : t("quiz:lobby.copyLink", "Copiar link")}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 type="button"
                 onClick={() => void handleCopy("invite")}
-                className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-border bg-background text-foreground text-xs font-medium hover:bg-muted transition-colors"
+                className="h-auto items-center justify-center gap-2 px-3 py-2 rounded-lg bg-background text-foreground text-xs font-medium hover:bg-muted transition-colors"
               >
                 {copiedType === "invite" ? (
                   <Check className="w-3.5 h-3.5 text-emerald-500" />
@@ -386,7 +395,7 @@ export function QuizSessionLobby({
                 {copiedType === "invite"
                   ? t("quiz:lobby.inviteCopied", "Convite copiado")
                   : t("quiz:lobby.copyInvite", "Copiar convite")}
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -426,26 +435,27 @@ export function QuizSessionLobby({
           </div>
 
           {activeParticipants.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center py-14 text-center">
-              <Users className="w-10 h-10 text-muted-foreground/40 mb-3" />
-              <p className="text-sm font-medium text-foreground">
-                {t(
-                  "quiz:lobby.noParticipantsYet",
-                  "Nenhum participante conectado ainda",
-                )}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1 max-w-sm">
-                {t(
-                  "quiz:lobby.shareQrPrefix",
-                  "Compartilhe o QR Code ou o código",
-                )}{" "}
-                <strong className="text-foreground">{state.joinCode}</strong>{" "}
-                {t(
-                  "quiz:lobby.shareQrSuffix",
-                  "para que o público entre na sala.",
-                )}
-              </p>
-            </div>
+            <EmptyState
+              className="flex-1 border-0 bg-transparent"
+              icon={<Users className="w-6 h-6" />}
+              title={t(
+                "quiz:lobby.noParticipantsYet",
+                "Nenhum participante conectado ainda",
+              )}
+              action={
+                <p className="text-xs text-muted-foreground mt-1 max-w-sm">
+                  {t(
+                    "quiz:lobby.shareQrPrefix",
+                    "Compartilhe o QR Code ou o código",
+                  )}{" "}
+                  <strong className="text-foreground">{state.joinCode}</strong>{" "}
+                  {t(
+                    "quiz:lobby.shareQrSuffix",
+                    "para que o público entre na sala.",
+                  )}
+                </p>
+              }
+            />
           ) : (
             <ul className="divide-y divide-border overflow-y-auto max-h-[460px] mt-2">
               {activeParticipants.map((participant) => {
@@ -474,48 +484,13 @@ export function QuizSessionLobby({
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void handleRemoveParticipant(participant, false)
-                        }
-                        disabled={isRemoving || isBlocking}
-                        title={t(
-                          "quiz:lobby.removeParticipant",
-                          "Remover participante",
-                        )}
-                        aria-label={t(
-                          "quiz:lobby.removeParticipantAria",
-                          "Remover {{name}}",
-                          { name: participant.displayName },
-                        )}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-border bg-background text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-50"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        {t("quiz:lobby.remove", "Remover")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          void handleRemoveParticipant(participant, true)
-                        }
-                        disabled={isRemoving || isBlocking}
-                        title={t(
-                          "quiz:lobby.blockParticipant",
-                          "Bloquear participante",
-                        )}
-                        aria-label={t(
-                          "quiz:lobby.blockParticipantAria",
-                          "Bloquear {{name}}",
-                          { name: participant.displayName },
-                        )}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-destructive/30 bg-destructive/10 text-xs font-medium text-destructive hover:bg-destructive/20 transition-colors disabled:opacity-50"
-                      >
-                        <Ban className="w-3.5 h-3.5" />
-                        {t("quiz:lobby.block", "Bloquear")}
-                      </button>
-                    </div>
+                    <ParticipantActions
+                      name={participant.displayName}
+                      busy={isRemoving || isBlocking}
+                      onModerate={(block) =>
+                        void handleRemoveParticipant(participant, block)
+                      }
+                    />
                   </li>
                 );
               })}

@@ -1,39 +1,39 @@
-import { useEngagementPermissions } from "./EngagementAccess.js";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
-import {
-  Plus,
-  Trash2,
-  Copy,
-  CheckCircle2,
-  AlertCircle,
-  Sparkles,
-  RotateCcw,
-  Send,
-  Sliders,
-  Palette,
-  FileText,
-  ShieldCheck,
-} from "lucide-react";
 import type {
   WordCloudActivity,
   WordCloudQuestion,
   WordCloudTerm,
   WordCloudVisualizationMode,
 } from "@meetstack/contracts";
-import { wordCloudApi } from "./word-cloud-client.js";
-import { WordCloudVisualization } from "./WordCloudVisualization.js";
-import { AlertDialog,
+import {
+  AlertDialog,
   Button,
+  ErrorState,
   Input,
+  LoadingState,
   Sheet,
   StudioHeader,
-  Textarea,
   StudioPreviewFrame,
   StudioShell,
   StudioUnsavedChangesGuard,
   type PreviewTarget,
-  type StudioSaveState, Select } from "@meetstack/ui";
+  type StudioSaveState,
+} from "@meetstack/ui";
+import {
+  Copy,
+  Plus,
+  RotateCcw,
+  Send,
+  Sliders,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useEngagementPermissions } from "./EngagementAccess.js";
+import { wordCloudApi } from "./word-cloud-client.js";
+import { VISUALIZATION_OPTIONS } from "./word-cloud-options.js";
+import { WordCloudInspector } from "./WordCloudInspector.js";
+import { WordCloudVisualization } from "./WordCloudVisualization.js";
 
 interface WordCloudBuilderProps {
   activityId: string;
@@ -57,37 +57,6 @@ const DEMO_RESPONSES = [
   "Experiência",
   "Agilidade",
   "Comunidade",
-];
-
-const VISUALIZATION_OPTIONS: Array<{
-  id: WordCloudVisualizationMode;
-  label: string;
-}> = [
-  { id: "classic", label: "Nuvem clássica" },
-  { id: "bubbles", label: "Bolhas" },
-  { id: "bars", label: "Barras" },
-  { id: "ranking", label: "Ranking" },
-  { id: "tag_wall", label: "Tag Wall" },
-  { id: "treemap", label: "Treemap" },
-];
-
-const PALETTE_SWATCHES: Array<{
-  id: WordCloudActivity["settings"]["palette"];
-  label: string;
-  colors: string[];
-}> = [
-  {
-    id: "meetstack",
-    label: "MeetStack",
-    colors: ["#A8C5AE", "#5E9E8D", "#D4A18A"],
-  },
-  { id: "ocean", label: "Oceano", colors: ["#38BDF8", "#818CF8", "#2DD4BF"] },
-  { id: "sunset", label: "Sunset", colors: ["#FB7185", "#FBBF24", "#F97316"] },
-  {
-    id: "monochrome",
-    label: "Mono",
-    colors: ["#F1F3EE", "#A1AAA2", "#7C877E"],
-  },
 ];
 
 function normalizeTermForPreview(
@@ -253,7 +222,11 @@ export function WordCloudBuilder({
   if (!activity) {
     return (
       <div className="flex h-screen items-center justify-center bg-background p-8 text-sm text-muted-foreground">
-        {error || "Carregando Word Cloud Studio..."}
+        {error ? (
+          <ErrorState title={error} />
+        ) : (
+          <LoadingState label={"Carregando Word Cloud Studio..."} />
+        )}
       </div>
     );
   }
@@ -429,29 +402,31 @@ export function WordCloudBuilder({
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
-                  <button
+                  <Button
+                    variant="ghost"
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       duplicateQuestion(q);
                     }}
-                    className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+                    className="h-auto rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
                     title="Duplicar pergunta"
                   >
                     <Copy className="h-3 w-3" />
-                  </button>
+                  </Button>
                   {activity.questions.length > 1 && (
-                    <button
+                    <Button
+                      variant="ghost"
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         setDeleteQuestionTarget(q);
                       }}
-                      className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      className="h-auto rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       title="Remover pergunta"
                     >
                       <Trash2 className="h-3 w-3" />
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
@@ -465,10 +440,10 @@ export function WordCloudBuilder({
   const canvasContent = (
     <div className="flex h-full min-h-0 flex-col gap-3">
       {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>{error}</span>
-        </div>
+        <ErrorState
+          className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive py-2"
+          title={error}
+        />
       )}
 
       {/* Quick visualization bar */}
@@ -476,18 +451,19 @@ export function WordCloudBuilder({
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2">
           <div className="flex flex-wrap items-center gap-1">
             {VISUALIZATION_OPTIONS.map((opt) => (
-              <button
+              <Button
+                variant="ghost"
                 key={opt.id}
                 type="button"
                 onClick={() => updateQuestion({ defaultVisualization: opt.id })}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`h-auto rounded-md px-2.5 py-1 text-xs font-medium ${
                   activeMode === opt.id
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:bg-accent hover:text-foreground"
                 }`}
               >
                 {opt.label}
-              </button>
+              </Button>
             ))}
           </div>
 
@@ -614,322 +590,16 @@ export function WordCloudBuilder({
   );
 
   const inspectorContent = (
-    <div className="space-y-4">
-      {/* Category tabs */}
-      <div className="grid grid-cols-3 rounded-lg border border-border bg-muted/40 p-0.5 text-xs">
-        {[
-          { id: "content", label: "Conteúdo", icon: FileText },
-          { id: "appearance", label: "Aparência", icon: Palette },
-          { id: "rules", label: "Regras", icon: ShieldCheck },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const active = inspectorTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() =>
-                setInspectorTab(tab.id as "content" | "appearance" | "rules")
-              }
-              className={`inline-flex items-center justify-center gap-1 rounded-md py-1.5 font-medium transition-colors ${
-                active
-                  ? "bg-card text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {inspectorTab === "content" && currentQ && (
-        <div className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-foreground">
-              Título da atividade
-            </label>
-            <Input
-              value={activity.title}
-              onChange={(e) =>
-                scheduleSave({ ...activity, title: e.target.value })
-              }
-              placeholder="Nome da nuvem de palavras"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-foreground">
-              Enunciado da pergunta
-            </label>
-            <Textarea
-              rows={3}
-              value={currentQ.prompt}
-              onChange={(e) => updateQuestion({ prompt: e.target.value })}
-              placeholder="Ex: Em uma palavra, como você definiria nosso evento?"
-              className="min-h-0 rounded-lg border-border text-foreground"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-foreground">
-              Descrição auxiliar (opcional)
-            </label>
-            <Input
-              value={currentQ.description ?? ""}
-              onChange={(e) => updateQuestion({ description: e.target.value })}
-              placeholder="Contexto exibido abaixo da pergunta"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-foreground">
-              Placeholder do participante
-            </label>
-            <Input
-              value={currentQ.placeholder ?? ""}
-              onChange={(e) => updateQuestion({ placeholder: e.target.value })}
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-foreground">
-              Visualização padrão
-            </label>
-            <div className="grid grid-cols-2 gap-1.5">
-              {VISUALIZATION_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() =>
-                    updateQuestion({ defaultVisualization: opt.id })
-                  }
-                  className={`rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition-colors ${
-                    currentQ.defaultVisualization === opt.id
-                      ? "border-primary bg-primary/10 text-foreground"
-                      : "border-border bg-background text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {inspectorTab === "appearance" && (
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <label className="text-xs font-medium text-foreground">
-              Paleta de cores
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              {PALETTE_SWATCHES.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => updateSettings({ palette: p.id })}
-                  className={`flex items-center justify-between rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors ${
-                    activity.settings.palette === p.id
-                      ? "border-primary bg-primary/10 text-foreground"
-                      : "border-border bg-background text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <span>{p.label}</span>
-                  <span className="flex items-center gap-1">
-                    {p.colors.map((c) => (
-                      <span
-                        key={c}
-                        className="h-3 w-3 rounded-full"
-                        style={{ backgroundColor: c }}
-                      />
-                    ))}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="space-y-1">
-              <label className="font-medium text-foreground">Escala</label>
-              <Select
-                value={activity.settings.scaleMode}
-                onChange={(e) =>
-                  updateSettings({
-                    scaleMode: e.target
-                      .value as WordCloudActivity["settings"]["scaleMode"],
-                  })
-                }
-                className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-foreground"
-              >
-                <option value="sqrt">Raiz quadrada</option>
-                <option value="linear">Linear</option>
-                <option value="log">Logarítmica</option>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <label className="font-medium text-foreground">Orientação</label>
-              <Select
-                value={activity.settings.orientation}
-                onChange={(e) =>
-                  updateSettings({
-                    orientation: e.target.value as "horizontal" | "mixed",
-                  })
-                }
-                className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-foreground"
-              >
-                <option value="horizontal">Horizontal</option>
-                <option value="mixed">Mista</option>
-              </Select>
-            </div>
-          </div>
-
-          <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border bg-background px-3 py-2 text-xs">
-            <span>Exibir contagem de votos</span>
-            <input
-              type="checkbox"
-              checked={activity.settings.showCounts}
-              onChange={(e) => updateSettings({ showCounts: e.target.checked })}
-              className="accent-primary"
-            />
-          </label>
-
-          <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border bg-background px-3 py-2 text-xs">
-            <span>Exibir percentuais</span>
-            <input
-              type="checkbox"
-              checked={activity.settings.showPercentages ?? false}
-              onChange={(e) =>
-                updateSettings({ showPercentages: e.target.checked })
-              }
-              className="accent-primary"
-            />
-          </label>
-        </div>
-      )}
-
-      {inspectorTab === "rules" && currentQ && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="space-y-1">
-              <label className="font-medium text-foreground">
-                Palavras / envio
-              </label>
-              <Select
-                value={currentQ.maxWordsPerSubmission}
-                onChange={(e) =>
-                  updateQuestion({
-                    maxWordsPerSubmission: Number(e.target.value),
-                  })
-                }
-                className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-foreground"
-              >
-                <option value={1}>1 palavra</option>
-                <option value={2}>Até 2</option>
-                <option value={3}>Até 3</option>
-                <option value={5}>Até 5</option>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <label className="font-medium text-foreground">
-                Envios / pessoa
-              </label>
-              <Select
-                value={currentQ.maxSubmissionsPerParticipant}
-                onChange={(e) =>
-                  updateQuestion({
-                    maxSubmissionsPerParticipant: Number(e.target.value),
-                  })
-                }
-                className="w-full rounded-lg border border-border bg-background px-2.5 py-1.5 text-foreground"
-              >
-                <option value={1}>1 envio</option>
-                <option value={2}>2 envios</option>
-                <option value={3}>3 envios</option>
-                <option value={5}>5 envios</option>
-                <option value={10}>10 envios</option>
-              </Select>
-            </div>
-          </div>
-
-          <div className="space-y-1.5 text-xs">
-            <label className="font-medium text-foreground">Moderação</label>
-            <Select
-              value={activity.settings.moderationMode}
-              onChange={(e) =>
-                updateSettings({
-                  moderationMode: e.target.value as "auto" | "manual",
-                })
-              }
-              className="w-full rounded-lg border border-border bg-background px-2.5 py-2 text-foreground"
-            >
-              <option value="auto">Automática (exibir imediatamente)</option>
-              <option value="manual">Manual (aprovar antes do telão)</option>
-            </Select>
-          </div>
-
-          {[
-            {
-              label: "Ocultar nuvem até revelação manual",
-              checked: activity.settings.hideResultsUntilReveal,
-              onChange: (v: boolean) =>
-                updateSettings({ hideResultsUntilReveal: v }),
-            },
-            {
-              label: "Permitir participação anônima",
-              checked: activity.settings.allowAnonymous,
-              onChange: (v: boolean) => updateSettings({ allowAnonymous: v }),
-            },
-            {
-              label: "Bloquear URLs nas respostas",
-              checked: activity.settings.blockUrls,
-              onChange: (v: boolean) => updateSettings({ blockUrls: v }),
-            },
-            {
-              label: "Impedir termo repetido por participante",
-              checked: currentQ.preventDuplicatePerParticipant,
-              onChange: (v: boolean) =>
-                updateQuestion({ preventDuplicatePerParticipant: v }),
-            },
-          ].map((item) => (
-            <label
-              key={item.label}
-              className="flex cursor-pointer items-center justify-between text-xs"
-            >
-              <span className="text-foreground">{item.label}</span>
-              <input
-                type="checkbox"
-                checked={item.checked}
-                onChange={(e) => item.onChange(e.target.checked)}
-                className="accent-primary"
-              />
-            </label>
-          ))}
-
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full gap-1.5 text-xs"
-            onClick={() => setAdvancedOpen(true)}
-          >
-            <Sliders className="h-3.5 w-3.5" />
-            Normalização e Aliases ({(activity.settings.aliases ?? []).length})
-          </Button>
-        </div>
-      )}
-
-      {activity.status === "published" && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3 text-xs text-emerald-600 dark:text-emerald-400">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <span>Publicada e pronta para sessão ao vivo.</span>
-        </div>
-      )}
-    </div>
+    <WordCloudInspector
+      inspectorTab={inspectorTab}
+      setInspectorTab={setInspectorTab}
+      currentQ={currentQ}
+      activity={activity}
+      scheduleSave={scheduleSave}
+      updateQuestion={updateQuestion}
+      updateSettings={updateSettings}
+      setAdvancedOpen={setAdvancedOpen}
+    />
   );
 
   return (
@@ -1071,7 +741,8 @@ export function WordCloudBuilder({
                     <span>
                       <strong>{a.sourceTerm}</strong> → {a.targetTerm}
                     </span>
-                    <button
+                    <Button
+                      variant="ghost"
                       type="button"
                       onClick={() =>
                         updateSettings({
@@ -1080,10 +751,10 @@ export function WordCloudBuilder({
                           ),
                         })
                       }
-                      className="text-muted-foreground hover:text-destructive"
+                      className="h-auto px-0 py-0 text-muted-foreground hover:text-destructive"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    </Button>
                   </div>
                 ))}
               </div>
