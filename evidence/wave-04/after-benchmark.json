@@ -1,0 +1,71 @@
+{
+  "timestamp": "2026-12-26T23:03:12.814Z",
+  "entryJs": {
+    "name": "index-BRBuvxww.js",
+    "raw": 675399,
+    "gzip": 191329,
+    "brotli": 144214
+  },
+  "entryCss": {
+    "name": "index-Bq6FIhpU.css",
+    "raw": 199367,
+    "gzip": 27516,
+    "brotli": 20842
+  },
+  "vendorChunks": [
+    {
+      "name": "vendor-react-TLlLw-1n.js",
+      "type": "js",
+      "raw": 223829,
+      "gzip": 69325,
+      "brotli": 59917
+    },
+    {
+      "name": "vendor-motion-C8hC_srC.js",
+      "type": "js",
+      "raw": 151034,
+      "gzip": 51440,
+      "brotli": 45968
+    },
+    {
+      "name": "vendor-zod-TNNFeQid.js",
+      "type": "js",
+      "raw": 96684,
+      "gzip": 27339,
+      "brotli": 24261
+    },
+    {
+      "name": "vendor-i18n-FBl2Mkub.js",
+      "type": "js",
+      "raw": 59274,
+      "gzip": 19527,
+      "brotli": 17696
+    },
+    {
+      "name": "vendor-icons-CrEd7EF4.js",
+      "type": "js",
+      "raw": 45773,
+      "gzip": 14153,
+      "brotli": 11645
+    },
+    {
+      "name": "vendor-socket-BYY0o7Jn.js",
+      "type": "js",
+      "raw": 41716,
+      "gzip": 13020,
+      "brotli": 11817
+    }
+  ],
+  "totalJs": {
+    "raw": 9794704,
+    "gzip": 2797200,
+    "brotli": 2311897
+  },
+  "totalCss": {
+    "raw": 225363,
+    "gzip": 33702,
+    "brotli": 26338
+  },
+  "jsChunkCount": 171,
+  "cssChunkCount": 3
+}

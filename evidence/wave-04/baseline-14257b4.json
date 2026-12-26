@@ -1,0 +1,45 @@
+{
+  "baselineSha": "14257b4",
+  "timestamp": "2026-12-26T23:01:44.097Z",
+  "entryJs": {
+    "name": "index-Dj3ETqdA.js",
+    "raw": 1076541,
+    "gzip": 314221,
+    "brotli": 249730
+  },
+  "entryCss": {
+    "name": "index-Bq6FIhpU.css",
+    "raw": 199367,
+    "gzip": 27516,
+    "brotli": 20842
+  },
+  "totalJs": {
+    "raw": 9793575,
+    "gzip": 2800910,
+    "brotli": 2313587
+  },
+  "totalCss": {
+    "raw": 225363,
+    "gzip": 33702,
+    "brotli": 26338
+  },
+  "jsChunkCount": 184,
+  "cssChunkCount": 3,
+  "top15Chunks": [
+    { "name": "elk-O5DQBFGD-CkJKnzaF.js", "type": "js", "raw": 1519784, "gzip": 463811, "brotli": 357146 },
+    { "name": "index-Dj3ETqdA.js", "type": "js", "raw": 1076541, "gzip": 314221, "brotli": 249730 },
+    { "name": "mermaid.core-CikD9Es-.js", "type": "js", "raw": 695087, "gzip": 171411, "brotli": 142611 },
+    { "name": "cynefin-EF2NZ3EQ-CRiRdM_R.js", "type": "js", "raw": 657624, "gzip": 139238, "brotli": 116641 },
+    { "name": "cytoscape.esm-Bw5aGq32.js", "type": "js", "raw": 451165, "gzip": 144167, "brotli": 121571 },
+    { "name": "three.core-CXVYMSo7.js", "type": "js", "raw": 389944, "gzip": 104644, "brotli": 84435 },
+    { "name": "three.module-BE-FByxd.js", "type": "js", "raw": 369391, "gzip": 91445, "brotli": 75998 },
+    { "name": "index-BjElYceM.js", "type": "js", "raw": 360977, "gzip": 81374, "brotli": 63813 },
+    { "name": "search-pt-BR-Cip8v-8r.js", "type": "js", "raw": 288837, "gzip": 65692, "brotli": 50767 },
+    { "name": "search-en-DlGh22wm.js", "type": "js", "raw": 275748, "gzip": 60054, "brotli": 46041 },
+    { "name": "katex-RYEII7GN.js", "type": "js", "raw": 261763, "gzip": 77494, "brotli": 63948 },
+    { "name": "src-CUxl45Tk.js", "type": "js", "raw": 253419, "gzip": 63968, "brotli": 51373 },
+    { "name": "src-lBNf0zJw.js", "type": "js", "raw": 238927, "gzip": 74955, "brotli": 66574 },
+    { "name": "index-Bq6FIhpU.css", "type": "css", "raw": 199367, "gzip": 27516, "brotli": 20842 },
+    { "name": "MascotRacerThreeCanvas-BpcNtCdB.js", "type": "js", "raw": 198170, "gzip": 62880, "brotli": 55332 }
+  ]
+}
