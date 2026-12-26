@@ -34,7 +34,7 @@ import { ModuleDomainTab } from "./modules/ModuleDomainTab.js";
 import { ModuleOverviewTab } from "./modules/ModuleOverviewTab.js";
 
 type LoadError = { status: number | null; requestId: string | null };
-const ADMIN_HEADERS = { "Content-Type": "application/json" };
+import { ADMIN_HEADERS } from "./settings/panels/shared.js";
 
 export function ModuleManagerView({
   onNavigatePath,

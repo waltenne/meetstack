@@ -29,7 +29,7 @@ import {
 } from "../../lib/module-domains.js";
 import { ModuleCriticalConfirmDialog } from "./ModuleCriticalConfirmDialog.js";
 
-const ADMIN_HEADERS = { "Content-Type": "application/json" };
+import { ADMIN_HEADERS } from "../settings/panels/shared.js";
 
 export function ModuleConfigSheet({
   open,
