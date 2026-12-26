@@ -12,9 +12,8 @@ import {
   Server,
   ShieldCheck,
   WifiOff,
-  X,
 } from "lucide-react";
-import { Badge, Button, Card, Switch, cn, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
+import { Badge, Button, Card, Dialog, DialogContent, DialogHeader, DialogTitle, Switch, cn, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
 import type {
   InfrastructureReport,
   InfrastructureServiceItem,
@@ -296,34 +295,23 @@ export function InfrastructureCenterPanel() {
       </div>
 
       {/* Service Details Sheet */}
-      {selectedService && (
-        <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="infra-service-sheet-title"
-          data-testid="infra-service-sheet"
-        >
-          <div className="w-full max-w-md bg-background border-l border-border h-full overflow-y-auto p-6 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-border">
+      <Dialog
+        open={Boolean(selectedService)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedService(null);
+        }}
+      >
+        {selectedService && (
+          <DialogContent
+            className="max-w-md space-y-5"
+            data-testid="infra-service-sheet"
+          >
+            <DialogHeader className="pb-3 border-b border-border">
               <div className="flex items-center gap-2">
                 {serviceIcon(selectedService.key)}
-                <h3
-                  id="infra-service-sheet-title"
-                  className="text-base font-bold text-foreground"
-                >
-                  {selectedService.name}
-                </h3>
+                <DialogTitle>{selectedService.name}</DialogTitle>
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setSelectedService(null)}
-                aria-label="Fechar"
-              >
-                <X className="w-4 h-4" />
-              </Button>
-            </div>
+            </DialogHeader>
 
             <div className="space-y-3 text-xs">
               <div className="flex justify-between py-2 border-b border-border/50">
@@ -367,9 +355,9 @@ export function InfrastructureCenterPanel() {
                 </div>
               )}
             </div>
-          </div>
-        </div>
-      )}
+          </DialogContent>
+        )}
+      </Dialog>
     </div>
   );
 }

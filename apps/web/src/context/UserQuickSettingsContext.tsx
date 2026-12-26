@@ -7,7 +7,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { CheckCircle2, AlertCircle } from "lucide-react";
+import { Toast } from "@meetstack/ui";
 import { UserProfileDialog } from "../components/quick-settings/UserProfileDialog.js";
 import { ChangePasswordDialog } from "../components/quick-settings/ChangePasswordDialog.js";
 import { LanguagePreferencesDialog } from "../components/quick-settings/LanguagePreferencesDialog.js";
@@ -143,18 +143,13 @@ export function UserQuickSettingsProvider({
         }}
       />
       {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          data-testid="quick-settings-toast"
-          className="fixed bottom-4 right-4 z-[80] flex max-w-sm items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs font-medium text-foreground shadow-lg animate-in fade-in-0 slide-in-from-bottom-2 duration-150"
-        >
-          {toast.tone === "success" ? (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
-          ) : (
-            <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />
-          )}
-          <span>{toast.message}</span>
+        <div className="fixed bottom-4 right-4 z-[80] w-full max-w-sm">
+          <Toast
+            data-testid="quick-settings-toast"
+            variant={toast.tone === "success" ? "success" : "error"}
+            description={toast.message}
+            onDismiss={() => setToast(null)}
+          />
         </div>
       )}
     </UserQuickSettingsContext.Provider>

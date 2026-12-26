@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { History, Search, X } from "lucide-react";
-import { Badge, Button, Card, Input, Select, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
+import { History, Search } from "lucide-react";
+import { Badge, Button, Card, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Input, Select, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@meetstack/ui";
 import { SettingsPagination } from "../SettingsPrimitives.js";
 import { useUserPreferences } from "../../../context/UserPreferencesContext.js";
 import { formatRegionalDateTime } from "../../../lib/regional-format.js";
@@ -19,15 +19,6 @@ export function AuditLogPanel() {
   const [selectedEvent, setSelectedEvent] = useState<CombinedAuditRow | null>(
     null,
   );
-
-  useEffect(() => {
-    if (!selectedEvent) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedEvent(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedEvent]);
 
   useEffect(() => {
     setLoading(true);
@@ -203,32 +194,20 @@ export function AuditLogPanel() {
         onPageSizeChange={setPageSize}
       />
 
-      {selectedEvent && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="audit-detail-title"
-        >
-          <div className="max-h-[90vh] w-full max-w-lg space-y-5 overflow-y-auto rounded-xl border border-border bg-background p-6 shadow-2xl">
-            <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
-              <div>
-                <h3 id="audit-detail-title" className="text-base font-bold">
-                  {actionLabel(selectedEvent.action)}
-                </h3>
-                <p className="text-xs font-mono text-muted-foreground">
-                  {selectedEvent.id}
-                </p>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setSelectedEvent(null)}
-                aria-label={t("common:close", "Fechar")}
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
+      <Dialog
+        open={Boolean(selectedEvent)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedEvent(null);
+        }}
+      >
+        {selectedEvent && (
+          <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto space-y-5">
+            <DialogHeader className="border-b border-border pb-3">
+              <DialogTitle>{actionLabel(selectedEvent.action)}</DialogTitle>
+              <DialogDescription className="font-mono text-xs">
+                {selectedEvent.id}
+              </DialogDescription>
+            </DialogHeader>
             <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-3 text-xs">
               <dt className="text-muted-foreground">Usuário</dt>
               <dd>
@@ -252,9 +231,9 @@ export function AuditLogPanel() {
                 {formatRegionalDateTime(selectedEvent.timestamp, preferences)}
               </dd>
             </dl>
-          </div>
-        </div>
-      )}
+          </DialogContent>
+        )}
+      </Dialog>
     </div>
   );
 }
