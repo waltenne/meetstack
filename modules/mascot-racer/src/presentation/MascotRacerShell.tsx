@@ -1,3 +1,5 @@
+import { createSerializedPoller } from "@meetstack/realtime";
+import { RaceClock } from "./RaceClock.js";
 import { studioFetch, Select, ConfirmDialog } from "@meetstack/ui";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -145,13 +147,6 @@ const PREVIEW_RACERS: RacerEntry[] = [
   },
 ];
 
-function formatClock(ms: number): string {
-  const sec = Math.max(0, Math.ceil(ms / 1000));
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
-
 import { useTranslation } from "react-i18next";
 
 export function MascotRacerShell() {
@@ -223,12 +218,7 @@ export function MascotRacerShell() {
   const [readinessFilter, setReadinessFilter] = useState<
     "ALL" | "READY" | "AUTO_READY" | "SELECTING" | "DISCONNECTED"
   >("ALL");
-  const [nowMs, setNowMs] = useState(() => Date.now());
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 500);
-    return () => window.clearInterval(id);
-  }, []);
+  const nowMs = Date.now();
 
   const loadData = useCallback(async () => {
     try {
@@ -292,20 +282,20 @@ export function MascotRacerShell() {
   // Poll active live session
   useEffect(() => {
     if (viewMode !== "session" || !activeSession?.code || !hostToken) return;
-    const id = window.setInterval(async () => {
-      try {
+    const poller = createSerializedPoller(
+      async (signal) => {
         const res = await studioFetch(
           `/api/mascot-racer/sessions/${activeSession.code}/admin`,
-          { headers: { Authorization: `Bearer ${hostToken}` } },
+          { headers: { Authorization: `Bearer ${hostToken}` }, signal },
         );
         if (res.ok) {
           setActiveSession((await res.json()) as RaceSessionPublicState);
         }
-      } catch {
-        // Ignore transient poll error
-      }
-    }, 1000);
-    return () => window.clearInterval(id);
+      },
+      { intervalMs: 1000, maxBackoffMs: 5000 },
+    );
+    poller.start();
+    return () => poller.stop();
   }, [viewMode, activeSession?.code, hostToken]);
 
   const handleSaveRace = async (e: React.FormEvent) => {
@@ -624,9 +614,11 @@ export function MascotRacerShell() {
                   {eligibleTotal}{" "}
                   {t("mascotRacer:readyCount", "Prontos").toLowerCase()}
                 </span>
-                {selectionRemainingMs !== null && (
+                {selectionRemainingMs !== null && activeSession.selectionExpiresAt && (
                   <Badge variant="outline" className="font-mono text-xs">
-                    {formatClock(selectionRemainingMs)}
+                    <RaceClock
+                      targetTimeMs={new Date(activeSession.selectionExpiresAt).getTime()}
+                    />
                   </Badge>
                 )}
               </div>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createSerializedPoller } from "@meetstack/realtime";
+import { RaceClock } from "./RaceClock.js";
 import {
   Check,
   CheckCircle2,
@@ -28,13 +29,6 @@ import {
   PixelMascotSprite,
   type MascotAnimationMode,
 } from "./PixelMascotSprite.js";
-
-function formatSeconds(ms: number): string {
-  const sec = Math.max(0, Math.ceil(ms / 1000));
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
 
 const DEFAULT_STAGE_STYLE = {
   sky: "from-sky-900/60 via-emerald-950/50 to-emerald-900/40",
@@ -138,7 +132,7 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
     null,
   );
   const [switchPulse, setSwitchPulse] = useState(false);
-  const [nowMs, setNowMs] = useState(() => Date.now());
+  const nowMs = Date.now();
 
   const fetchState = useCallback(async () => {
     try {
@@ -165,10 +159,7 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
     return () => poller.stop();
   }, [fetchState]);
 
-  useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 500);
-    return () => window.clearInterval(id);
-  }, []);
+  // 500ms clock tick moved to RaceClock leaf component (0 root re-renders)
 
   const myParticipant = useMemo(() => {
     if (!state || !participantId) return undefined;
@@ -317,10 +308,6 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
 
   const selectionRemainingMs = state.selectionExpiresAt
     ? Math.max(0, new Date(state.selectionExpiresAt).getTime() - nowMs)
-    : null;
-
-  const raceRemainingMs = state.raceEndsAt
-    ? Math.max(0, new Date(state.raceEndsAt).getTime() - nowMs)
     : null;
 
   const wonRound =
@@ -509,9 +496,15 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                         )}
                       </span>
                     </div>
-                    <span className="font-mono text-sm font-bold text-amber-300">
-                      {formatSeconds(selectionRemainingMs)}
-                    </span>
+                    <RaceClock
+                      targetTimeMs={
+                        state.selectionExpiresAt
+                          ? new Date(state.selectionExpiresAt).getTime()
+                          : null
+                      }
+                      format="clock"
+                      className="font-mono text-sm font-bold text-amber-300"
+                    />
                   </div>
                   <div className="mt-2 h-1.5 w-full rounded-full bg-background/60 overflow-hidden">
                     <div
@@ -954,11 +947,14 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                     style={{ width: `${readyPct}%` }}
                   />
                 </div>
-                {selectionRemainingMs !== null &&
+                {state.selectionExpiresAt &&
                   state.status === "ready_check" && (
                     <div className="text-[11px] text-muted-foreground text-right font-mono">
                       {t("mascotRacer:timeRemaining", "Tempo restante")}:{" "}
-                      {formatSeconds(selectionRemainingMs)}
+                      <RaceClock
+                        targetTimeMs={new Date(state.selectionExpiresAt).getTime()}
+                        format="clock"
+                      />
                     </div>
                   )}
               </div>
@@ -1012,10 +1008,12 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                         <Wifi className="w-3.5 h-3.5" />
                         {t("mascotRacer:live", "Ao vivo")}
                       </span>
-                      {raceRemainingMs !== null && (
-                        <span className="font-mono font-semibold">
-                          {formatSeconds(raceRemainingMs)}
-                        </span>
+                      {state.raceEndsAt && (
+                        <RaceClock
+                          targetTimeMs={new Date(state.raceEndsAt).getTime()}
+                          format="clock"
+                          className="font-mono font-semibold"
+                        />
                       )}
                     </div>
                     <PixelMascotSprite

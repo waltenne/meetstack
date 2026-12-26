@@ -102,6 +102,7 @@ import {
   AppErrorBoundary,
   ModuleErrorBoundary,
 } from "./components/ErrorBoundary.js";
+import { LocalAvailabilityBanner } from "./components/LocalAvailabilityBanner.js";
 import { resolveRouteEntry } from "./navigation/route-registry.js";
 
 import {
@@ -124,6 +125,7 @@ export function App() {
                 }
               >
                 <ModuleErrorBoundary moduleId="app-content">
+                  <AppAvailabilityBannerHost />
                   <AppContent />
                 </ModuleErrorBoundary>
               </Suspense>
@@ -132,6 +134,65 @@ export function App() {
         </UserPreferencesProvider>
       </WorkspaceSettingsProvider>
     </AppErrorBoundary>
+  );
+}
+
+import {
+  resolveAuthSession,
+  type AuthBootstrapStatus,
+} from "./lib/auth-bootstrap.js";
+
+function AppAvailabilityBannerHost() {
+  const [browserOnline, setBrowserOnline] = useState(() =>
+    typeof navigator === "undefined" ? true : navigator.onLine,
+  );
+  const [localServerReachable, setLocalServerReachable] = useState(true);
+  const [authStatus, setAuthStatus] =
+    useState<AuthBootstrapStatus>("initializing");
+
+  useEffect(() => {
+    const onOnline = () => setBrowserOnline(true);
+    const onOffline = () => setBrowserOnline(false);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+
+    let active = true;
+    const syncAvailability = async () => {
+      try {
+        const result = await resolveAuthSession();
+        if (!active) return;
+        setAuthStatus(result.status);
+        setLocalServerReachable(result.status !== "server_unavailable");
+      } catch {
+        // Ignore aborted bootstrap
+      }
+    };
+    void syncAvailability();
+
+    const onAuthChanged = () => void syncAvailability();
+    window.addEventListener("meetstack:auth-changed", onAuthChanged);
+    window.addEventListener("meetstack:auth-session-changed", onAuthChanged);
+    window.addEventListener("online", onAuthChanged);
+
+    return () => {
+      active = false;
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("meetstack:auth-changed", onAuthChanged);
+      window.removeEventListener(
+        "meetstack:auth-session-changed",
+        onAuthChanged,
+      );
+      window.removeEventListener("online", onAuthChanged);
+    };
+  }, []);
+
+  return (
+    <LocalAvailabilityBanner
+      browserOnline={browserOnline}
+      localServerReachable={localServerReachable}
+      authStatus={authStatus}
+    />
   );
 }
 

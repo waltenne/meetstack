@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { BackgroundJob, PresentationDeck } from "@meetstack/contracts";
 import { Button } from "@meetstack/ui";
+import { createSerializedPoller } from "@meetstack/realtime";
 import { presentationApi } from "./client.js";
 
 const IMPORT_JOB_TYPES = new Set([
@@ -86,10 +87,14 @@ export function AsyncImportJobsPanel({
   const hasActiveJobs = jobs.some((j) => ACTIVE_STATUSES.has(j.status));
   useEffect(() => {
     if (!hasActiveJobs) return;
-    const timer = setInterval(() => {
-      void fetchJobs();
-    }, 1500);
-    return () => clearInterval(timer);
+    const poller = createSerializedPoller(
+      async () => {
+        await fetchJobs();
+      },
+      { intervalMs: 1500, maxBackoffMs: 6000 },
+    );
+    poller.start();
+    return () => poller.stop();
   }, [hasActiveJobs, fetchJobs]);
 
   const handleCancel = async (jobId: string) => {

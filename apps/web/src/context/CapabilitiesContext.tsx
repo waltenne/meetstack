@@ -39,6 +39,32 @@ interface CapabilitiesContextValue {
   isVisibleInNav: (featureKey: string, fallback?: boolean) => boolean;
 }
 
+export interface AuthSessionContextValue {
+  authUser: PublicUser | null;
+  authRoles: EffectivePermissions["roles"];
+  authPermissions: PermissionKey[];
+  authLoading: boolean;
+  permissionsStatus:
+    "loading" | "ready" | "unauthorized" | "forbidden" | "unavailable";
+  permissionsError: string | null;
+  refreshAuth: () => Promise<void>;
+  hasPermission: (permission: PermissionKey) => boolean;
+  hasAnyPermission: (permissions: readonly PermissionKey[]) => boolean;
+}
+
+export interface FeatureCapabilitiesContextValue {
+  capabilities: UserCapabilities | null;
+  loading: boolean;
+  error: string | null;
+  refreshCapabilities: () => Promise<void>;
+  getDecision: (featureKey: string) => FeatureDecision | undefined;
+  isAllowed: (featureKey: string, fallback?: boolean) => boolean;
+  isVisibleInNav: (featureKey: string, fallback?: boolean) => boolean;
+}
+
+const AuthSessionContext = createContext<AuthSessionContextValue | null>(null);
+const FeatureCapabilitiesContext =
+  createContext<FeatureCapabilitiesContextValue | null>(null);
 const CapabilitiesContext = createContext<CapabilitiesContextValue | null>(
   null,
 );
@@ -205,50 +231,87 @@ export function CapabilitiesProvider({
     [capabilities],
   );
 
-  const value = useMemo(
+  const authSessionValue = useMemo<AuthSessionContextValue>(
     () => ({
-      capabilities,
       authUser,
       authRoles,
       authPermissions,
       authLoading,
       permissionsStatus,
       permissionsError,
-      loading,
-      error,
-      refreshCapabilities,
       refreshAuth,
       hasPermission,
       hasAnyPermission,
+    }),
+    [
+      authUser,
+      authRoles,
+      authPermissions,
+      authLoading,
+      permissionsStatus,
+      permissionsError,
+      refreshAuth,
+      hasPermission,
+      hasAnyPermission,
+    ],
+  );
+
+  const featureCapabilitiesValue = useMemo<FeatureCapabilitiesContextValue>(
+    () => ({
+      capabilities,
+      loading,
+      error,
+      refreshCapabilities,
       getDecision,
       isAllowed,
       isVisibleInNav,
     }),
     [
       capabilities,
-      authUser,
-      authRoles,
-      authPermissions,
-      authLoading,
-      permissionsStatus,
-      permissionsError,
       loading,
       error,
       refreshCapabilities,
-      refreshAuth,
-      hasPermission,
-      hasAnyPermission,
       getDecision,
       isAllowed,
       isVisibleInNav,
     ],
   );
 
-  return (
-    <CapabilitiesContext.Provider value={value}>
-      {children}
-    </CapabilitiesContext.Provider>
+  const value = useMemo(
+    () => ({
+      ...featureCapabilitiesValue,
+      ...authSessionValue,
+    }),
+    [featureCapabilitiesValue, authSessionValue],
   );
+
+  return (
+    <AuthSessionContext.Provider value={authSessionValue}>
+      <FeatureCapabilitiesContext.Provider value={featureCapabilitiesValue}>
+        <CapabilitiesContext.Provider value={value}>
+          {children}
+        </CapabilitiesContext.Provider>
+      </FeatureCapabilitiesContext.Provider>
+    </AuthSessionContext.Provider>
+  );
+}
+
+export function useAuthSession(): AuthSessionContextValue {
+  const ctx = useContext(AuthSessionContext);
+  if (!ctx) {
+    throw new Error("useAuthSession must be used within CapabilitiesProvider");
+  }
+  return ctx;
+}
+
+export function useFeatureCapabilities(): FeatureCapabilitiesContextValue {
+  const ctx = useContext(FeatureCapabilitiesContext);
+  if (!ctx) {
+    throw new Error(
+      "useFeatureCapabilities must be used within CapabilitiesProvider",
+    );
+  }
+  return ctx;
 }
 
 export function useCapabilities(): CapabilitiesContextValue {
@@ -260,7 +323,8 @@ export function useCapabilities(): CapabilitiesContextValue {
 }
 
 export function useFeatureAccess(featureKey: string) {
-  const { loading, getDecision, isAllowed, isVisibleInNav } = useCapabilities();
+  const { loading, getDecision, isAllowed, isVisibleInNav } =
+    useFeatureCapabilities();
   const decision = getDecision(featureKey);
   return {
     loading,

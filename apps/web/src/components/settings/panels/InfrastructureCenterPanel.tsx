@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { createSerializedPoller } from "@meetstack/realtime";
 import { useTranslation } from "react-i18next";
 import {
   Activity,
@@ -79,12 +80,14 @@ export function InfrastructureCenterPanel() {
 
   useEffect(() => {
     if (!autoRefresh) return;
-    const id = window.setInterval(() => {
-      if (document.visibilityState === "visible") {
-        void fetchInfra();
-      }
-    }, 30000);
-    return () => window.clearInterval(id);
+    const poller = createSerializedPoller(
+      async () => {
+        await fetchInfra();
+      },
+      { intervalMs: 30000, maxBackoffMs: 120000 },
+    );
+    poller.start();
+    return () => poller.stop();
   }, [autoRefresh, fetchInfra]);
 
   const statusMeta = (status: InfrastructureServiceState) => {

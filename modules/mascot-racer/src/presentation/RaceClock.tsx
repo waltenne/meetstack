@@ -7,6 +7,10 @@ export function formatRaceClock(ms: number): string {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+export function formatRaceSeconds(ms: number): string {
+  return `${Math.max(0, Math.ceil(ms / 1000))}s`;
+}
+
 /**
  * Isolated leaf clock component for Mascot Racer.
  * Keeps the 500ms tick strictly local so parent stage/participant/shell views
@@ -16,10 +20,12 @@ export function RaceClock({
   targetTimeMs,
   className,
   intervalMs = 500,
+  format = "clock",
 }: {
   targetTimeMs: number | null;
   className?: string;
   intervalMs?: number;
+  format?: "clock" | "seconds";
 }) {
   const [nowMs, setNowMs] = useState(() => Date.now());
 
@@ -31,9 +37,12 @@ export function RaceClock({
   }, [targetTimeMs, intervalMs]);
 
   if (targetTimeMs === null) return null;
+  const remaining = targetTimeMs - nowMs;
   return (
     <span className={className}>
-      {formatRaceClock(targetTimeMs - nowMs)}
+      {format === "seconds"
+        ? formatRaceSeconds(remaining)
+        : formatRaceClock(remaining)}
     </span>
   );
 }
