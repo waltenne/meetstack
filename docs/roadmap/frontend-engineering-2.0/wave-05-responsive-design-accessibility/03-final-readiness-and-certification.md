@@ -5,8 +5,8 @@
 - **Baseline Freeze (Wave 4):** code `e9f4217` / docs `a0f9f54`
 - **Initial Wave 5 Code SHA:** `b76f6e4` (`fb47c42` docs)
 - **Prior Candidate Code SHA:** `79b5f2c` (`4d29dc6` docs)
-- **Final Certified Code SHA:** `5db1981` (`4945ba2` residual a11y fixes + `e2582bb` audit privacy hardening + `5db1981` table-mode delete `aria-label` fix)
-- **Decision:** **`GO FOR LOCAL FREEZE`** *(zero axe-core WCAG 2.2 AA violations, zero Light/Dark contrast violations across all 6 theme families, H1 present on all 7 routes, 42/42 responsive checks passing, Wave 4 budgets preserved, 6/6 independent read-only Facade audits completed; no push, PR, merge, tag, release, OCI publish, or Wave 6 started)*
+- **Final Certified Code SHA:** `7dfdc68` (`4945ba2` residual a11y fixes + `e2582bb` audit privacy hardening + `5db1981` table-mode delete `aria-label` fix + `7dfdc68` `AdminSearchDialog` focus-return fix & targeted regression tests)
+- **Decision:** **`GO FOR LOCAL FREEZE — REMOTE CI PENDING`** *(zero axe-core WCAG 2.2 AA violations, zero Light/Dark contrast violations across all 6 theme families, H1 present on all 7 routes, 42/42 responsive checks passing, `AdminSearchDialog` focus return fixed & tested, `RaffleShell` table-mode delete `aria-label` verified in `pt-BR`/`en`/`es`, Wave 4 budgets preserved, 6/6 independent read-only Facade audits completed; no push, PR, merge, tag, release, OCI publish, or Wave 6 started)*
 
 ## 1. Before / After Evidence (`b76f6e4` → `79b5f2c` → `e2582bb` / `5db1981`)
 
@@ -26,7 +26,8 @@ Sources:
 | **Skip Link Keyboard Activation (`Tab` → `Enter`)** | `true` | `true` | **`true`** | **PASS** |
 | **Mascot Racer 3D Canvas Mounted (`<canvas>`)** | unverified | unverified | **`true` (`canvasCount: 1`)** | **PASS** |
 | **Mascot Racer Contextual Delete Labels (`aria-label`)** | missing | static | **`count: 1`, `allNonEmpty: true`, `allContextualized: true`** | **PASS** |
-| **AdminSearchDialog Focus Return on `Escape`** | untested | untested | **`false`** | Follow-up |
+| **AdminSearchDialog Focus Return on `Escape`** | untested | untested | **Fixed in `7dfdc68` (`AdminSearchDialog.test.tsx`: 2/2 PASS)** | **PASS** |
+| **RaffleShell Table-Mode Delete `aria-label` (`pt-BR`/`en`/`es`)** | missing | missing | **Verified in `7dfdc68` (`RaffleShell.table-a11y.test.tsx`: 3/3 PASS)** | **PASS** |
 | **Console Errors** | 3 | 3 | **`0`** | **PASS** |
 | **Page Errors** | 0 | 0 | **`0`** | **PASS** |
 
@@ -73,6 +74,5 @@ Sources:
 
 ## 6. Residual Follow-Ups (Non-Blocking)
 
-1. **`AdminSearchDialog` focus return on `Escape`** (`dialogFocusReturnOk: false`) — track for follow-up hardening.
-2. **Other `/settings/*` sub-categories** — verify semantic `<h1>` coverage beyond `overview`.
-3. **Full assistive-technology manual pass** (VoiceOver/NVDA) and **remote CI** prior to release.
+1. **Other `/settings/*` sub-categories** — verify semantic `<h1>` coverage beyond `overview`.
+2. **Full assistive-technology manual pass** (VoiceOver/NVDA) and **remote CI** prior to release.
