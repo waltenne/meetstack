@@ -25,12 +25,28 @@ export function AdminSearchDialog({
   const { t } = useTranslation("settings");
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
-    if (open) {
+    if (open && !wasOpenRef.current) {
+      previousFocusRef.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
       setQuery("");
       requestAnimationFrame(() => inputRef.current?.focus());
+    } else if (!open && wasOpenRef.current) {
+      const target =
+        previousFocusRef.current && previousFocusRef.current.isConnected
+          ? previousFocusRef.current
+          : document.querySelector<HTMLElement>(
+              '[data-testid="admin-search-trigger"]',
+            );
+      previousFocusRef.current = null;
+      requestAnimationFrame(() => target?.focus());
     }
+    wasOpenRef.current = open;
   }, [open]);
 
   const results = useMemo(() => {
