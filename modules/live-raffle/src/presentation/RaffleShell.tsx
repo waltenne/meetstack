@@ -300,7 +300,12 @@ export function RaffleShell() {
           >
             <Play className="h-3.5 w-3.5 text-primary" />
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(d)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={`${t("raffle:deleteDraw", "Excluir sorteio")}: ${d.title}`}
+            onClick={() => setDeleteTarget(d)}
+          >
             <Trash2 className="h-3.5 w-3.5 text-destructive" />
           </Button>
         </div>
