@@ -576,7 +576,9 @@ export function ModuleConfigSheet({
                   </h3>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {children.length
-                      ? children.map((child) => child.definition.name).join(" · ")
+                      ? children
+                          .map((child) => child.definition.name)
+                          .join(" · ")
                       : t(
                           "settings:modules.config.noChildren",
                           "Nenhum recurso filho direto.",

@@ -110,7 +110,10 @@ export function ConfigurationDialog({
 
   React.useEffect(() => {
     if (!hasTabs || !firstTabId) return;
-    if (activeTab === undefined && !tabs!.some((tab) => tab.id === internalTab)) {
+    if (
+      activeTab === undefined &&
+      !tabs!.some((tab) => tab.id === internalTab)
+    ) {
       setInternalTab(defaultTab ?? firstTabId);
     }
   }, [activeTab, defaultTab, firstTabId, hasTabs, internalTab, tabs]);
@@ -245,8 +248,7 @@ export function ConfigurationDialog({
                 <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto bg-transparent p-0">
                   {tabs!.map((tab) => {
                     const TabIcon = tab.icon;
-                    const showError =
-                      tab.hasError || (tab.errorCount ?? 0) > 0;
+                    const showError = tab.hasError || (tab.errorCount ?? 0) > 0;
                     const errorLabel =
                       tab.errorAriaLabel ??
                       (tab.errorCount
@@ -263,7 +265,9 @@ export function ConfigurationDialog({
                           "data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm",
                         )}
                       >
-                        {TabIcon && <TabIcon className="h-3.5 w-3.5 shrink-0" />}
+                        {TabIcon && (
+                          <TabIcon className="h-3.5 w-3.5 shrink-0" />
+                        )}
                         <span>{tab.label}</span>
                         {showError && (
                           <span
