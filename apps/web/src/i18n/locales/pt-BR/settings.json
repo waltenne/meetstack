@@ -502,7 +502,11 @@
       "BETA": "Beta",
       "STABLE": "Estável",
       "DEPRECATED": "Descontinuado"
-    }
+    },
+    "discardTitle": "Descartar alterações não salvas?",
+    "discardDescription": "Você possui alterações não salvas. Se fechar agora, essas alterações serão perdidas.",
+    "discardConfirm": "Descartar",
+    "discardCancel": "Continuar editando"
   },
   "dataRecovery": {
     "cliNoticeTitle": "Operações executadas via CLI operacional",
