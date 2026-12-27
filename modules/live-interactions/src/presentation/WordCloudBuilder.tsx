@@ -744,6 +744,7 @@ export function WordCloudBuilder({
                     <Button
                       variant="ghost"
                       type="button"
+                      aria-label="Remover alias"
                       onClick={() =>
                         updateSettings({
                           aliases: (activity.settings.aliases ?? []).filter(

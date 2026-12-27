@@ -53,6 +53,8 @@ export interface ConfigurationDialogProps {
   errorMessage?: React.ReactNode;
   successMessage?: React.ReactNode;
   closeLabel?: string;
+  loadingLabel?: string;
+  tabsAriaLabel?: string;
   discardTitle?: string;
   discardDescription?: string;
   discardConfirmLabel?: string;
@@ -91,6 +93,8 @@ export function ConfigurationDialog({
   errorMessage,
   successMessage,
   closeLabel = "Fechar",
+  loadingLabel = "Carregando...",
+  tabsAriaLabel = "Seções de configuração",
   discardTitle = "Descartar alterações não salvas?",
   discardDescription = "Você possui alterações não salvas. Se fechar agora, essas alterações serão perdidas.",
   discardConfirmLabel = "Descartar",
@@ -105,6 +109,13 @@ export function ConfigurationDialog({
     defaultTab ?? firstTabId ?? "",
   );
   const [showDiscardConfirm, setShowDiscardConfirm] = React.useState(false);
+  const openerRef = React.useRef<HTMLElement | null>(null);
+
+  React.useEffect(() => {
+    if (open && document.activeElement instanceof HTMLElement) {
+      openerRef.current = document.activeElement;
+    }
+  }, [open]);
 
   const currentTab = activeTab ?? internalTab;
 
@@ -159,6 +170,12 @@ export function ConfigurationDialog({
         <DialogContent
           data-testid={testId}
           closeLabel={closeLabel}
+          onCloseAutoFocus={(event) => {
+            if (openerRef.current?.isConnected) {
+              event.preventDefault();
+              openerRef.current.focus();
+            }
+          }}
           onEscapeKeyDown={(event) => {
             if (isSubmitting) {
               event.preventDefault();
@@ -228,7 +245,7 @@ export function ConfigurationDialog({
               {successMessage && (
                 <div
                   role="status"
-                  className="flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300"
+                  className="flex items-start gap-2 rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-xs text-success"
                 >
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                   <div className="min-w-0 flex-1">{successMessage}</div>
@@ -245,7 +262,10 @@ export function ConfigurationDialog({
               className="flex min-h-0 flex-1 flex-col overflow-hidden"
             >
               <div className="shrink-0 border-b border-border/80 bg-muted/20 px-4 py-2 sm:px-6">
-                <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto bg-transparent p-0">
+                <TabsList
+                  aria-label={tabsAriaLabel}
+                  className="h-auto w-full justify-start gap-1 overflow-x-auto bg-transparent p-0"
+                >
                   {tabs!.map((tab) => {
                     const TabIcon = tab.icon;
                     const showError = tab.hasError || (tab.errorCount ?? 0) > 0;
@@ -293,7 +313,7 @@ export function ConfigurationDialog({
                 {isLoading ? (
                   <div className="flex min-h-[160px] items-center justify-center text-sm text-muted-foreground">
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    <span>Carregando...</span>
+                    <span>{loadingLabel}</span>
                   </div>
                 ) : (
                   tabs!.map((tab) => (

@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   ConfigurationDialog,
+  DialogClose,
   Input,
   studioFetch,
   Select,
@@ -74,6 +75,7 @@ export function ModuleConfigSheet({
   const [workspaceMode, setWorkspaceMode] =
     useState<AvailabilityMode>("ENABLED");
   const [workspaceReason, setWorkspaceReason] = useState("");
+  const [localSaving, setLocalSaving] = useState(false);
   const [impact, setImpact] = useState<FeatureImpact | null>(null);
   const [history, setHistory] = useState<FeatureAuditEvent[]>([]);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -103,6 +105,8 @@ export function ModuleConfigSheet({
     setDisablePolicy(summary.configuration.disablePolicy);
     setInternalTesters(summary.configuration.internalTesters.join(", "));
     setReason("");
+    setWorkspaceReason("");
+    setSourceReason("");
     setFeedback(null);
     setError(null);
     void loadAuditData(summary.definition.key);
@@ -132,9 +136,12 @@ export function ModuleConfigSheet({
       maintenanceMessage !== (summary.configuration.maintenanceMessage ?? "") ||
       disablePolicy !== summary.configuration.disablePolicy ||
       internalTesters !== summary.configuration.internalTesters.join(", ") ||
-      reason.trim().length > 0
+      reason.trim().length > 0 ||
+      workspaceReason.trim().length > 0 ||
+      sourceReason.trim().length > 0
     : false;
   const isDirty = overviewDirty || moduleSettingsDirty;
+  const isSubmitting = saving || localSaving;
 
   async function loadAuditData(key: string) {
     try {
@@ -184,7 +191,8 @@ export function ModuleConfigSheet({
   }
 
   async function saveOverview() {
-    if (!summary) return;
+    if (!summary || isSubmitting) return;
+    setLocalSaving(true);
     setError(null);
     try {
       const response = await studioFetch(
@@ -217,6 +225,8 @@ export function ModuleConfigSheet({
       await onSaved();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Save failed");
+    } finally {
+      setLocalSaving(false);
     }
   }
 
@@ -387,10 +397,23 @@ export function ModuleConfigSheet({
         activeTab={tab}
         onTabChange={setTab}
         isDirty={isDirty}
-        isSubmitting={saving}
+        isSubmitting={isSubmitting}
         errorMessage={error}
         successMessage={feedback}
         closeLabel={t("common:close", "Fechar")}
+        discardTitle={t(
+          "settings:modules.discardTitle",
+          "Descartar alterações não salvas?",
+        )}
+        discardDescription={t(
+          "settings:modules.discardDescription",
+          "Você possui alterações não salvas. Se fechar agora, essas alterações serão perdidas.",
+        )}
+        discardConfirmLabel={t("settings:modules.discardConfirm", "Descartar")}
+        discardCancelLabel={t(
+          "settings:modules.discardCancel",
+          "Continuar editando",
+        )}
         testId="module-config-dialog"
         tabs={[
           {
@@ -670,13 +693,11 @@ export function ModuleConfigSheet({
           },
         ]}
         footer={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onOpenChange(false)}
-          >
-            {t("common:close", "Fechar")}
-          </Button>
+          <DialogClose asChild>
+            <Button variant="outline" size="sm" disabled={isSubmitting}>
+              {t("common:close", "Fechar")}
+            </Button>
+          </DialogClose>
         }
       />
       <ModuleCriticalConfirmDialog
