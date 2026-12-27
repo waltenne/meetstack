@@ -1,0 +1,1012 @@
+{
+  "commitSha": "e2582bb",
+  "timestamp": "2026-12-27T00:08:15.613Z",
+  "baseUrl": "http://127.0.0.1:3200",
+  "summary": {
+    "totalResponsiveChecks": 42,
+    "overflowFailures": 0,
+    "missingH1Routes": [],
+    "violatedRuleIds": [],
+    "violatedRuleCount": 0,
+    "totalAffectedNodes": 0,
+    "failingScenarioCount": 0,
+    "totalAxeViolations": 0,
+    "criticalOrSeriousAxe": 0,
+    "skipLinkWorked": true,
+    "dialogFocusReturnOk": false,
+    "mascotCanvasMounted": true,
+    "themeContrastTotalNodes": 0,
+    "consoleErrorCount": 0,
+    "pageErrorCount": 0
+  },
+  "manualChecks": {
+    "firstFocused": {
+      "tag": "A",
+      "href": "#main-content",
+      "text": "Ir para o conteúdo principal"
+    },
+    "skipLinkWorked": true,
+    "dialogFocusReturnOk": false,
+    "mascotCheck": {
+      "canvasMounted": true,
+      "mascotDeleteLabelCheck": {
+        "count": 1,
+        "allNonEmpty": true,
+        "allContextualized": true
+      },
+      "canvasMotionNormal": {
+        "motionDataset": "normal",
+        "hasCanvas": true,
+        "canvasCount": 1,
+        "canvasDataMotion": null
+      },
+      "canvasMotionReduced": {
+        "motionDataset": "reduced",
+        "hasCanvas": true,
+        "canvasCount": 1,
+        "canvasDataMotion": null
+      },
+      "motionDataset": "reduced",
+      "hasCanvas": true,
+      "canvasCount": 1
+    }
+  },
+  "responsiveMatrix": [
+    {
+      "route": "catalog",
+      "path": "/",
+      "viewport": "320x568",
+      "overflowX": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 1,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 84,
+          "h": 30
+        }
+      ]
+    },
+    {
+      "route": "catalog",
+      "path": "/",
+      "viewport": "390x844",
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 1,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 84,
+          "h": 30
+        }
+      ]
+    },
+    {
+      "route": "catalog",
+      "path": "/",
+      "viewport": "768x1024",
+      "overflowX": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "catalog",
+      "path": "/",
+      "viewport": "1366x768",
+      "overflowX": false,
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "catalog",
+      "path": "/",
+      "viewport": "1440x900",
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "catalog",
+      "path": "/",
+      "viewport": "1920x1080",
+      "overflowX": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-presentations",
+      "path": "/presentations",
+      "viewport": "320x568",
+      "overflowX": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 1,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 84,
+          "h": 30
+        }
+      ]
+    },
+    {
+      "route": "live-presentations",
+      "path": "/presentations",
+      "viewport": "390x844",
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 1,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 84,
+          "h": 30
+        }
+      ]
+    },
+    {
+      "route": "live-presentations",
+      "path": "/presentations",
+      "viewport": "768x1024",
+      "overflowX": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-presentations",
+      "path": "/presentations",
+      "viewport": "1366x768",
+      "overflowX": false,
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-presentations",
+      "path": "/presentations",
+      "viewport": "1440x900",
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-presentations",
+      "path": "/presentations",
+      "viewport": "1920x1080",
+      "overflowX": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-quiz",
+      "path": "/quiz",
+      "viewport": "320x568",
+      "overflowX": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 1,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 84,
+          "h": 30
+        }
+      ]
+    },
+    {
+      "route": "live-quiz",
+      "path": "/quiz",
+      "viewport": "390x844",
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 1,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 84,
+          "h": 30
+        }
+      ]
+    },
+    {
+      "route": "live-quiz",
+      "path": "/quiz",
+      "viewport": "768x1024",
+      "overflowX": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-quiz",
+      "path": "/quiz",
+      "viewport": "1366x768",
+      "overflowX": false,
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-quiz",
+      "path": "/quiz",
+      "viewport": "1440x900",
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-quiz",
+      "path": "/quiz",
+      "viewport": "1920x1080",
+      "overflowX": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "h1": "Olá, Wave 5 Admin!",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "word-cloud",
+      "path": "/word-cloud",
+      "viewport": "320x568",
+      "overflowX": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "h1": "Nuvens de palavras",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 8,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 64,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Nova nuvem",
+          "w": 118,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Todas",
+          "w": 54,
+          "h": 24
+        },
+        {
+          "tag": "button",
+          "text": "Ativas",
+          "w": 56,
+          "h": 24
+        },
+        {
+          "tag": "button",
+          "text": "Desativadas",
+          "w": 90,
+          "h": 24
+        }
+      ]
+    },
+    {
+      "route": "word-cloud",
+      "path": "/word-cloud",
+      "viewport": "390x844",
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "h1": "Nuvens de palavras",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 8,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 64,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Nova nuvem",
+          "w": 118,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Todas",
+          "w": 54,
+          "h": 24
+        },
+        {
+          "tag": "button",
+          "text": "Ativas",
+          "w": 56,
+          "h": 24
+        },
+        {
+          "tag": "button",
+          "text": "Desativadas",
+          "w": 90,
+          "h": 24
+        }
+      ]
+    },
+    {
+      "route": "word-cloud",
+      "path": "/word-cloud",
+      "viewport": "768x1024",
+      "overflowX": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "h1": "Nuvens de palavras",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "word-cloud",
+      "path": "/word-cloud",
+      "viewport": "1366x768",
+      "overflowX": false,
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "h1": "Nuvens de palavras",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "word-cloud",
+      "path": "/word-cloud",
+      "viewport": "1440x900",
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Nuvens de palavras",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "word-cloud",
+      "path": "/word-cloud",
+      "viewport": "1920x1080",
+      "overflowX": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "h1": "Nuvens de palavras",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-raffle",
+      "path": "/raffle",
+      "viewport": "320x568",
+      "overflowX": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "h1": "Draw Studio — Sorteios ao vivo",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 13,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 64,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Live Control Room",
+          "w": 151,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Novo sorteio",
+          "w": 118,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Grid view",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Table view",
+          "w": 28,
+          "h": 28
+        }
+      ]
+    },
+    {
+      "route": "live-raffle",
+      "path": "/raffle",
+      "viewport": "390x844",
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "h1": "Draw Studio — Sorteios ao vivo",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 13,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 64,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Live Control Room",
+          "w": 151,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Novo sorteio",
+          "w": 118,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Grid view",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Table view",
+          "w": 28,
+          "h": 28
+        }
+      ]
+    },
+    {
+      "route": "live-raffle",
+      "path": "/raffle",
+      "viewport": "768x1024",
+      "overflowX": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "h1": "Draw Studio — Sorteios ao vivo",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-raffle",
+      "path": "/raffle",
+      "viewport": "1366x768",
+      "overflowX": false,
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "h1": "Draw Studio — Sorteios ao vivo",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-raffle",
+      "path": "/raffle",
+      "viewport": "1440x900",
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Draw Studio — Sorteios ao vivo",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "live-raffle",
+      "path": "/raffle",
+      "viewport": "1920x1080",
+      "overflowX": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "h1": "Draw Studio — Sorteios ao vivo",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "mascot-racer",
+      "path": "/mascot-racer",
+      "viewport": "320x568",
+      "overflowX": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "h1": "Mascot Racer",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 11,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 64,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Nova corrida",
+          "w": 118,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ativas1",
+          "w": 73,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Desativadas",
+          "w": 94,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Todos1",
+          "w": 71,
+          "h": 28
+        }
+      ]
+    },
+    {
+      "route": "mascot-racer",
+      "path": "/mascot-racer",
+      "viewport": "390x844",
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "h1": "Mascot Racer",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 11,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 64,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Nova corrida",
+          "w": 118,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Ativas1",
+          "w": 73,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Desativadas",
+          "w": 94,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Todos1",
+          "w": 71,
+          "h": 28
+        }
+      ]
+    },
+    {
+      "route": "mascot-racer",
+      "path": "/mascot-racer",
+      "viewport": "768x1024",
+      "overflowX": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "h1": "Mascot Racer",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "mascot-racer",
+      "path": "/mascot-racer",
+      "viewport": "1366x768",
+      "overflowX": false,
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "h1": "Mascot Racer",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "mascot-racer",
+      "path": "/mascot-racer",
+      "viewport": "1440x900",
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Mascot Racer",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "mascot-racer",
+      "path": "/mascot-racer",
+      "viewport": "1920x1080",
+      "overflowX": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "h1": "Mascot Racer",
+      "hasMainId": true,
+      "hasSkipLink": true,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "settings",
+      "path": "/settings",
+      "viewport": "320x568",
+      "overflowX": false,
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "h1": "Configurações",
+      "hasMainId": false,
+      "hasSkipLink": false,
+      "smallTargetCount": 5,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Abrir menu de navegação",
+          "w": 30,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Buscar configurações...Ctrl+K",
+          "w": 36,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 84,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Ativar tema claro",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Ver infraestrutura",
+          "w": 142,
+          "h": 28
+        }
+      ]
+    },
+    {
+      "route": "settings",
+      "path": "/settings",
+      "viewport": "390x844",
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390,
+      "h1": "Configurações",
+      "hasMainId": false,
+      "hasSkipLink": false,
+      "smallTargetCount": 5,
+      "smallTargetsSample": [
+        {
+          "tag": "button",
+          "text": "Abrir menu de navegação",
+          "w": 30,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Buscar configurações...Ctrl+K",
+          "w": 36,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Idioma: PT",
+          "w": 84,
+          "h": 30
+        },
+        {
+          "tag": "button",
+          "text": "Ativar tema claro",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Ver infraestrutura",
+          "w": 142,
+          "h": 28
+        }
+      ]
+    },
+    {
+      "route": "settings",
+      "path": "/settings",
+      "viewport": "768x1024",
+      "overflowX": false,
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "h1": "Configurações",
+      "hasMainId": false,
+      "hasSkipLink": false,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "settings",
+      "path": "/settings",
+      "viewport": "1366x768",
+      "overflowX": false,
+      "scrollWidth": 1366,
+      "innerWidth": 1366,
+      "h1": "Configurações",
+      "hasMainId": false,
+      "hasSkipLink": false,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "settings",
+      "path": "/settings",
+      "viewport": "1440x900",
+      "overflowX": false,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "h1": "Configurações",
+      "hasMainId": false,
+      "hasSkipLink": false,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    },
+    {
+      "route": "settings",
+      "path": "/settings",
+      "viewport": "1920x1080",
+      "overflowX": false,
+      "scrollWidth": 1920,
+      "innerWidth": 1920,
+      "h1": "Configurações",
+      "hasMainId": false,
+      "hasSkipLink": false,
+      "smallTargetCount": 0,
+      "smallTargetsSample": []
+    }
+  ],
+  "axeResults": [
+    {
+      "route": "catalog",
+      "path": "/",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "route": "live-presentations",
+      "path": "/presentations",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "route": "live-quiz",
+      "path": "/quiz",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "route": "word-cloud",
+      "path": "/word-cloud",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "route": "live-raffle",
+      "path": "/raffle",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "route": "mascot-racer",
+      "path": "/mascot-racer",
+      "violationCount": 0,
+      "violations": []
+    },
+    {
+      "route": "settings",
+      "path": "/settings",
+      "violationCount": 0,
+      "violations": []
+    }
+  ],
+  "themeResults": [
+    {
+      "theme": "default",
+      "mode": "light",
+      "contrastViolations": 0,
+      "sample": []
+    },
+    {
+      "theme": "default",
+      "mode": "dark",
+      "contrastViolations": 0,
+      "sample": []
+    },
+    {
+      "theme": "emerald",
+      "mode": "light",
+      "contrastViolations": 0,
+      "sample": []
+    },
+    {
+      "theme": "emerald",
+      "mode": "dark",
+      "contrastViolations": 0,
+      "sample": []
+    },
+    {
+      "theme": "ocean",
+      "mode": "light",
+      "contrastViolations": 0,
+      "sample": []
+    },
+    {
+      "theme": "ocean",
+      "mode": "dark",
+      "contrastViolations": 0,
+      "sample": []
+    },
+    {
+      "theme": "amber",
+      "mode": "light",
+      "contrastViolations": 0,
+      "sample": []
+    },
+    {
+      "theme": "amber",
+      "mode": "dark",
+      "contrastViolations": 0,
+      "sample": []
+    },
+    {
+      "theme": "violet",
+      "mode": "light",
+      "contrastViolations": 0,
+      "sample": []
+    },
+    {
+      "theme": "violet",
+      "mode": "dark",
+      "contrastViolations": 0,
+      "sample": []
+    },
+    {
+      "theme": "slate",
+      "mode": "light",
+      "contrastViolations": 0,
+      "sample": []
+    },
+    {
+      "theme": "slate",
+      "mode": "dark",
+      "contrastViolations": 0,
+      "sample": []
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": []
+}
