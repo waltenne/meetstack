@@ -4,6 +4,7 @@ export * from "./Badge.js";
 export * from "./Card.js";
 export * from "./Tabs.js";
 export * from "./Dialog.js";
+export * from "./ConfigurationDialog.js";
 export * from "./Input.js";
 export * from "./Textarea.js";
 export * from "./Select.js";

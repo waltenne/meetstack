@@ -27,7 +27,7 @@ import {
   Input,
   LoadingState,
   ShareSessionDialog,
-  Sheet,
+  ConfigurationDialog,
   StudioHeader,
   StudioShell,
   Textarea,
@@ -705,7 +705,7 @@ export function DeckPreparationView({
         onConfirm={handleConfirmEndSession}
       />
 
-      <Sheet
+      <ConfigurationDialog
         open={showMetricsSheet}
         onOpenChange={setShowMetricsSheet}
         title="Indicadores da Audiência"
@@ -740,7 +740,7 @@ export function DeckPreparationView({
             Nenhuma métrica disponível ainda.
           </p>
         )}
-      </Sheet>
+      </ConfigurationDialog>
     </>
   );
 }

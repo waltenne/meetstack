@@ -17,7 +17,7 @@ import {
   ErrorState,
   Input,
   LoadingState,
-  Sheet,
+  ConfigurationDialog,
   Toast,
   type CatalogViewMode,
   type EngagementTableColumn,
@@ -596,7 +596,7 @@ export function WordCloudDashboard({
         }}
       />
 
-      <Sheet
+      <ConfigurationDialog
         open={Boolean(historyTarget)}
         onOpenChange={(open) => {
           if (!open) setHistoryTarget(null);
@@ -642,7 +642,7 @@ export function WordCloudDashboard({
             ))}
           </div>
         )}
-      </Sheet>
+      </ConfigurationDialog>
     </div>
   );
 }

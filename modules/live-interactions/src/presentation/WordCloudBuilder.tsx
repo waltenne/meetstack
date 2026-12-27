@@ -10,7 +10,7 @@ import {
   ErrorState,
   Input,
   LoadingState,
-  Sheet,
+  ConfigurationDialog,
   StudioHeader,
   StudioPreviewFrame,
   StudioShell,
@@ -657,8 +657,8 @@ export function WordCloudBuilder({
         }
       />
 
-      {/* Advanced Normalization & Aliases Sheet */}
-      <Sheet
+      {/* Advanced Normalization & Aliases Dialog */}
+      <ConfigurationDialog
         open={advancedOpen}
         onOpenChange={setAdvancedOpen}
         title="Normalização & Agrupamento (Aliases)"
@@ -761,7 +761,7 @@ export function WordCloudBuilder({
             )}
           </div>
         </div>
-      </Sheet>
+      </ConfigurationDialog>
 
       <AlertDialog
         open={Boolean(deleteQuestionTarget)}
