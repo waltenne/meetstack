@@ -64,6 +64,10 @@ export interface EventDeduplicator {
  * without unbounded memory growth.
  */
 export function createEventDeduplicator(maxEntries = 256): EventDeduplicator {
+  const limit =
+    Number.isFinite(maxEntries) && maxEntries > 0
+      ? Math.floor(maxEntries)
+      : 256;
   const seen = new Set<string>();
   const order: string[] = [];
 
@@ -73,7 +77,7 @@ export function createEventDeduplicator(maxEntries = 256): EventDeduplicator {
       if (seen.has(eventKey)) return false;
       seen.add(eventKey);
       order.push(eventKey);
-      while (order.length > maxEntries) {
+      while (order.length > limit) {
         const oldest = order.shift();
         if (oldest !== undefined) seen.delete(oldest);
       }
@@ -104,10 +108,14 @@ export interface IdempotentActionGuard {
     actionKey: string,
     fn: () => Promise<T>,
     options?: ActionGuardOptions,
-  ) => Promise<{ status: "executed" | "duplicate_skipped"; value?: T }>;
-  /** Clears completed state for a key (e.g. after explicit user retry). */
+  ) => Promise<{
+    status: "executed" | "duplicate_skipped";
+    autoReplayAllowed: boolean;
+    value?: T;
+  }>;
+  /** Clears completed state for a key (preserves active in-flight work). */
   clear: (actionKey: string) => void;
-  /** Clears all tracked keys (call on session switch). */
+  /** Clears all tracked keys and advances generation so stale completions are ignored. */
   reset: () => void;
   /** Whether an action key is currently in flight. */
   isInFlight: (actionKey: string) => boolean;
@@ -118,32 +126,38 @@ export interface IdempotentActionGuard {
 export function createIdempotentActionGuard(): IdempotentActionGuard {
   const inFlight = new Set<string>();
   const completed = new Set<string>();
+  let generation = 0;
 
   return {
     async run<T>(
       actionKey: string,
       fn: () => Promise<T>,
-      _options?: ActionGuardOptions,
+      options?: ActionGuardOptions,
     ) {
+      const autoReplayAllowed = !options?.destructive;
       if (inFlight.has(actionKey) || completed.has(actionKey)) {
-        return { status: "duplicate_skipped" as const };
+        return { status: "duplicate_skipped" as const, autoReplayAllowed };
       }
+      const runGeneration = generation;
       inFlight.add(actionKey);
       try {
         const value = await fn();
-        completed.add(actionKey);
-        return { status: "executed" as const, value };
+        if (runGeneration === generation) {
+          completed.add(actionKey);
+        }
+        return { status: "executed" as const, autoReplayAllowed, value };
       } finally {
-        // Rejected operations are removed from inFlight and NOT added to completed,
-        // ensuring no false confirmation and allowing explicit retry.
-        inFlight.delete(actionKey);
+        // Only remove in-flight entry if this run still belongs to the active generation.
+        if (runGeneration === generation) {
+          inFlight.delete(actionKey);
+        }
       }
     },
     clear(actionKey: string): void {
-      inFlight.delete(actionKey);
       completed.delete(actionKey);
     },
     reset(): void {
+      generation += 1;
       inFlight.clear();
       completed.clear();
     },

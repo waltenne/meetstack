@@ -121,12 +121,18 @@ export function useQuizRealtime<
     fallbackPoller.start();
 
     return () => {
+      guard.reset();
       fallbackPoller.stop();
+      socket.off("connect");
+      socket.off("disconnect");
+      socket.off("connect_error");
       for (const evt of ALL_QUIZ_EVENTS) {
         socket.off(evt, applyIfFresh);
       }
       socket.disconnect();
       socketRef.current = null;
+      setConnected(false);
+      setReconnecting(false);
     };
   }, [enabled, sessionId, role, hostToken, participantId, participantToken]);
 

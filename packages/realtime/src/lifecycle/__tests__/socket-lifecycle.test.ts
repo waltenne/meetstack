@@ -54,8 +54,8 @@ describe("createIdempotentActionGuard", () => {
 
     const first = await guard.run("vote:q1", fn);
     const second = await guard.run("vote:q1", fn);
-    expect(first).toEqual({ status: "executed", value: "ok" });
-    expect(second).toEqual({ status: "duplicate_skipped" });
+    expect(first).toEqual({ status: "executed", autoReplayAllowed: true, value: "ok" });
+    expect(second).toEqual({ status: "duplicate_skipped", autoReplayAllowed: true });
     expect(fn).toHaveBeenCalledTimes(1);
   });
 
@@ -70,13 +70,64 @@ describe("createIdempotentActionGuard", () => {
 
     const retryFn = vi.fn(async () => "confirmed");
     const retry = await guard.run("submit:1", retryFn);
-    expect(retry).toEqual({ status: "executed", value: "confirmed" });
+    expect(retry).toEqual({ status: "executed", autoReplayAllowed: true, value: "confirmed" });
   });
 
-  it("disallows auto-replay for destructive operations", () => {
+  it("disallows auto-replay for destructive operations", async () => {
     const guard = createIdempotentActionGuard();
     expect(guard.canAutoReplay({ destructive: true })).toBe(false);
     expect(guard.canAutoReplay({ destructive: false })).toBe(true);
     expect(guard.canAutoReplay()).toBe(true);
+    const res = await guard.run("delete:1", async () => "deleted", { destructive: true });
+    expect(res).toEqual({ status: "executed", autoReplayAllowed: false, value: "deleted" });
+  });
+
+  it("isolates reset generations so stale completions do not block a new session", async () => {
+    const guard = createIdempotentActionGuard();
+    let resolveOld!: (v: string) => void;
+    const oldPromise = guard.run(
+      "cmd:1",
+      () =>
+        new Promise<string>((resolve) => {
+          resolveOld = resolve;
+        }),
+    );
+
+    guard.reset();
+    resolveOld("old");
+    await oldPromise;
+
+    const fresh = await guard.run("cmd:1", async () => "new");
+    expect(fresh).toEqual({ status: "executed", autoReplayAllowed: true, value: "new" });
+  });
+
+  it("preserves active in-flight entries when clear() is called", async () => {
+    const guard = createIdempotentActionGuard();
+    let resolvePending!: (v: string) => void;
+    const pending = guard.run(
+      "cmd:pending",
+      () =>
+        new Promise<string>((resolve) => {
+          resolvePending = resolve;
+        }),
+    );
+
+    guard.clear("cmd:pending");
+    const duplicate = await guard.run("cmd:pending", async () => "dup");
+    expect(duplicate).toEqual({ status: "duplicate_skipped", autoReplayAllowed: true });
+
+    resolvePending("done");
+    await pending;
+  });
+});
+
+describe("createEventDeduplicator capacity validation", () => {
+  it("falls back safely to default capacity for invalid values", () => {
+    for (const invalid of [-1, 0, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const dedup = createEventDeduplicator(invalid);
+      expect(dedup.accept("k1")).toBe(true);
+      expect(dedup.accept("k1")).toBe(false);
+      expect(dedup.size()).toBe(1);
+    }
   });
 });
