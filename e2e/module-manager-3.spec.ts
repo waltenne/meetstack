@@ -153,6 +153,83 @@ test.describe.serial("Module Manager 3.0", () => {
     ).toBeVisible();
   });
 
+  test("keeps the presentation source draft after saving availability", async ({
+    page,
+  }) => {
+    await page.goto("/settings/modules?tab=live-engagement");
+    await page.getByTestId("module-expand-all").click();
+    await page.getByTestId("module-details-presentations").click();
+    const features = page.getByTestId("module-config-tab-features");
+    await features.click();
+    const slidev = page.getByRole("checkbox", { name: "slidev" });
+    const next = !(await slidev.isChecked());
+    await slidev.setChecked(next);
+    const reason = page.getByRole("tabpanel").getByRole("textbox");
+    await reason.fill("Presentation draft");
+    await page.getByTestId("module-config-tab-availability").click();
+    await page.getByTestId("detail-disable-policy").selectOption("immediate");
+    await page.getByTestId("detail-reason-input").fill("Policy update");
+    const saved = page.waitForResponse(
+      (r) =>
+        r.url().endsWith("/features/presentations/configuration") &&
+        r.request().method() === "PATCH",
+    );
+    await page.getByTestId("detail-save-btn").click();
+    expect((await saved).ok()).toBeTruthy();
+    await expect(page.getByTestId("detail-reason-input")).toHaveValue("");
+    await features.click();
+    await expect(slidev).toBeChecked({ checked: next });
+    await expect(reason).toHaveValue("Presentation draft");
+  });
+
+  test("returns focus to the module manager when availability refresh removes the opener", async ({
+    page,
+  }) => {
+    await page.goto("/settings/modules?tab=live-engagement");
+    const manager = page.getByTestId("module-manager-view");
+    await page.getByTestId("module-expand-all").click();
+    const opener = page.getByTestId("module-details-presentations");
+    await opener.click();
+    await page.getByTestId("module-config-tab-availability").click();
+    const policy = page.getByTestId("detail-disable-policy");
+    await policy.selectOption(
+      (await policy.inputValue()) === "graceful" ? "immediate" : "graceful",
+    );
+    await page.getByTestId("detail-reason-input").fill("Focus after refresh");
+    const saved = page.waitForResponse(
+      (r) =>
+        r.url().endsWith("/features/presentations/configuration") &&
+        r.request().method() === "PATCH",
+    );
+    await page.getByTestId("detail-save-btn").click();
+    expect((await saved).ok()).toBeTruthy();
+    await expect(page.getByTestId("detail-reason-input")).toHaveValue("");
+    await expect(opener).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("module-config-dialog")).toBeHidden();
+    await expect(manager).toBeFocused();
+  });
+
+  test("keeps kill switch confirmation accessible above module configuration", async ({
+    page,
+  }) => {
+    await page.goto("/settings/modules?tab=business");
+    await page.getByTestId("module-details-crm").click();
+    const trigger = page.getByTestId("kill-switch-btn");
+    await trigger.click();
+    const alert = page.getByRole("alertdialog");
+    const cancel = alert.getByRole("button", { name: /Cancelar|Cancel/i });
+    await expect(cancel).toBeFocused();
+    await cancel.click();
+    await expect(alert).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(alert).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
   test("confirms availability changes and keeps protected system records locked", async ({
     page,
   }) => {

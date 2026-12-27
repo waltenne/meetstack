@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { type RefObject, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Badge,
@@ -47,6 +47,7 @@ import {
 import { ADMIN_HEADERS } from "../settings/panels/shared.js";
 
 export function ModuleConfigSheet({
+  fallbackFocusRef,
   open,
   summary,
   allModules,
@@ -55,6 +56,7 @@ export function ModuleConfigSheet({
   onSaved,
   onNavigatePath,
 }: {
+  fallbackFocusRef: RefObject<HTMLElement | null>;
   open: boolean;
   summary: AdminFeatureSummary | null;
   allModules: AdminFeatureSummary[];
@@ -106,18 +108,24 @@ export function ModuleConfigSheet({
     setInternalTesters(summary.configuration.internalTesters.join(", "));
     setReason("");
     setWorkspaceReason("");
-    setSourceReason("");
     setFeedback(null);
     setError(null);
     void loadAuditData(summary.definition.key);
-    if (summary.definition.key === "presentations")
-      void loadPresentationSettings();
-    else {
-      setModuleSettings(null);
-      setSavedModuleSettings(null);
-      setSourceCatalog([]);
-    }
   }, [open, summary]);
+
+  // Refreshing availability must not replace an unsaved sources draft.
+  const moduleKey = summary?.definition.key;
+  useEffect(() => {
+    if (!open || !moduleKey) return;
+    setSourceReason("");
+    setModuleSettings(null);
+    setSavedModuleSettings(null);
+    setSourceCatalog([]);
+    if (moduleKey !== "presentations") return;
+    const controller = new AbortController();
+    void loadPresentationSettings(controller.signal);
+    return () => controller.abort();
+  }, [open, moduleKey]);
 
   const children = useMemo(
     () =>
@@ -165,22 +173,24 @@ export function ModuleConfigSheet({
     }
   }
 
-  async function loadPresentationSettings() {
+  async function loadPresentationSettings(signal: AbortSignal) {
     try {
       const response = await studioFetch(
         "/api/admin/modules/presentations/settings",
-        { credentials: "include" },
+        { credentials: "include", signal },
       );
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const value = (await response.json()) as {
         global: { settings: PresentationModuleSettings; version: number };
         catalog: PresentationSourceDescriptor[];
       };
+      if (signal.aborted) return;
       setModuleSettings(structuredClone(value.global.settings));
       setSavedModuleSettings(structuredClone(value.global.settings));
       setModuleSettingsVersion(value.global.version);
       setSourceCatalog(value.catalog);
     } catch {
+      if (signal.aborted) return;
       setError(
         t(
           "settings:modules.sourceSettingsLoadError",
@@ -378,8 +388,12 @@ export function ModuleConfigSheet({
   return (
     <>
       <ConfigurationDialog
+        fallbackFocusRef={fallbackFocusRef}
         open={open}
-        onOpenChange={onOpenChange}
+        onOpenChange={(next) => {
+          if (!next && confirmAction) setConfirmAction(null);
+          else onOpenChange(next);
+        }}
         size="xl"
         icon={<Blocks className="h-4 w-4" />}
         title={title}

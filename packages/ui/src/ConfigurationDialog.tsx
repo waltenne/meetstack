@@ -33,6 +33,7 @@ export interface ConfigurationDialogTabItem {
 }
 
 export interface ConfigurationDialogProps {
+  fallbackFocusRef?: React.RefObject<HTMLElement | null>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: React.ReactNode;
@@ -74,6 +75,7 @@ export interface ConfigurationDialogProps {
  */
 export function ConfigurationDialog({
   open,
+  fallbackFocusRef,
   onOpenChange,
   title,
   description,
@@ -171,9 +173,12 @@ export function ConfigurationDialog({
           data-testid={testId}
           closeLabel={closeLabel}
           onCloseAutoFocus={(event) => {
-            if (openerRef.current?.isConnected) {
+            const target = openerRef.current?.isConnected
+              ? openerRef.current
+              : fallbackFocusRef?.current;
+            if (target?.isConnected) {
               event.preventDefault();
-              openerRef.current.focus();
+              target.focus();
             }
           }}
           onEscapeKeyDown={(event) => {

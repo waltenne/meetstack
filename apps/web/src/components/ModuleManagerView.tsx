@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshCw, ShieldAlert } from "lucide-react";
 import {
@@ -50,6 +50,7 @@ export function ModuleManagerView({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<LoadError | null>(null);
+  const managerRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<AdminFeatureSummary | null>(null);
   const [confirmTarget, setConfirmTarget] = useState<{
     summary: AdminFeatureSummary;
@@ -221,7 +222,14 @@ export function ModuleManagerView({
           ];
 
   return (
-    <div className="space-y-3" data-testid="module-manager-view">
+    <div
+      ref={managerRef}
+      role="region"
+      aria-label={t("settings:modules.title")}
+      tabIndex={-1}
+      className="space-y-3"
+      data-testid="module-manager-view"
+    >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="max-w-3xl text-xs text-muted-foreground">
@@ -393,6 +401,7 @@ export function ModuleManagerView({
       )}
 
       <ModuleConfigSheet
+        fallbackFocusRef={managerRef}
         open={selected !== null}
         summary={
           selected
