@@ -20,7 +20,36 @@ import { validateReleaseDocs } from "../../../scripts/release/validate-release-d
 import { syncReleasePublication } from "../../../scripts/release/sync-release-publication.mjs";
 import { buildDocsIndex } from "../../../scripts/build-docs-index.mjs";
 
-const tempRoots = [];
+interface FixtureCommit {
+  sha: string;
+  subject: string;
+  body: string;
+  author: string;
+}
+
+interface FixturePullRequest {
+  number: number;
+  title: string;
+  body: string;
+  labels: string[];
+  url?: string;
+  mergeCommit: string;
+}
+
+interface ReleaseFixtureOptions {
+  version: string;
+  previousVersion?: string | null;
+  date?: string;
+  releaseType?: "stable" | "prerelease";
+  commits?: FixtureCommit[];
+  pullRequests?: FixturePullRequest[];
+  knownLimitations?: {
+    "pt-BR": string[];
+    en: string[];
+  };
+}
+
+const tempRoots: string[] = [];
 
 function createRoot({ packageVersion = "0.0.0", changelogExtra = "" } = {}) {
   const root = fs.mkdtempSync(
@@ -87,7 +116,7 @@ function fixtureFor({
     "pt-BR": ["Limitação conhecida de teste."],
     en: ["Known test limitation."],
   },
-}) {
+}: ReleaseFixtureOptions) {
   return {
     version,
     previousVersion,
@@ -242,12 +271,12 @@ describe("Release documentation generator", () => {
 
     const built = buildDocsIndex({ root, write: true });
     const releaseRecords = built.catalog.filter(
-      (entry) => entry.category === "whats-new" && entry.release,
+      (entry: { category?: string; locale?: string; release?: unknown }) =>
+        entry.category === "whats-new" && entry.release,
     );
-    expect(releaseRecords.map((entry) => entry.locale).sort()).toEqual([
-      "en",
-      "pt-BR",
-    ]);
+    expect(
+      releaseRecords.map((entry: { locale: string }) => entry.locale).sort(),
+    ).toEqual(["en", "pt-BR"]);
     for (const record of releaseRecords) {
       expect(record.release.version).toBe("0.1.0");
       expect(record.release.status).toBe("prepared");
@@ -473,9 +502,11 @@ describe("Release documentation generator", () => {
         },
       ],
     });
-    expect(withPr.categories.features.map((item) => item.prNumber)).toEqual([
-      51,
-    ]);
+    expect(
+      withPr.categories.features.map(
+        (item: { prNumber?: number }) => item.prNumber,
+      ),
+    ).toEqual([51]);
     expect(withPr.categories.features[0]?.description["pt-BR"]).toContain(
       "Adiciona painel",
     );
@@ -511,7 +542,7 @@ describe("Release documentation generator", () => {
       fixture,
     });
     expect(first.changedFiles.length).toBeGreaterThan(0);
-    const snapshot = {};
+    const snapshot: Record<string, string> = {};
     for (const relative of [
       ...first.summary.files,
       "docs/published/en/release-notes-v0.2.1.md",
@@ -641,7 +672,9 @@ describe("Release documentation generator", () => {
     });
     expect(result.ok).toBe(false);
     expect(
-      result.errors.some((error) => /Tag\/version mismatch/.test(error)),
+      result.errors.some((error: string) =>
+        /Tag\/version mismatch/.test(error),
+      ),
     ).toBe(true);
 
     // Pending translation blocks stable publication
@@ -659,9 +692,9 @@ describe("Release documentation generator", () => {
     fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
     result = validateReleaseDocs({ root, checkCatalog: false });
     expect(result.ok).toBe(false);
-    expect(result.errors.some((error) => /translation item/.test(error))).toBe(
-      true,
-    );
+    expect(
+      result.errors.some((error: string) => /translation item/.test(error)),
+    ).toBe(true);
 
     // Prerelease pending translation is a warning unless zero pending required
     manifest.releases[0].releaseType = "prerelease";
@@ -680,9 +713,9 @@ describe("Release documentation generator", () => {
     fs.writeFileSync(ptPath, `${originalPt}\nExtra line\n`);
     result = validateReleaseDocs({ root, checkCatalog: false });
     expect(result.ok).toBe(false);
-    expect(result.errors.some((error) => /checksum mismatch/.test(error))).toBe(
-      true,
-    );
+    expect(
+      result.errors.some((error: string) => /checksum mismatch/.test(error)),
+    ).toBe(true);
 
     // Secret / local path in release notes
     fs.writeFileSync(
@@ -696,9 +729,9 @@ describe("Release documentation generator", () => {
     fs.rmSync(ptPath);
     result = validateReleaseDocs({ root, checkCatalog: false });
     expect(result.ok).toBe(false);
-    expect(result.errors.some((error) => /missing published/.test(error))).toBe(
-      true,
-    );
+    expect(
+      result.errors.some((error: string) => /missing published/.test(error)),
+    ).toBe(true);
     fs.writeFileSync(ptPath, originalPt);
 
     // Catalog missing release entry
@@ -720,7 +753,7 @@ describe("Release documentation generator", () => {
     result = validateReleaseDocs({ root, checkCatalog: true });
     expect(result.ok).toBe(false);
     expect(
-      result.errors.some((error) => /catalog is missing/.test(error)),
+      result.errors.some((error: string) => /catalog is missing/.test(error)),
     ).toBe(true);
     fs.writeFileSync(catalogPath, JSON.stringify(catalog, null, 2) + "\n");
 
@@ -778,7 +811,7 @@ describe("Release documentation generator", () => {
     const validation = validateReleaseDocs({ root, checkCatalog: false });
     expect(validation.ok).toBe(false);
     expect(
-      validation.errors.some((error) =>
+      validation.errors.some((error: string) =>
         /sensitive value|local path/.test(error),
       ),
     ).toBe(true);

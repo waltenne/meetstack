@@ -44,16 +44,13 @@ describe("Engagement modal ARIA & unique IDs (Wave 2D Phase B)", () => {
 
   it("Sheet emits aria-labelledby and optional aria-describedby", () => {
     const html = renderToStaticMarkup(
-      React.createElement(
-        Sheet,
-        {
-          open: true,
-          onOpenChange: () => {},
-          title: "Filters",
-          description: "Refine results",
-        },
-        React.createElement("p", null, "Body"),
-      ),
+      React.createElement(Sheet, {
+        open: true,
+        onOpenChange: () => {},
+        title: "Filters",
+        description: "Refine results",
+        children: React.createElement("p", null, "Body"),
+      }),
     );
     const labelId = html.match(/aria-labelledby="([^"]+)"/)?.[1];
     const descId = html.match(/aria-describedby="([^"]+)"/)?.[1];

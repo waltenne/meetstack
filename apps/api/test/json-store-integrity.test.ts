@@ -99,7 +99,12 @@ describe("JSON store integrity, rollback, and HTTP confirmation semantics", () =
     // Force failure on sessionPath
     fs.rmSync(sessionPath, { force: true });
     fs.mkdirSync(sessionPath);
-    expect(() => qs.createSession(created.id, "default", "u1")).toThrow();
+    expect(() =>
+      qs.createSession(created.id, {
+        workspaceId: "default",
+        createdBy: "u1",
+      }),
+    ).toThrow();
   });
 
   it("WordCloudService and MascotRacerService persist, recover, and roll back on failure", () => {
@@ -226,7 +231,17 @@ describe("JSON store integrity, rollback, and HTTP confirmation semantics", () =
     const racer = new MascotRacerService(racerDir);
     registerQuizRoutes(modApp, qm, qs);
     registerWordCloudRoutes(modApp, wc);
-    registerMascotRacerRoutes(modApp, racer, new CriticalRateLimiter());
+    registerMascotRacerRoutes(
+      modApp,
+      racer,
+      new CriticalRateLimiter({
+        rateLimit: async () => ({
+          allowed: true,
+          remaining: 100,
+          retryAfterSeconds: 60,
+        }),
+      }),
+    );
 
     try {
       const quizRes = await modApp.inject({

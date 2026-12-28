@@ -44,6 +44,9 @@ async function setup(resolver = new PublicUrlResolver()) {
   const created = await presentationApi.createDeck({
     title: "Isolated deck",
     author: "Host",
+    source: "pdf",
+    conversionStatus: "idle",
+    offlineReady: false,
     targetDurationMinutes: 10,
     links: [],
     slides: [
@@ -374,5 +377,31 @@ describe("session security and frontend integration", () => {
     expect((await presentationApi.getPublicSession(composed.code)).code).toBe(
       composed.code,
     );
+  });
+
+  it("returns 401 on protected auth and admin routes when unauthenticated or with an invalid session cookie", async () => {
+    const app = buildServer();
+    apps.push(app);
+    await app.ready();
+    await bootstrapAdminSession(app);
+
+    const unauthAdmin = await app.inject({
+      method: "GET",
+      url: "/api/auth/users",
+    });
+    expect(unauthAdmin.statusCode).toBe(401);
+
+    const invalidCookieAdmin = await app.inject({
+      method: "GET",
+      url: "/api/auth/users",
+      headers: { cookie: "meetstack_session=invalid-token-value" },
+    });
+    expect(invalidCookieAdmin.statusCode).toBe(401);
+
+    const unauthMe = await app.inject({
+      method: "GET",
+      url: "/api/auth/me",
+    });
+    expect(unauthMe.statusCode).toBe(401);
   });
 });

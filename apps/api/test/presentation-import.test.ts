@@ -63,7 +63,7 @@ async function bootstrapAdmin(app: ReturnType<typeof buildServer>) {
   const login = loginResponse.json();
   const cookie = loginResponse.headers["set-cookie"];
   return {
-    cookie: Array.isArray(cookie) ? cookie[0] : cookie,
+    cookie: (Array.isArray(cookie) ? cookie[0] : cookie) ?? "",
     "x-csrf-token": login.csrfToken,
   };
 }
@@ -113,6 +113,7 @@ function setup(failure = false, presentationService?: LivePresentationService) {
     contentLength: 3,
     contentRange: undefined,
     etag: undefined,
+    metadata: undefined,
   }));
   const converter: DocumentConverter = {
     async convert(directory, _source, onPage) {
@@ -475,6 +476,7 @@ describe("slidev runtime isolation", () => {
         contentLength: body.length,
         contentRange: undefined,
         etag: undefined,
+        metadata: undefined,
       };
     });
     // Real storage deletes succeed; without this mock the rollback cleanup
@@ -793,6 +795,7 @@ describe("slidev runtime isolation", () => {
           contentLength: body.length,
           contentRange: undefined,
           etag: undefined,
+          metadata: undefined,
         };
       });
       vi.spyOn(storage, "delete").mockImplementation(async (key) => {

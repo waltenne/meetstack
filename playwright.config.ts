@@ -1,4 +1,8 @@
-import { defineConfig, devices } from "@playwright/test";
+import {
+  defineConfig,
+  devices,
+  type PlaywrightTestConfig,
+} from "@playwright/test";
 
 const e2eApiPort = Number(process.env.E2E_API_PORT || 3101);
 const e2eWebPort = Number(process.env.E2E_WEB_PORT || 5174);
@@ -29,7 +33,7 @@ if (workers < 1) {
 }
 const retries = parseNonNegativeInt("PW_RETRIES", process.env.CI ? 2 : 0);
 const reporter = process.env.PW_REPORTER === "line" ? "line" : "list";
-const configuredReporter =
+const configuredReporter: NonNullable<PlaywrightTestConfig["reporter"]> =
   process.env.PW_JUNIT === "1"
     ? [
         ["line"],

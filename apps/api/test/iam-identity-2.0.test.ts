@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   InMemoryIdentityRepository,
-  InMemoryRbacRepository,
   verifyPassword,
 } from "@meetstack/core/server";
 import { buildServer } from "../src/server.js";
@@ -16,7 +15,6 @@ describe("IAM Identity & Credentials 2.0", () => {
     const repo = new InMemoryIdentityRepository();
     const app = await buildServer({
       identityRepo: repo,
-      rbacRepo: new InMemoryRbacRepository(),
     });
     try {
       const boot = await app.inject({
@@ -81,7 +79,6 @@ describe("IAM Identity & Credentials 2.0", () => {
     const repo = new InMemoryIdentityRepository();
     const app = await buildServer({
       identityRepo: repo,
-      rbacRepo: new InMemoryRbacRepository(),
     });
     try {
       const boot = await app.inject({

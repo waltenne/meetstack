@@ -32,31 +32,5 @@
     "playwright.config.ts",
     "vitest.config.ts"
   ],
-  "exclude": [
-    "**/node_modules/**",
-    "**/dist/**",
-    "**/build/**",
-    "**/.turbo/**",
-    "playwright.config.ts",
-    "apps/api/test/api.test.ts",
-    "apps/api/test/iam-identity-2.0.test.ts",
-    "apps/api/test/jobs-and-storage-wave4.test.ts",
-    "apps/api/test/json-store-integrity.test.ts",
-    "apps/api/test/phase1b3-rbac-authorization.test.ts",
-    "apps/api/test/presentation-import.test.ts",
-    "apps/api/test/presentation.test.ts",
-    "apps/api/test/quick-settings-security.test.ts",
-    "apps/api/test/session-security.test.ts",
-    "apps/api/test/slidev-security-hardening.test.ts",
-    "apps/api/test/slidev-title-discovery.test.ts",
-    "e2e/cinematic-podium-2.1-evidence.spec.ts",
-    "e2e/live-presentations/iframe-security.spec.ts",
-    "e2e/mascot-racer-v3-renderer.spec.ts",
-    "packages/core/test/orchestration.test.ts",
-    "packages/core/test/release-docs.test.ts",
-    "packages/core/test/release-lifecycle.test.ts",
-    "packages/core/test/wave2-db-cache-engineering.test.ts",
-    "packages/ui/test/engagement-dialogs.test.ts",
-    "packages/ui/test/engagement-modals-a11y.test.ts"
-  ]
+  "exclude": ["**/node_modules/**", "**/dist/**", "**/build/**", "**/.turbo/**"]
 }

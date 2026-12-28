@@ -74,7 +74,6 @@ describe("Wave 4 — Async Presentation Import Jobs, Isolation & Metrics", () =>
     const app = await buildServer({
       storage,
       documentConverter: createFakeConverter(),
-      enableDocs: false,
     });
 
     try {

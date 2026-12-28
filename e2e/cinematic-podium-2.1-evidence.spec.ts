@@ -372,6 +372,7 @@ test.describe("Live Quiz Experience 2.1 — Cinematic Podium 3D & Evidence", () 
     await fallbackPage.addInitScript(() => {
       const orig = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function (
+        this: HTMLCanvasElement,
         type: string,
         ...args: unknown[]
       ) {

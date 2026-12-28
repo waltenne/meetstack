@@ -6,6 +6,7 @@ import {
   CheckpointStore,
   TaskScheduler,
   type OrchestrationConfig,
+  type TaskCheckpoint,
 } from "../src/orchestration/index.js";
 
 const testConfig: OrchestrationConfig = {
@@ -37,6 +38,14 @@ const testConfig: OrchestrationConfig = {
       cli: "claude",
       model: "freellm-fallback",
       effort: "medium",
+    },
+    opencode: {
+      enabled: false,
+      priority: 4,
+      role: "documentation_testing_refactor",
+      agentId: "#a10",
+      name: "Bit",
+      cli: "opencode",
     },
   },
   availability: {
