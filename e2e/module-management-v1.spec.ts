@@ -136,6 +136,7 @@ test.describe(
       await adminPage.getByTestId("settings-tab-modules").click();
       await expect(adminPage.getByTestId("module-manager-view")).toBeVisible();
       await adminPage.getByTestId("module-tab-business").click();
+      await adminPage.getByTestId("module-expand-all").click();
 
       // 3. Admin disables CRM
       await adminPage

@@ -140,9 +140,16 @@ test.describe(
         });
 
         const remotePage = await remoteContext.newPage();
-        await remotePage.goto(
-          `/remote/${session.code}?token=${encodeURIComponent(session.hostToken)}`,
+        await remotePage.addInitScript(
+          ({ code, token }: { code: string; token: string }) => {
+            window.sessionStorage.setItem(
+              `meetstack_host_token_${code}`,
+              token,
+            );
+          },
+          { code: session.code, token: session.hostToken },
         );
+        await remotePage.goto(`/remote/${session.code}`);
         await expect(
           remotePage.getByRole("button", { name: /Avançar|Next/i }),
         ).toBeVisible({

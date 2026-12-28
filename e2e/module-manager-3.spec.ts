@@ -147,7 +147,7 @@ test.describe.serial("Module Manager 3.0", () => {
     }
     await page.getByTestId("module-config-tab-access").click();
     await expect(
-      page.getByTestId("module-manager-view").getByRole("button", {
+      page.getByRole("dialog").getByRole("button", {
         name: /Perfis e permissões|Roles and permissions/i,
       }),
     ).toBeVisible();

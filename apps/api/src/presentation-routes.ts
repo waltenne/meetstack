@@ -174,9 +174,15 @@ export function registerPresentationRoutes(
     routes.get("/api/presentations/:code/stage-deck", (request) =>
       service.stageDeck(codeOf(request), hostTokenOf(request)),
     );
-    routes.get("/api/presentations/:code/admin", (request) =>
-      service.admin(codeOf(request), bearer(request)),
-    );
+    routes.get("/api/presentations/:code/admin", async (request) => {
+      const code = codeOf(request);
+      const token = bearer(request);
+      if (token && pairingService) {
+        const verified = await pairingService.verifyRemoteToken(code, token);
+        if (verified) return service.hostState(code);
+      }
+      return service.admin(code, token);
+    });
     routes.post("/api/presentations/:code/playback", async (request, reply) => {
       const code = codeOf(request);
       await service.authorize(code, bearer(request));
