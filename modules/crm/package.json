@@ -26,9 +26,9 @@
     "@meetstack/contracts": "workspace:*",
     "@meetstack/core": "workspace:*",
     "@meetstack/ui": "workspace:*",
-    "lucide-react": "^1.94.0",
+    "lucide-react": "^1.96.0",
     "react": "^19.0.0",
-    "react-i18next": "^18.0.3",
+    "react-i18next": "^18.0.5",
     "zod": "^4.6.6"
   },
   "devDependencies": {

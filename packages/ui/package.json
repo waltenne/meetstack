@@ -27,13 +27,13 @@
     "@radix-ui/react-tooltip": "^1.5.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "i18next": "^27.2.15",
-    "lucide-react": "^1.94.0",
+    "i18next": "^27.2.17",
+    "lucide-react": "^1.96.0",
     "mermaid": "^12.4.1",
     "qrcode": "^1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-i18next": "^18.0.3",
+    "react-i18next": "^18.0.5",
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
