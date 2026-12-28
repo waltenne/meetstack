@@ -276,7 +276,12 @@ export function attachRealtime(
     Record<string, never>,
     RaffleServerEvents & PresentationServerEvents,
     Record<string, never>,
-    { code: string; role: string; iamAuth?: SocketIamPrincipal | null }
+    {
+      code: string;
+      role: string;
+      iamAuth?: SocketIamPrincipal | null;
+      isPairedRemote?: boolean;
+    }
   >(app.server, {
     cors: {
       origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
@@ -509,12 +514,14 @@ export function attachPresentationRealtime(
 
       const state =
         role === "host"
-          ? await service.admin(
-              code,
-              PresentationSocketAuthSchema.parse(
-                sanitizeSocketAuth(socket.handshake.auth),
-              ).hostToken,
-            )
+          ? socket.data.isPairedRemote
+            ? await service.hostState(code)
+            : await service.admin(
+                code,
+                PresentationSocketAuthSchema.parse(
+                  sanitizeSocketAuth(socket.handshake.auth),
+                ).hostToken,
+              )
           : await service.publicState(code);
       socket.emit(PresentationEvents.SNAPSHOT, state);
 
