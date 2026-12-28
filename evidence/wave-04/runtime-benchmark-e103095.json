@@ -2,18 +2,14 @@
   "label": "e103095",
   "timestamp": "2026-12-26T23:07:36.266Z",
   "structural": {
-    "entryScripts": [
-      "/assets/index-BRBuvxww.js"
-    ],
+    "entryScripts": ["/assets/index-BRBuvxww.js"],
     "modulePreloads": [
       "/assets/vendor-react-TLlLw-1n.js",
       "/assets/vendor-i18n-FBl2Mkub.js",
       "/assets/vendor-zod-TNNFeQid.js",
       "/assets/vendor-icons-CrEd7EF4.js"
     ],
-    "stylesheets": [
-      "/assets/index-Bq6FIhpU.css"
-    ],
+    "stylesheets": ["/assets/index-Bq6FIhpU.css"],
     "initialJsCount": 5,
     "initialJs": {
       "raw": 1100959,

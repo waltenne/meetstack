@@ -2,18 +2,14 @@
   "label": "wave4-final-e9f4217",
   "timestamp": "2026-12-26T23:21:49.864Z",
   "structural": {
-    "entryScripts": [
-      "/assets/index-DJhJTGPq.js"
-    ],
+    "entryScripts": ["/assets/index-DJhJTGPq.js"],
     "modulePreloads": [
       "/assets/vendor-react-TLlLw-1n.js",
       "/assets/vendor-i18n-FBl2Mkub.js",
       "/assets/vendor-zod-TNNFeQid.js",
       "/assets/vendor-icons-O0_YeNa_.js"
     ],
-    "stylesheets": [
-      "/assets/index-Bq6FIhpU.css"
-    ],
+    "stylesheets": ["/assets/index-Bq6FIhpU.css"],
     "initialJsCount": 5,
     "initialJs": {
       "raw": 931916,
@@ -89,20 +85,7 @@
         "lcp": 396,
         "cls": 0.0018118743896484374,
         "inp": 296,
-        "eventDurations": [
-          296,
-          296,
-          296,
-          152,
-          152,
-          152,
-          16,
-          16,
-          16,
-          16,
-          16,
-          16
-        ]
+        "eventDurations": [296, 296, 296, 152, 152, 152, 16, 16, 16, 16, 16, 16]
       },
       "requestCount": 20,
       "jsRequestCount": 12,
@@ -138,30 +121,8 @@
         "cls": 0,
         "inp": 280,
         "eventDurations": [
-          280,
-          280,
-          280,
-          152,
-          152,
-          152,
-          16,
-          16,
-          16,
-          280,
-          280,
-          280,
-          152,
-          152,
-          152,
-          16,
-          16,
-          16,
-          24,
-          16,
-          16,
-          24,
-          16,
-          16
+          280, 280, 280, 152, 152, 152, 16, 16, 16, 280, 280, 280, 152, 152,
+          152, 16, 16, 16, 24, 16, 16, 24, 16, 16
         ]
       },
       "requestCount": 26,
@@ -196,20 +157,7 @@
         "lcp": 2360,
         "cls": 0.00000561262792148217,
         "inp": 80,
-        "eventDurations": [
-          48,
-          48,
-          48,
-          24,
-          16,
-          16,
-          80,
-          80,
-          80,
-          40,
-          40,
-          40
-        ]
+        "eventDurations": [48, 48, 48, 24, 16, 16, 80, 80, 80, 40, 40, 40]
       },
       "requestCount": 16,
       "jsRequestCount": 8,

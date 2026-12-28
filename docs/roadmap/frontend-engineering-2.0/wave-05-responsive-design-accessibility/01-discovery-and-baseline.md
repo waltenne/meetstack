@@ -17,14 +17,14 @@
 
 ## 2. Prioritized Baseline Gaps (Wave 5 Targets)
 
-| ID | Area | Severity | Finding | Remediation Target |
-| :--- | :--- | :---: | :--- | :--- |
-| **W5-A11Y-01** | App Shell (`DashboardLayout.tsx`) | **High** | Missing visible-on-focus "Skip to main content" link and `id="main-content"` / `tabIndex={-1}` on `<main>`. | Add skip link reusing `docs:skipToContent` (or `common:skipToContent` with 3-locale parity) and target `#main-content`. |
-| **W5-RESP-01** | App Shell Header (`Header.tsx`) | **High** | Mobile menu trigger and theme toggle buttons use `h-auto w-auto p-1.5` (~28–30px), below WCAG 2.2 `44×44px` recommended touch target on mobile. | Enforce `min-h-11 min-w-11 md:min-h-0 md:min-w-0` on mobile header icon buttons. |
-| **W5-A11Y-02** | Breadcrumbs (`Header.tsx`) | **Medium** | Last breadcrumb item lacks `aria-current="page"`. | Add `aria-current="page"` on active breadcrumb segment. |
-| **W5-A11Y-03** | Mascot Racer 3D (`MascotRacerThreeCanvas.tsx`) | **High** | Does not check `prefers-reduced-motion` or `html[data-motion="reduced"]` for dynamic camera/animation intensity. | Honor reduced-motion preference in camera/animation loop (`reducedMotion` flag). |
-| **W5-A11Y-04** | Semantic Landmarks & `<h1>` | **Medium** | Standalone/settings routes audited in `08-responsive-accessibility-audit.md` showed missing `<h1>` under some states. | Ensure clear semantic `<h1>` and landmark hierarchy across shell and modules. |
-| **W5-PERF-01** | Wave 4 Operational Budgets | **Gate** | Entry JS raw `<= 510,000 B`, Entry CSS raw `<= 210,000 B`, Entry CSS Brotli `<= 30,000 B`. | Keep all Wave 5 changes well within Wave 4 budgets. |
+| ID             | Area                                           |  Severity  | Finding                                                                                                                                         | Remediation Target                                                                                                      |
+| :------------- | :--------------------------------------------- | :--------: | :---------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| **W5-A11Y-01** | App Shell (`DashboardLayout.tsx`)              |  **High**  | Missing visible-on-focus "Skip to main content" link and `id="main-content"` / `tabIndex={-1}` on `<main>`.                                     | Add skip link reusing `docs:skipToContent` (or `common:skipToContent` with 3-locale parity) and target `#main-content`. |
+| **W5-RESP-01** | App Shell Header (`Header.tsx`)                |  **High**  | Mobile menu trigger and theme toggle buttons use `h-auto w-auto p-1.5` (~28–30px), below WCAG 2.2 `44×44px` recommended touch target on mobile. | Enforce `min-h-11 min-w-11 md:min-h-0 md:min-w-0` on mobile header icon buttons.                                        |
+| **W5-A11Y-02** | Breadcrumbs (`Header.tsx`)                     | **Medium** | Last breadcrumb item lacks `aria-current="page"`.                                                                                               | Add `aria-current="page"` on active breadcrumb segment.                                                                 |
+| **W5-A11Y-03** | Mascot Racer 3D (`MascotRacerThreeCanvas.tsx`) |  **High**  | Does not check `prefers-reduced-motion` or `html[data-motion="reduced"]` for dynamic camera/animation intensity.                                | Honor reduced-motion preference in camera/animation loop (`reducedMotion` flag).                                        |
+| **W5-A11Y-04** | Semantic Landmarks & `<h1>`                    | **Medium** | Standalone/settings routes audited in `08-responsive-accessibility-audit.md` showed missing `<h1>` under some states.                           | Ensure clear semantic `<h1>` and landmark hierarchy across shell and modules.                                           |
+| **W5-PERF-01** | Wave 4 Operational Budgets                     |  **Gate**  | Entry JS raw `<= 510,000 B`, Entry CSS raw `<= 210,000 B`, Entry CSS Brotli `<= 30,000 B`.                                                      | Keep all Wave 5 changes well within Wave 4 budgets.                                                                     |
 
 ## 3. Measurable Acceptance Criteria (WCAG 2.2 AA)
 

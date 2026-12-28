@@ -808,7 +808,9 @@ export function Sidebar({
                 onClick={() =>
                   user ? setMenuOpen((open) => !open) : openLogin()
                 }
-                aria-label={collapsed ? (user ? displayName : loginLabel) : undefined}
+                aria-label={
+                  collapsed ? (user ? displayName : loginLabel) : undefined
+                }
                 aria-haspopup={user ? "menu" : undefined}
                 aria-expanded={user ? menuOpen : undefined}
                 aria-controls={user && menuOpen ? `${id}-profile` : undefined}

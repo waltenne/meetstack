@@ -3,10 +3,7 @@
   "candidate": "4b95d5c",
   "navigatorOnLineInitial": true,
   "navigatorOnLineAfter": true,
-  "phaseA_offlineApi": [
-    "GET /api/auth/me",
-    "GET /api/auth/bootstrap/status"
-  ],
+  "phaseA_offlineApi": ["GET /api/auth/me", "GET /api/auth/bootstrap/status"],
   "phaseB_recoveredWithoutOnlineEvent": [
     "GET /api/auth/me",
     "GET /api/auth/me",

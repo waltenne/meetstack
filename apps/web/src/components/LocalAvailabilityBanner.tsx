@@ -67,9 +67,7 @@ export function LocalAvailabilityBanner(props: LocalAvailabilityBannerProps) {
     if (next === snapshot.state) return;
 
     const timer = window.setTimeout(() => {
-      setDisplayState(
-        stabilizerRef.current.update(snapshot.state, Date.now()),
-      );
+      setDisplayState(stabilizerRef.current.update(snapshot.state, Date.now()));
     }, DEGRADED_HYSTERESIS_MS);
     return () => window.clearTimeout(timer);
   }, [snapshot.state]);

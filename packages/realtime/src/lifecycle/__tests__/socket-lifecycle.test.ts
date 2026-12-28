@@ -7,7 +7,9 @@ import {
 
 describe("buildResilientSocketOptions", () => {
   it("produces bounded exponential backoff with jitter and credentials", () => {
-    const opts = buildResilientSocketOptions({ auth: { code: "ABC", role: "host" } });
+    const opts = buildResilientSocketOptions({
+      auth: { code: "ABC", role: "host" },
+    });
     expect(opts.path).toBe("/socket.io");
     expect(opts.transports).toEqual(["websocket", "polling"]);
     expect(opts.reconnection).toBe(true);
@@ -54,8 +56,15 @@ describe("createIdempotentActionGuard", () => {
 
     const first = await guard.run("vote:q1", fn);
     const second = await guard.run("vote:q1", fn);
-    expect(first).toEqual({ status: "executed", autoReplayAllowed: true, value: "ok" });
-    expect(second).toEqual({ status: "duplicate_skipped", autoReplayAllowed: true });
+    expect(first).toEqual({
+      status: "executed",
+      autoReplayAllowed: true,
+      value: "ok",
+    });
+    expect(second).toEqual({
+      status: "duplicate_skipped",
+      autoReplayAllowed: true,
+    });
     expect(fn).toHaveBeenCalledTimes(1);
   });
 
@@ -70,7 +79,11 @@ describe("createIdempotentActionGuard", () => {
 
     const retryFn = vi.fn(async () => "confirmed");
     const retry = await guard.run("submit:1", retryFn);
-    expect(retry).toEqual({ status: "executed", autoReplayAllowed: true, value: "confirmed" });
+    expect(retry).toEqual({
+      status: "executed",
+      autoReplayAllowed: true,
+      value: "confirmed",
+    });
   });
 
   it("disallows auto-replay for destructive operations", async () => {
@@ -78,8 +91,14 @@ describe("createIdempotentActionGuard", () => {
     expect(guard.canAutoReplay({ destructive: true })).toBe(false);
     expect(guard.canAutoReplay({ destructive: false })).toBe(true);
     expect(guard.canAutoReplay()).toBe(true);
-    const res = await guard.run("delete:1", async () => "deleted", { destructive: true });
-    expect(res).toEqual({ status: "executed", autoReplayAllowed: false, value: "deleted" });
+    const res = await guard.run("delete:1", async () => "deleted", {
+      destructive: true,
+    });
+    expect(res).toEqual({
+      status: "executed",
+      autoReplayAllowed: false,
+      value: "deleted",
+    });
   });
 
   it("isolates reset generations so stale completions do not block a new session", async () => {
@@ -98,7 +117,11 @@ describe("createIdempotentActionGuard", () => {
     await oldPromise;
 
     const fresh = await guard.run("cmd:1", async () => "new");
-    expect(fresh).toEqual({ status: "executed", autoReplayAllowed: true, value: "new" });
+    expect(fresh).toEqual({
+      status: "executed",
+      autoReplayAllowed: true,
+      value: "new",
+    });
   });
 
   it("preserves active in-flight entries when clear() is called", async () => {
@@ -114,7 +137,10 @@ describe("createIdempotentActionGuard", () => {
 
     guard.clear("cmd:pending");
     const duplicate = await guard.run("cmd:pending", async () => "dup");
-    expect(duplicate).toEqual({ status: "duplicate_skipped", autoReplayAllowed: true });
+    expect(duplicate).toEqual({
+      status: "duplicate_skipped",
+      autoReplayAllowed: true,
+    });
 
     resolvePending("done");
     await pending;

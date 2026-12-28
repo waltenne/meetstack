@@ -126,7 +126,10 @@ export function createConnectivityStabilizer(
   let pendingSinceMs = 0;
 
   return {
-    update(next: LocalAvailabilityState, nowMs = Date.now()): LocalAvailabilityState {
+    update(
+      next: LocalAvailabilityState,
+      nowMs = Date.now(),
+    ): LocalAvailabilityState {
       if (next === stable) {
         pending = null;
         return stable;

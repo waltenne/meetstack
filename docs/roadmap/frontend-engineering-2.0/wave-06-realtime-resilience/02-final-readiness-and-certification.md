@@ -4,18 +4,18 @@
 - **Worktree:** `~/Documents/projects/github-waltenne/meetstack-wave-6-realtime-resilience`
 - **Baseline (Wave 5 frozen):** code `7dfdc68` / docs `20a0bc3`
 - **Initial Candidate Code SHA:** `1ac669b`
-- **Final Certified Code SHA:** `e6d19d3` *(remediating `w6-aud-idem`, `w6-aud-a11y`, and `w6-aud-rt` findings)*
-- **Decision:** **`GO FOR LOCAL FREEZE — REMOTE CI PENDING`** *(no push, PR, merge, tag, release, OCI publish, or Wave 7 started; Waves 1–5 preserved)*
+- **Final Certified Code SHA:** `e6d19d3` _(remediating `w6-aud-idem`, `w6-aud-a11y`, and `w6-aud-rt` findings)_
+- **Decision:** **`GO FOR LOCAL FREEZE — REMOTE CI PENDING`** _(no push, PR, merge, tag, release, OCI publish, or Wave 7 started; Waves 1–5 preserved)_
 
 ## 1. Before / After Connection Inventory
 
-| Client / Namespace | Before (`20a0bc3`) | After (`e6d19d3`) |
-| :--- | :--- | :--- |
-| `live-presentations` (`/presentations`) | Inline options (`reconnectionDelay: 1000`, `attempts: 20`, no cap/jitter) | Shared `buildResilientSocketOptions` (1s–10s cap, jitter `0.3`, `attempts: 20`, `withCredentials: true`) |
-| `live-raffle` (`/`) | Socket.IO defaults (no explicit backoff/jitter) | Shared `buildResilientSocketOptions` (500ms–10s cap, jitter `0.3`, `withCredentials: true`) |
-| `live-interactions` (`/quiz`) | Inline options (600ms–4s, no jitter), `guard.reset()` missing in cleanup | Shared `buildResilientSocketOptions` (600ms–4s cap, jitter `0.3`) + cleanup invalidates `guard.reset()`, detaches lifecycle listeners before `disconnect()`, resets `connected`/`reconnecting` |
-| `LocalAvailabilityBanner` | Immediate `aria-live="polite"` mount/unmount on raw state | Wired `createConnectivityStabilizer(500)` with cancellable timer (immediate recovery & `session_expired`; 500ms hysteresis on transient `reconnecting`/`server_unavailable`) |
-| `@meetstack/realtime` lifecycle | `SerializedPoller`, `RequestDeduplicator`, `VersionGuard` | Added `buildResilientSocketOptions`, `createEventDeduplicator` (bounded capacity validation), `createIdempotentActionGuard` (generation-isolated `reset()`, `clear()` preserves in-flight, `autoReplayAllowed: !destructive`) |
+| Client / Namespace                      | Before (`20a0bc3`)                                                        | After (`e6d19d3`)                                                                                                                                                                                                             |
+| :-------------------------------------- | :------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `live-presentations` (`/presentations`) | Inline options (`reconnectionDelay: 1000`, `attempts: 20`, no cap/jitter) | Shared `buildResilientSocketOptions` (1s–10s cap, jitter `0.3`, `attempts: 20`, `withCredentials: true`)                                                                                                                      |
+| `live-raffle` (`/`)                     | Socket.IO defaults (no explicit backoff/jitter)                           | Shared `buildResilientSocketOptions` (500ms–10s cap, jitter `0.3`, `withCredentials: true`)                                                                                                                                   |
+| `live-interactions` (`/quiz`)           | Inline options (600ms–4s, no jitter), `guard.reset()` missing in cleanup  | Shared `buildResilientSocketOptions` (600ms–4s cap, jitter `0.3`) + cleanup invalidates `guard.reset()`, detaches lifecycle listeners before `disconnect()`, resets `connected`/`reconnecting`                                |
+| `LocalAvailabilityBanner`               | Immediate `aria-live="polite"` mount/unmount on raw state                 | Wired `createConnectivityStabilizer(500)` with cancellable timer (immediate recovery & `session_expired`; 500ms hysteresis on transient `reconnecting`/`server_unavailable`)                                                  |
+| `@meetstack/realtime` lifecycle         | `SerializedPoller`, `RequestDeduplicator`, `VersionGuard`                 | Added `buildResilientSocketOptions`, `createEventDeduplicator` (bounded capacity validation), `createIdempotentActionGuard` (generation-isolated `reset()`, `clear()` preserves in-flight, `autoReplayAllowed: !destructive`) |
 
 ## 2. Quality Gates & Unit Tests
 
@@ -26,11 +26,11 @@
 
 ## 3. Wave 4 Performance Budgets (Preserved)
 
-| Metric | Ceiling | Wave 6 (`e6d19d3`) | Status |
-| :--- | :---: | :---: | :---: |
-| **Entry JS (`index-Cisa115M.js`) raw** | `<= 510,000 B` | **`507,572 B`** | **PASS** |
-| **Entry CSS (`index-CUsDEMnR.css`) raw** | `<= 210,000 B` | **`200,237 B`** | **PASS** |
-| **Entry CSS (`index-CUsDEMnR.css`) Brotli** | `<= 30,000 B` | **`20,906 B`** | **PASS** |
+| Metric                                      |    Ceiling     | Wave 6 (`e6d19d3`) |  Status  |
+| :------------------------------------------ | :------------: | :----------------: | :------: |
+| **Entry JS (`index-Cisa115M.js`) raw**      | `<= 510,000 B` |  **`507,572 B`**   | **PASS** |
+| **Entry CSS (`index-CUsDEMnR.css`) raw**    | `<= 210,000 B` |  **`200,237 B`**   | **PASS** |
+| **Entry CSS (`index-CUsDEMnR.css`) Brotli** | `<= 30,000 B`  |   **`20,906 B`**   | **PASS** |
 
 ## 4. Six Independent Read-Only Facade Audits (`FREE_ONLY` + Adaptive Fallback)
 

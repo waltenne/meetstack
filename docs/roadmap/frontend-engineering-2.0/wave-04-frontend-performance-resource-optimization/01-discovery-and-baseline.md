@@ -7,12 +7,12 @@
 
 ## Baseline Bundle Inventory (`14257b4`)
 
-| Metric | Raw | Gzip | Brotli | Target | Status |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Entry JS (`index-Dj3ETqdA.js`) | **1,076,541 B** (1.03 MiB) | 314,221 B | 249,730 B | **< 500,000 B raw** | **OVER** |
-| Entry CSS (`index-Bq6FIhpU.css`) | **199,367 B** (194.7 KiB) | 27,516 B | 20,842 B | **< 100,000 B raw** | **OVER** |
-| Total JS (184 chunks) | 9,793,575 B | 2,800,910 B | 2,313,587 B | — | Baseline |
-| Total CSS (3 chunks) | 225,363 B | 33,702 B | 26,338 B | — | Baseline |
+| Metric                           |            Raw             |    Gzip     |   Brotli    |       Target        |  Status  |
+| :------------------------------- | :------------------------: | :---------: | :---------: | :-----------------: | :------: |
+| Entry JS (`index-Dj3ETqdA.js`)   | **1,076,541 B** (1.03 MiB) |  314,221 B  |  249,730 B  | **< 500,000 B raw** | **OVER** |
+| Entry CSS (`index-Bq6FIhpU.css`) | **199,367 B** (194.7 KiB)  |  27,516 B   |  20,842 B   | **< 100,000 B raw** | **OVER** |
+| Total JS (184 chunks)            |        9,793,575 B         | 2,800,910 B | 2,313,587 B |          —          | Baseline |
+| Total CSS (3 chunks)             |         225,363 B          |  33,702 B   |  26,338 B   |          —          | Baseline |
 
 ## Key Findings
 

@@ -5,9 +5,7 @@
   "summary": {
     "totalResponsiveChecks": 42,
     "overflowFailures": 0,
-    "missingH1Routes": [
-      "settings"
-    ],
+    "missingH1Routes": ["settings"],
     "totalAxeViolations": 7,
     "criticalOrSeriousAxe": 7,
     "skipLinkWorked": true,
@@ -886,9 +884,7 @@
             "RGAA-6.1.5"
           ],
           "nodeCount": 1,
-          "targets": [
-            ".hover\\:bg-accent\\/50"
-          ]
+          "targets": [".hover\\:bg-accent\\/50"]
         }
       ]
     },
@@ -911,9 +907,7 @@
             "RGAA-6.1.5"
           ],
           "nodeCount": 1,
-          "targets": [
-            ".hover\\:bg-accent\\/50"
-          ]
+          "targets": [".hover\\:bg-accent\\/50"]
         }
       ]
     },
@@ -936,9 +930,7 @@
             "RGAA-6.1.5"
           ],
           "nodeCount": 1,
-          "targets": [
-            ".hover\\:bg-accent\\/50"
-          ]
+          "targets": [".hover\\:bg-accent\\/50"]
         }
       ]
     },
@@ -961,9 +953,7 @@
             "RGAA-6.1.5"
           ],
           "nodeCount": 1,
-          "targets": [
-            ".hover\\:bg-accent\\/50"
-          ]
+          "targets": [".hover\\:bg-accent\\/50"]
         }
       ]
     },
@@ -986,9 +976,7 @@
             "RGAA-6.1.5"
           ],
           "nodeCount": 1,
-          "targets": [
-            ".hover\\:bg-accent\\/50"
-          ]
+          "targets": [".hover\\:bg-accent\\/50"]
         }
       ]
     },
@@ -1011,9 +999,7 @@
             "RGAA-6.1.5"
           ],
           "nodeCount": 1,
-          "targets": [
-            ".hover\\:bg-accent\\/50"
-          ]
+          "targets": [".hover\\:bg-accent\\/50"]
         }
       ]
     },
@@ -1036,9 +1022,7 @@
             "RGAA-6.1.5"
           ],
           "nodeCount": 1,
-          "targets": [
-            ".bg-background\\/80"
-          ]
+          "targets": [".bg-background\\/80"]
         }
       ]
     }
@@ -1048,9 +1032,7 @@
       "theme": "default",
       "mode": "light",
       "contrastViolations": 1,
-      "sample": [
-        ".tracking-\\[0\\.18em\\]"
-      ]
+      "sample": [".tracking-\\[0\\.18em\\]"]
     },
     {
       "theme": "default",
@@ -1062,9 +1044,7 @@
       "theme": "emerald",
       "mode": "light",
       "contrastViolations": 1,
-      "sample": [
-        ".tracking-\\[0\\.18em\\]"
-      ]
+      "sample": [".tracking-\\[0\\.18em\\]"]
     },
     {
       "theme": "emerald",
@@ -1076,9 +1056,7 @@
       "theme": "ocean",
       "mode": "light",
       "contrastViolations": 1,
-      "sample": [
-        ".tracking-\\[0\\.18em\\]"
-      ]
+      "sample": [".tracking-\\[0\\.18em\\]"]
     },
     {
       "theme": "ocean",
@@ -1090,9 +1068,7 @@
       "theme": "amber",
       "mode": "light",
       "contrastViolations": 1,
-      "sample": [
-        ".tracking-\\[0\\.18em\\]"
-      ]
+      "sample": [".tracking-\\[0\\.18em\\]"]
     },
     {
       "theme": "amber",
@@ -1104,9 +1080,7 @@
       "theme": "violet",
       "mode": "light",
       "contrastViolations": 1,
-      "sample": [
-        ".tracking-\\[0\\.18em\\]"
-      ]
+      "sample": [".tracking-\\[0\\.18em\\]"]
     },
     {
       "theme": "violet",
@@ -1118,9 +1092,7 @@
       "theme": "slate",
       "mode": "light",
       "contrastViolations": 1,
-      "sample": [
-        ".tracking-\\[0\\.18em\\]"
-      ]
+      "sample": [".tracking-\\[0\\.18em\\]"]
     },
     {
       "theme": "slate",

@@ -8,13 +8,13 @@
 
 ## Agent Role Allocation
 
-| Phase | Owner Role (per `orchestration.config.json`) | Deliverable |
-| :--- | :--- | :--- |
-| Phase 1 — Shared Polling / Abort Helper | `orchestrator` / implementation agent | Minimal browser-safe helper + unit tests |
-| Phase 2 — Bootstrap & Context Slicing | `architecture_review_docs` + implementation | Gated auth/settings fetches + sliced/memoized contexts |
-| Phase 3 — Mascot Racer Clock Isolation | implementation agent | Leaf clock components; zero root 500ms re-render |
-| Phase 4 — Offline Banner & Realtime Guard | implementation + `backend_database_security` review | Standard banner + monotonic version guard |
-| Phase 5 — Independent Verification | read-only Facade audit | Regression, race-condition tests, HTTP/render delta |
+| Phase                                     | Owner Role (per `orchestration.config.json`)        | Deliverable                                            |
+| :---------------------------------------- | :-------------------------------------------------- | :----------------------------------------------------- |
+| Phase 1 — Shared Polling / Abort Helper   | `orchestrator` / implementation agent               | Minimal browser-safe helper + unit tests               |
+| Phase 2 — Bootstrap & Context Slicing     | `architecture_review_docs` + implementation         | Gated auth/settings fetches + sliced/memoized contexts |
+| Phase 3 — Mascot Racer Clock Isolation    | implementation agent                                | Leaf clock components; zero root 500ms re-render       |
+| Phase 4 — Offline Banner & Realtime Guard | implementation + `backend_database_security` review | Standard banner + monotonic version guard              |
+| Phase 5 — Independent Verification        | read-only Facade audit                              | Regression, race-condition tests, HTTP/render delta    |
 
 ## Adaptive Model Fallback
 

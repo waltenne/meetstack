@@ -5,9 +5,7 @@
   "summary": {
     "totalResponsiveChecks": 42,
     "overflowFailures": 0,
-    "missingH1Routes": [
-      "settings"
-    ],
+    "missingH1Routes": ["settings"],
     "totalAxeViolations": 9,
     "criticalOrSeriousAxe": 9,
     "skipLinkWorked": true,
@@ -999,9 +997,7 @@
             "RGAA-11.9.1"
           ],
           "nodeCount": 1,
-          "targets": [
-            ".text-destructive"
-          ]
+          "targets": [".text-destructive"]
         },
         {
           "id": "label-content-name-mismatch",
@@ -1049,9 +1045,7 @@
             "RGAA-11.9.1"
           ],
           "nodeCount": 1,
-          "targets": [
-            ".text-rose-500"
-          ]
+          "targets": [".text-rose-500"]
         },
         {
           "id": "label-content-name-mismatch",
@@ -1094,10 +1088,7 @@
             "RGAA-6.1.5"
           ],
           "nodeCount": 2,
-          "targets": [
-            ".bg-background\\/80",
-            ".focus-visible\\:ring-1"
-          ]
+          "targets": [".bg-background\\/80", ".focus-visible\\:ring-1"]
         }
       ]
     }
@@ -1107,9 +1098,7 @@
       "theme": "default",
       "mode": "light",
       "contrastViolations": 1,
-      "sample": [
-        ".tracking-\\[0\\.18em\\]"
-      ]
+      "sample": [".tracking-\\[0\\.18em\\]"]
     },
     {
       "theme": "default",
@@ -1121,9 +1110,7 @@
       "theme": "emerald",
       "mode": "light",
       "contrastViolations": 1,
-      "sample": [
-        ".tracking-\\[0\\.18em\\]"
-      ]
+      "sample": [".tracking-\\[0\\.18em\\]"]
     },
     {
       "theme": "emerald",
@@ -1135,9 +1122,7 @@
       "theme": "ocean",
       "mode": "light",
       "contrastViolations": 1,
-      "sample": [
-        ".tracking-\\[0\\.18em\\]"
-      ]
+      "sample": [".tracking-\\[0\\.18em\\]"]
     },
     {
       "theme": "ocean",
@@ -1149,9 +1134,7 @@
       "theme": "amber",
       "mode": "light",
       "contrastViolations": 1,
-      "sample": [
-        ".tracking-\\[0\\.18em\\]"
-      ]
+      "sample": [".tracking-\\[0\\.18em\\]"]
     },
     {
       "theme": "amber",
@@ -1163,9 +1146,7 @@
       "theme": "violet",
       "mode": "light",
       "contrastViolations": 1,
-      "sample": [
-        ".tracking-\\[0\\.18em\\]"
-      ]
+      "sample": [".tracking-\\[0\\.18em\\]"]
     },
     {
       "theme": "violet",
@@ -1177,9 +1158,7 @@
       "theme": "slate",
       "mode": "light",
       "contrastViolations": 1,
-      "sample": [
-        ".tracking-\\[0\\.18em\\]"
-      ]
+      "sample": [".tracking-\\[0\\.18em\\]"]
     },
     {
       "theme": "slate",

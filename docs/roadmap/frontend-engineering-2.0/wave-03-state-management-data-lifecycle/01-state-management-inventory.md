@@ -6,14 +6,14 @@
 
 ## Global React Contexts (`apps/web/src/context/`)
 
-| Context | File | LOC | Primary Responsibility |
-| :--- | :--- | ---: | :--- |
-| `CapabilitiesProvider` | `CapabilitiesContext.tsx` | 256 | Auth status, `/api/auth/me`, `/api/auth/me/permissions`, `/api/me/capabilities`, `setStudioCsrf` |
-| `ThemeProvider` | `ThemeContext.tsx` | 190 | Theme family (6 families) & light/dark mode |
-| `UserPreferencesProvider` | `UserPreferencesContext.tsx` | 647 | User appearance, density, accent, preferences sync |
-| `UserQuickSettingsProvider` | `UserQuickSettingsContext.tsx` | 167 | Quick settings dialog state (pre-existing import cycle noted in Wave 2D Audit #1) |
-| `WorkspaceSettingsProvider` | `WorkspaceSettingsContext.tsx` | 218 | Workspace-level configuration & branding |
-| **Total** | **5 Contexts** | **1,478** | Nested in `apps/web/src/App.tsx` |
+| Context                     | File                           |       LOC | Primary Responsibility                                                                           |
+| :-------------------------- | :----------------------------- | --------: | :----------------------------------------------------------------------------------------------- |
+| `CapabilitiesProvider`      | `CapabilitiesContext.tsx`      |       256 | Auth status, `/api/auth/me`, `/api/auth/me/permissions`, `/api/me/capabilities`, `setStudioCsrf` |
+| `ThemeProvider`             | `ThemeContext.tsx`             |       190 | Theme family (6 families) & light/dark mode                                                      |
+| `UserPreferencesProvider`   | `UserPreferencesContext.tsx`   |       647 | User appearance, density, accent, preferences sync                                               |
+| `UserQuickSettingsProvider` | `UserQuickSettingsContext.tsx` |       167 | Quick settings dialog state (pre-existing import cycle noted in Wave 2D Audit #1)                |
+| `WorkspaceSettingsProvider` | `WorkspaceSettingsContext.tsx` |       218 | Workspace-level configuration & branding                                                         |
+| **Total**                   | **5 Contexts**                 | **1,478** | Nested in `apps/web/src/App.tsx`                                                                 |
 
 ## Module & Realtime State
 

@@ -12,13 +12,17 @@ describe("AdminSearchDialog focus return contract", () => {
     expect(dialogSource).toContain("previousFocusRef");
     expect(dialogSource).toContain("wasOpenRef");
     expect(dialogSource).toContain("if (open && !wasOpenRef.current)");
-    expect(dialogSource).toContain("document.activeElement instanceof HTMLElement");
+    expect(dialogSource).toContain(
+      "document.activeElement instanceof HTMLElement",
+    );
   });
 
   it("restores focus to previous element (with admin-search-trigger fallback) on close", () => {
     expect(dialogSource).toContain("else if (!open && wasOpenRef.current)");
     expect(dialogSource).toContain("previousFocusRef.current.isConnected");
     expect(dialogSource).toContain('[data-testid="admin-search-trigger"]');
-    expect(dialogSource).toContain("requestAnimationFrame(() => target?.focus())");
+    expect(dialogSource).toContain(
+      "requestAnimationFrame(() => target?.focus())",
+    );
   });
 });

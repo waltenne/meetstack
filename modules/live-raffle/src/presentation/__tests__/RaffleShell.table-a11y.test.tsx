@@ -7,9 +7,21 @@ import esRaffle from "../../../../../apps/web/src/i18n/locales/es/raffle.json" w
 
 describe("RaffleShell table-mode delete aria-label i18n", () => {
   const cases = [
-    { lng: "pt-BR", resources: ptBrRaffle, expected: "Excluir sorteio: Sorteio Principal do Evento" },
-    { lng: "en", resources: enRaffle, expected: "Delete draw: Sorteio Principal do Evento" },
-    { lng: "es", resources: esRaffle, expected: "Eliminar sorteo: Sorteio Principal do Evento" },
+    {
+      lng: "pt-BR",
+      resources: ptBrRaffle,
+      expected: "Excluir sorteio: Sorteio Principal do Evento",
+    },
+    {
+      lng: "en",
+      resources: enRaffle,
+      expected: "Delete draw: Sorteio Principal do Evento",
+    },
+    {
+      lng: "es",
+      resources: esRaffle,
+      expected: "Eliminar sorteo: Sorteio Principal do Evento",
+    },
   ] as const;
 
   for (const { lng, resources, expected } of cases) {

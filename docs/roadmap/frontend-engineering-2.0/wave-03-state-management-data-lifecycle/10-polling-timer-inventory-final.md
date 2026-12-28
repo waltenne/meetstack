@@ -4,22 +4,22 @@ Baseline `1b049c0` contained **28** `setInterval` occurrences across `apps/web/s
 
 ## Migrated to `createSerializedPoller` + `AbortSignal` (14 Sites)
 
-| File | Interval | Classification | Status |
-| :--- | :--- | :--- | :--- |
-| `apps/web/src/components/InfrastructureStatus.tsx:54` | 10000ms | HTTP Polling (health) | **Migrated** (`maxBackoffMs: 60000`) |
-| `apps/web/src/components/settings/panels/InfrastructureCenterPanel.tsx:82` | 30000ms | HTTP Polling (infra status) | **Migrated** (`maxBackoffMs: 120000`) |
-| `modules/live-presentations/src/presentation/AsyncImportJobsPanel.tsx:89` | 1500ms | HTTP Polling (import jobs) | **Migrated** (`maxBackoffMs: 6000`) |
-| `modules/mascot-racer/src/presentation/MascotRacerShell.tsx:295` | 1000ms | HTTP Polling (race admin) | **Migrated** (`signal` + `maxBackoffMs: 5000`) |
-| `modules/live-interactions/src/presentation/useQuizRealtime.ts:103` | 2500ms | HTTP Polling Fallback (realtime) | **Migrated** (`createSerializedPoller` + `createVersionGuard`) |
-| `modules/live-interactions/src/presentation/QuizSessionLobby.tsx:75` | 1500ms | HTTP Polling (lobby state) | **Migrated** (`maxBackoffMs: 6000`) |
-| `modules/live-interactions/src/presentation/WordCloudControlRoom.tsx:74` | 1200ms | HTTP Polling (host state) | **Migrated** (`maxBackoffMs: 5000`) |
-| `modules/live-interactions/src/presentation/WordCloudStageView.tsx:41` | 1200ms | HTTP Polling (stage state) | **Migrated** (`maxBackoffMs: 5000`) |
-| `modules/live-interactions/src/presentation/WordCloudParticipantView.tsx:48` | 1500ms | HTTP Polling (participant state) | **Migrated** (`maxBackoffMs: 6000`) |
-| `modules/live-interactions/src/presentation/InteractionAudienceView.tsx:26` | 1500ms | HTTP Polling (audience state) | **Migrated** (`maxBackoffMs: 6000`) |
-| `modules/live-interactions/src/presentation/InteractionStageView.tsx:21` | 1500ms | HTTP Polling (stage state) | **Migrated** (`maxBackoffMs: 6000`) |
-| `modules/live-interactions/src/presentation/InteractionRemoteView.tsx:28` | 2000ms | HTTP Polling (remote state) | **Migrated** (`maxBackoffMs: 8000`) |
-| `modules/mascot-racer/src/presentation/MascotRacerStageView.tsx:53` | 1000ms | HTTP Polling (race stage) | **Migrated** (`signal` + `maxBackoffMs: 5000`) |
-| `modules/mascot-racer/src/presentation/MascotRacerParticipantView.tsx:157` | 1200ms | HTTP Polling (race participant) | **Migrated** (`maxBackoffMs: 6000`) |
+| File                                                                         | Interval | Classification                   | Status                                                         |
+| :--------------------------------------------------------------------------- | :------- | :------------------------------- | :------------------------------------------------------------- |
+| `apps/web/src/components/InfrastructureStatus.tsx:54`                        | 10000ms  | HTTP Polling (health)            | **Migrated** (`maxBackoffMs: 60000`)                           |
+| `apps/web/src/components/settings/panels/InfrastructureCenterPanel.tsx:82`   | 30000ms  | HTTP Polling (infra status)      | **Migrated** (`maxBackoffMs: 120000`)                          |
+| `modules/live-presentations/src/presentation/AsyncImportJobsPanel.tsx:89`    | 1500ms   | HTTP Polling (import jobs)       | **Migrated** (`maxBackoffMs: 6000`)                            |
+| `modules/mascot-racer/src/presentation/MascotRacerShell.tsx:295`             | 1000ms   | HTTP Polling (race admin)        | **Migrated** (`signal` + `maxBackoffMs: 5000`)                 |
+| `modules/live-interactions/src/presentation/useQuizRealtime.ts:103`          | 2500ms   | HTTP Polling Fallback (realtime) | **Migrated** (`createSerializedPoller` + `createVersionGuard`) |
+| `modules/live-interactions/src/presentation/QuizSessionLobby.tsx:75`         | 1500ms   | HTTP Polling (lobby state)       | **Migrated** (`maxBackoffMs: 6000`)                            |
+| `modules/live-interactions/src/presentation/WordCloudControlRoom.tsx:74`     | 1200ms   | HTTP Polling (host state)        | **Migrated** (`maxBackoffMs: 5000`)                            |
+| `modules/live-interactions/src/presentation/WordCloudStageView.tsx:41`       | 1200ms   | HTTP Polling (stage state)       | **Migrated** (`maxBackoffMs: 5000`)                            |
+| `modules/live-interactions/src/presentation/WordCloudParticipantView.tsx:48` | 1500ms   | HTTP Polling (participant state) | **Migrated** (`maxBackoffMs: 6000`)                            |
+| `modules/live-interactions/src/presentation/InteractionAudienceView.tsx:26`  | 1500ms   | HTTP Polling (audience state)    | **Migrated** (`maxBackoffMs: 6000`)                            |
+| `modules/live-interactions/src/presentation/InteractionStageView.tsx:21`     | 1500ms   | HTTP Polling (stage state)       | **Migrated** (`maxBackoffMs: 6000`)                            |
+| `modules/live-interactions/src/presentation/InteractionRemoteView.tsx:28`    | 2000ms   | HTTP Polling (remote state)      | **Migrated** (`maxBackoffMs: 8000`)                            |
+| `modules/mascot-racer/src/presentation/MascotRacerStageView.tsx:53`          | 1000ms   | HTTP Polling (race stage)        | **Migrated** (`signal` + `maxBackoffMs: 5000`)                 |
+| `modules/mascot-racer/src/presentation/MascotRacerParticipantView.tsx:157`   | 1200ms   | HTTP Polling (race participant)  | **Migrated** (`maxBackoffMs: 6000`)                            |
 
 ## Removed 500ms Root Clock Ticks → Isolated Leaf Component (3 Sites)
 

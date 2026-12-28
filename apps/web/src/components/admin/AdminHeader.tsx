@@ -119,7 +119,10 @@ export function AdminHeader({
           <span className="sr-only sm:not-sr-only">
             {t("settings:searchPlaceholder", "Buscar configurações...")}
           </span>
-          <kbd aria-hidden="true" className="hidden md:inline-flex rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono">
+          <kbd
+            aria-hidden="true"
+            className="hidden md:inline-flex rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono"
+          >
             Ctrl+K
           </kbd>
         </Button>
