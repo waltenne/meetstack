@@ -32,6 +32,8 @@
     "slidev:pack": "node scripts/meetstack-slidev-pack.mjs",
     "admin:recover": "node scripts/admin-recover.mjs",
     "typecheck": "turbo run typecheck",
+    "typecheck:test": "tsc -p tsconfig.test.json --noEmit",
+    "typecheck:test:cached": "turbo run //#typecheck:test",
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",

@@ -63,11 +63,12 @@ export function engagementFixture() {
             .map(({ name, value }) => `${name}=${value}`)
             .join("; "),
           origin: `http://localhost:${process.env.E2E_WEB_PORT || 5174}`,
-          ...(method === "GET" || method === "HEAD"
+          ...((method as string) === "GET" || (method as string) === "HEAD"
             ? {}
             : { "x-csrf-token": identityBody.csrfToken ?? "" }),
         },
-        payload,
+        payload: payload as
+          string | object | Buffer | NodeJS.ReadableStream | undefined,
       });
       return {
         status: () => response.statusCode,

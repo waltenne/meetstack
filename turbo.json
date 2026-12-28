@@ -26,6 +26,7 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/scripts/release/**",
+        "$TURBO_ROOT$/scripts/release-semver.mjs",
         "$TURBO_ROOT$/scripts/build-docs-index.mjs",
         "$TURBO_ROOT$/orchestration.config.json"
       ],
@@ -36,8 +37,10 @@
       "dependsOn": ["^build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/scripts/backup.sh",
-        "$TURBO_ROOT$/scripts/restore.sh",
+        "$TURBO_ROOT$/scripts/backup.ts",
+        "$TURBO_ROOT$/scripts/backup-verify.ts",
+        "$TURBO_ROOT$/scripts/restore.ts",
+        "$TURBO_ROOT$/scripts/migrate-local-state.ts",
         "$TURBO_ROOT$/infra/**"
       ],
       "env": ["MEETSTACK_TEST_*"],
@@ -45,6 +48,34 @@
     },
     "typecheck": {
       "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "//#typecheck:test": {
+      "dependsOn": [
+        "@meetstack/contracts#build",
+        "@meetstack/core#build",
+        "@meetstack/realtime#build",
+        "@meetstack/ui#build",
+        "@meetstack/api#build"
+      ],
+      "inputs": [
+        "tsconfig.base.json",
+        "tsconfig.test.json",
+        "types/test-scripts.d.ts",
+        "playwright.config.ts",
+        "vitest.config.ts",
+        "apps/*/package.json",
+        "apps/*/src/**",
+        "apps/*/test/**",
+        "packages/*/package.json",
+        "packages/*/src/**",
+        "packages/*/test/**",
+        "modules/*/package.json",
+        "modules/*/manifest.ts",
+        "modules/*/src/**",
+        "modules/*/test/**",
+        "e2e/**"
+      ],
       "outputs": []
     },
     "lint": {

@@ -119,6 +119,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Typecheck tests
+        run: pnpm typecheck:test:cached
+
   unit-contract-component:
     name: Unit, Contract, Component & Security Regression Tests
     needs: [detect-changes]
