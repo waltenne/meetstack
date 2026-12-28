@@ -3,15 +3,41 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!test/**",
+        "!**/*.test.ts",
+        "!**/*.test.tsx",
+        "!**/*.spec.ts",
+        "!**/*.spec.tsx",
+        "!**/__tests__/**"
+      ],
       "env": ["MEETSTACK_BUILD_VERSION", "MEETSTACK_VERSION", "VITE_*"],
       "outputs": ["dist/**", ".next/**", "build/**"]
     },
     "test": {
       "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$"],
+      "env": ["MEETSTACK_TEST_*"],
+      "outputs": []
+    },
+    "@meetstack/core#test": {
+      "dependsOn": ["^build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/.github/workflows/**",
-        "$TURBO_ROOT$/scripts/**",
+        "$TURBO_ROOT$/scripts/release/**",
+        "$TURBO_ROOT$/scripts/build-docs-index.mjs",
+        "$TURBO_ROOT$/orchestration.config.json"
+      ],
+      "env": ["MEETSTACK_TEST_*"],
+      "outputs": []
+    },
+    "@meetstack/api#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/scripts/backup.sh",
+        "$TURBO_ROOT$/scripts/restore.sh",
         "$TURBO_ROOT$/infra/**"
       ],
       "env": ["MEETSTACK_TEST_*"],

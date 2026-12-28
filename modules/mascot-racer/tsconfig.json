@@ -8,5 +8,15 @@
     "sourceMap": true,
     "jsx": "react-jsx"
   },
-  "include": ["src/**/*", "manifest.ts"]
+  "include": ["src/**/*", "manifest.ts"],
+  "exclude": [
+    "dist",
+    "node_modules",
+    "test",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.spec.tsx",
+    "**/__tests__/**"
+  ]
 }
