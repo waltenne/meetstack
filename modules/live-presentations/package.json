@@ -34,7 +34,7 @@
     "@meetstack/core": "workspace:*",
     "@meetstack/realtime": "workspace:*",
     "@meetstack/ui": "workspace:*",
-    "html-to-image": "^1.11.13",
+    "html-to-image": "^2.3.7",
     "i18next": "^27.2.15",
     "lucide-react": "^1.94.0",
     "qrcode": "^1.5.4",
