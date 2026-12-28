@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     environment: "node",
     pool: "forks",
+    isolate: false,
     exclude: [
       "**/node_modules/**",
       "**/dist/**",
