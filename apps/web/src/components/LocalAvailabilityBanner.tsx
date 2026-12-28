@@ -1,7 +1,9 @@
+import { useEffect, useRef, useState } from "react";
 import { WifiOff, ServerCrash, RefreshCw, ShieldAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   classifyLocalAvailability,
+  createConnectivityStabilizer,
   type LocalAvailabilityState,
 } from "../lib/connectivity-state.js";
 import type { AuthBootstrapStatus } from "../lib/auth-bootstrap.js";
@@ -43,14 +45,36 @@ const BANNER_META: Partial<
   },
 };
 
+const DEGRADED_HYSTERESIS_MS = 500;
+
 /**
  * Accessible, non-intrusive availability banner that preserves Local-First
- * semantics and Wave 2D visual identity.
+ * semantics, Wave 2D visual identity, and anti-flap aria-live hysteresis.
  */
 export function LocalAvailabilityBanner(props: LocalAvailabilityBannerProps) {
   const { t } = useTranslation("common");
   const snapshot = classifyLocalAvailability(props);
-  const meta = BANNER_META[snapshot.state];
+  const stabilizerRef = useRef(
+    createConnectivityStabilizer(DEGRADED_HYSTERESIS_MS, snapshot.state),
+  );
+  const [displayState, setDisplayState] = useState<LocalAvailabilityState>(
+    snapshot.state,
+  );
+
+  useEffect(() => {
+    const next = stabilizerRef.current.update(snapshot.state, Date.now());
+    setDisplayState(next);
+    if (next === snapshot.state) return;
+
+    const timer = window.setTimeout(() => {
+      setDisplayState(
+        stabilizerRef.current.update(snapshot.state, Date.now()),
+      );
+    }, DEGRADED_HYSTERESIS_MS);
+    return () => window.clearTimeout(timer);
+  }, [snapshot.state]);
+
+  const meta = BANNER_META[displayState];
   if (!meta) return null;
 
   const Icon = meta.icon;
@@ -58,11 +82,11 @@ export function LocalAvailabilityBanner(props: LocalAvailabilityBannerProps) {
     <div
       role="status"
       aria-live="polite"
-      data-availability-state={snapshot.state}
+      data-availability-state={displayState}
       className={`w-full px-4 py-2 border-b text-xs font-medium flex items-center justify-center gap-2 ${meta.tone}`}
     >
       <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-      <span>{t(`connectivity.${snapshot.state}`, meta.defaultMessage)}</span>
+      <span>{t(`connectivity.${displayState}`, meta.defaultMessage)}</span>
     </div>
   );
 }

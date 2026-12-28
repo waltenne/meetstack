@@ -1,4 +1,5 @@
 import { studioFetch } from "@meetstack/ui";
+import { buildResilientSocketOptions } from "@meetstack/realtime";
 import { io, type Socket } from "socket.io-client";
 import type {
   PresentationModuleSettings,
@@ -1140,18 +1141,20 @@ export function connectPresentationSocket(
   hostToken?: string,
   callbacks: PresentationSocketCallbacks = {},
 ): PresentationSocketController {
-  const socket: Socket = io(`${getBaseUrl()}/presentations`, {
-    auth: {
-      code: sessionCode,
-      role,
-      ...(role === "host" ? { hostToken } : {}),
-    },
-    path: "/socket.io",
-    transports: ["websocket", "polling"],
-    reconnection: true,
-    reconnectionAttempts: 20,
-    reconnectionDelay: 1000,
-  });
+  const socket: Socket = io(
+    `${getBaseUrl()}/presentations`,
+    buildResilientSocketOptions({
+      path: "/socket.io",
+      reconnectionAttempts: 20,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 10000,
+      auth: {
+        code: sessionCode,
+        role,
+        ...(role === "host" ? { hostToken } : {}),
+      },
+    }),
+  );
 
   socket.on(
     "presentation:runtime_command",

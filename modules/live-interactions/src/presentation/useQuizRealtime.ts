@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import {
+  buildResilientSocketOptions,
   createSerializedPoller,
   createVersionGuard,
 } from "@meetstack/realtime";
@@ -63,20 +64,21 @@ export function useQuizRealtime<
       onStateRef.current(candidate);
     };
 
-    const socket = io("/quiz", {
-      transports: ["websocket", "polling"],
-      reconnection: true,
-      reconnectionAttempts: Infinity,
-      reconnectionDelay: 600,
-      reconnectionDelayMax: 4000,
-      auth: {
-        sessionId,
-        role,
-        ...(hostToken ? { hostToken } : {}),
-        ...(participantId ? { participantId } : {}),
-        ...(participantToken ? { participantToken } : {}),
-      },
-    });
+    const socket = io(
+      "/quiz",
+      buildResilientSocketOptions({
+        reconnectionAttempts: Infinity,
+        reconnectionDelay: 600,
+        reconnectionDelayMax: 4000,
+        auth: {
+          sessionId,
+          role,
+          ...(hostToken ? { hostToken } : {}),
+          ...(participantId ? { participantId } : {}),
+          ...(participantToken ? { participantToken } : {}),
+        },
+      }),
+    );
     socketRef.current = socket;
 
     socket.on("connect", () => {
@@ -119,12 +121,18 @@ export function useQuizRealtime<
     fallbackPoller.start();
 
     return () => {
+      guard.reset();
       fallbackPoller.stop();
+      socket.off("connect");
+      socket.off("disconnect");
+      socket.off("connect_error");
       for (const evt of ALL_QUIZ_EVENTS) {
         socket.off(evt, applyIfFresh);
       }
       socket.disconnect();
       socketRef.current = null;
+      setConnected(false);
+      setReconnecting(false);
     };
   }, [enabled, sessionId, role, hostToken, participantId, participantToken]);
 
