@@ -97,7 +97,6 @@ test.describe(
     test("Full lifecycle: CRM active -> Disable -> Sidebar hidden -> Direct URL & API blocked -> Internal -> Workspace override -> Rollback", async ({
       browser,
     }) => {
-      test.setTimeout(60000);
       const adminCtx = await browser.newContext({
         viewport: { width: 1440, height: 900 },
       });
@@ -232,13 +231,15 @@ test.describe(
         .getByRole("button", { name: /Reverter|Rollback/i })
         .first();
       if (await rollback.isVisible()) await rollback.click();
-      await adminPage.getByTestId("module-config-tab-overview").click();
+      await adminPage.getByTestId("module-config-tab-availability").click();
       await adminPage
         .getByTestId("detail-availability-select")
         .selectOption("ENABLED");
       await adminPage.getByTestId("detail-save-btn").click();
       await adminPage.reload();
       await expect(adminPage.getByTestId("module-tab-business")).toBeVisible();
+      await adminPage.getByTestId("module-tab-business").click();
+      await adminPage.getByTestId("module-expand-all").click();
       await expect(
         adminPage.getByTestId("module-availability-crm"),
       ).toHaveValue("ENABLED");

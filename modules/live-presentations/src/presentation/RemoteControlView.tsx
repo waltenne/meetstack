@@ -394,7 +394,15 @@ export function RemoteControlView({
           playbackRevisionRef.current = admin.playback.revision;
         }
         if (admin.speakerNotes) setSpeakerNotes(admin.speakerNotes);
-        if (admin.deck) setDeck(normalizePresentationDeck(admin.deck));
+        if (admin.deck) {
+          setDeck(normalizePresentationDeck(admin.deck));
+        } else {
+          const stageDeck = await presentationApi.getPublicDeck(
+            sessionCode,
+            token,
+          );
+          if (stageDeck) setDeck(normalizePresentationDeck(stageDeck));
+        }
         if (admin.qa) setQa(admin.qa);
         if (admin.questions) setQuestions(admin.questions);
       } catch (err) {
