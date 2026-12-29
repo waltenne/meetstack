@@ -11,33 +11,30 @@ import {
 } from "../helpers/real-integration";
 
 function createMinimalPdfBuffer(title: string): Buffer {
-  const content = `%PDF-1.4
-1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
-2 0 obj << /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >> endobj
-3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 6 0 R >> >> >> endobj
-4 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 7 0 R /Resources << /Font << /F1 6 0 R >> >> >> endobj
-5 0 obj << /Length 44 >> stream
-BT /F1 18 Tf 72 720 Td (${title} Slide 1) Tj ET
-endstream endobj
-6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
-7 0 obj << /Length 44 >> stream
-BT /F1 18 Tf 72 720 Td (${title} Slide 2) Tj ET
-endstream endobj
-xref
-0 8
-0000000000 65535 f 
-0000000009 00000 n 
-0000000058 00000 n 
-0000000121 00000 n 
-0000000246 00000 n 
-0000000371 00000 n 
-0000000465 00000 n 
-0000000533 00000 n 
-trailer << /Size 8 /Root 1 0 R >>
-startxref
-627
-%%EOF`;
-  return Buffer.from(content, "utf8");
+  const s1 = `BT /F1 18 Tf 72 720 Td (${title} Slide 1) Tj ET`;
+  const s2 = `BT /F1 18 Tf 72 720 Td (${title} Slide 2) Tj ET`;
+  const objects = [
+    "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
+    "2 0 obj << /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >> endobj\n",
+    "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 6 0 R >> >> >> endobj\n",
+    "4 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 7 0 R /Resources << /Font << /F1 6 0 R >> >> >> endobj\n",
+    `5 0 obj << /Length ${Buffer.byteLength(s1)} >> stream\n${s1}\nendstream endobj\n`,
+    "6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n",
+    `7 0 obj << /Length ${Buffer.byteLength(s2)} >> stream\n${s2}\nendstream endobj\n`,
+  ];
+  let pdf = "%PDF-1.4\n";
+  const offsets: number[] = [];
+  for (const obj of objects) {
+    offsets.push(Buffer.byteLength(pdf));
+    pdf += obj;
+  }
+  const xrefOffset = Buffer.byteLength(pdf);
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (const off of offsets) {
+    pdf += `${String(off).padStart(10, "0")} 00000 n \n`;
+  }
+  pdf += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
+  return Buffer.from(pdf, "utf8");
 }
 
 test.describe(

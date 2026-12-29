@@ -202,8 +202,13 @@ test.describe(
 
       // 10. Admin opens CRM details and adds workspace override for 'acme' -> ENABLED
       await adminPage.getByTestId("module-details-crm").click();
+      await adminPage.getByTestId("module-config-tab-access").click();
       await adminPage.getByTestId("workspace-override-id").fill("default");
-      await adminPage.locator("select").last().selectOption("ENABLED");
+      await adminPage
+        .getByRole("dialog")
+        .locator("select")
+        .last()
+        .selectOption("ENABLED");
       await adminPage.getByTestId("workspace-override-save").click();
 
       const acmeRes = await api.inject({

@@ -185,7 +185,7 @@ export function registerPresentationRoutes(
     });
     routes.post("/api/presentations/:code/playback", async (request, reply) => {
       const code = codeOf(request);
-      await service.authorize(code, bearer(request));
+      await service.authorizeControl(code, bearer(request));
       if (!(await quota(request, reply, `command:${code}`, 240))) return;
       const state = await realtime.navigateSlidev(
         code,
@@ -205,7 +205,7 @@ export function registerPresentationRoutes(
         `/api/presentations/:code/${path}`,
         async (request, reply) => {
           const code = codeOf(request);
-          await service.authorize(code, bearer(request));
+          await service.authorizeControl(code, bearer(request));
           if (!(await quota(request, reply, `command:${code}`, 240))) return;
           const state = await service[method](
             code,

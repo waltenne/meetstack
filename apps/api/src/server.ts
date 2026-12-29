@@ -483,10 +483,14 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
   const sessionStore = options.sessionStore ?? new InMemorySessionStore();
   const sessionService =
     options.sessionService || new SessionService(sessionStore);
+  const pairingService = new PresentationPairingService(cache);
   const presentationService =
     options.presentationService ??
     new LivePresentationService(
       new InMemoryPresentationRepository(sessionStore),
+      Date.now,
+      (code, token) =>
+        pairingService.verifyRemoteToken(code, token).then(Boolean),
     );
   const raffleService =
     options.raffleService ??
@@ -518,7 +522,6 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
   });
   registerRaffleRoutes(app, raffleService, limiter, io);
   registerRaffleProtocolRoutes(app, raffleService, limiter);
-  const pairingService = new PresentationPairingService(cache);
   registerPresentationRoutes(
     app,
     presentationService,

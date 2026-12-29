@@ -429,13 +429,29 @@ describe("session security and frontend integration", () => {
     expect(exchangeRes.statusCode).toBe(200);
     const { remoteToken } = exchangeRes.json() as { remoteToken: string };
 
-    // Paired remoteToken can read admin snapshot
+    // Paired remoteToken can read admin snapshot and execute remote control commands
     const adminRes = await app.inject({
       method: "GET",
       url: `/api/presentations/${presentation.code}/admin`,
       headers: { authorization: `Bearer ${remoteToken}` },
     });
     expect(adminRes.statusCode).toBe(200);
+
+    const navRes = await app.inject({
+      method: "POST",
+      url: `/api/presentations/${presentation.code}/nav`,
+      headers: { authorization: `Bearer ${remoteToken}` },
+      payload: { slideIndex: 0, stepIndex: 0 },
+    });
+    expect(navRes.statusCode).toBe(200);
+
+    const blackoutRes = await app.inject({
+      method: "POST",
+      url: `/api/presentations/${presentation.code}/blackout`,
+      headers: { authorization: `Bearer ${remoteToken}` },
+      payload: { isBlackout: true },
+    });
+    expect(blackoutRes.statusCode).toBe(200);
 
     // Paired remoteToken cannot end session or revoke pairing
     const endRes = await app.inject({
