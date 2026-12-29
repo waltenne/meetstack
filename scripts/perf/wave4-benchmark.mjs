@@ -127,10 +127,17 @@ function startServer(distDir) {
         res.end(JSON.stringify({ error: "unauthorized" }));
         return;
       }
-      let filePath = path.join(distDir, urlPath === "/" ? "index.html" : urlPath);
-      if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-        filePath = path.join(distDir, "index.html");
-      }
+      const resolvedDist = path.resolve(distDir);
+      const requested = path.resolve(
+        resolvedDist,
+        (urlPath === "/" ? "index.html" : urlPath).replace(/^\/+/, ""),
+      );
+      const filePath =
+        requested.startsWith(resolvedDist + path.sep) &&
+        fs.existsSync(requested) &&
+        !fs.statSync(requested).isDirectory()
+          ? requested
+          : path.join(resolvedDist, "index.html");
       const ext = path.extname(filePath);
       const mime = MIME[ext] || "application/octet-stream";
       const raw = fs.readFileSync(filePath);
@@ -143,7 +150,10 @@ function startServer(distDir) {
           : "no-cache",
       };
       if (
-        (ext === ".js" || ext === ".css" || ext === ".html" || ext === ".svg") &&
+        (ext === ".js" ||
+          ext === ".css" ||
+          ext === ".html" ||
+          ext === ".svg") &&
         acceptEnc.includes("br")
       ) {
         const br = zlib.brotliCompressSync(raw, {
@@ -156,7 +166,10 @@ function startServer(distDir) {
         return;
       }
       if (
-        (ext === ".js" || ext === ".css" || ext === ".html" || ext === ".svg") &&
+        (ext === ".js" ||
+          ext === ".css" ||
+          ext === ".html" ||
+          ext === ".svg") &&
         acceptEnc.includes("gzip")
       ) {
         const gz = zlib.gzipSync(raw, { level: 6 });
@@ -180,7 +193,13 @@ function startServer(distDir) {
 async function measureLoad(page, url, options = {}) {
   const { mobile = false, interactions = false, auth = false } = options;
   await page.addInitScript(() => {
-    window.__vitals = { fcp: null, lcp: null, cls: 0, inp: 0, eventDurations: [] };
+    window.__vitals = {
+      fcp: null,
+      lcp: null,
+      cls: 0,
+      inp: 0,
+      eventDurations: [],
+    };
     try {
       new PerformanceObserver((list) => {
         for (const e of list.getEntries()) {
@@ -242,7 +261,9 @@ async function measureLoad(page, url, options = {}) {
   }
 
   const perf = await cdp.send("Performance.getMetrics");
-  const metrics = Object.fromEntries(perf.metrics.map((m) => [m.name, m.value]));
+  const metrics = Object.fromEntries(
+    perf.metrics.map((m) => [m.name, m.value]),
+  );
   const clientData = await page.evaluate(() => {
     const res = performance.getEntriesByType("resource").map((r) => ({
       name: r.name.replace(location.origin, ""),
@@ -304,10 +325,14 @@ async function main() {
       viewport: { width: 1280, height: 720 },
     });
     const coldPage = await coldCtx.newPage();
-    const cold = await measureLoad(coldPage, `${baseUrl}/`, { interactions: true });
+    const cold = await measureLoad(coldPage, `${baseUrl}/`, {
+      interactions: true,
+    });
 
     // Warm cache (reload in same context)
-    const warm = await measureLoad(coldPage, `${baseUrl}/`, { interactions: true });
+    const warm = await measureLoad(coldPage, `${baseUrl}/`, {
+      interactions: true,
+    });
 
     // Mobile profile (390x844, touch, 4x CPU throttle, Slow 4G)
     const mobileCtx = await browser.newContext({

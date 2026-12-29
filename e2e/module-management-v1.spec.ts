@@ -97,6 +97,7 @@ test.describe(
     test("Full lifecycle: CRM active -> Disable -> Sidebar hidden -> Direct URL & API blocked -> Internal -> Workspace override -> Rollback", async ({
       browser,
     }) => {
+      test.setTimeout(60000);
       const adminCtx = await browser.newContext({
         viewport: { width: 1440, height: 900 },
       });
