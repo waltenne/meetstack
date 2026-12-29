@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { Send, CheckCircle2, Clock, PauseCircle, Cloud } from "lucide-react";
 import type { WordCloudPublicState } from "@meetstack/contracts";
+import { Button, ErrorState, Input, LoadingState } from "@meetstack/ui";
+import { CheckCircle2, Clock, Cloud, PauseCircle, Send } from "lucide-react";
+import { useEffect, useState } from "react";
+import { createSerializedPoller } from "@meetstack/realtime";
+import { useTranslation } from "react-i18next";
 import {
   getStoredWordCloudParticipant,
   storeWordCloudParticipant,
@@ -43,11 +45,17 @@ export function WordCloudParticipantView({ code }: { code: string }) {
         }
       }
     };
-    void poll();
-    const id = window.setInterval(() => void poll(), 1500);
+    const poller = createSerializedPoller(
+      async (signal) => {
+        if (signal.aborted) return;
+        await poll();
+      },
+      { intervalMs: 1500, maxBackoffMs: 6000 },
+    );
+    poller.start();
     return () => {
       active = false;
-      window.clearInterval(id);
+      poller.stop();
     };
   }, [code, credentials]);
 
@@ -100,7 +108,11 @@ export function WordCloudParticipantView({ code }: { code: string }) {
   if (!state) {
     return (
       <div className="min-h-[100dvh] bg-background text-foreground flex items-center justify-center p-6 text-sm text-muted-foreground">
-        {error || "Conectando..."}
+        {error ? (
+          <ErrorState title={error} />
+        ) : (
+          <LoadingState label={"Conectando..."} />
+        )}
       </div>
     );
   }
@@ -118,7 +130,7 @@ export function WordCloudParticipantView({ code }: { code: string }) {
 
         <form onSubmit={handleJoin} className="space-y-3">
           {!state.settings.allowAnonymous || state.settings.requireName ? (
-            <input
+            <Input
               type="text"
               required
               value={nameInput}
@@ -127,7 +139,7 @@ export function WordCloudParticipantView({ code }: { code: string }) {
               className="w-full px-3.5 py-3 rounded-xl bg-card border border-border text-base"
             />
           ) : (
-            <input
+            <Input
               type="text"
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
@@ -135,12 +147,13 @@ export function WordCloudParticipantView({ code }: { code: string }) {
               className="w-full px-3.5 py-3 rounded-xl bg-card border border-border text-base"
             />
           )}
-          <button
+          <Button
+            variant="primary"
             type="submit"
-            className="quiz-pressable w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-base min-h-[44px]"
+            className="h-auto px-0 quiz-pressable w-full py-3 rounded-xl font-semibold text-base min-h-[44px]"
           >
             Entrar
-          </button>
+          </Button>
         </form>
         {error && (
           <p className="text-xs text-destructive text-center">{error}</p>
@@ -222,7 +235,7 @@ export function WordCloudParticipantView({ code }: { code: string }) {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-3">
-                <input
+                <Input
                   type="text"
                   value={text}
                   onChange={(e) => setText(e.target.value)}
@@ -238,16 +251,17 @@ export function WordCloudParticipantView({ code }: { code: string }) {
                     {text.length} / {q.maxCharsPerSubmission} caracteres
                   </span>
                 </div>
-                <button
+                <Button
+                  variant="primary"
                   type="submit"
                   disabled={submitting || !text.trim()}
-                  className="quiz-pressable w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold text-base min-h-[44px] inline-flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="h-auto px-0 quiz-pressable w-full py-3.5 rounded-xl font-semibold text-base min-h-[44px] items-center justify-center gap-2 disabled:opacity-50"
                 >
                   <Send className="w-4 h-4" />
                   <span>
                     {submitting ? "Enviando..." : t("wordCloud:send", "Enviar")}
                   </span>
-                </button>
+                </Button>
               </form>
             )}
 

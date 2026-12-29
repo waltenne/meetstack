@@ -1,3 +1,4 @@
+import "./live-presentation.css";
 import { useState, useEffect, useCallback } from "react";
 import {
   Presentation,
@@ -8,6 +9,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import type { PresentationDeck, PresentationLink } from "@meetstack/contracts";
+import { Button } from "@meetstack/ui";
 import { DEMO_PRESENTATION_DECK } from "./demo-deck.js";
 import { PresentationLibrary } from "./PresentationLibrary.js";
 import { PresentationCreateModal } from "./PresentationCreateModal.js";
@@ -125,19 +127,9 @@ export function PresentationShell({
     }
   }, [decks]);
 
-  // Sync selected deck to meetstack_saved_deck for fallback compatibility
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      if (selectedDeck) {
-        localStorage.setItem(
-          "meetstack_saved_deck",
-          JSON.stringify(selectedDeck),
-        );
-      } else {
-        localStorage.removeItem("meetstack_saved_deck");
-      }
-    }
-  }, [selectedDeck]);
+  // NOTE (Wave 1A / TD-01): Selected deck is intentionally NOT persisted to a
+  // global `meetstack_saved_deck` key to prevent cross-session deck leakage
+  // into live StageView / RemoteControlView / AudienceView routes.
 
   // Apply live session links (e.g. added/edited/deleted in RemoteControlView)
   // into the active Studio deck so /tools/live-presentations stays in sync
@@ -371,53 +363,35 @@ export function PresentationShell({
 
         {/* Tab Navigation - Somente exibido ao abrir uma apresentação */}
         {activeTab !== "library" && (
-          <div className="flex flex-wrap bg-muted/50 p-1 rounded-lg border border-border">
-            <button
-              onClick={() => setActiveTab("library")}
-              className="px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
-            >
-              <Layers className="w-3.5 h-3.5" /> Biblioteca
-            </button>
-            <button
-              onClick={() => setActiveTab("details")}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 ${
-                activeTab === "details"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Presentation className="w-3.5 h-3.5" /> Apresentação (Slides)
-            </button>
-            <button
-              onClick={() => setActiveTab("stage")}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 ${
-                activeTab === "stage"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Tv className="w-3.5 h-3.5" /> Telão (Stage)
-            </button>
-            <button
-              onClick={() => setActiveTab("remote")}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 ${
-                activeTab === "remote"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Smartphone className="w-3.5 h-3.5" /> Controle Remoto
-            </button>
-            <button
-              onClick={() => setActiveTab("audience")}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5 ${
-                activeTab === "audience"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Users className="w-3.5 h-3.5" /> Plateia (Mobile)
-            </button>
+          <div className="flex flex-wrap bg-muted/50 p-1 rounded-lg border border-border gap-0.5">
+            {(
+              [
+                { id: "library", label: "Biblioteca", Icon: Layers },
+                {
+                  id: "details",
+                  label: "Apresentação (Slides)",
+                  Icon: Presentation,
+                },
+                { id: "stage", label: "Telão (Stage)", Icon: Tv },
+                { id: "remote", label: "Controle Remoto", Icon: Smartphone },
+                { id: "audience", label: "Plateia (Mobile)", Icon: Users },
+              ] as const
+            ).map(({ id, label, Icon }) => (
+              <Button
+                key={id}
+                type="button"
+                variant={activeTab === id ? "secondary" : "ghost"}
+                size="sm"
+                onClick={() => setActiveTab(id)}
+                className={`h-8 gap-1.5 px-3 text-xs ${
+                  activeTab === id
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" /> {label}
+              </Button>
+            ))}
           </div>
         )}
       </div>
@@ -487,9 +461,9 @@ export function PresentationShell({
             </span>
             {activeSession && (
               <a
-                href={`/remote/${sessionCode}?token=${activeSession.hostToken}`}
+                href={`/remote/${sessionCode}`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm"
               >
                 <ExternalLink className="w-3.5 h-3.5" /> Abrir Controle no

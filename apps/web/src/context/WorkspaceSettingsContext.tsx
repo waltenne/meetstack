@@ -14,6 +14,7 @@ import {
   type AccentColor,
   type WorkspaceSettings,
 } from "@meetstack/contracts";
+import { getSessionEpoch, resolveAuthSession } from "../lib/auth-bootstrap.js";
 import { DEFAULT_ACCENT_COLOR } from "../lib/accent-tokens.js";
 import type { AppearanceWorkspaceDefaults } from "../lib/theme-registry.js";
 
@@ -146,14 +147,24 @@ export function WorkspaceSettingsProvider({
     };
   }, [settings, cachedVisual, workspaceAccentColor]);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (signal?: AbortSignal) => {
+    const capturedEpoch = getSessionEpoch();
     try {
+      const authResult = await resolveAuthSession({ signal });
+      if (capturedEpoch !== getSessionEpoch() || signal?.aborted) return;
+      if (authResult.status !== "authenticated" || !authResult.user) {
+        setSettings(null);
+        return;
+      }
       const response = await fetch("/api/settings/workspace", {
         credentials: "include",
         headers: { "x-workspace-id": "default" },
+        signal,
       });
+      if (capturedEpoch !== getSessionEpoch() || signal?.aborted) return;
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = (await response.json()) as WorkspaceSettings;
+      if (capturedEpoch !== getSessionEpoch() || signal?.aborted) return;
       setSettings(data);
       writeCachedAccent(data.accentColor);
       writeCachedVisual(data);
@@ -163,12 +174,28 @@ export function WorkspaceSettingsProvider({
     } catch {
       // Keep cached/static theme defaults when workspace settings are unavailable.
     } finally {
-      setLoading(false);
+      if (capturedEpoch === getSessionEpoch() && !signal?.aborted) {
+        setLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
-    void refresh();
+    const controller = new AbortController();
+    void refresh(controller.signal);
+    const onAuthChanged = () => {
+      void refresh(controller.signal);
+    };
+    window.addEventListener("meetstack:auth-changed", onAuthChanged);
+    window.addEventListener("meetstack:auth-session-changed", onAuthChanged);
+    return () => {
+      controller.abort();
+      window.removeEventListener("meetstack:auth-changed", onAuthChanged);
+      window.removeEventListener(
+        "meetstack:auth-session-changed",
+        onAuthChanged,
+      );
+    };
   }, [refresh]);
 
   const value = useMemo<WorkspaceSettingsContextValue>(

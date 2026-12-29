@@ -118,6 +118,10 @@ export class LivePresentationService {
   constructor(
     private readonly repository: PresentationPersistence,
     private readonly now: () => number = Date.now,
+    private readonly verifyRemoteToken?: (
+      code: string,
+      token: string,
+    ) => Promise<boolean>,
   ) {}
 
   private hash(token: string) {
@@ -304,6 +308,22 @@ export class LivePresentationService {
     return record.session.id;
   }
 
+  async authorizeControl(code: string, token?: string) {
+    const normalized = this.code(code);
+    const record = await this.stored(normalized);
+    if (!token) throw new PresentationAccessError(401, "Token obrigatório");
+    try {
+      this.verify(record.hostTokenHash, token);
+      return { sessionId: record.session.id, isPairedRemote: false };
+    } catch (err) {
+      if (this.verifyRemoteToken) {
+        const ok = await this.verifyRemoteToken(normalized, token);
+        if (ok) return { sessionId: record.session.id, isPairedRemote: true };
+      }
+      throw err;
+    }
+  }
+
   /**
    * Verifies a host bearer token against the session's host token hash.
    * Returns true when the token matches, false otherwise. Used by the metrics
@@ -456,12 +476,15 @@ export class LivePresentationService {
     code: string,
     token: string | undefined,
     update: (record: StoredPresentationSession) => void,
+    allowRemoteControl = true,
   ): Promise<PresentationSessionState> {
-    await this.authorize(code, token);
+    const auth = allowRemoteControl
+      ? await this.authorizeControl(code, token)
+      : { sessionId: await this.authorize(code, token), isPairedRemote: false };
     const record = await this.repository.mutateSession(
       this.code(code),
       (stored) => {
-        this.verify(stored.hostTokenHash, token);
+        if (!auth.isPairedRemote) this.verify(stored.hostTokenHash, token);
         if (!stored.state.isPresenting)
           throw new PresentationConflictError("Sessão encerrada");
         update(stored);
@@ -845,22 +868,27 @@ export class LivePresentationService {
   }
 
   async end(code: string, token?: string) {
-    return this.command(code, token, (record) => {
-      record.state.elapsedSeconds = this.elapsed(record);
-      record.timerStartedAt = null;
-      record.state.isTimerRunning = false;
-      record.state.isPresenting = false;
-      record.session.status = "finished";
-      if (record.state.qa) {
-        record.state.qa = {
-          ...record.state.qa,
-          open: false,
-          acceptingSubmissions: false,
-          showOnStage: false,
-          highlightedQuestionId: null,
-        };
-      }
-    });
+    return this.command(
+      code,
+      token,
+      (record) => {
+        record.state.elapsedSeconds = this.elapsed(record);
+        record.timerStartedAt = null;
+        record.state.isTimerRunning = false;
+        record.state.isPresenting = false;
+        record.session.status = "finished";
+        if (record.state.qa) {
+          record.state.qa = {
+            ...record.state.qa,
+            open: false,
+            acceptingSubmissions: false,
+            showOnStage: false,
+            highlightedQuestionId: null,
+          };
+        }
+      },
+      false,
+    );
   }
 
   // --- Live Q&A (Perguntas ao Vivo) State Machine ---

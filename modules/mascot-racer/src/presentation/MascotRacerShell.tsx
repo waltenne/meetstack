@@ -1,4 +1,6 @@
-import { studioFetch } from "@meetstack/ui";
+import { createSerializedPoller } from "@meetstack/realtime";
+import { RaceClock } from "./RaceClock.js";
+import { studioFetch, Select, ConfirmDialog } from "@meetstack/ui";
 import { useCallback, useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -145,13 +147,6 @@ const PREVIEW_RACERS: RacerEntry[] = [
   },
 ];
 
-function formatClock(ms: number): string {
-  const sec = Math.max(0, Math.ceil(ms / 1000));
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
-
 import { useTranslation } from "react-i18next";
 
 export function MascotRacerShell() {
@@ -161,6 +156,7 @@ export function MascotRacerShell() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmFinishOpen, setConfirmFinishOpen] = useState(false);
 
   const [viewMode, setViewMode] = useState<"dashboard" | "editor" | "session">(
     "dashboard",
@@ -222,12 +218,7 @@ export function MascotRacerShell() {
   const [readinessFilter, setReadinessFilter] = useState<
     "ALL" | "READY" | "AUTO_READY" | "SELECTING" | "DISCONNECTED"
   >("ALL");
-  const [nowMs, setNowMs] = useState(() => Date.now());
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 500);
-    return () => window.clearInterval(id);
-  }, []);
+  const nowMs = Date.now();
 
   const loadData = useCallback(async () => {
     try {
@@ -291,20 +282,20 @@ export function MascotRacerShell() {
   // Poll active live session
   useEffect(() => {
     if (viewMode !== "session" || !activeSession?.code || !hostToken) return;
-    const id = window.setInterval(async () => {
-      try {
+    const poller = createSerializedPoller(
+      async (signal) => {
         const res = await studioFetch(
           `/api/mascot-racer/sessions/${activeSession.code}/admin`,
-          { headers: { Authorization: `Bearer ${hostToken}` } },
+          { headers: { Authorization: `Bearer ${hostToken}` }, signal },
         );
         if (res.ok) {
           setActiveSession((await res.json()) as RaceSessionPublicState);
         }
-      } catch {
-        // Ignore transient poll error
-      }
-    }, 1000);
-    return () => window.clearInterval(id);
+      },
+      { intervalMs: 1000, maxBackoffMs: 5000 },
+    );
+    poller.start();
+    return () => poller.stop();
   }, [viewMode, activeSession?.code, hostToken]);
 
   const handleSaveRace = async (e: React.FormEvent) => {
@@ -623,11 +614,16 @@ export function MascotRacerShell() {
                   {eligibleTotal}{" "}
                   {t("mascotRacer:readyCount", "Prontos").toLowerCase()}
                 </span>
-                {selectionRemainingMs !== null && (
-                  <Badge variant="outline" className="font-mono text-xs">
-                    {formatClock(selectionRemainingMs)}
-                  </Badge>
-                )}
+                {selectionRemainingMs !== null &&
+                  activeSession.selectionExpiresAt && (
+                    <Badge variant="outline" className="font-mono text-xs">
+                      <RaceClock
+                        targetTimeMs={new Date(
+                          activeSession.selectionExpiresAt,
+                        ).getTime()}
+                      />
+                    </Badge>
+                  )}
               </div>
             )}
             {activeSession.status === "ready_to_start" && (
@@ -731,24 +727,26 @@ export function MascotRacerShell() {
                   size="sm"
                   variant="ghost"
                   data-testid="racer-finish-btn"
-                  onClick={() => {
-                    if (
-                      typeof window !== "undefined" &&
-                      !window.confirm(
-                        t(
-                          "mascotRacer:endRaceConfirm",
-                          "Deseja encerrar definitivamente esta corrida? Não será possível iniciar novas rodadas ou aceitar novos participantes.",
-                        ),
-                      )
-                    ) {
-                      return;
-                    }
-                    void handleSessionAction("finish");
-                  }}
+                  onClick={() => setConfirmFinishOpen(true)}
                   className="text-xs text-muted-foreground"
                 >
                   {t("mascotRacer:endRace", "Encerrar corrida")}
                 </Button>
+                <ConfirmDialog
+                  open={confirmFinishOpen}
+                  onOpenChange={setConfirmFinishOpen}
+                  title={t("mascotRacer:endRace", "Encerrar corrida")}
+                  description={t(
+                    "mascotRacer:endRaceConfirm",
+                    "Deseja encerrar definitivamente esta corrida? Não será possível iniciar novas rodadas ou aceitar novos participantes.",
+                  )}
+                  confirmLabel={t("mascotRacer:endRace", "Encerrar corrida")}
+                  variant="destructive"
+                  onConfirm={async () => {
+                    setConfirmFinishOpen(false);
+                    await handleSessionAction("finish");
+                  }}
+                />
               </>
             )}
           </div>
@@ -825,7 +823,7 @@ export function MascotRacerShell() {
                     ["results", t("mascotRacer:results", "Resultados")],
                   ] as const
                 ).map(([tabId, label]) => (
-                  <button
+                  <Button
                     key={tabId}
                     type="button"
                     onClick={() => setControlTab(tabId)}
@@ -837,7 +835,7 @@ export function MascotRacerShell() {
                     )}
                   >
                     {label}
-                  </button>
+                  </Button>
                 ))}
               </div>
 
@@ -926,7 +924,7 @@ export function MascotRacerShell() {
                           ],
                         ] as const
                       ).map(([fId, fLabel]) => (
-                        <button
+                        <Button
                           key={fId}
                           type="button"
                           onClick={() => setReadinessFilter(fId)}
@@ -938,7 +936,7 @@ export function MascotRacerShell() {
                           )}
                         >
                           {fLabel}
-                        </button>
+                        </Button>
                       ))}
                     </div>
 
@@ -1009,7 +1007,7 @@ export function MascotRacerShell() {
                                 </Badge>
                                 {(activeSession.status === "lobby" ||
                                   activeSession.status === "ready_check") && (
-                                  <button
+                                  <Button
                                     type="button"
                                     onClick={() =>
                                       void handleRemoveParticipant(p.id)
@@ -1021,7 +1019,7 @@ export function MascotRacerShell() {
                                     className="p-1 text-muted-foreground hover:text-rose-400"
                                   >
                                     <Trash2 className="w-3 h-3" />
-                                  </button>
+                                  </Button>
                                 )}
                               </div>
                             </div>
@@ -1205,7 +1203,7 @@ export function MascotRacerShell() {
                       const tr = TRACK_CATALOG[trId];
                       const selected = form.trackId === trId;
                       return (
-                        <button
+                        <Button
                           key={trId}
                           type="button"
                           data-testid={`racer-track-${trId}`}
@@ -1232,7 +1230,7 @@ export function MascotRacerShell() {
                               {t(`mascotRacer:scenarios.${trId}`, tr.namePt)}
                             </div>
                           </div>
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
@@ -1310,7 +1308,7 @@ export function MascotRacerShell() {
                     </div>
                     <div className="flex flex-wrap items-center gap-1">
                       {[15, 30, 45, 60, 90, 120].map((sec) => (
-                        <button
+                        <Button
                           key={sec}
                           type="button"
                           data-testid={`racer-timeout-preset-${sec}`}
@@ -1325,7 +1323,7 @@ export function MascotRacerShell() {
                           )}
                         >
                           {sec}s
-                        </button>
+                        </Button>
                       ))}
                       <Input
                         type="number"
@@ -1350,7 +1348,7 @@ export function MascotRacerShell() {
 
               {/* Section E — Rules & Advanced Options (Collapsed by default) */}
               <Card className="border border-border bg-card">
-                <button
+                <Button
                   type="button"
                   onClick={() => setShowAdvanced((v) => !v)}
                   className="w-full px-3 py-2 flex items-center justify-between text-xs font-semibold text-foreground"
@@ -1366,7 +1364,7 @@ export function MascotRacerShell() {
                   ) : (
                     <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                   )}
-                </button>
+                </Button>
                 {showAdvanced && (
                   <CardContent className="px-3 pb-3 pt-0 space-y-2 border-t border-border/60">
                     <div className="flex items-center justify-between text-xs pt-2">
@@ -1452,7 +1450,7 @@ export function MascotRacerShell() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <select
+                      <Select
                         aria-label={t(
                           "mascotRacer:graphicsQuality",
                           "Qualidade gráfica",
@@ -1479,7 +1477,7 @@ export function MascotRacerShell() {
                         <option value="cinematic">
                           {t("mascotRacer:qualityCinematic", "Alta qualidade")}
                         </option>
-                      </select>
+                      </Select>
                       <Button
                         type="button"
                         size="sm"
@@ -1711,17 +1709,19 @@ export function MascotRacerShell() {
                 const active = raceStatusFilter === tab.id;
                 const count = statusCounts[tab.id];
                 return (
-                  <button
+                  <Button
                     key={tab.id}
                     type="button"
+                    variant="ghost"
+                    size="xs"
                     role="tab"
                     aria-selected={active}
                     onClick={() => setRaceStatusFilter(tab.id)}
                     className={cn(
-                      "px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors inline-flex items-center gap-1.5",
+                      "rounded-md font-medium whitespace-nowrap",
                       active
-                        ? "bg-card text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground",
+                        ? "bg-card text-foreground shadow-sm hover:bg-card"
+                        : "text-muted-foreground hover:text-foreground hover:bg-transparent",
                     )}
                   >
                     <span>{tab.label}</span>
@@ -1730,7 +1730,7 @@ export function MascotRacerShell() {
                         {count}
                       </span>
                     )}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -1748,12 +1748,13 @@ export function MascotRacerShell() {
                   className="h-8 pl-8 text-xs"
                 />
               </div>
-              <select
+              <Select
                 aria-label={t("mascotRacer:sortRaces", "Ordenar corridas")}
                 value={raceSort}
                 onChange={(e) =>
                   setRaceSort(e.target.value as "recent" | "name")
                 }
+                wrapperClassName="w-auto"
                 className="h-8 rounded-md border border-border bg-card px-2.5 text-xs"
               >
                 <option value="recent">
@@ -1762,7 +1763,7 @@ export function MascotRacerShell() {
                 <option value="name">
                   {t("mascotRacer:sortName", "Nome (A–Z)")}
                 </option>
-              </select>
+              </Select>
             </div>
           </div>
 
@@ -1944,6 +1945,7 @@ export function MascotRacerShell() {
                           variant="ghost"
                           size="sm"
                           data-testid={`racer-delete-${race.id}`}
+                          aria-label={`${t("mascotRacer:deleteRace", "Excluir corrida")}: ${race.title}`}
                           onClick={() => setDeleteTarget(race)}
                           className="h-7 px-2 text-xs text-rose-500"
                         >

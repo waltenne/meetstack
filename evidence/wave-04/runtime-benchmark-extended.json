@@ -1,0 +1,342 @@
+{
+  "label": "wave4-extended",
+  "timestamp": "2026-12-26T23:12:20.197Z",
+  "structural": {
+    "entryScripts": ["/assets/index-BaVwxT9_.js"],
+    "modulePreloads": [
+      "/assets/vendor-react-TLlLw-1n.js",
+      "/assets/vendor-i18n-FBl2Mkub.js",
+      "/assets/vendor-zod-TNNFeQid.js",
+      "/assets/vendor-icons-CrEd7EF4.js"
+    ],
+    "stylesheets": ["/assets/index-Bq6FIhpU.css"],
+    "initialJsCount": 5,
+    "initialJs": {
+      "raw": 933737,
+      "gzip": 260712,
+      "brotli": 241158
+    },
+    "initialJsAssets": [
+      {
+        "url": "/assets/index-BaVwxT9_.js",
+        "isEntry": true,
+        "isModulePreload": false,
+        "raw": 508177,
+        "gzip": 129919,
+        "brotli": 116703
+      },
+      {
+        "url": "/assets/vendor-react-TLlLw-1n.js",
+        "isEntry": false,
+        "isModulePreload": true,
+        "raw": 223829,
+        "gzip": 69483,
+        "brotli": 65954
+      },
+      {
+        "url": "/assets/vendor-i18n-FBl2Mkub.js",
+        "isEntry": false,
+        "isModulePreload": true,
+        "raw": 59274,
+        "gzip": 19542,
+        "brotli": 19256
+      },
+      {
+        "url": "/assets/vendor-zod-TNNFeQid.js",
+        "isEntry": false,
+        "isModulePreload": true,
+        "raw": 96684,
+        "gzip": 27402,
+        "brotli": 26192
+      },
+      {
+        "url": "/assets/vendor-icons-CrEd7EF4.js",
+        "isEntry": false,
+        "isModulePreload": true,
+        "raw": 45773,
+        "gzip": 14366,
+        "brotli": 13053
+      }
+    ],
+    "initialCssCount": 1,
+    "initialCss": {
+      "raw": 199367,
+      "gzip": 28278,
+      "brotli": 24008
+    },
+    "initialCssAssets": [
+      {
+        "url": "/assets/index-Bq6FIhpU.css",
+        "raw": 199367,
+        "gzip": 28278,
+        "brotli": 24008
+      }
+    ],
+    "totalChunks": {
+      "js": 201,
+      "css": 3
+    }
+  },
+  "runtime": {
+    "cold": {
+      "profile": "desktop",
+      "vitals": {
+        "fcp": 408,
+        "lcp": 452,
+        "cls": 0.0018118743896484374,
+        "inp": 296,
+        "eventDurations": [296, 296, 296, 152, 152, 152, 16, 16, 16, 16, 16, 16]
+      },
+      "requestCount": 20,
+      "jsRequestCount": 12,
+      "cssRequestCount": 1,
+      "totalTransferBytes": 332945,
+      "jsTransferBytes": 300162,
+      "jsDecodedBytes": 1160670,
+      "cssTransferBytes": 24308,
+      "cssDecodedBytes": 199367,
+      "loadedJsUrls": [
+        "/assets/index-BaVwxT9_.js",
+        "/assets/vendor-i18n-FBl2Mkub.js",
+        "/assets/vendor-react-TLlLw-1n.js",
+        "/assets/vendor-zod-TNNFeQid.js",
+        "/assets/vendor-icons-CrEd7EF4.js",
+        "/assets/common-CRfPtIpX.js",
+        "/assets/navigation-C9EzbDOI.js",
+        "/assets/settings-D9b7-p46.js",
+        "/assets/SettingsView-DZ1TnZ-G.js",
+        "/assets/Sheet-CLI0CkyY.js",
+        "/assets/AlertDialog-ClO5dELf.js",
+        "/assets/serialized-poller-CWPJYSDH.js"
+      ],
+      "scriptEvalMs": 135.54,
+      "taskDurationMs": 317.07,
+      "jsHeapUsedBytes": 11063016
+    },
+    "warm": {
+      "profile": "desktop",
+      "vitals": {
+        "fcp": 76,
+        "lcp": 116,
+        "cls": 0.0010358818901909721,
+        "inp": 280,
+        "eventDurations": [
+          280, 280, 280, 152, 152, 152, 16, 16, 16, 280, 280, 280, 152, 152,
+          152, 16, 16, 16, 16, 16, 16, 16, 16, 16
+        ]
+      },
+      "requestCount": 26,
+      "jsRequestCount": 11,
+      "cssRequestCount": 1,
+      "totalTransferBytes": 23290,
+      "jsTransferBytes": 13871,
+      "jsDecodedBytes": 1029129,
+      "cssTransferBytes": 0,
+      "cssDecodedBytes": 199367,
+      "loadedJsUrls": [
+        "/assets/index-BaVwxT9_.js",
+        "/assets/vendor-react-TLlLw-1n.js",
+        "/assets/vendor-i18n-FBl2Mkub.js",
+        "/assets/vendor-zod-TNNFeQid.js",
+        "/assets/vendor-icons-CrEd7EF4.js",
+        "/assets/common-CRfPtIpX.js",
+        "/assets/navigation-C9EzbDOI.js",
+        "/assets/settings-D9b7-p46.js",
+        "/assets/src-CKbUtA52.js",
+        "/assets/StatusBadge-BOcM-ggW.js",
+        "/assets/ConfirmDialog-C2CgtHDv.js"
+      ],
+      "scriptEvalMs": 61.98,
+      "taskDurationMs": 160.07,
+      "jsHeapUsedBytes": 17975368
+    },
+    "mobile": {
+      "profile": "mobile-slow4g-4xcpu",
+      "vitals": {
+        "fcp": 1948,
+        "lcp": 2324,
+        "cls": 0.00000561262792148217,
+        "inp": 80,
+        "eventDurations": [40, 40, 40, 16, 16, 16, 80, 80, 80, 40, 40, 40]
+      },
+      "requestCount": 16,
+      "jsRequestCount": 8,
+      "cssRequestCount": 1,
+      "totalTransferBytes": 289207,
+      "jsTransferBytes": 256424,
+      "jsDecodedBytes": 967899,
+      "cssTransferBytes": 24308,
+      "cssDecodedBytes": 199367,
+      "loadedJsUrls": [
+        "/assets/index-BaVwxT9_.js",
+        "/assets/vendor-react-TLlLw-1n.js",
+        "/assets/vendor-i18n-FBl2Mkub.js",
+        "/assets/vendor-icons-CrEd7EF4.js",
+        "/assets/vendor-zod-TNNFeQid.js",
+        "/assets/common-CRfPtIpX.js",
+        "/assets/navigation-C9EzbDOI.js",
+        "/assets/settings-D9b7-p46.js"
+      ],
+      "scriptEvalMs": 462.96,
+      "taskDurationMs": 834.56,
+      "jsHeapUsedBytes": 10378048
+    },
+    "navigations": {
+      "/raffle": {
+        "profile": "desktop",
+        "vitals": {
+          "fcp": 112,
+          "lcp": 168,
+          "cls": 0.000520321249961853,
+          "inp": 0,
+          "eventDurations": []
+        },
+        "requestCount": 16,
+        "jsRequestCount": 8,
+        "cssRequestCount": 1,
+        "totalTransferBytes": 7151,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 967899,
+        "cssTransferBytes": 0,
+        "cssDecodedBytes": 199367,
+        "loadedJsUrls": [
+          "/assets/vendor-react-TLlLw-1n.js",
+          "/assets/index-BaVwxT9_.js",
+          "/assets/vendor-i18n-FBl2Mkub.js",
+          "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/vendor-icons-CrEd7EF4.js",
+          "/assets/common-CRfPtIpX.js",
+          "/assets/navigation-C9EzbDOI.js",
+          "/assets/settings-D9b7-p46.js"
+        ],
+        "scriptEvalMs": 90.99,
+        "taskDurationMs": 134.89,
+        "jsHeapUsedBytes": 8794304
+      },
+      "/quiz": {
+        "profile": "desktop",
+        "vitals": {
+          "fcp": 168,
+          "lcp": 208,
+          "cls": 0,
+          "inp": 0,
+          "eventDurations": []
+        },
+        "requestCount": 15,
+        "jsRequestCount": 8,
+        "cssRequestCount": 1,
+        "totalTransferBytes": 6827,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 967899,
+        "cssTransferBytes": 0,
+        "cssDecodedBytes": 199367,
+        "loadedJsUrls": [
+          "/assets/vendor-react-TLlLw-1n.js",
+          "/assets/index-BaVwxT9_.js",
+          "/assets/vendor-i18n-FBl2Mkub.js",
+          "/assets/vendor-icons-CrEd7EF4.js",
+          "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/common-CRfPtIpX.js",
+          "/assets/navigation-C9EzbDOI.js",
+          "/assets/settings-D9b7-p46.js"
+        ],
+        "scriptEvalMs": 120.19,
+        "taskDurationMs": 169,
+        "jsHeapUsedBytes": 8759660
+      },
+      "/wordcloud": {
+        "profile": "desktop",
+        "vitals": {
+          "fcp": 116,
+          "lcp": 172,
+          "cls": 0.0004992133246527777,
+          "inp": 0,
+          "eventDurations": []
+        },
+        "requestCount": 15,
+        "jsRequestCount": 8,
+        "cssRequestCount": 1,
+        "totalTransferBytes": 6827,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 967899,
+        "cssTransferBytes": 0,
+        "cssDecodedBytes": 199367,
+        "loadedJsUrls": [
+          "/assets/vendor-react-TLlLw-1n.js",
+          "/assets/index-BaVwxT9_.js",
+          "/assets/vendor-i18n-FBl2Mkub.js",
+          "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/vendor-icons-CrEd7EF4.js",
+          "/assets/common-CRfPtIpX.js",
+          "/assets/navigation-C9EzbDOI.js",
+          "/assets/settings-D9b7-p46.js"
+        ],
+        "scriptEvalMs": 91.8,
+        "taskDurationMs": 138.61,
+        "jsHeapUsedBytes": 8804960
+      },
+      "/presentations": {
+        "profile": "desktop",
+        "vitals": {
+          "fcp": 108,
+          "lcp": 156,
+          "cls": 0.0004992133246527777,
+          "inp": 0,
+          "eventDurations": []
+        },
+        "requestCount": 15,
+        "jsRequestCount": 8,
+        "cssRequestCount": 1,
+        "totalTransferBytes": 6827,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 967899,
+        "cssTransferBytes": 0,
+        "cssDecodedBytes": 199367,
+        "loadedJsUrls": [
+          "/assets/index-BaVwxT9_.js",
+          "/assets/vendor-i18n-FBl2Mkub.js",
+          "/assets/vendor-react-TLlLw-1n.js",
+          "/assets/vendor-icons-CrEd7EF4.js",
+          "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/common-CRfPtIpX.js",
+          "/assets/navigation-C9EzbDOI.js",
+          "/assets/settings-D9b7-p46.js"
+        ],
+        "scriptEvalMs": 89.28,
+        "taskDurationMs": 131.24,
+        "jsHeapUsedBytes": 10177496
+      },
+      "/mascot-racer": {
+        "profile": "desktop",
+        "vitals": {
+          "fcp": 104,
+          "lcp": 160,
+          "cls": 0.0005191320710712008,
+          "inp": 0,
+          "eventDurations": []
+        },
+        "requestCount": 16,
+        "jsRequestCount": 8,
+        "cssRequestCount": 1,
+        "totalTransferBytes": 7151,
+        "jsTransferBytes": 0,
+        "jsDecodedBytes": 967899,
+        "cssTransferBytes": 0,
+        "cssDecodedBytes": 199367,
+        "loadedJsUrls": [
+          "/assets/index-BaVwxT9_.js",
+          "/assets/vendor-react-TLlLw-1n.js",
+          "/assets/vendor-i18n-FBl2Mkub.js",
+          "/assets/vendor-zod-TNNFeQid.js",
+          "/assets/vendor-icons-CrEd7EF4.js",
+          "/assets/common-CRfPtIpX.js",
+          "/assets/navigation-C9EzbDOI.js",
+          "/assets/settings-D9b7-p46.js"
+        ],
+        "scriptEvalMs": 83.73,
+        "taskDurationMs": 125.49,
+        "jsHeapUsedBytes": 8781096
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noUncheckedIndexedAccess": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "jsx": "react-jsx",
+    "rootDir": ".",
+    "types": ["node"]
+  },
+  "include": [
+    "types/test-scripts.d.ts",
+    "apps/*/test/**/*.ts",
+    "apps/*/test/**/*.tsx",
+    "apps/*/src/**/*.test.ts",
+    "apps/*/src/**/*.test.tsx",
+    "apps/*/src/**/__tests__/**/*.ts",
+    "apps/*/src/**/__tests__/**/*.tsx",
+    "packages/*/test/**/*.ts",
+    "packages/*/test/**/*.tsx",
+    "packages/*/src/**/*.test.ts",
+    "packages/*/src/**/*.test.tsx",
+    "packages/*/src/**/__tests__/**/*.ts",
+    "packages/*/src/**/__tests__/**/*.tsx",
+    "modules/*/test/**/*.ts",
+    "modules/*/test/**/*.tsx",
+    "modules/*/src/**/*.test.ts",
+    "modules/*/src/**/*.test.tsx",
+    "modules/*/src/**/__tests__/**/*.ts",
+    "modules/*/src/**/__tests__/**/*.tsx",
+    "e2e/**/*.ts",
+    "playwright.config.ts",
+    "vitest.config.ts"
+  ],
+  "exclude": ["**/node_modules/**", "**/dist/**", "**/build/**", "**/.turbo/**"]
+}

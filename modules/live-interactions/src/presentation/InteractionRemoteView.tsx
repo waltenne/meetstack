@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
-import { Play, Square, Eye, Trophy, ArrowRight } from "lucide-react";
 import type { InteractionPublicState } from "@meetstack/contracts";
+import { Button, ErrorState, LoadingState } from "@meetstack/ui";
+import { ArrowRight, Eye, Play, Square, Trophy } from "lucide-react";
+import { useEffect, useState } from "react";
+import { createSerializedPoller } from "@meetstack/realtime";
 import { interactionApi } from "./client.js";
 
 export function InteractionRemoteView({
@@ -23,9 +25,15 @@ export function InteractionRemoteView({
   };
 
   useEffect(() => {
-    void refresh();
-    const id = setInterval(() => void refresh(), 2000);
-    return () => clearInterval(id);
+    const poller = createSerializedPoller(
+      async (signal) => {
+        if (signal.aborted) return;
+        await refresh();
+      },
+      { intervalMs: 2000, maxBackoffMs: 8000 },
+    );
+    poller.start();
+    return () => poller.stop();
   }, [code]);
 
   const runAction = async (
@@ -42,7 +50,7 @@ export function InteractionRemoteView({
   if (error) {
     return (
       <div className="min-h-screen bg-[#111513] text-red-400 p-6 flex items-center justify-center text-sm">
-        {error}
+        <ErrorState title={error} />
       </div>
     );
   }
@@ -50,7 +58,7 @@ export function InteractionRemoteView({
   if (!state) {
     return (
       <div className="min-h-screen bg-[#111513] text-zinc-400 p-6 flex items-center justify-center text-sm">
-        Carregando controle...
+        <LoadingState label="Carregando controle..." />
       </div>
     );
   }
@@ -83,69 +91,75 @@ export function InteractionRemoteView({
 
       <div className="space-y-2.5 pb-4">
         {state.questionStatus === "waiting" && (
-          <button
+          <Button
+            variant="ghost"
             type="button"
             onClick={() => runAction("open")}
-            className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2"
+            className="h-auto px-0 w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2"
           >
             <Play className="w-4 h-4" />
             <span>Abrir questão</span>
-          </button>
+          </Button>
         )}
 
         {state.questionStatus === "open" && (
-          <button
+          <Button
+            variant="ghost"
             type="button"
             onClick={() => runAction("close")}
-            className="w-full py-3.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm flex items-center justify-center gap-2"
+            className="h-auto px-0 w-full py-3.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm flex items-center justify-center gap-2"
           >
             <Square className="w-4 h-4" />
             <span>Fechar respostas</span>
-          </button>
+          </Button>
         )}
 
         {state.questionStatus === "closed" && (
-          <button
+          <Button
+            variant="ghost"
             type="button"
             onClick={() => runAction("reveal")}
-            className="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm flex items-center justify-center gap-2"
+            className="h-auto px-0 w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm flex items-center justify-center gap-2"
           >
             <Eye className="w-4 h-4" />
             <span>Revelar gabarito</span>
-          </button>
+          </Button>
         )}
 
         {state.questionStatus === "revealed" && (
           <div className="grid grid-cols-2 gap-2.5">
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => runAction("leaderboard")}
-              className="py-3.5 rounded-xl bg-[#1D2420] border border-[#334139] text-white font-bold text-xs flex items-center justify-center gap-1.5"
+              className="h-auto px-0 py-3.5 rounded-xl bg-[#1D2420] border border-[#334139] text-white font-bold text-xs flex items-center justify-center gap-1.5"
             >
               <Trophy className="w-4 h-4 text-amber-400" />
               <span>Mostrar placar</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => runAction("next")}
-              className="py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5"
+              className="h-auto px-0 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5"
             >
               <span>Próxima questão</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </Button>
           </div>
         )}
 
         {state.questionStatus === "leaderboard" &&
           state.currentQuestionIndex + 1 < state.totalQuestions && (
-            <button
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => runAction("next")}
-              className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2"
+              className="h-auto px-0 w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2"
             >
               <span>Próxima questão</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </Button>
           )}
       </div>
     </div>

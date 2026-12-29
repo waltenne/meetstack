@@ -25,7 +25,7 @@
     }
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node -e \"const fs=require('fs');fs.copyFileSync('src/presentation/live-presentation.css','dist/src/presentation/live-presentation.css')\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },

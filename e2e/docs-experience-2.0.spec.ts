@@ -139,7 +139,10 @@ test.describe("MeetStack Standalone Documentation Portal 2.1", () => {
     });
 
     await page.getByTestId("docs-theme-toggle").click();
-    await page.waitForTimeout(150);
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-resolved-theme",
+      "light",
+    );
     await page.screenshot({
       path: join(SCREENSHOT_DIR, "home-1440x900-light.png"),
       fullPage: false,
@@ -177,7 +180,10 @@ test.describe("MeetStack Standalone Documentation Portal 2.1", () => {
       fullPage: false,
     });
     await page.getByTestId("docs-theme-toggle").click();
-    await page.waitForTimeout(150);
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-resolved-theme",
+      "light",
+    );
     await page.screenshot({
       path: join(SCREENSHOT_DIR, "crm-1440x900-light.png"),
       fullPage: false,

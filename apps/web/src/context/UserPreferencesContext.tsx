@@ -21,6 +21,7 @@ import {
 } from "@meetstack/contracts";
 import { studioFetch } from "@meetstack/ui";
 import { useTheme } from "./ThemeContext.js";
+import { getSessionEpoch, resolveAuthSession } from "../lib/auth-bootstrap.js";
 import { useWorkspaceSettings } from "./WorkspaceSettingsContext.js";
 import { isSupportedLanguage, setLanguage } from "../i18n/index.js";
 import {
@@ -100,6 +101,18 @@ interface UserPreferencesContextValue {
   scoped: boolean;
 }
 
+export interface UserPreferencesActionsContextValue {
+  updatePreferences: (
+    patch: UpdateUserPreferencesInput,
+    options?: { strict?: boolean },
+  ) => Promise<UpdatePreferencesResult>;
+  resetPreferences: () => Promise<void>;
+  setPreviewAccentColor: (color: AccentColor | null) => void;
+  setAppearancePreview: (patch: AppearancePreviewPatch | null) => void;
+}
+
+const UserPreferencesActionsContext =
+  createContext<UserPreferencesActionsContextValue | null>(null);
 const UserPreferencesContext =
   createContext<UserPreferencesContextValue | null>(null);
 
@@ -264,25 +277,75 @@ export function UserPreferencesProvider({
   }, [preferences.theme]);
 
   useEffect(() => {
+    const controller = new AbortController();
     let active = true;
-    const seq = requestSeqRef.current;
-    fetch("/api/settings/preferences")
-      .then((res) => (res.ok ? (res.json() as Promise<UserPreferences>) : null))
-      .then((data) => {
-        if (active && data && seq === requestSeqRef.current) {
+
+    const loadPreferences = async () => {
+      const seq = requestSeqRef.current;
+      const capturedEpoch = getSessionEpoch();
+      try {
+        const authResult = await resolveAuthSession({
+          signal: controller.signal,
+        });
+        if (
+          !active ||
+          controller.signal.aborted ||
+          capturedEpoch !== getSessionEpoch()
+        ) {
+          return;
+        }
+        if (authResult.status !== "authenticated" || !authResult.user) {
+          return;
+        }
+        const res = await fetch("/api/settings/preferences", {
+          credentials: "include",
+          signal: controller.signal,
+        });
+        if (
+          !active ||
+          controller.signal.aborted ||
+          capturedEpoch !== getSessionEpoch() ||
+          !res.ok
+        ) {
+          return;
+        }
+        const data = (await res.json()) as UserPreferences;
+        if (
+          active &&
+          !controller.signal.aborted &&
+          capturedEpoch === getSessionEpoch() &&
+          seq === requestSeqRef.current
+        ) {
           const parsed = UserPreferencesSchema.parse(data);
           preferencesRef.current = parsed;
           setPreferences(parsed);
         }
-      })
-      .catch(() => {
+      } catch {
         // Offline / local fallback already loaded from localStorage.
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+      } finally {
+        if (active && !controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void loadPreferences();
+
+    const onAuthChanged = () => {
+      requestSeqRef.current += 1;
+      void loadPreferences();
+    };
+    window.addEventListener("meetstack:auth-changed", onAuthChanged);
+    window.addEventListener("meetstack:auth-session-changed", onAuthChanged);
+
     return () => {
       active = false;
+      controller.abort();
+      window.removeEventListener("meetstack:auth-changed", onAuthChanged);
+      window.removeEventListener(
+        "meetstack:auth-session-changed",
+        onAuthChanged,
+      );
     };
   }, []);
 
@@ -508,10 +571,27 @@ export function UserPreferencesProvider({
     ],
   );
 
+  const actionsValue = useMemo<UserPreferencesActionsContextValue>(
+    () => ({
+      updatePreferences,
+      resetPreferences,
+      setPreviewAccentColor,
+      setAppearancePreview,
+    }),
+    [
+      updatePreferences,
+      resetPreferences,
+      setPreviewAccentColor,
+      setAppearancePreview,
+    ],
+  );
+
   return (
-    <UserPreferencesContext.Provider value={value}>
-      {children}
-    </UserPreferencesContext.Provider>
+    <UserPreferencesActionsContext.Provider value={actionsValue}>
+      <UserPreferencesContext.Provider value={value}>
+        {children}
+      </UserPreferencesContext.Provider>
+    </UserPreferencesActionsContext.Provider>
   );
 }
 
@@ -629,11 +709,33 @@ export function ScopedUserPreferencesProvider({
     ],
   );
 
-  return (
-    <UserPreferencesContext.Provider value={value}>
-      {children}
-    </UserPreferencesContext.Provider>
+  const actionsValue = useMemo<UserPreferencesActionsContextValue>(
+    () => ({
+      updatePreferences,
+      resetPreferences,
+      setPreviewAccentColor: () => {},
+      setAppearancePreview: () => {},
+    }),
+    [updatePreferences, resetPreferences],
   );
+
+  return (
+    <UserPreferencesActionsContext.Provider value={actionsValue}>
+      <UserPreferencesContext.Provider value={value}>
+        {children}
+      </UserPreferencesContext.Provider>
+    </UserPreferencesActionsContext.Provider>
+  );
+}
+
+export function useUserPreferencesActions(): UserPreferencesActionsContextValue {
+  const ctx = useContext(UserPreferencesActionsContext);
+  if (!ctx) {
+    throw new Error(
+      "useUserPreferencesActions must be used within UserPreferencesProvider",
+    );
+  }
+  return ctx;
 }
 
 export function useUserPreferences(): UserPreferencesContextValue {

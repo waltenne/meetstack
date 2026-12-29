@@ -3,8 +3,6 @@ import {
   BriefcaseBusiness,
   ChevronDown,
   Cloud,
-  Eye,
-  EyeOff,
   Gift,
   House,
   Loader2,
@@ -19,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { UserAccountMenu } from "./quick-settings/UserAccountMenu.js";
-import { cn, MeetStackLogo, setStudioCsrf } from "@meetstack/ui";
+import { Button, cn, MeetStackLogo, setStudioCsrf } from "@meetstack/ui";
 import { livePresentationsManifest } from "@meetstack/module-live-presentations/manifest";
 import { liveRaffleManifest } from "@meetstack/module-live-raffle/manifest";
 import {
@@ -30,11 +28,16 @@ import { mascotRacerManifest } from "@meetstack/module-mascot-racer/manifest";
 import { crmManifest } from "@meetstack/module-crm/manifest";
 import type { ToolManifest, PublicUser } from "@meetstack/contracts";
 import { useUserPreferences } from "../context/UserPreferencesContext.js";
+import {
+  invalidateAuthSession,
+  resolveAuthSession,
+} from "../lib/auth-bootstrap.js";
 import { useCapabilities } from "../context/CapabilitiesContext.js";
 import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
+import { SidebarLoginDialog } from "./sidebar/SidebarLoginDialog.js";
 export type NavRoute =
   | "catalog"
   | "crm"
@@ -132,11 +135,6 @@ function notifySessionChanged() {
     /* optional cross-tab sync */
   }
 }
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return value !== null && typeof value === "object" && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
-}
 class AuthHttpError extends Error {
   constructor(readonly status: number) {
     super(`Authentication HTTP ${status}`);
@@ -145,19 +143,19 @@ class AuthHttpError extends Error {
 
 const DEFAULT_AUTH: SidebarAuthAdapter = {
   async getSession(signal) {
-    const res = await fetch("/api/auth/me", {
-      credentials: "include",
-      cache: "no-store",
-      signal: signal ?? null,
-    });
-    if (res.status === 401 || res.status === 403 || res.status === 204)
+    const result = await resolveAuthSession({ signal });
+    if (
+      result.status === "unauthenticated" ||
+      result.status === "session_expired"
+    ) {
       return null;
-    if (!res.ok) throw new AuthHttpError(res.status);
-    const data = asRecord(await res.json());
-    if (!data) throw new Error("Invalid session response");
-    if (typeof data.csrfToken === "string") setStudioCsrf(data.csrfToken);
-    const profile = asRecord(data.user);
+    }
+    if (result.status === "server_unavailable") {
+      throw new AuthHttpError(result.httpStatus ?? 503);
+    }
+    const profile = result.user;
     if (!profile) throw new Error("Missing authenticated user profile");
+    if (typeof result.csrfToken === "string") setStudioCsrf(result.csrfToken);
     if (typeof profile.name !== "string" || typeof profile.email !== "string") {
       throw new Error("Invalid authenticated user profile");
     }
@@ -178,6 +176,7 @@ const DEFAULT_AUTH: SidebarAuthAdapter = {
       body: JSON.stringify(credentials),
     });
     if (!res.ok) throw new AuthHttpError(res.status);
+    invalidateAuthSession();
   },
   async logout() {
     const res = await fetch("/api/auth/logout", {
@@ -187,6 +186,7 @@ const DEFAULT_AUTH: SidebarAuthAdapter = {
       body: JSON.stringify({}),
     });
     if (!res.ok && res.status !== 401) throw new AuthHttpError(res.status);
+    invalidateAuthSession();
   },
 };
 
@@ -630,7 +630,6 @@ export function Sidebar({
           <button
             type="button"
             onClick={() => handleSelect("catalog")}
-            aria-label="MeetStack"
             className="min-w-0 overflow-hidden rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <MeetStackLogo
@@ -644,14 +643,16 @@ export function Sidebar({
             />
           </button>
           {isMobile ? (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={onCloseMobile}
               aria-label={closeMobileLabel}
-              className="rounded-md p-1.5 text-muted-foreground hover:bg-accent"
+              className="h-auto w-auto rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-muted-foreground focus-visible:ring-offset-0"
             >
               <X className="h-5 w-5" />
-            </button>
+            </Button>
           ) : null}
         </header>
 
@@ -807,7 +808,9 @@ export function Sidebar({
                 onClick={() =>
                   user ? setMenuOpen((open) => !open) : openLogin()
                 }
-                aria-label={user ? displayName : loginLabel}
+                aria-label={
+                  collapsed ? (user ? displayName : loginLabel) : undefined
+                }
                 aria-haspopup={user ? "menu" : undefined}
                 aria-expanded={user ? menuOpen : undefined}
                 aria-controls={user && menuOpen ? `${id}-profile` : undefined}
@@ -892,139 +895,22 @@ export function Sidebar({
         </footer>
       </aside>
 
-      {/* Native modal provides focus containment, Escape and top-layer rendering. */}
-      <dialog
-        ref={dialogRef}
-        aria-labelledby={`${id}-login-title`}
-        aria-describedby={`${id}-login-description`}
-        onCancel={(event) => {
-          event.preventDefault();
-          closeLogin();
-        }}
-        onClose={() => {
-          if (!mutation.current) closeLogin();
-        }}
-        className="fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-md rounded-xl border border-border bg-card p-0 text-card-foreground shadow-xl backdrop:bg-black/60"
-      >
-        <form
-          onSubmit={(event) => void submitLogin(event)}
-          className="space-y-5 p-6"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div className="space-y-2">
-              <MeetStackLogo
-                size="md"
-                variant="compact"
-                subtitle={tr(
-                  "brandSubtitle",
-                  "EVENT OPERATING SYSTEM",
-                  "EVENT OPERATING SYSTEM",
-                )}
-              />
-              <h2
-                id={`${id}-login-title`}
-                className="text-xl font-semibold tracking-tight"
-              >
-                {tr(
-                  "loginTitle",
-                  "Entrar no MeetStack",
-                  "Sign in to MeetStack",
-                )}
-              </h2>
-              <p
-                id={`${id}-login-description`}
-                className="text-sm text-muted-foreground"
-              >
-                {tr(
-                  "loginDescription",
-                  "Utilize suas credenciais para acessar sua conta.",
-                  "Use your credentials to access your account.",
-                )}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={closeLogin}
-              disabled={busy}
-              aria-label={tr("closeLogin", "Fechar login", "Close sign-in")}
-              className="rounded-md p-1.5 text-muted-foreground hover:bg-accent disabled:opacity-50"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-          <div className="space-y-2">
-            <label htmlFor={`${id}-email`} className="text-sm font-medium">
-              {tr("identifier", "Usuário ou e-mail", "Username or email")}
-            </label>
-            <input
-              id={`${id}-email`}
-              name="identifier"
-              type="text"
-              autoComplete="username"
-              required
-              value={email}
-              disabled={busy}
-              onChange={(event) => setEmail(event.target.value)}
-              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
-            />
-          </div>
-          <div className="space-y-2">
-            <label htmlFor={`${id}-password`} className="text-sm font-medium">
-              {tr("password", "Senha", "Password")}
-            </label>
-            <div className="relative">
-              <input
-                id={`${id}-password`}
-                name="password"
-                type={showPassword ? "text" : "password"}
-                autoComplete="current-password"
-                required
-                value={password}
-                disabled={busy}
-                onChange={(event) => setPassword(event.target.value)}
-                className="h-10 w-full rounded-md border border-input bg-background py-2 pl-3 pr-11 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((value) => !value)}
-                aria-label={
-                  showPassword
-                    ? tr("hidePassword", "Ocultar senha", "Hide password")
-                    : tr("showPassword", "Mostrar senha", "Show password")
-                }
-                aria-pressed={showPassword}
-                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {showPassword ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
-                )}
-              </button>
-            </div>
-          </div>
-          {authError && (
-            <p
-              role="alert"
-              className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
-            >
-              {authError}
-            </p>
-          )}
-          <button
-            type="submit"
-            disabled={busy || !email.trim() || !password}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-          >
-            {busy && (
-              <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
-            )}
-            {busy
-              ? tr("signingIn", "Entrando...", "Signing in...")
-              : tr("loginSubmit", "Entrar", "Sign in")}
-          </button>
-        </form>
-      </dialog>
+      <SidebarLoginDialog
+        dialogRef={dialogRef}
+        id={id}
+        tr={tr}
+        email={email}
+        setEmail={setEmail}
+        password={password}
+        setPassword={setPassword}
+        showPassword={showPassword}
+        setShowPassword={setShowPassword}
+        busy={busy}
+        authError={authError}
+        mutationRef={mutation}
+        closeLogin={closeLogin}
+        submitLogin={submitLogin}
+      />
     </>
   );
 }

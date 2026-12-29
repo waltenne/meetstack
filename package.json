@@ -32,12 +32,15 @@
     "slidev:pack": "node scripts/meetstack-slidev-pack.mjs",
     "admin:recover": "node scripts/admin-recover.mjs",
     "typecheck": "turbo run typecheck",
+    "typecheck:test": "tsc -p tsconfig.test.json --noEmit",
+    "typecheck:test:cached": "turbo run //#typecheck:test",
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "check:all": "turbo run typecheck lint test build"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.0",
     "@types/ioredis": "^5.0.0",

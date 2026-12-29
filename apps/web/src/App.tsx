@@ -1,7 +1,11 @@
 import { Suspense, lazy, useState, useEffect, useRef } from "react";
 import { TOOL_FEATURE_MAP, type NavRoute } from "./components/Sidebar.js";
 import { WorkspaceHome } from "./components/WorkspaceHome.js";
-import { MustChangePasswordGate } from "./components/MustChangePasswordGate.js";
+const MustChangePasswordGate = lazy(() =>
+  import("./components/MustChangePasswordGate.js").then((m) => ({
+    default: m.MustChangePasswordGate,
+  })),
+);
 import {
   sanitizeReturnPath,
   saveWorkspaceReturnPath,
@@ -99,29 +103,100 @@ import {
 import { WorkspaceSettingsProvider } from "./context/WorkspaceSettingsContext.js";
 import { UserQuickSettingsProvider } from "./context/UserQuickSettingsContext.js";
 import {
+  AppErrorBoundary,
+  ModuleErrorBoundary,
+} from "./components/ErrorBoundary.js";
+import { LocalAvailabilityBanner } from "./components/LocalAvailabilityBanner.js";
+import { resolveRouteEntry } from "./navigation/route-registry.js";
+
+import {
   RouteFeatureBoundary,
   ToolAccessBoundary,
 } from "./components/FeatureGuard.js";
 
 export function App() {
   return (
-    <WorkspaceSettingsProvider>
-      <UserPreferencesProvider>
-        <CapabilitiesProvider>
-          <UserQuickSettingsProvider>
-            <Suspense
-              fallback={
-                <div className="min-h-screen flex items-center justify-center bg-background text-sm text-muted-foreground">
-                  Loading...
-                </div>
-              }
-            >
-              <AppContent />
-            </Suspense>
-          </UserQuickSettingsProvider>
-        </CapabilitiesProvider>
-      </UserPreferencesProvider>
-    </WorkspaceSettingsProvider>
+    <AppErrorBoundary scope="root">
+      <WorkspaceSettingsProvider>
+        <UserPreferencesProvider>
+          <CapabilitiesProvider>
+            <UserQuickSettingsProvider>
+              <Suspense
+                fallback={
+                  <div className="min-h-screen flex items-center justify-center bg-background text-sm text-muted-foreground">
+                    Loading...
+                  </div>
+                }
+              >
+                <ModuleErrorBoundary moduleId="app-content">
+                  <AppAvailabilityBannerHost />
+                  <AppContent />
+                </ModuleErrorBoundary>
+              </Suspense>
+            </UserQuickSettingsProvider>
+          </CapabilitiesProvider>
+        </UserPreferencesProvider>
+      </WorkspaceSettingsProvider>
+    </AppErrorBoundary>
+  );
+}
+
+import {
+  resolveAuthSession,
+  type AuthBootstrapStatus,
+} from "./lib/auth-bootstrap.js";
+
+function AppAvailabilityBannerHost() {
+  const [browserOnline, setBrowserOnline] = useState(() =>
+    typeof navigator === "undefined" ? true : navigator.onLine,
+  );
+  const [localServerReachable, setLocalServerReachable] = useState(true);
+  const [authStatus, setAuthStatus] =
+    useState<AuthBootstrapStatus>("initializing");
+
+  useEffect(() => {
+    const onOnline = () => setBrowserOnline(true);
+    const onOffline = () => setBrowserOnline(false);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+
+    let active = true;
+    const syncAvailability = async () => {
+      try {
+        const result = await resolveAuthSession();
+        if (!active) return;
+        setAuthStatus(result.status);
+        setLocalServerReachable(result.status !== "server_unavailable");
+      } catch {
+        // Ignore aborted bootstrap
+      }
+    };
+    void syncAvailability();
+
+    const onAuthChanged = () => void syncAvailability();
+    window.addEventListener("meetstack:auth-changed", onAuthChanged);
+    window.addEventListener("meetstack:auth-session-changed", onAuthChanged);
+    window.addEventListener("online", onAuthChanged);
+
+    return () => {
+      active = false;
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("meetstack:auth-changed", onAuthChanged);
+      window.removeEventListener(
+        "meetstack:auth-session-changed",
+        onAuthChanged,
+      );
+      window.removeEventListener("online", onAuthChanged);
+    };
+  }, []);
+
+  return (
+    <LocalAvailabilityBanner
+      browserOnline={browserOnline}
+      localServerReachable={localServerReachable}
+      authStatus={authStatus}
+    />
   );
 }
 
@@ -647,11 +722,13 @@ function AppContent() {
   // 4.6. Standalone Admin Center 4.0 Layout (/settings, /settings/*, /admin/*)
   if (currentRoute === "settings") {
     return (
-      <SettingsView
-        onReturnToWorkspace={() =>
-          handleReturnToWorkspace(getAdminReturnPath())
-        }
-      />
+      <ModuleErrorBoundary moduleId="settings">
+        <SettingsView
+          onReturnToWorkspace={() =>
+            handleReturnToWorkspace(getAdminReturnPath())
+          }
+        />
+      </ModuleErrorBoundary>
     );
   }
 
@@ -675,99 +752,123 @@ function AppContent() {
   // 5. Main Dashboard Layout (Catalog, Live Presentations, Live Raffle, Settings)
   return (
     <DashboardLayout currentRoute={currentRoute} onNavigate={handleNavigate}>
-      <Suspense
-        fallback={
-          <div className="min-h-[40vh] flex items-center justify-center text-xs text-muted-foreground">
-            Loading...
-          </div>
+      <div
+        className="contents"
+        data-route-domain={
+          resolveRouteEntry(currentRoute)?.domain ?? "platform-core"
+        }
+        data-route-layout={
+          resolveRouteEntry(currentRoute)?.layout ?? "dashboard"
         }
       >
-        {currentRoute === "catalog" && (
-          <RouteFeatureBoundary
-            featureKey="catalog"
-            onNavigateHome={() => handleNavigate("catalog")}
-          >
-            <WorkspaceHome onNavigate={handleNavigate} />
-          </RouteFeatureBoundary>
-        )}
+        <Suspense
+          fallback={
+            <div className="min-h-[40vh] flex items-center justify-center text-xs text-muted-foreground">
+              Loading...
+            </div>
+          }
+        >
+          {currentRoute === "catalog" && (
+            <RouteFeatureBoundary
+              featureKey="catalog"
+              onNavigateHome={() => handleNavigate("catalog")}
+            >
+              <ModuleErrorBoundary moduleId="catalog">
+                <WorkspaceHome onNavigate={handleNavigate} />
+              </ModuleErrorBoundary>
+            </RouteFeatureBoundary>
+          )}
 
-        {currentRoute === "live-presentations" && (
-          <RouteFeatureBoundary
-            featureKey={TOOL_FEATURE_MAP["live-presentations"]!}
-            onNavigateHome={() => handleNavigate("catalog")}
-          >
-            <ToolAccessBoundary
+          {currentRoute === "live-presentations" && (
+            <RouteFeatureBoundary
               featureKey={TOOL_FEATURE_MAP["live-presentations"]!}
-              permission="presentations.read"
-              onBack={() => handleNavigate("catalog")}
+              onNavigateHome={() => handleNavigate("catalog")}
             >
-              <PresentationShell
-                betaImportModes={preferences.presentationBetaImportModes}
-                enabledFormats={preferences.presentationEnabledFormats}
-              />
-            </ToolAccessBoundary>
-          </RouteFeatureBoundary>
-        )}
+              <ToolAccessBoundary
+                featureKey={TOOL_FEATURE_MAP["live-presentations"]!}
+                permission="presentations.read"
+                onBack={() => handleNavigate("catalog")}
+              >
+                <ModuleErrorBoundary moduleId="live-presentations">
+                  <PresentationShell
+                    betaImportModes={preferences.presentationBetaImportModes}
+                    enabledFormats={preferences.presentationEnabledFormats}
+                  />
+                </ModuleErrorBoundary>
+              </ToolAccessBoundary>
+            </RouteFeatureBoundary>
+          )}
 
-        {currentRoute === "live-quiz" && (
-          <RouteFeatureBoundary
-            featureKey={TOOL_FEATURE_MAP["live-quiz"]!}
-            onNavigateHome={() => handleNavigate("catalog")}
-          >
-            <QuizShell />
-          </RouteFeatureBoundary>
-        )}
+          {currentRoute === "live-quiz" && (
+            <RouteFeatureBoundary
+              featureKey={TOOL_FEATURE_MAP["live-quiz"]!}
+              onNavigateHome={() => handleNavigate("catalog")}
+            >
+              <ModuleErrorBoundary moduleId="live-quiz">
+                <QuizShell />
+              </ModuleErrorBoundary>
+            </RouteFeatureBoundary>
+          )}
 
-        {currentRoute === "word-cloud" && (
-          <RouteFeatureBoundary
-            featureKey={TOOL_FEATURE_MAP["word-cloud"]!}
-            onNavigateHome={() => handleNavigate("catalog")}
-          >
-            <WordCloudShell />
-          </RouteFeatureBoundary>
-        )}
+          {currentRoute === "word-cloud" && (
+            <RouteFeatureBoundary
+              featureKey={TOOL_FEATURE_MAP["word-cloud"]!}
+              onNavigateHome={() => handleNavigate("catalog")}
+            >
+              <ModuleErrorBoundary moduleId="word-cloud">
+                <WordCloudShell />
+              </ModuleErrorBoundary>
+            </RouteFeatureBoundary>
+          )}
 
-        {currentRoute === "crm" && (
-          <RouteFeatureBoundary
-            featureKey="crm"
-            onNavigateHome={() => handleNavigate("catalog")}
-          >
-            <CrmShell />
-          </RouteFeatureBoundary>
-        )}
+          {currentRoute === "crm" && (
+            <RouteFeatureBoundary
+              featureKey="crm"
+              onNavigateHome={() => handleNavigate("catalog")}
+            >
+              <ModuleErrorBoundary moduleId="crm">
+                <CrmShell />
+              </ModuleErrorBoundary>
+            </RouteFeatureBoundary>
+          )}
 
-        {(currentRoute === "raffle" ||
-          currentRoute === "sorteio" ||
-          currentRoute === "live-raffle") && (
-          <RouteFeatureBoundary
-            featureKey={TOOL_FEATURE_MAP["live-raffle"]!}
-            onNavigateHome={() => handleNavigate("catalog")}
-          >
-            <ToolAccessBoundary
+          {(currentRoute === "raffle" ||
+            currentRoute === "sorteio" ||
+            currentRoute === "live-raffle") && (
+            <RouteFeatureBoundary
               featureKey={TOOL_FEATURE_MAP["live-raffle"]!}
-              permission="raffle.manage"
-              onBack={() => handleNavigate("catalog")}
+              onNavigateHome={() => handleNavigate("catalog")}
             >
-              <RaffleShell />
-            </ToolAccessBoundary>
-          </RouteFeatureBoundary>
-        )}
+              <ToolAccessBoundary
+                featureKey={TOOL_FEATURE_MAP["live-raffle"]!}
+                permission="raffle.manage"
+                onBack={() => handleNavigate("catalog")}
+              >
+                <ModuleErrorBoundary moduleId="live-raffle">
+                  <RaffleShell />
+                </ModuleErrorBoundary>
+              </ToolAccessBoundary>
+            </RouteFeatureBoundary>
+          )}
 
-        {currentRoute === "mascot-racer" && (
-          <RouteFeatureBoundary
-            featureKey={TOOL_FEATURE_MAP["mascot-racer"]!}
-            onNavigateHome={() => handleNavigate("catalog")}
-          >
-            <ToolAccessBoundary
+          {currentRoute === "mascot-racer" && (
+            <RouteFeatureBoundary
               featureKey={TOOL_FEATURE_MAP["mascot-racer"]!}
-              permission="racer.manage"
-              onBack={() => handleNavigate("catalog")}
+              onNavigateHome={() => handleNavigate("catalog")}
             >
-              <MascotRacerShell />
-            </ToolAccessBoundary>
-          </RouteFeatureBoundary>
-        )}
-      </Suspense>
+              <ToolAccessBoundary
+                featureKey={TOOL_FEATURE_MAP["mascot-racer"]!}
+                permission="racer.manage"
+                onBack={() => handleNavigate("catalog")}
+              >
+                <ModuleErrorBoundary moduleId="mascot-racer">
+                  <MascotRacerShell />
+                </ModuleErrorBoundary>
+              </ToolAccessBoundary>
+            </RouteFeatureBoundary>
+          )}
+        </Suspense>
+      </div>
     </DashboardLayout>
   );
 }

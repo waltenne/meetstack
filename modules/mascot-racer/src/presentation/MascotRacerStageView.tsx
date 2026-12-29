@@ -9,19 +9,14 @@ import {
   Users,
 } from "lucide-react";
 import { Badge, Button, SessionQRCode, usePublicOrigin } from "@meetstack/ui";
+import { createSerializedPoller } from "@meetstack/realtime";
+import { RaceClock } from "./RaceClock.js";
 import type { RaceSessionPublicState } from "@meetstack/contracts";
 import { MASCOT_CATALOG, PALETTE_PRESETS } from "../engine/mascot-registry.js";
 import { TRACK_CATALOG } from "../engine/track-engine.js";
 import { retroAudio } from "../engine/audio-engine.js";
 import { MascotRacerRenderer } from "../renderer/MascotRacerRenderer.js";
 import { PixelMascotSprite } from "./PixelMascotSprite.js";
-
-function formatClock(ms: number): string {
-  const sec = Math.max(0, Math.ceil(ms / 1000));
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
 
 import { useTranslation } from "react-i18next";
 
@@ -31,33 +26,49 @@ export function MascotRacerStageView({ code }: { code: string }) {
   const [state, setState] = useState<RaceSessionPublicState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [nowMs, setNowMs] = useState(() => Date.now());
   const lastStatusRef = useRef<string | null>(null);
 
-  const fetchState = useCallback(async () => {
-    try {
-      const res = await fetch(
-        `/api/mascot-racer/sessions/${encodeURIComponent(code)}/public`,
-      );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as RaceSessionPublicState;
-      setState(data);
-      setError(null);
-    } catch {
-      setError(t("mascotRacer:sessionNotFound", "Sessão não encontrada."));
-    }
-  }, [code]);
+  const fetchState = useCallback(
+    async (signal?: AbortSignal) => {
+      try {
+        const res = await fetch(
+          `/api/mascot-racer/sessions/${encodeURIComponent(code)}/public`,
+          { signal },
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as RaceSessionPublicState;
+        if (!signal?.aborted) {
+          setState(data);
+          setError(null);
+        }
+      } catch (err) {
+        if (
+          err &&
+          typeof err === "object" &&
+          (err as { name?: unknown }).name === "AbortError"
+        ) {
+          return;
+        }
+        if (!signal?.aborted) {
+          setError(t("mascotRacer:sessionNotFound", "Sessão não encontrada."));
+        }
+      }
+    },
+    [code, t],
+  );
 
   useEffect(() => {
-    void fetchState();
-    const id = window.setInterval(() => void fetchState(), 1000);
-    return () => window.clearInterval(id);
+    const poller = createSerializedPoller(
+      async (signal) => {
+        await fetchState(signal);
+      },
+      { intervalMs: 1000, maxBackoffMs: 5000 },
+    );
+    poller.start();
+    return () => poller.stop();
   }, [fetchState]);
 
-  useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 500);
-    return () => window.clearInterval(id);
-  }, []);
+  // 500ms clock tick moved to RaceClock leaf component (0 root re-renders)
 
   useEffect(() => {
     if (!state) return;
@@ -115,13 +126,6 @@ export function MascotRacerStageView({ code }: { code: string }) {
   const readyPct =
     eligibleCount > 0 ? Math.round((readyCount / eligibleCount) * 100) : 0;
 
-  const selectionRemainingMs = state.selectionExpiresAt
-    ? Math.max(0, new Date(state.selectionExpiresAt).getTime() - nowMs)
-    : null;
-  const raceRemainingMs = state.raceEndsAt
-    ? Math.max(0, new Date(state.raceEndsAt).getTime() - nowMs)
-    : null;
-
   const isPrepPhase =
     state.status === "lobby" ||
     state.status === "ready_check" ||
@@ -167,13 +171,13 @@ export function MascotRacerStageView({ code }: { code: string }) {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          {isRacePhase && raceRemainingMs !== null && (
+          {isRacePhase && state.raceEndsAt && (
             <Badge
               variant="secondary"
               className="gap-1.5 px-3 py-1.5 text-sm font-mono"
             >
               <Clock className="w-4 h-4 text-primary" />
-              <span>{formatClock(raceRemainingMs)}</span>
+              <RaceClock targetTimeMs={new Date(state.raceEndsAt).getTime()} />
             </Badge>
           )}
           <Badge variant="secondary" className="gap-1.5 px-3 py-1.5 text-sm">
@@ -238,10 +242,11 @@ export function MascotRacerStageView({ code }: { code: string }) {
                     style={{ width: `${readyPct}%` }}
                   />
                 </div>
-                {selectionRemainingMs !== null && (
-                  <span className="font-mono text-base font-bold text-amber-300 shrink-0">
-                    {formatClock(selectionRemainingMs)}
-                  </span>
+                {state.selectionExpiresAt && (
+                  <RaceClock
+                    targetTimeMs={new Date(state.selectionExpiresAt).getTime()}
+                    className="font-mono text-base font-bold text-amber-300 shrink-0"
+                  />
                 )}
               </div>
             </div>

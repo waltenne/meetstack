@@ -20,6 +20,7 @@ import {
   StudioPreviewFrame,
   StudioShell,
   type PreviewTarget,
+  Select,
 } from "@meetstack/ui";
 
 export interface DrawDraftConfig {
@@ -174,7 +175,7 @@ export function DrawStudioView({
               className="flex items-center justify-between rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs"
             >
               <span className="truncate text-foreground">{name}</span>
-              <button
+              <Button
                 type="button"
                 onClick={() =>
                   onChange({
@@ -189,7 +190,7 @@ export function DrawStudioView({
                 aria-label="Remover participante"
               >
                 <Trash2 className="h-3 w-3" />
-              </button>
+              </Button>
             </div>
           ))}
         </div>
@@ -348,7 +349,7 @@ export function DrawStudioView({
           const Icon = tab.icon;
           const active = inspectorTab === tab.id;
           return (
-            <button
+            <Button
               key={tab.id}
               type="button"
               onClick={() =>
@@ -362,7 +363,7 @@ export function DrawStudioView({
             >
               <Icon className="h-3.5 w-3.5" />
               {tab.label}
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -403,7 +404,7 @@ export function DrawStudioView({
             <label className="font-medium text-foreground">
               Vencedores por rodada
             </label>
-            <select
+            <Select
               value={draft.winnersCount}
               onChange={(e) =>
                 onChange({
@@ -419,7 +420,7 @@ export function DrawStudioView({
                   {n} {n === 1 ? "vencedor" : "vencedores"}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border bg-background px-3 py-2">
             <span>Excluir vencedores anteriores</span>
@@ -471,7 +472,7 @@ export function DrawStudioView({
                   <span className="truncate font-medium text-foreground">
                     {idx + 1}. {p}
                   </span>
-                  <button
+                  <Button
                     type="button"
                     onClick={() =>
                       onChange({
@@ -483,7 +484,7 @@ export function DrawStudioView({
                     className="text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -503,7 +504,7 @@ export function DrawStudioView({
                   ["emerald", "Esmeralda"],
                 ] as const
               ).map(([tone, label]) => (
-                <button
+                <Button
                   key={tone}
                   type="button"
                   onClick={() =>
@@ -520,7 +521,7 @@ export function DrawStudioView({
                   }`}
                 >
                   {label}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
@@ -529,7 +530,7 @@ export function DrawStudioView({
             <label className="font-medium text-foreground">
               Animação de revelação
             </label>
-            <select
+            <Select
               value={draft.celebrationStyle}
               onChange={(e) =>
                 onChange({
@@ -544,7 +545,7 @@ export function DrawStudioView({
               <option value="confetti">Confetes + Destaque</option>
               <option value="spotlight">Spotlight</option>
               <option value="minimal">Minimalista</option>
-            </select>
+            </Select>
           </div>
         </div>
       )}

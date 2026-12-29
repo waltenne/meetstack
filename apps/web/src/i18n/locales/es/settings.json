@@ -502,7 +502,11 @@
       "BETA": "Beta",
       "STABLE": "Estable",
       "DEPRECATED": "Obsoleto"
-    }
+    },
+    "discardTitle": "¿Descartar cambios no guardados?",
+    "discardDescription": "Tienes cambios no guardados. Si cierras ahora, esos cambios se perderán.",
+    "discardConfirm": "Descartar",
+    "discardCancel": "Seguir editando"
   },
   "dataRecovery": {
     "cliNoticeTitle": "Las operaciones se ejecutan mediante la CLI operativa",

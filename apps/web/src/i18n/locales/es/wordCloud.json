@@ -1,5 +1,6 @@
 {
   "title": "Nube de palabras",
+  "removeAlias": "Eliminar alias",
   "createActivity": "Crear actividad",
   "editActivity": "Editar actividad",
   "duplicate": "Duplicar",

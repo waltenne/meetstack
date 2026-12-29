@@ -276,7 +276,12 @@ export function attachRealtime(
     Record<string, never>,
     RaffleServerEvents & PresentationServerEvents,
     Record<string, never>,
-    { code: string; role: string; iamAuth?: SocketIamPrincipal | null }
+    {
+      code: string;
+      role: string;
+      iamAuth?: SocketIamPrincipal | null;
+      isPairedRemote?: boolean;
+    }
   >(app.server, {
     cors: {
       origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
@@ -390,6 +395,12 @@ export function attachPresentationRealtime(
   service: LivePresentationService,
   limiter: CriticalRateLimiter,
   featureAccess?: FeatureAccessService,
+  pairingService?: {
+    verifyRemoteToken(
+      sessionCode: string,
+      token?: string,
+    ): Promise<unknown | null>;
+  },
 ) {
   const namespace = io.of("/presentations");
   const room = (code: string) => `presentation:${code}`;
@@ -448,16 +459,30 @@ export function attachPresentationRealtime(
         60,
       );
       if (!quota.allowed) throw new Error("Rate limited");
+      let isPairedRemote = false;
       if (auth.role === "host") {
-        // Verify session ownership before joining the room that receives speaker notes.
-        await service.authorize(auth.code, auth.hostToken);
+        // Verify session ownership or scoped paired remote credential before joining the host room.
+        try {
+          await service.authorize(auth.code, auth.hostToken);
+        } catch {
+          const verified = pairingService
+            ? await pairingService.verifyRemoteToken(auth.code, auth.hostToken)
+            : null;
+          if (!verified) throw new Error("Acesso à sessão recusado");
+          isPairedRemote = true;
+        }
       } else {
         const pub = await service.publicState(auth.code);
         if (!pub.isPresenting) {
           throw new Error("Sessão encerrada");
         }
       }
-      socket.data = { code: auth.code, role: auth.role };
+      socket.data = {
+        code: auth.code,
+        role: auth.role,
+        isPairedRemote,
+        ...(isPairedRemote ? { remoteToken: auth.hostToken } : {}),
+      } as typeof socket.data;
       await bindSocketIdentity(
         socket,
         authOpts,
@@ -489,12 +514,14 @@ export function attachPresentationRealtime(
 
       const state =
         role === "host"
-          ? await service.admin(
-              code,
-              PresentationSocketAuthSchema.parse(
-                sanitizeSocketAuth(socket.handshake.auth),
-              ).hostToken,
-            )
+          ? socket.data.isPairedRemote
+            ? await service.hostState(code)
+            : await service.admin(
+                code,
+                PresentationSocketAuthSchema.parse(
+                  sanitizeSocketAuth(socket.handshake.auth),
+                ).hostToken,
+              )
           : await service.publicState(code);
       socket.emit(PresentationEvents.SNAPSHOT, state);
 
@@ -619,8 +646,22 @@ export function attachPresentationRealtime(
             sanitizeSocketAuth(socket.handshake.auth),
           );
           if (!auth.hostToken) return null;
-          await service.authorize(code, auth.hostToken);
-          return auth.hostToken;
+          try {
+            await service.authorize(code, auth.hostToken);
+            return auth.hostToken;
+          } catch {
+            // Re-verify paired remote credential on EVERY command so revocation,
+            // expiry, or session end immediately cuts off already-connected sockets.
+            if (pairingService) {
+              const verified = await pairingService.verifyRemoteToken(
+                code,
+                auth.hostToken,
+              );
+              if (verified) return auth.hostToken;
+            }
+            socket.disconnect(true);
+            return null;
+          }
         } catch {
           return null;
         }
@@ -1050,6 +1091,25 @@ export function attachPresentationRealtime(
   });
 
   return {
+    disconnectPairedSockets(code: string, remoteToken?: string): number {
+      let disconnected = 0;
+      for (const socket of namespace.sockets.values()) {
+        const data = socket.data as {
+          code?: string;
+          isPairedRemote?: boolean;
+          remoteToken?: string;
+        };
+        if (
+          data.code === code &&
+          data.isPairedRemote &&
+          (!remoteToken || data.remoteToken === remoteToken)
+        ) {
+          socket.disconnect(true);
+          disconnected += 1;
+        }
+      }
+      return disconnected;
+    },
     async navigateSlidev(code: string, input: unknown, token?: string) {
       return executePlayback(
         code,

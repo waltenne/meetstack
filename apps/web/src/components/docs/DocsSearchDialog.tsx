@@ -2,6 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Search, X } from "lucide-react";
+import { Input } from "@meetstack/ui";
 
 type Result = {
   slug: string;
@@ -102,7 +103,7 @@ export function DocsSearchDialog({
             </Dialog.Close>
           </div>
 
-          <input
+          <Input
             autoFocus
             value={query}
             onChange={(e) => {

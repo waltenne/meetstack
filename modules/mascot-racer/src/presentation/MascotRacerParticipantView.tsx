@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createSerializedPoller } from "@meetstack/realtime";
+import { RaceClock } from "./RaceClock.js";
 import {
   Check,
   CheckCircle2,
@@ -27,13 +29,6 @@ import {
   PixelMascotSprite,
   type MascotAnimationMode,
 } from "./PixelMascotSprite.js";
-
-function formatSeconds(ms: number): string {
-  const sec = Math.max(0, Math.ceil(ms / 1000));
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
 
 const DEFAULT_STAGE_STYLE = {
   sky: "from-sky-900/60 via-emerald-950/50 to-emerald-900/40",
@@ -137,7 +132,7 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
     null,
   );
   const [switchPulse, setSwitchPulse] = useState(false);
-  const [nowMs, setNowMs] = useState(() => Date.now());
+  const nowMs = Date.now();
 
   const fetchState = useCallback(async () => {
     try {
@@ -153,15 +148,18 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
   }, [code]);
 
   useEffect(() => {
-    void fetchState();
-    const id = window.setInterval(() => void fetchState(), 1200);
-    return () => window.clearInterval(id);
+    const poller = createSerializedPoller(
+      async (signal) => {
+        if (signal.aborted) return;
+        await fetchState();
+      },
+      { intervalMs: 1200, maxBackoffMs: 6000 },
+    );
+    poller.start();
+    return () => poller.stop();
   }, [fetchState]);
 
-  useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 500);
-    return () => window.clearInterval(id);
-  }, []);
+  // 500ms clock tick moved to RaceClock leaf component (0 root re-renders)
 
   const myParticipant = useMemo(() => {
     if (!state || !participantId) return undefined;
@@ -310,10 +308,6 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
 
   const selectionRemainingMs = state.selectionExpiresAt
     ? Math.max(0, new Date(state.selectionExpiresAt).getTime() - nowMs)
-    : null;
-
-  const raceRemainingMs = state.raceEndsAt
-    ? Math.max(0, new Date(state.raceEndsAt).getTime() - nowMs)
     : null;
 
   const wonRound =
@@ -502,9 +496,15 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                         )}
                       </span>
                     </div>
-                    <span className="font-mono text-sm font-bold text-amber-300">
-                      {formatSeconds(selectionRemainingMs)}
-                    </span>
+                    <RaceClock
+                      targetTimeMs={
+                        state.selectionExpiresAt
+                          ? new Date(state.selectionExpiresAt).getTime()
+                          : null
+                      }
+                      format="clock"
+                      className="font-mono text-sm font-bold text-amber-300"
+                    />
                   </div>
                   <div className="mt-2 h-1.5 w-full rounded-full bg-background/60 overflow-hidden">
                     <div
@@ -640,7 +640,7 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                         },
                       ] as const
                     ).map(({ id, label, Icon }) => (
-                      <button
+                      <Button
                         key={id}
                         type="button"
                         aria-pressed={previewAnim === id}
@@ -653,7 +653,7 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                       >
                         <Icon className="w-3.5 h-3.5 shrink-0" />
                         <span>{label}</span>
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -688,7 +688,7 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                           if (!entry) return null;
                           const selected = activeSpecies === spId;
                           return (
-                            <button
+                            <Button
                               key={spId}
                               type="button"
                               role="radio"
@@ -732,7 +732,7 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                               <span className="text-[10px] leading-tight font-medium text-center line-clamp-2 w-full">
                                 {t(`mascotRacer:mascots.${spId}`, entry.namePt)}
                               </span>
-                            </button>
+                            </Button>
                           );
                         })}
                       </div>
@@ -765,7 +765,7 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                               ? `rgb(${myMascotMeta.defaultColors.secondary.join(",")})`
                               : `rgb(${pal.secondary.join(",")})`;
                           return (
-                            <button
+                            <Button
                               key={palId}
                               type="button"
                               role="radio"
@@ -798,7 +798,7 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                               <span className="whitespace-nowrap">
                                 {t(`mascotRacer:palettes.${palId}`, pal.namePt)}
                               </span>
-                            </button>
+                            </Button>
                           );
                         })}
                       </div>
@@ -947,13 +947,17 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                     style={{ width: `${readyPct}%` }}
                   />
                 </div>
-                {selectionRemainingMs !== null &&
-                  state.status === "ready_check" && (
-                    <div className="text-[11px] text-muted-foreground text-right font-mono">
-                      {t("mascotRacer:timeRemaining", "Tempo restante")}:{" "}
-                      {formatSeconds(selectionRemainingMs)}
-                    </div>
-                  )}
+                {state.selectionExpiresAt && state.status === "ready_check" && (
+                  <div className="text-[11px] text-muted-foreground text-right font-mono">
+                    {t("mascotRacer:timeRemaining", "Tempo restante")}:{" "}
+                    <RaceClock
+                      targetTimeMs={new Date(
+                        state.selectionExpiresAt,
+                      ).getTime()}
+                      format="clock"
+                    />
+                  </div>
+                )}
               </div>
 
               {myParticipant.readinessStatus === "READY" &&
@@ -1005,10 +1009,12 @@ export function MascotRacerParticipantView({ code }: { code: string }) {
                         <Wifi className="w-3.5 h-3.5" />
                         {t("mascotRacer:live", "Ao vivo")}
                       </span>
-                      {raceRemainingMs !== null && (
-                        <span className="font-mono font-semibold">
-                          {formatSeconds(raceRemainingMs)}
-                        </span>
+                      {state.raceEndsAt && (
+                        <RaceClock
+                          targetTimeMs={new Date(state.raceEndsAt).getTime()}
+                          format="clock"
+                          className="font-mono font-semibold"
+                        />
                       )}
                     </div>
                     <PixelMascotSprite

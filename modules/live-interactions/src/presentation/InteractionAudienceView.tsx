@@ -1,7 +1,10 @@
-import { useEffect, useState } from "react";
-import { CheckCircle2, XCircle, Trophy } from "lucide-react";
 import type { InteractionPublicState } from "@meetstack/contracts";
+import { Button, ErrorState, Input, LoadingState } from "@meetstack/ui";
+import { CheckCircle2, Trophy, XCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { createSerializedPoller } from "@meetstack/realtime";
 import { getOrCreateParticipantId, interactionApi } from "./client.js";
+import "./quiz-motion.css";
 
 export function InteractionAudienceView({ code }: { code: string }) {
   const [participantId] = useState(() => getOrCreateParticipantId());
@@ -20,9 +23,15 @@ export function InteractionAudienceView({ code }: { code: string }) {
   };
 
   useEffect(() => {
-    void load();
-    const id = setInterval(() => void load(), 1500);
-    return () => clearInterval(id);
+    const poller = createSerializedPoller(
+      async (signal) => {
+        if (signal.aborted) return;
+        await load();
+      },
+      { intervalMs: 1500, maxBackoffMs: 6000 },
+    );
+    poller.start();
+    return () => poller.stop();
   }, [code, participantId]);
 
   const handleJoin = async (e: React.FormEvent) => {
@@ -60,7 +69,7 @@ export function InteractionAudienceView({ code }: { code: string }) {
   if (error && !state) {
     return (
       <div className="min-h-screen bg-[#111513] text-red-400 p-6 flex items-center justify-center text-sm">
-        {error}
+        <ErrorState title={error} />
       </div>
     );
   }
@@ -68,7 +77,7 @@ export function InteractionAudienceView({ code }: { code: string }) {
   if (!state) {
     return (
       <div className="min-h-screen bg-[#111513] text-zinc-400 p-6 flex items-center justify-center text-sm">
-        Conectando...
+        <LoadingState label="Conectando..." />
       </div>
     );
   }
@@ -81,20 +90,21 @@ export function InteractionAudienceView({ code }: { code: string }) {
         </div>
         <h1 className="text-2xl font-bold">Entrar no Quiz</h1>
         <form onSubmit={handleJoin} className="space-y-3">
-          <input
+          <Input
             type="text"
             value={nameInput}
             onChange={(e) => setNameInput(e.target.value)}
             placeholder="Seu nome"
             required
-            className="w-full px-3.5 py-3 rounded-xl bg-[#1D2420] border border-[#334139] text-sm text-white"
+            className="h-auto px-3.5 py-3 rounded-xl bg-[#1D2420] border-[#334139] text-white"
           />
-          <button
+          <Button
+            variant="ghost"
             type="submit"
-            className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm"
+            className="h-auto px-0 w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm"
           >
             Participar
-          </button>
+          </Button>
         </form>
         {error && <p className="text-xs text-red-400">{error}</p>}
       </div>
@@ -130,7 +140,8 @@ export function InteractionAudienceView({ code }: { code: string }) {
                 const isCorrect =
                   isRevealed && state.revealedCorrectIndex === idx;
                 return (
-                  <button
+                  <Button
+                    variant="ghost"
                     key={idx}
                     type="button"
                     disabled={
@@ -139,7 +150,7 @@ export function InteractionAudienceView({ code }: { code: string }) {
                       submitting
                     }
                     onClick={() => handleAnswer(idx)}
-                    className={`w-full p-4 rounded-xl border text-left text-sm font-semibold flex items-center justify-between transition-all ${
+                    className={`h-auto w-full p-4 rounded-xl border text-left text-sm font-semibold flex items-center justify-between transition-all ${
                       isCorrect
                         ? "bg-emerald-500/20 border-emerald-400 text-emerald-200"
                         : isSelected
@@ -154,7 +165,7 @@ export function InteractionAudienceView({ code }: { code: string }) {
                     {isRevealed && isSelected && !isCorrect && (
                       <XCircle className="w-4 h-4 text-red-400" />
                     )}
-                  </button>
+                  </Button>
                 );
               })}
             </div>

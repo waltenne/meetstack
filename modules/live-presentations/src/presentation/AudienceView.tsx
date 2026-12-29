@@ -1,3 +1,4 @@
+import "./live-presentation.css";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -31,7 +32,18 @@ import {
   SUPPORTED_LANGUAGE_VALUES,
 } from "@meetstack/contracts";
 import { presentationApi, connectPresentationSocket } from "./client.js";
-import { SlideMarkdownRenderer } from "@meetstack/ui";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  Select,
+  SlideMarkdownRenderer,
+  Textarea,
+} from "@meetstack/ui";
 
 interface AudienceViewProps {
   sessionCode: string;
@@ -869,8 +881,10 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={() => {
                 const index = SUPPORTED_LANGUAGE_VALUES.indexOf(
                   resolveAudienceLanguage(i18n.language),
@@ -888,10 +902,10 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                 }
               }}
               aria-label={t("common:language", "Idioma")}
-              className="px-2 py-1 rounded-lg bg-[#111513] hover:bg-[#28312B] border border-[#334139] text-[10px] font-mono font-bold text-[#A8C5AE] transition-colors"
+              className="px-2 py-1 rounded-lg bg-[#111513] hover:bg-[#28312B] border border-[#334139] text-[10px] font-mono font-bold text-[#A8C5AE] transition-colors h-auto"
             >
               {LANGUAGE_BADGES[resolveAudienceLanguage(i18n.language)]}
-            </button>
+            </Button>
             <span className="font-mono text-[11px] font-bold text-[#A1AAA2]">
               #{sessionCode}
             </span>
@@ -905,27 +919,31 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
           publicQuestions.length > 0 ||
           myQuestions.length > 0) && (
           <div className="mt-3 flex rounded-xl bg-[#111513] p-1 border border-[#334139] gap-1">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => setActiveTab("slides")}
-              className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
+              className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all h-auto ${
                 activeTab === "slides"
-                  ? "bg-[#28312B] text-[#F1F3EE] shadow-sm font-bold"
-                  : "text-[#A1AAA2] hover:text-[#F1F3EE]"
+                  ? "bg-[#28312B] text-[#F1F3EE] shadow-sm font-bold hover:bg-[#28312B] hover:text-[#F1F3EE]"
+                  : "bg-transparent hover:bg-transparent text-[#A1AAA2] hover:text-[#F1F3EE]"
               }`}
             >
               <Tv className="w-3.5 h-3.5" />
               <span>Slides</span>
-            </button>
+            </Button>
             {links.length > 0 && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setActiveTab("links")}
                 data-testid="audience-tab-links"
-                className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all relative ${
+                className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all relative h-auto ${
                   activeTab === "links"
-                    ? "bg-[#5E9E8D]/25 text-[#A8C5AE] border border-[#5E9E8D]/50 shadow-sm font-bold"
-                    : "text-[#A1AAA2] hover:text-[#F1F3EE]"
+                    ? "bg-[#5E9E8D]/25 text-[#A8C5AE] border border-[#5E9E8D]/50 shadow-sm font-bold hover:bg-[#5E9E8D]/25 hover:text-[#A8C5AE]"
+                    : "bg-transparent hover:bg-transparent text-[#A1AAA2] hover:text-[#F1F3EE]"
                 }`}
               >
                 <Link2 className="w-3.5 h-3.5" />
@@ -933,18 +951,20 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                 <span className="px-1.5 py-0.5 rounded-full bg-[#28312B] text-[10px] text-[#A8C5AE] font-mono font-bold">
                   {links.length}
                 </span>
-              </button>
+              </Button>
             )}
             {(qa.open ||
               publicQuestions.length > 0 ||
               myQuestions.length > 0) && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setActiveTab("qa")}
-                className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all relative ${
+                className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all relative h-auto ${
                   activeTab === "qa"
-                    ? "bg-emerald-600/25 text-emerald-300 border border-emerald-500/40 shadow-sm font-bold"
-                    : "text-[#A1AAA2] hover:text-[#F1F3EE]"
+                    ? "bg-emerald-600/25 text-emerald-300 border border-emerald-500/40 shadow-sm font-bold hover:bg-emerald-600/25 hover:text-emerald-300"
+                    : "bg-transparent hover:bg-transparent text-[#A1AAA2] hover:text-[#F1F3EE]"
                 }`}
               >
                 <MessageSquare className="w-3.5 h-3.5" />
@@ -957,7 +977,7 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                     {publicQuestions.length}
                   </span>
                 )}
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -1007,19 +1027,21 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                     </div>
                     <ExternalLink className="w-4 h-4 text-[#A8C5AE] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
                   </a>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => handleCopySharedLink(link)}
                     aria-label={t("copyLink", "Copiar link")}
                     title={t("copyLink", "Copiar link")}
-                    className="px-3 border-l border-[#334139] text-[#A1AAA2] hover:text-[#F1F3EE] hover:bg-[#28312B] transition-colors flex items-center justify-center shrink-0"
+                    className="px-3 border-l border-[#334139] text-[#A1AAA2] hover:text-[#F1F3EE] hover:bg-[#28312B] transition-colors flex items-center justify-center shrink-0 h-auto rounded-none"
                   >
                     {copiedLinkId === link.id ? (
                       <Check className="w-4 h-4 text-emerald-400" />
                     ) : (
                       <Copy className="w-4 h-4" />
                     )}
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -1147,7 +1169,7 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                   </span>
                 </div>
 
-                <textarea
+                <Textarea
                   id="qa-question-input"
                   value={questionInput}
                   onChange={(e) =>
@@ -1155,11 +1177,11 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                   }
                   placeholder="Qual é a sua dúvida ou ponto para o apresentador responder?"
                   rows={3}
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#111513] border border-[#334139] text-[#F1F3EE] placeholder-zinc-500 text-sm focus:outline-none focus:border-emerald-500 transition-colors resize-none"
+                  className="min-h-0 px-3 py-2.5 rounded-xl bg-[#111513] border-[#334139] text-[#F1F3EE] placeholder-zinc-500 text-sm focus-visible:border-emerald-500 transition-colors resize-none"
                 />
 
                 <div className="flex flex-col sm:flex-row gap-2">
-                  <input
+                  <Input
                     type="text"
                     value={authorNameInput}
                     onChange={(e) => setAuthorNameInput(e.target.value)}
@@ -1168,16 +1190,18 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                     className="flex-1 px-3 py-2 rounded-xl bg-[#111513] border border-[#334139] text-[#F1F3EE] placeholder-zinc-500 text-xs focus:outline-none focus:border-emerald-500"
                   />
 
-                  <button
+                  <Button
                     type="submit"
+                    variant="primary"
+                    size="sm"
                     disabled={isSubmitting || !questionInput.trim()}
-                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95"
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-md active:scale-95 h-auto"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>
                       {isSubmitting ? "Enviando..." : "Enviar pergunta"}
                     </span>
-                  </button>
+                  </Button>
                 </div>
 
                 {submitError && (
@@ -1209,7 +1233,7 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                 >
                   Filtrar por status:
                 </label>
-                <select
+                <Select
                   id="qa-status-filter"
                   value={qaFilter}
                   onChange={(e) => {
@@ -1231,7 +1255,7 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                   <option value="approved">Aprovadas</option>
                   <option value="pending">Aguardando</option>
                   <option value="answered">Respondidas</option>
-                </select>
+                </Select>
               </div>
             )}
 
@@ -1329,31 +1353,35 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
 
                     {totalPages > 1 && (
                       <div className="flex items-center justify-between pt-1 text-xs font-mono text-zinc-400">
-                        <button
+                        <Button
                           type="button"
+                          variant="secondary"
+                          size="sm"
                           disabled={safePage <= 1}
                           onClick={() =>
                             setMyQuestionsPage((p) => Math.max(1, p - 1))
                           }
-                          className="px-3 py-1.5 rounded-lg bg-[#1D2420] border border-[#334139] disabled:opacity-40 hover:bg-[#28312B] transition-colors"
+                          className="px-3 py-1.5 rounded-lg bg-[#1D2420] border border-[#334139] disabled:opacity-40 hover:bg-[#28312B] transition-colors h-auto text-inherit"
                         >
                           Anterior
-                        </button>
+                        </Button>
                         <span>
                           {safePage} / {totalPages}
                         </span>
-                        <button
+                        <Button
                           type="button"
+                          variant="secondary"
+                          size="sm"
                           disabled={safePage >= totalPages}
                           onClick={() =>
                             setMyQuestionsPage((p) =>
                               Math.min(totalPages, p + 1),
                             )
                           }
-                          className="px-3 py-1.5 rounded-lg bg-[#1D2420] border border-[#334139] disabled:opacity-40 hover:bg-[#28312B] transition-colors"
+                          className="px-3 py-1.5 rounded-lg bg-[#1D2420] border border-[#334139] disabled:opacity-40 hover:bg-[#28312B] transition-colors h-auto text-inherit"
                         >
                           Próxima
-                        </button>
+                        </Button>
                       </div>
                     )}
                   </div>
@@ -1475,31 +1503,35 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
 
                   {totalPages > 1 && (
                     <div className="flex items-center justify-between pt-2 text-xs font-mono text-zinc-400">
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="sm"
                         disabled={safePage <= 1}
                         onClick={() =>
                           setPublicQuestionsPage((p) => Math.max(1, p - 1))
                         }
-                        className="px-3 py-1.5 rounded-lg bg-[#1D2420] border border-[#334139] disabled:opacity-40 hover:bg-[#28312B] transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-[#1D2420] border border-[#334139] disabled:opacity-40 hover:bg-[#28312B] transition-colors h-auto text-inherit"
                       >
                         Anterior
-                      </button>
+                      </Button>
                       <span>
                         {safePage} / {totalPages}
                       </span>
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="sm"
                         disabled={safePage >= totalPages}
                         onClick={() =>
                           setPublicQuestionsPage((p) =>
                             Math.min(totalPages, p + 1),
                           )
                         }
-                        className="px-3 py-1.5 rounded-lg bg-[#1D2420] border border-[#334139] disabled:opacity-40 hover:bg-[#28312B] transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-[#1D2420] border border-[#334139] disabled:opacity-40 hover:bg-[#28312B] transition-colors h-auto text-inherit"
                       >
                         Próxima
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -1530,13 +1562,15 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                         )}
                   </span>
                 </div>
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => setActiveTab("links")}
-                  className="px-3 py-1.5 rounded-lg bg-[#5E9E8D]/25 hover:bg-[#5E9E8D]/35 border border-[#5E9E8D]/50 text-[#A8C5AE] font-bold text-xs shrink-0 transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-[#5E9E8D]/25 hover:bg-[#5E9E8D]/35 border border-[#5E9E8D]/50 text-[#A8C5AE] font-bold text-xs shrink-0 transition-colors h-auto"
                 >
                   {t("viewLinks", "Ver links")}
-                </button>
+                </Button>
               </div>
             )}
 
@@ -1552,12 +1586,15 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                     )}
                   </span>
                 </div>
-                <button
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => setShowSlideMirror(true)}
-                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs"
+                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs h-auto"
                 >
                   {t("viewHdSlide", "Ver Slide HD")}
-                </button>
+                </Button>
               </div>
             )}
 
@@ -1607,15 +1644,17 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                         {String(currentSlideIndex + 1).padStart(2, "0")} /{" "}
                         {String(deck?.slides?.length || 5).padStart(2, "0")}
                       </span>
-                      <button
+                      <Button
                         type="button"
+                        variant="secondary"
+                        size="icon"
                         onClick={() => setIsSlideFullscreen(true)}
                         aria-label="Tela cheia"
                         title="Tela cheia"
-                        className="p-1 rounded-md bg-[#111513]/80 hover:bg-[#28312B] border border-[#334139] text-[#A8C5AE] hover:text-white transition-colors"
+                        className="p-1 rounded-md bg-[#111513]/80 hover:bg-[#28312B] border border-[#334139] text-[#A8C5AE] hover:text-white transition-colors h-auto w-auto"
                       >
                         <Maximize2 className="w-3.5 h-3.5" />
-                      </button>
+                      </Button>
                     </div>
                   </div>
 
@@ -1778,19 +1817,21 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
                         </div>
                         <ExternalLink className="w-4 h-4 text-[#A8C5AE] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform shrink-0" />
                       </a>
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={() => handleCopySharedLink(link)}
                         aria-label={t("copyLink", "Copiar link")}
                         title={t("copyLink", "Copiar link")}
-                        className="px-3 border-l border-[#334139] text-[#A1AAA2] hover:text-[#F1F3EE] hover:bg-[#28312B] transition-colors flex items-center justify-center shrink-0"
+                        className="px-3 border-l border-[#334139] text-[#A1AAA2] hover:text-[#F1F3EE] hover:bg-[#28312B] transition-colors flex items-center justify-center shrink-0 h-auto rounded-none"
                       >
                         {copiedLinkId === link.id ? (
                           <Check className="w-4 h-4 text-emerald-400" />
                         ) : (
                           <Copy className="w-4 h-4" />
                         )}
-                      </button>
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -1828,23 +1869,30 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
       )}
 
       {/* Fullscreen Slide Viewer Modal */}
-      {isSlideFullscreen && (
-        <div className="fixed inset-0 z-50 bg-black flex flex-col p-3 sm:p-5 justify-between select-none">
-          <div className="flex justify-between items-center text-white pb-2 border-b border-zinc-800">
-            <span className="text-xs font-mono text-[#A8C5AE] font-bold truncate max-w-[70%]">
-              {deck?.title || "MeetStack Live"} —{" "}
-              {String(currentSlideIndex + 1).padStart(2, "0")} /{" "}
-              {String(deck?.slides?.length || 5).padStart(2, "0")}
-            </span>
-            <button
-              type="button"
-              onClick={() => setIsSlideFullscreen(false)}
-              className="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white flex items-center gap-1.5"
-            >
-              <Minimize2 className="w-3.5 h-3.5" />
-              <span>{t("close", "Fechar")}</span>
-            </button>
-          </div>
+      <Dialog open={isSlideFullscreen} onOpenChange={setIsSlideFullscreen}>
+        <DialogContent className="w-screen max-w-none h-screen max-h-screen rounded-none border-0 bg-black flex flex-col p-3 sm:p-5 justify-between select-none text-white">
+          <DialogHeader className="pb-2 border-b border-zinc-800">
+            <div className="flex justify-between items-center text-white">
+              <DialogTitle className="text-xs font-mono text-[#A8C5AE] font-bold truncate max-w-[70%]">
+                {deck?.title || "MeetStack Live"} —{" "}
+                {String(currentSlideIndex + 1).padStart(2, "0")} /{" "}
+                {String(deck?.slides?.length || 5).padStart(2, "0")}
+              </DialogTitle>
+              <DialogDescription className="sr-only">
+                Visualizador de slide em tela cheia
+              </DialogDescription>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setIsSlideFullscreen(false)}
+                className="bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white gap-1.5"
+              >
+                <Minimize2 className="w-3.5 h-3.5" />
+                <span>{t("close", "Fechar")}</span>
+              </Button>
+            </div>
+          </DialogHeader>
           <div className="flex-1 min-h-0 flex items-center justify-center p-2">
             {currentSlide?.imageUrl ? (
               <img
@@ -1867,23 +1915,31 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
               </div>
             )}
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
 
       {/* High-Resolution Slide Screenshot Viewer Modal */}
-      {showSlideMirror && (
-        <div className="fixed inset-0 z-50 bg-black/95 flex flex-col p-4 justify-between select-none">
-          <div className="flex justify-between items-center text-white pb-2 border-b border-zinc-800">
-            <span className="text-xs font-mono text-[#A8C5AE] font-bold">
-              {t("hdSlideModalTitle", "Slide Espelhado em Alta Resolução")}
-            </span>
-            <button
-              onClick={() => setShowSlideMirror(false)}
-              className="px-3 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white"
-            >
-              {t("close", "Fechar ✕")}
-            </button>
-          </div>
+      <Dialog open={showSlideMirror} onOpenChange={setShowSlideMirror}>
+        <DialogContent className="w-screen max-w-none h-screen max-h-screen rounded-none border-0 bg-black/95 flex flex-col p-4 justify-between select-none text-white">
+          <DialogHeader className="pb-2 border-b border-zinc-800">
+            <div className="flex justify-between items-center text-white">
+              <DialogTitle className="text-xs font-mono text-[#A8C5AE] font-bold">
+                {t("hdSlideModalTitle", "Slide Espelhado em Alta Resolução")}
+              </DialogTitle>
+              <DialogDescription className="sr-only">
+                Transmissão ao vivo do slide em alta resolução
+              </DialogDescription>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setShowSlideMirror(false)}
+                className="bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white"
+              >
+                {t("close", "Fechar ✕")}
+              </Button>
+            </div>
+          </DialogHeader>
           <div className="flex-1 flex items-center justify-center overflow-auto p-2">
             <img
               src={`/api/presentations/${sessionCode}/tela.jpg?v=${share.v || Date.now()}`}
@@ -1894,8 +1950,8 @@ export function AudienceView({ sessionCode }: AudienceViewProps) {
           <p className="text-[11px] text-center text-zinc-400 pt-2 font-mono">
             {t("hdSlideSub", "Transmissão ao vivo do slide pelo orador")}
           </p>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
 
       <style>{`
         @keyframes pointerPing {

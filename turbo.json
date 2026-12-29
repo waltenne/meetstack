@@ -3,15 +3,44 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!test/**",
+        "!**/*.test.ts",
+        "!**/*.test.tsx",
+        "!**/*.spec.ts",
+        "!**/*.spec.tsx",
+        "!**/__tests__/**"
+      ],
       "env": ["MEETSTACK_BUILD_VERSION", "MEETSTACK_VERSION", "VITE_*"],
       "outputs": ["dist/**", ".next/**", "build/**"]
     },
     "test": {
       "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$"],
+      "env": ["MEETSTACK_TEST_*"],
+      "outputs": []
+    },
+    "@meetstack/core#test": {
+      "dependsOn": ["^build"],
       "inputs": [
         "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/.github/workflows/**",
-        "$TURBO_ROOT$/scripts/**",
+        "$TURBO_ROOT$/scripts/release/**",
+        "$TURBO_ROOT$/scripts/release-semver.mjs",
+        "$TURBO_ROOT$/scripts/build-docs-index.mjs",
+        "$TURBO_ROOT$/orchestration.config.json"
+      ],
+      "env": ["MEETSTACK_TEST_*"],
+      "outputs": []
+    },
+    "@meetstack/api#test": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/scripts/backup.ts",
+        "$TURBO_ROOT$/scripts/backup-verify.ts",
+        "$TURBO_ROOT$/scripts/restore.ts",
+        "$TURBO_ROOT$/scripts/migrate-local-state.ts",
         "$TURBO_ROOT$/infra/**"
       ],
       "env": ["MEETSTACK_TEST_*"],
@@ -19,6 +48,34 @@
     },
     "typecheck": {
       "dependsOn": ["^build"],
+      "outputs": []
+    },
+    "//#typecheck:test": {
+      "dependsOn": [
+        "@meetstack/contracts#build",
+        "@meetstack/core#build",
+        "@meetstack/realtime#build",
+        "@meetstack/ui#build",
+        "@meetstack/api#build"
+      ],
+      "inputs": [
+        "tsconfig.base.json",
+        "tsconfig.test.json",
+        "types/test-scripts.d.ts",
+        "playwright.config.ts",
+        "vitest.config.ts",
+        "apps/*/package.json",
+        "apps/*/src/**",
+        "apps/*/test/**",
+        "packages/*/package.json",
+        "packages/*/src/**",
+        "packages/*/test/**",
+        "modules/*/package.json",
+        "modules/*/manifest.ts",
+        "modules/*/src/**",
+        "modules/*/test/**",
+        "e2e/**"
+      ],
       "outputs": []
     },
     "lint": {

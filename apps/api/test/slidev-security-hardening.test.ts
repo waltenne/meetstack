@@ -189,7 +189,14 @@ describe("Backward compatibility: legacy Slidev showAudienceQr normalization", (
     const legacySlidev = normalizePresentationDeck({
       id: "legacy-slidev-1",
       title: "Manual do Churrasqueiro DevOps",
+      author: "Host",
       source: "slidev",
+      conversionStatus: "completed",
+      offlineReady: true,
+      targetDurationMinutes: 30,
+      links: [],
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
       slides: [
         {
           id: "s1",
@@ -214,7 +221,7 @@ describe("Backward compatibility: legacy Slidev showAudienceQr normalization", (
           steps: [],
         },
       ],
-    } as Parameters<typeof normalizePresentationDeck>[0]);
+    });
 
     expect(legacySlidev.slides).toHaveLength(3);
     expect(legacySlidev.slides[0]?.id).toBe("slide-0-qr");
@@ -231,7 +238,14 @@ describe("Backward compatibility: legacy Slidev showAudienceQr normalization", (
     const pdfDeck = normalizePresentationDeck({
       id: "pdf-1",
       title: "PDF Deck",
+      author: "Host",
       source: "pdf",
+      conversionStatus: "completed",
+      offlineReady: true,
+      targetDurationMinutes: 30,
+      links: [],
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
       slides: [
         {
           id: "p1",
@@ -243,7 +257,7 @@ describe("Backward compatibility: legacy Slidev showAudienceQr normalization", (
           steps: [],
         },
       ],
-    } as Parameters<typeof normalizePresentationDeck>[0]);
+    });
 
     expect(pdfDeck.slides).toHaveLength(2);
     expect(pdfDeck.slides[0]?.id).toBe("slide-0-qr");

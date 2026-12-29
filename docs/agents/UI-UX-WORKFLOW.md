@@ -1,5 +1,14 @@
 # UI/UX Workflow
 
+## Política Obrigatória: Visual Identity Preservation Policy
+
+Toda tarefa de frontend deve seguir a [Visual Identity Preservation Policy](../design/visual-identity-preservation-policy.md):
+
+- **Evolução incremental:** não realizar redesign completo nem reescrever o frontend.
+- **Preservar obrigatoriamente:** identidade visual verde, logotipo e marca, estética minimalista, influência Lofi/Cozy discreta, Light/Dark Mode, Theme Studio, personalização das cores de destaque, design tokens existentes (corrigindo inconsistências), `shadcn/ui`, `Lucide Icons`, arquitetura modular, Application Shell, Module Manager, internacionalização e preferências de acessibilidade.
+- **Princípios de experiência:** _Workspace/Admin Center_ funcional, profissional e minimalista; _Audience_ mobile-first, legível, simples e leve; _Stage_ imersivo (animações, efeitos, pódios, interações) respeitando acessibilidade e limites de performance.
+- **Restrições:** evitar gradientes, glassmorphism e animações decorativas excessivas; não remover personalizações; não criar funcionalidades fictícias; não comprometer contratos, segurança, acessibilidade ou performance. Toda alteração deve ter justificativa funcional, arquitetural ou de experiência do usuário.
+
 ## Fluxo Obrigatório para Futuros Tasks Frontend
 
 Este documento descreve o fluxo obrigatório que deve ser seguido para qualquer tarefa relacionada a frontend, UI/UX, design systems, componentes, layouts, dashboards, formulários, telas administrativas, animações, responsividade, acessibilidade, ou revisões visuais.

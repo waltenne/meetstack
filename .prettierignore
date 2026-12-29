@@ -11,3 +11,4 @@ playwright-report/
 scripts/benchmark/venv/
 .impeccable/hook.cache.json
 apps/web/src/docs/generated/
+.vitest/

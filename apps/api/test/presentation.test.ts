@@ -168,7 +168,7 @@ describe("Live Presentations HTTP and Socket.IO", () => {
   it("enforces navigation boundaries, server timer, link release and terminal state", async () => {
     const { app, advance } = setup();
     const session = await create(app);
-    const command = (path: string, payload: unknown) =>
+    const command = (path: string, payload: Record<string, unknown>) =>
       app.inject({
         method: "POST",
         url: `${session.base}/${path}`,

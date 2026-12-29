@@ -1,31 +1,36 @@
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
-import {
-  Award,
-  Check,
-  CheckCircle2,
-  Clock,
-  Flame,
-  Loader2,
-  Pause,
-  Send,
-  Sparkles,
-  Trophy,
-  Wifi,
-  WifiOff,
-  XCircle,
-} from "lucide-react";
 import type {
   QuizAnswerPayload,
   QuizPublicStateV2,
 } from "@meetstack/contracts";
 import {
+  Button,
+  ErrorState,
+  Input,
+  LoadingState,
+  StatusBadge,
+} from "@meetstack/ui";
+import {
+  Award,
+  CheckCircle2,
+  Clock,
+  Flame,
+  Loader2,
+  Pause,
+  Sparkles,
+  Trophy,
+  XCircle,
+} from "lucide-react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
   getStoredParticipantSession,
   quizApi,
   storeParticipantSession,
 } from "./quiz-client.js";
+import "./quiz-motion.css";
+import { resolveQuizThemeStyle } from "./quiz-themes.js";
+import { QuizAnswerForm } from "./QuizAnswerForm.js";
 import { useQuizRealtime } from "./useQuizRealtime.js";
-import { getAnswerStyle, resolveQuizThemeStyle } from "./quiz-themes.js";
 
 export interface QuizParticipantViewProps {
   code: string;
@@ -224,12 +229,10 @@ export function QuizParticipantView({ code }: QuizParticipantViewProps) {
           </div>
 
           {error && (
-            <div
-              role="alert"
-              className="p-3 rounded-xl border border-destructive/40 bg-destructive/10 text-destructive text-sm"
-            >
-              {error}
-            </div>
+            <ErrorState
+              className="p-3 rounded-xl border border-destructive/40 bg-destructive/10 text-destructive text-sm py-2"
+              title={error}
+            />
           )}
 
           <form onSubmit={(e) => void handleJoin(e)} className="space-y-4">
@@ -240,7 +243,7 @@ export function QuizParticipantView({ code }: QuizParticipantViewProps) {
               >
                 {t("quiz:participant.yourName", "Seu nome")}
               </label>
-              <input
+              <Input
                 id="quiz-display-name"
                 type="text"
                 value={displayName}
@@ -255,16 +258,17 @@ export function QuizParticipantView({ code }: QuizParticipantViewProps) {
               />
             </div>
 
-            <button
+            <Button
+              variant="primary"
               type="submit"
               disabled={joining}
-              className="w-full min-h-[52px] py-3.5 px-4 rounded-xl bg-primary text-primary-foreground text-base font-bold hover:opacity-90 active:scale-[0.99] transition-all disabled:opacity-50 inline-flex items-center justify-center gap-2"
+              className="h-auto w-full min-h-[52px] py-3.5 px-4 rounded-xl text-base font-bold hover:opacity-90 active:scale-[0.99] transition-all items-center justify-center gap-2"
             >
               {joining && <Loader2 className="w-4 h-4 animate-spin" />}
               {joining
                 ? t("quiz:participant.joining", "Entrando...")
                 : t("quiz:participant.joinButton", "Entrar")}
-            </button>
+            </Button>
           </form>
         </div>
       </div>
@@ -274,10 +278,13 @@ export function QuizParticipantView({ code }: QuizParticipantViewProps) {
   if (!state) {
     return (
       <div className="min-h-[100dvh] bg-background text-foreground flex flex-col items-center justify-center p-6 text-center">
-        <Loader2 className="w-9 h-9 text-primary animate-spin mb-3" />
-        <p className="text-sm text-muted-foreground">
-          {error ?? t("quiz:participant.connecting", "Conectando à sessão...")}
-        </p>
+        {error ? (
+          <ErrorState title={error} />
+        ) : (
+          <LoadingState
+            label={t("quiz:participant.connecting", "Conectando à sessão...")}
+          />
+        )}
       </div>
     );
   }
@@ -372,24 +379,15 @@ export function QuizParticipantView({ code }: QuizParticipantViewProps) {
               {me.streak}
             </span>
           )}
-          <span
-            aria-label={
+          <StatusBadge
+            status={connected ? "online" : "connecting"}
+            label={
               connected
                 ? t("quiz:participant.connected", "Conectado")
                 : t("quiz:participant.reconnecting", "Reconectando")
             }
-            className={`p-1.5 rounded-full ${
-              connected
-                ? "text-emerald-400 bg-emerald-500/15"
-                : "text-rose-400 bg-rose-500/15"
-            }`}
-          >
-            {connected ? (
-              <Wifi className="w-4 h-4" />
-            ) : (
-              <WifiOff className="w-4 h-4" />
-            )}
-          </span>
+            className="p-2 [&>span:last-child]:sr-only sm:[&>span:last-child]:not-sr-only"
+          />
         </div>
       </header>
 
@@ -405,12 +403,10 @@ export function QuizParticipantView({ code }: QuizParticipantViewProps) {
       )}
 
       {error && (
-        <div
-          role="alert"
-          className="mx-4 mt-3 p-3 rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-200 text-xs font-medium"
-        >
-          {error}
-        </div>
+        <ErrorState
+          className="mx-4 mt-3 p-3 rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-200 text-xs font-medium py-2"
+          title={error}
+        />
       )}
 
       {/* Main Mobile Content */}
@@ -494,235 +490,19 @@ export function QuizParticipantView({ code }: QuizParticipantViewProps) {
 
         {/* 3. QUESTION OPEN / SUBMITTING / ANSWER SUBMITTED */}
         {state.status === "QUESTION_ACTIVE" && question && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between text-xs font-semibold opacity-85">
-              <span>
-                {t(
-                  "quiz:participant.questionOf",
-                  "Pergunta {{current}} de {{total}}",
-                  {
-                    current: state.currentScorableNumber,
-                    total: state.totalScorableQuestions,
-                  },
-                )}
-              </span>
-              {remainingSeconds !== null && (
-                <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-extrabold tabular-nums ${
-                    remainingSeconds <= 5
-                      ? "bg-rose-500 text-white quiz-animate-pulse-warning"
-                      : "bg-white/15"
-                  }`}
-                >
-                  <Clock className="w-3.5 h-3.5" />
-                  {remainingSeconds}s
-                </span>
-              )}
-            </div>
-
-            <h1 className="text-xl sm:text-2xl font-extrabold leading-snug">
-              {question.title}
-            </h1>
-
-            {submitting ? (
-              <div
-                style={{
-                  backgroundColor: "var(--quiz-surface)",
-                  borderColor: "var(--quiz-surface-border)",
-                }}
-                className="p-7 rounded-3xl border text-center space-y-3"
-              >
-                <Loader2
-                  className="w-10 h-10 mx-auto animate-spin"
-                  style={{ color: accentColor }}
-                />
-                <h2 className="text-lg font-bold">
-                  {t("quiz:participant.submitting", "Enviando resposta...")}
-                </h2>
-              </div>
-            ) : me?.answeredCurrent ? (
-              <div
-                style={{
-                  backgroundColor: "var(--quiz-surface)",
-                  borderColor: "var(--quiz-surface-border)",
-                }}
-                className="p-7 rounded-3xl border text-center space-y-3"
-              >
-                <div
-                  className="w-14 h-14 rounded-full mx-auto flex items-center justify-center text-white quiz-animate-check"
-                  style={{ backgroundColor: accentColor }}
-                >
-                  <Check className="w-8 h-8" />
-                </div>
-                <h2 className="text-xl font-extrabold">
-                  {t("quiz:participant.answerSubmitted", "Resposta enviada!")}
-                </h2>
-                <p className="text-sm opacity-75">
-                  {t(
-                    "quiz:participant.resultWhenRevealed",
-                    "Aguarde o encerramento do tempo para a revelação.",
-                  )}
-                </p>
-              </div>
-            ) : question.type === "single_choice" ||
-              question.type === "true_false" ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {question.options.map((opt, idx) => {
-                  const style = getAnswerStyle(idx);
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      disabled={submitting}
-                      onClick={() =>
-                        void sendAnswer({
-                          type:
-                            question.type === "true_false"
-                              ? "true_false"
-                              : "single_choice",
-                          selectedOptionId: opt.id,
-                        })
-                      }
-                      style={{
-                        backgroundColor: style.bg,
-                        color: style.text,
-                        animationDelay: `${idx * 45}ms`,
-                      }}
-                      className="w-full min-h-[64px] p-4 rounded-2xl shadow-lg active:scale-[0.98] transition-transform flex items-center gap-3.5 text-left disabled:opacity-50 quiz-animate-option"
-                    >
-                      <span
-                        className="w-10 h-10 rounded-xl bg-black/20 font-black text-xl flex items-center justify-center shrink-0"
-                        aria-hidden="true"
-                      >
-                        {style.shape}
-                      </span>
-                      <span className="text-base sm:text-lg font-bold leading-snug">
-                        {opt.content}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : question.type === "multiple_choice" ? (
-              <div className="space-y-4">
-                <p className="text-xs opacity-75">
-                  {t(
-                    "quiz:participant.selectMultiple",
-                    "Selecione uma ou mais alternativas e confirme.",
-                  )}
-                </p>
-                <div className="space-y-2.5">
-                  {question.options.map((opt, idx) => {
-                    const style = getAnswerStyle(idx);
-                    const selected = selectedMultiple.includes(opt.id);
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        disabled={submitting}
-                        onClick={() => toggleMultipleOption(opt.id)}
-                        aria-pressed={selected}
-                        style={{
-                          backgroundColor: selected
-                            ? style.bg
-                            : "var(--quiz-surface)",
-                          borderColor: selected
-                            ? style.bg
-                            : "var(--quiz-surface-border)",
-                          color: selected ? style.text : "var(--quiz-fg)",
-                        }}
-                        className="w-full min-h-[60px] p-4 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 text-left disabled:opacity-50"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span
-                            style={{
-                              backgroundColor: selected
-                                ? "rgba(0,0,0,0.22)"
-                                : style.bg,
-                              color: style.text,
-                            }}
-                            className="w-9 h-9 rounded-xl font-black text-base flex items-center justify-center shrink-0"
-                          >
-                            {style.shape}
-                          </span>
-                          <span className="text-base font-bold">
-                            {opt.content}
-                          </span>
-                        </div>
-                        <span
-                          className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 ${
-                            selected
-                              ? "bg-white text-slate-900 border-white"
-                              : "border-white/30"
-                          }`}
-                        >
-                          {selected && <Check className="w-4 h-4" />}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <button
-                  type="button"
-                  disabled={submitting || selectedMultiple.length === 0}
-                  onClick={() =>
-                    void sendAnswer({
-                      type: "multiple_choice",
-                      selectedOptionIds: selectedMultiple,
-                    })
-                  }
-                  style={{ backgroundColor: accentColor }}
-                  className="w-full min-h-[54px] py-3.5 px-4 rounded-2xl text-white font-extrabold text-base hover:opacity-90 disabled:opacity-45"
-                >
-                  {t("quiz:participant.confirmAnswer", "Confirmar resposta")}
-                </button>
-              </div>
-            ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!typedAnswer.trim()) return;
-                  void sendAnswer({
-                    type: "type_answer",
-                    text: typedAnswer.trim(),
-                  });
-                }}
-                className="space-y-3"
-              >
-                <label
-                  htmlFor="quiz-type-answer"
-                  className="block text-xs font-semibold opacity-80"
-                >
-                  {t("quiz:participant.typeAnswerLabel", "Digite sua resposta")}
-                </label>
-                <input
-                  id="quiz-type-answer"
-                  type="text"
-                  value={typedAnswer}
-                  onChange={(e) => setTypedAnswer(e.target.value)}
-                  placeholder={t(
-                    "quiz:participant.typeAnswerPlaceholder",
-                    "Escreva aqui...",
-                  )}
-                  maxLength={500}
-                  style={{
-                    backgroundColor: "var(--quiz-surface)",
-                    borderColor: "var(--quiz-surface-border)",
-                  }}
-                  className="w-full min-h-[52px] px-4 py-3 rounded-2xl border text-base focus:outline-none focus:ring-2"
-                />
-                <button
-                  type="submit"
-                  disabled={submitting || !typedAnswer.trim()}
-                  style={{ backgroundColor: accentColor }}
-                  className="w-full min-h-[54px] py-3.5 px-4 rounded-2xl text-white font-extrabold text-base hover:opacity-90 disabled:opacity-45 inline-flex items-center justify-center gap-2"
-                >
-                  <Send className="w-4 h-4" />
-                  {t("quiz:participant.sendAnswer", "Enviar resposta")}
-                </button>
-              </form>
-            )}
-          </div>
+          <QuizAnswerForm
+            state={state}
+            remainingSeconds={remainingSeconds}
+            question={question}
+            submitting={submitting}
+            accentColor={accentColor}
+            me={me}
+            sendAnswer={sendAnswer}
+            selectedMultiple={selectedMultiple}
+            toggleMultipleOption={toggleMultipleOption}
+            typedAnswer={typedAnswer}
+            setTypedAnswer={setTypedAnswer}
+          />
         )}
 
         {/* 4. PAUSED */}

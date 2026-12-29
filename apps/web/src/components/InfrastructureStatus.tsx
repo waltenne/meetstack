@@ -10,7 +10,8 @@ import {
   AlertTriangle,
   XCircle,
 } from "lucide-react";
-import { Badge } from "@meetstack/ui";
+import { Badge, Button } from "@meetstack/ui";
+import { createSerializedPoller } from "@meetstack/realtime";
 
 interface HealthData {
   status: "ok" | "degraded" | "unhealthy";
@@ -31,30 +32,38 @@ export function InfrastructureStatus() {
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    let mounted = true;
-    const fetchHealth = async () => {
-      try {
-        const res = await fetch("/health").catch(() =>
-          fetch("http://127.0.0.1:3002/health"),
-        );
-        if (res.ok && mounted) {
-          const data = (await res.json()) as HealthData;
-          setHealth(data);
-        } else if (mounted) {
-          setHealth(null);
+    const poller = createSerializedPoller(
+      async (signal) => {
+        try {
+          const res = await fetch("/health", { signal }).catch(() =>
+            fetch("http://127.0.0.1:3002/health", { signal }),
+          );
+          if (signal.aborted) return;
+          if (res.ok) {
+            const data = (await res.json()) as HealthData;
+            if (!signal.aborted) setHealth(data);
+          } else {
+            setHealth(null);
+          }
+        } catch (err) {
+          if (
+            err &&
+            typeof err === "object" &&
+            (err as { name?: unknown }).name === "AbortError"
+          ) {
+            return;
+          }
+          if (!signal.aborted) setHealth(null);
+        } finally {
+          if (!signal.aborted) setLoading(false);
         }
-      } catch {
-        if (mounted) setHealth(null);
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    };
+      },
+      { intervalMs: 10000, maxBackoffMs: 60000 },
+    );
 
-    fetchHealth();
-    const interval = setInterval(fetchHealth, 10000);
+    poller.start();
     return () => {
-      mounted = false;
-      clearInterval(interval);
+      poller.stop();
     };
   }, []);
 
@@ -77,10 +86,12 @@ export function InfrastructureStatus() {
 
   return (
     <div className="relative" ref={dropdownRef}>
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-card hover:bg-accent border border-border text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="h-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-card hover:bg-accent border border-border text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
         aria-expanded={isOpen}
         aria-haspopup="true"
         title={t("checkHealth", "Verificar integridade da infraestrutura")}
@@ -125,7 +136,7 @@ export function InfrastructureStatus() {
               ? t("localFirst", "Local-First")
               : t("error", "Atenção")}
         </Badge>
-      </button>
+      </Button>
 
       {/* Popover Card */}
       {isOpen && (

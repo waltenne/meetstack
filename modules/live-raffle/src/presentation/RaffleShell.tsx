@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
   Edit3,
@@ -56,6 +57,7 @@ function loadSavedDraws(): DrawDraftConfig[] {
 }
 
 export function RaffleShell() {
+  const { t } = useTranslation(["raffle"]);
   const [draws, setDraws] = useState<DrawDraftConfig[]>(loadSavedDraws);
   const [mode, setMode] = useState<"catalog" | "studio" | "live">("catalog");
   const [activeHostSession, setActiveHostSession] = useState<{
@@ -298,7 +300,12 @@ export function RaffleShell() {
           >
             <Play className="h-3.5 w-3.5 text-primary" />
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(d)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={`${t("raffle:deleteDraw", "Excluir sorteio")}: ${d.title}`}
+            onClick={() => setDeleteTarget(d)}
+          >
             <Trash2 className="h-3.5 w-3.5 text-destructive" />
           </Button>
         </div>
@@ -414,16 +421,18 @@ export function RaffleShell() {
             const active = statusFilter === tab.id;
             const count = statusCounts[tab.id];
             return (
-              <button
+              <Button
                 key={tab.id}
                 type="button"
+                variant="ghost"
+                size="xs"
                 role="tab"
                 aria-selected={active}
                 onClick={() => setStatusFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors inline-flex items-center gap-1.5 ${
+                className={`rounded-md font-medium whitespace-nowrap ${
                   active
-                    ? "bg-card text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-card text-foreground shadow-sm hover:bg-card"
+                    : "text-muted-foreground hover:text-foreground hover:bg-transparent"
                 }`}
               >
                 <span>{tab.label}</span>
@@ -432,7 +441,7 @@ export function RaffleShell() {
                     {count}
                   </span>
                 )}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -525,6 +534,7 @@ export function RaffleShell() {
                     size="sm"
                     variant="ghost"
                     className="h-7 w-7 p-0 text-destructive"
+                    aria-label={`${t("raffle:deleteDraw", "Excluir sorteio")}: ${d.title}`}
                     onClick={() => setDeleteTarget(d)}
                   >
                     <Trash2 className="h-3.5 w-3.5" />

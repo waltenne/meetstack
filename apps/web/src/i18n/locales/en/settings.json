@@ -502,7 +502,11 @@
       "BETA": "Beta",
       "STABLE": "Stable",
       "DEPRECATED": "Deprecated"
-    }
+    },
+    "discardTitle": "Discard unsaved changes?",
+    "discardDescription": "You have unsaved changes. If you close now, those changes will be lost.",
+    "discardConfirm": "Discard",
+    "discardCancel": "Keep editing"
   },
   "dataRecovery": {
     "cliNoticeTitle": "Operations run through the operational CLI",

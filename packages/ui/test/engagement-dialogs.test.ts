@@ -40,7 +40,7 @@ describe("AlertDialog", () => {
       expect(html).toContain('role="alertdialog"');
     });
 
-    it("renders title id alert-dialog-title", () => {
+    it("links title via aria-labelledby and unique id", () => {
       const html = r(
         React.createElement(AlertDialog, {
           open: true,
@@ -50,10 +50,12 @@ describe("AlertDialog", () => {
           onConfirm: () => {},
         }),
       );
-      expect(html).toContain('id="alert-dialog-title"');
+      const id = html.match(/aria-labelledby="([^"]+)"/)?.[1];
+      expect(id).toBeTruthy();
+      expect(html).toContain(`id="${id}"`);
     });
 
-    it("renders description id alert-dialog-desc", () => {
+    it("links description via aria-describedby and unique id", () => {
       const html = r(
         React.createElement(AlertDialog, {
           open: true,
@@ -63,7 +65,9 @@ describe("AlertDialog", () => {
           onConfirm: () => {},
         }),
       );
-      expect(html).toContain('id="alert-dialog-desc"');
+      const id = html.match(/aria-describedby="([^"]+)"/)?.[1];
+      expect(id).toBeTruthy();
+      expect(html).toContain(`id="${id}"`);
     });
 
     it("default button labels Confirmar / Cancelar", () => {
@@ -122,7 +126,7 @@ describe("Sheet", () => {
           open: false,
           onOpenChange: () => {},
           title: "t",
-          onConfirm: () => {},
+          children: null,
         }),
       );
       expect(html).toBe("");
@@ -137,7 +141,7 @@ describe("Sheet", () => {
           onOpenChange: () => {},
           title: "t",
           size: "sm",
-          onConfirm: () => {},
+          children: null,
         }),
       );
       const htmlMd = r(
@@ -146,7 +150,7 @@ describe("Sheet", () => {
           onOpenChange: () => {},
           title: "t",
           size: "md",
-          onConfirm: () => {},
+          children: null,
         }),
       );
       const htmlLg = r(
@@ -155,7 +159,7 @@ describe("Sheet", () => {
           onOpenChange: () => {},
           title: "t",
           size: "lg",
-          onConfirm: () => {},
+          children: null,
         }),
       );
       expect(htmlSm).toContain("max-w-sm");
@@ -170,7 +174,7 @@ describe("Sheet", () => {
           onOpenChange: () => {},
           title: "t",
           side: "right",
-          onConfirm: () => {},
+          children: null,
         }),
       );
       const htmlLeft = r(
@@ -179,7 +183,7 @@ describe("Sheet", () => {
           onOpenChange: () => {},
           title: "t",
           side: "left",
-          onConfirm: () => {},
+          children: null,
         }),
       );
       expect(htmlRight).toContain("border-l");
@@ -192,7 +196,7 @@ describe("Sheet", () => {
           open: true,
           onOpenChange: () => {},
           title: "t",
-          onConfirm: () => {},
+          children: null,
         }),
       );
       expect(html).toContain('aria-label="Close"');
@@ -204,7 +208,7 @@ describe("Sheet", () => {
           open: true,
           onOpenChange: () => {},
           title: "t",
-          onConfirm: () => {},
+          children: null,
         }),
       );
       expect(html).toContain("text-base font-semibold text-foreground");
@@ -217,7 +221,7 @@ describe("Sheet", () => {
           onOpenChange: () => {},
           title: "t",
           description: "desc",
-          onConfirm: () => {},
+          children: null,
         }),
       );
       expect(html).toContain("desc");
@@ -230,7 +234,7 @@ describe("Sheet", () => {
           onOpenChange: () => {},
           title: "t",
           footer: React.createElement("span", null, "footer"),
-          onConfirm: () => {},
+          children: null,
         }),
       );
       expect(html).toContain("footer");
@@ -254,7 +258,7 @@ describe("CreateResourceDialog", () => {
   });
 
   describe("when open=true", () => {
-    it("renders title id create-resource-dialog-title", () => {
+    it("links title via aria-labelledby and unique id", () => {
       const html = r(
         React.createElement(CreateResourceDialog, {
           open: true,
@@ -263,7 +267,9 @@ describe("CreateResourceDialog", () => {
           onSubmit: () => {},
         }),
       );
-      expect(html).toContain('id="create-resource-dialog-title"');
+      const id = html.match(/aria-labelledby="([^"]+)"/)?.[1];
+      expect(id).toBeTruthy();
+      expect(html).toContain(`id="${id}"`);
     });
 
     it("renders nameLabel", () => {
@@ -317,7 +323,6 @@ describe("ShareSessionDialog", () => {
           title: "t",
           sessionCode: "code",
           joinUrl: "url",
-          onConfirm: () => {},
         }),
       );
       expect(html).toBe("");
@@ -333,7 +338,6 @@ describe("ShareSessionDialog", () => {
           title: "Compartilhar sessão ao vivo",
           sessionCode: "code",
           joinUrl: "url",
-          onConfirm: () => {},
         }),
       );
       expect(html).toContain("Compartilhar sessão ao vivo");
@@ -347,7 +351,6 @@ describe("ShareSessionDialog", () => {
           title: "t",
           sessionCode: "ABC123",
           joinUrl: "url",
-          onConfirm: () => {},
         }),
       );
       expect(html).toContain("ABC123");
@@ -362,7 +365,6 @@ describe("ShareSessionDialog", () => {
           sessionCode: "code",
           joinUrl: "https://example.com",
           copyLabel: "Copiar",
-          onConfirm: () => {},
         }),
       );
       expect(html).toContain("Copiar");
@@ -378,7 +380,6 @@ describe("ShareSessionDialog", () => {
           joinUrl: "url",
           stageUrl: "https://stage.example.com",
           openStageLabel: "Abrir Telão",
-          onConfirm: () => {},
         }),
       );
       expect(html).toContain("Abrir Telão");

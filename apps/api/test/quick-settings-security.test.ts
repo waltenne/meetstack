@@ -3,10 +3,7 @@ import {
   UpdateUserPreferencesInputSchema,
   UserPreferencesSchema,
 } from "@meetstack/contracts";
-import {
-  InMemoryIdentityRepository,
-  InMemoryRbacRepository,
-} from "@meetstack/core/server";
+import { InMemoryIdentityRepository } from "@meetstack/core/server";
 import { buildServer } from "../src/server.js";
 
 function extractCookieValue(setCookie: string | string[] | undefined): string {
@@ -18,7 +15,6 @@ describe("User Quick Settings API & Security", () => {
   it("validates and persists personal accentColor in /api/settings/preferences", async () => {
     const app = await buildServer({
       identityRepo: new InMemoryIdentityRepository(),
-      rbacRepo: new InMemoryRbacRepository(),
     });
     try {
       const boot = await app.inject({
@@ -65,7 +61,6 @@ describe("User Quick Settings API & Security", () => {
   it("rejects role/privilege escalation on PATCH /api/auth/profile and enforces change-password rate limiting", async () => {
     const app = await buildServer({
       identityRepo: new InMemoryIdentityRepository(),
-      rbacRepo: new InMemoryRbacRepository(),
     });
     try {
       const boot = await app.inject({

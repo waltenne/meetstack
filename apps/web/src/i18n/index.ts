@@ -1,45 +1,61 @@
-import i18n from "i18next";
+import i18n, { type BackendModule } from "i18next";
 import { initReactI18next } from "react-i18next";
 import {
   SUPPORTED_LANGUAGE_VALUES,
   type SupportedLanguage,
 } from "@meetstack/contracts";
 
-import ptBRCommon from "./locales/pt-BR/common.json" with { type: "json" };
-import ptBRNavigation from "./locales/pt-BR/navigation.json" with { type: "json" };
-import ptBRCatalog from "./locales/pt-BR/catalog.json" with { type: "json" };
-import ptBRRaffle from "./locales/pt-BR/raffle.json" with { type: "json" };
-import ptBRPresentations from "./locales/pt-BR/presentations.json" with { type: "json" };
-import ptBRDocs from "./locales/pt-BR/docs.json" with { type: "json" };
-import ptBRSettings from "./locales/pt-BR/settings.json" with { type: "json" };
-import ptBRQuiz from "./locales/pt-BR/quiz.json" with { type: "json" };
-import ptBRWordCloud from "./locales/pt-BR/wordCloud.json" with { type: "json" };
-import ptBRMascotRacer from "./locales/pt-BR/mascotRacer.json" with { type: "json" };
-
-import enCommon from "./locales/en/common.json" with { type: "json" };
-import enNavigation from "./locales/en/navigation.json" with { type: "json" };
-import enCatalog from "./locales/en/catalog.json" with { type: "json" };
-import enRaffle from "./locales/en/raffle.json" with { type: "json" };
-import enPresentations from "./locales/en/presentations.json" with { type: "json" };
-import enDocs from "./locales/en/docs.json" with { type: "json" };
-import enSettings from "./locales/en/settings.json" with { type: "json" };
-import enQuiz from "./locales/en/quiz.json" with { type: "json" };
-import enWordCloud from "./locales/en/wordCloud.json" with { type: "json" };
-import enMascotRacer from "./locales/en/mascotRacer.json" with { type: "json" };
-
-import esCommon from "./locales/es/common.json" with { type: "json" };
-import esNavigation from "./locales/es/navigation.json" with { type: "json" };
-import esCatalog from "./locales/es/catalog.json" with { type: "json" };
-import esRaffle from "./locales/es/raffle.json" with { type: "json" };
-import esPresentations from "./locales/es/presentations.json" with { type: "json" };
-import esDocs from "./locales/es/docs.json" with { type: "json" };
-import esSettings from "./locales/es/settings.json" with { type: "json" };
-import esQuiz from "./locales/es/quiz.json" with { type: "json" };
-import esWordCloud from "./locales/es/wordCloud.json" with { type: "json" };
-import esMascotRacer from "./locales/es/mascotRacer.json" with { type: "json" };
-
 export const SUPPORTED_LANGUAGES = SUPPORTED_LANGUAGE_VALUES;
 export type { SupportedLanguage };
+
+export const SHELL_NAMESPACES = ["common", "navigation"] as const;
+export const ALL_NAMESPACES = [
+  "common",
+  "navigation",
+  "catalog",
+  "raffle",
+  "presentations",
+  "docs",
+  "settings",
+  "quiz",
+  "wordCloud",
+  "mascotRacer",
+] as const;
+
+export type I18nNamespace = (typeof ALL_NAMESPACES)[number];
+
+type LocaleModuleLoader = () => Promise<{ default: Record<string, unknown> }>;
+
+const localeLoaders = import.meta.glob<{ default: Record<string, unknown> }>(
+  "./locales/*/*.json",
+) as Record<string, LocaleModuleLoader>;
+
+export const loadedLocaleBundles = new Set<string>();
+
+function createLocalFirstBackend(): BackendModule {
+  return {
+    type: "backend",
+    init() {
+      // Local-First backend: no external network configuration needed.
+    },
+    read(language, namespace, callback) {
+      const key = `./locales/${language}/${namespace}.json`;
+      const loader = localeLoaders[key];
+      if (!loader) {
+        callback(new Error(`Missing locale bundle: ${key}`), false);
+        return;
+      }
+      loader()
+        .then((mod) => {
+          loadedLocaleBundles.add(`${language}:${namespace}`);
+          callback(null, mod.default ?? mod);
+        })
+        .catch((err: unknown) => {
+          callback(err instanceof Error ? err : new Error(String(err)), false);
+        });
+    },
+  };
+}
 
 export const LANGUAGE_OPTIONS: Array<{
   code: SupportedLanguage;
@@ -98,66 +114,23 @@ const getStoredLanguage = (): SupportedLanguage => {
 
 export const defaultLanguage: SupportedLanguage = getStoredLanguage();
 
-const resources = {
-  "pt-BR": {
-    common: ptBRCommon,
-    navigation: ptBRNavigation,
-    catalog: ptBRCatalog,
-    raffle: ptBRRaffle,
-    presentations: ptBRPresentations,
-    docs: ptBRDocs,
-    settings: ptBRSettings,
-    quiz: ptBRQuiz,
-    wordCloud: ptBRWordCloud,
-    mascotRacer: ptBRMascotRacer,
-  },
-  en: {
-    common: enCommon,
-    navigation: enNavigation,
-    catalog: enCatalog,
-    raffle: enRaffle,
-    presentations: enPresentations,
-    docs: enDocs,
-    settings: enSettings,
-    quiz: enQuiz,
-    wordCloud: enWordCloud,
-    mascotRacer: enMascotRacer,
-  },
-  es: {
-    common: esCommon,
-    navigation: esNavigation,
-    catalog: esCatalog,
-    raffle: esRaffle,
-    presentations: esPresentations,
-    docs: esDocs,
-    settings: esSettings,
-    quiz: esQuiz,
-    wordCloud: esWordCloud,
-    mascotRacer: esMascotRacer,
-  },
-};
-
-i18n.use(initReactI18next).init({
-  resources,
-  lng: defaultLanguage,
-  fallbackLng: "pt-BR",
-  defaultNS: "common",
-  ns: [
-    "common",
-    "navigation",
-    "catalog",
-    "raffle",
-    "presentations",
-    "docs",
-    "settings",
-    "quiz",
-    "wordCloud",
-    "mascotRacer",
-  ],
-  interpolation: {
-    escapeValue: false,
-  },
-});
+export const i18nReady = i18n
+  .use(createLocalFirstBackend())
+  .use(initReactI18next)
+  .init({
+    lng: defaultLanguage,
+    fallbackLng: "pt-BR",
+    defaultNS: "common",
+    ns: [...SHELL_NAMESPACES],
+    supportedLngs: [...SUPPORTED_LANGUAGES],
+    partialBundledLanguages: true,
+    react: {
+      useSuspense: false,
+    },
+    interpolation: {
+      escapeValue: false,
+    },
+  });
 
 if (typeof document !== "undefined") {
   document.documentElement.lang = defaultLanguage;

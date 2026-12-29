@@ -22,7 +22,12 @@ function extractCookiePair(setCookie: string | string[] | undefined): string {
  */
 export async function bootstrapAdminSession(
   app: FastifyInstance,
-  creds = {
+  creds: {
+    name: string;
+    email: string;
+    password: string;
+    bootstrapToken?: string;
+  } = {
     name: "Test Admin",
     email: "admin@meetstack.test",
     password: "AdminPassword#2026!",
@@ -35,12 +40,21 @@ export async function bootstrapAdminSession(
   const status = statusRes.json() as {
     completed?: boolean;
     needsBootstrap?: boolean;
+    requiresToken?: boolean;
   };
   if (status.needsBootstrap ?? !status.completed) {
     const bootRes = await app.inject({
       method: "POST",
       url: "/api/auth/bootstrap",
-      payload: creds,
+      payload: {
+        ...creds,
+        ...(status.requiresToken
+          ? {
+              bootstrapToken:
+                creds.bootstrapToken ?? process.env.MEETSTACK_BOOTSTRAP_TOKEN,
+            }
+          : {}),
+      },
     });
     if (bootRes.statusCode !== 201 && bootRes.statusCode !== 409) {
       throw new Error(

@@ -9,7 +9,7 @@ import {
   Sun,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { MeetStackLogo } from "@meetstack/ui";
+import { Button, MeetStackLogo } from "@meetstack/ui";
 import { useTheme } from "../../context/ThemeContext.js";
 import { useUserPreferences } from "../../context/UserPreferencesContext.js";
 import { LanguageSelector } from "../LanguageSelector.js";
@@ -205,20 +205,22 @@ export function DocumentationHeader({
 
         <LanguageSelector />
 
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="icon"
           onClick={toggleTheme}
           aria-label={themeActionLabel}
           title={themeActionLabel}
           data-testid="docs-theme-toggle"
-          className="p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-auto w-auto p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
         >
           {resolvedTheme === "dark" ? (
             <Sun className="w-3.5 h-3.5 text-amber-400" />
           ) : (
             <Moon className="w-3.5 h-3.5 text-slate-700" />
           )}
-        </button>
+        </Button>
       </div>
     </header>
   );

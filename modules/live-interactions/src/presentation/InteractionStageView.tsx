@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
-import { Trophy, CheckCircle2, Users } from "lucide-react";
-import { SessionQRCode } from "@meetstack/ui";
-import { usePublicOrigin } from "./usePublicOrigin.js";
 import type { InteractionPublicState } from "@meetstack/contracts";
+import { LoadingState, SessionQRCode, usePublicOrigin } from "@meetstack/ui";
+import { CheckCircle2, Trophy, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { createSerializedPoller } from "@meetstack/realtime";
 import { interactionApi } from "./client.js";
+import "./quiz-motion.css";
 
 export function InteractionStageView({ code }: { code: string }) {
   const [state, setState] = useState<InteractionPublicState | null>(null);
@@ -17,9 +18,15 @@ export function InteractionStageView({ code }: { code: string }) {
         /* ignore */
       }
     };
-    void load();
-    const id = setInterval(() => void load(), 1500);
-    return () => clearInterval(id);
+    const poller = createSerializedPoller(
+      async (signal) => {
+        if (signal.aborted) return;
+        await load();
+      },
+      { intervalMs: 1500, maxBackoffMs: 6000 },
+    );
+    poller.start();
+    return () => poller.stop();
   }, [code]);
 
   const publicOrigin = usePublicOrigin();
@@ -27,7 +34,7 @@ export function InteractionStageView({ code }: { code: string }) {
   if (!state) {
     return (
       <div className="min-h-screen bg-[#0B0F0C] text-zinc-400 flex items-center justify-center font-mono">
-        Carregando telão...
+        <LoadingState label="Carregando telão..." />
       </div>
     );
   }

@@ -177,6 +177,8 @@ describe.skipIf(!DATABASE_URL)("Wave 2: PostgreSQL real integration", () => {
         tokenHash:
           randomUUID().replace(/-/g, "") + randomUUID().replace(/-/g, ""),
         csrfSecret: "csrf1",
+        ipAddress: null,
+        userAgent: null,
         expiresAt: new Date(Date.now() + 3600_000),
       });
       await iamRepo.createSession({
@@ -184,6 +186,8 @@ describe.skipIf(!DATABASE_URL)("Wave 2: PostgreSQL real integration", () => {
         tokenHash:
           randomUUID().replace(/-/g, "") + randomUUID().replace(/-/g, ""),
         csrfSecret: "csrf2",
+        ipAddress: null,
+        userAgent: null,
         expiresAt: new Date(Date.now() + 3600_000),
       });
       await iamRepo.createSession({
@@ -191,6 +195,8 @@ describe.skipIf(!DATABASE_URL)("Wave 2: PostgreSQL real integration", () => {
         tokenHash:
           randomUUID().replace(/-/g, "") + randomUUID().replace(/-/g, ""),
         csrfSecret: "csrf3",
+        ipAddress: null,
+        userAgent: null,
         expiresAt: new Date(Date.now() + 3600_000),
       });
 

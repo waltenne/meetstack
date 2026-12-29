@@ -75,9 +75,12 @@ describe("Appearance 3.0 theme engine", () => {
   });
 
   it("keeps CSS fallback tokens aligned with the central registry", () => {
-    const css = readFileSync(new URL("../src/index.css", import.meta.url), {
-      encoding: "utf8",
-    });
+    const css = readFileSync(
+      new URL("../src/styles/tokens.css", import.meta.url),
+      {
+        encoding: "utf8",
+      },
+    );
     for (const family of THEME_FAMILY_IDS) {
       expect(css).toContain(`[data-theme-family="${family}"]`);
       expect(css).toContain(

@@ -34,3 +34,7 @@ Import `MeetStackLogo` from `@meetstack/ui`:
 
 - **Administrative UI:** `Inter` (headings/body) + `JetBrains Mono` (version/metadata) + `Lucide` icons + `shadcn/ui`.
 - **Dark & Light Mode:** Always use semantic theme tokens (`text-foreground`, `text-muted-foreground`) alongside the logo.
+
+## 5. Visual Identity Preservation Policy
+
+Incremental UI evolution under Frontend Engineering 2.0 is governed by the [Visual Identity Preservation Policy](visual-identity-preservation-policy.md). It defines the mandatory preserved elements, evolution goals, experience principles (Workspace/Admin Center, Audience, Stage), and restrictions.

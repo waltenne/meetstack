@@ -1,12 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertDialog } from "@meetstack/ui";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  studioFetch,
+} from "@meetstack/ui";
 import type {
   AdminFeatureSummary,
   AvailabilityMode,
   FeatureImpact,
 } from "@meetstack/contracts";
-import { studioFetch } from "@meetstack/ui";
 
 export function ModuleCriticalConfirmDialog({
   open,
@@ -24,6 +30,7 @@ export function ModuleCriticalConfirmDialog({
   onConfirm: () => void | Promise<void>;
 }) {
   const { t } = useTranslation("settings");
+  const opener = useRef<HTMLElement | null>(null);
   const [impact, setImpact] = useState<FeatureImpact | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -83,22 +90,46 @@ export function ModuleCriticalConfirmDialog({
     .join("\n");
 
   return (
-    <AlertDialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title={t(
-        "settings:modules.confirm.title",
-        "Confirmar alteração operacional",
-      )}
-      description={description}
-      confirmLabel={t(
-        "settings:modules.confirm.confirm",
-        "Confirmar alteração",
-      )}
-      cancelLabel={t("common:cancel", "Cancelar")}
-      variant="warning"
-      loading={loading}
-      onConfirm={onConfirm}
-    />
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        role="alertdialog"
+        hideCloseButton
+        className="max-w-md"
+        onOpenAutoFocus={() => {
+          opener.current =
+            document.activeElement instanceof HTMLElement
+              ? document.activeElement
+              : null;
+        }}
+        onCloseAutoFocus={(event) => {
+          if (opener.current?.isConnected) {
+            event.preventDefault();
+            opener.current.focus();
+          }
+        }}
+      >
+        <DialogTitle>
+          {t(
+            "settings:modules.confirm.title",
+            "Confirmar alteração operacional",
+          )}
+        </DialogTitle>
+        <DialogDescription>{description}</DialogDescription>
+        <div className="flex items-center justify-end gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onOpenChange(false)}
+          >
+            {t("common:cancel", "Cancelar")}
+          </Button>
+          <Button size="sm" disabled={loading} onClick={() => void onConfirm()}>
+            {loading
+              ? "..."
+              : t("settings:modules.confirm.confirm", "Confirmar alteração")}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

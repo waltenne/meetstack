@@ -848,6 +848,8 @@ describe("Phase 1B.3 — RBAC, Authorization, Legacy Token Removal & 1B.2 Remedi
     const authz = new AuthorizationService(rbacRepo);
     const orgUser = await idRepo.createUser({
       name: "Owner",
+      username: "owner",
+      usernameNormalized: "owner",
       email: "owner@meetstack.test",
       emailNormalized: "owner@meetstack.test",
       passwordHash: "hash",

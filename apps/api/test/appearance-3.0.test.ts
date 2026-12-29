@@ -15,8 +15,10 @@ import {
 describe("Appearance 3.0 settings persistence", () => {
   let app: FastifyInstance;
   let admin: TestAuthSession;
+  let previousNodeEnv: string | undefined;
 
   beforeEach(async () => {
+    previousNodeEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = "test";
     app = buildServer();
     await app.ready();
@@ -25,6 +27,11 @@ describe("Appearance 3.0 settings persistence", () => {
 
   afterEach(async () => {
     await app.close();
+    if (previousNodeEnv === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = previousNodeEnv;
+    }
   });
 
   it("migrates legacy stored preferences and workspace defaults without resetting data", () => {

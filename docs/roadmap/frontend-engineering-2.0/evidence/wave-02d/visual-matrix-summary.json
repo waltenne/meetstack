@@ -1,0 +1,83 @@
+{
+  "generatedAt": "2026-12-26T17:58:00.000Z",
+  "baselineSha": "b85c1c3",
+  "candidateSha": "fa84eb6",
+  "sourceLog": "/tmp/w2d-visual-certification/final_fa84eb6.log",
+  "duration": "6m57s",
+  "exitCode": 0,
+  "totalPairs": 528,
+  "exactPairs": 270,
+  "changedPairs": 258,
+  "totalPixels": 592045344,
+  "diffPixels": 3192258,
+  "weightedDiffPercent": 0.5392,
+  "worstPair": {
+    "key": "390-844-stone-dark-toolslive-quiz",
+    "diffPercent": 9.7633
+  },
+  "reductionVsE4aa712": "-93.62%",
+  "reductionVs086d7a0": "-79.80%",
+  "byScenario": {
+    "settings": {
+      "pairs": 48,
+      "changed": 0,
+      "diffPixels": 0,
+      "diffPercent": 0.0
+    },
+    "docs": { "pairs": 48, "changed": 0, "diffPixels": 0, "diffPercent": 0.0 },
+    "toolscrm": {
+      "pairs": 48,
+      "changed": 0,
+      "diffPixels": 0,
+      "diffPercent": 0.0
+    },
+    "home": {
+      "pairs": 48,
+      "changed": 23,
+      "diffPixels": 433,
+      "diffPercent": 0.0008
+    },
+    "toolslive-presentations": {
+      "pairs": 48,
+      "changed": 12,
+      "diffPixels": 4704,
+      "diffPercent": 0.0087
+    },
+    "toolslive-raffle": {
+      "pairs": 48,
+      "changed": 12,
+      "diffPixels": 4793,
+      "diffPercent": 0.0089
+    },
+    "toolsword-cloud": {
+      "pairs": 48,
+      "changed": 31,
+      "diffPixels": 5255,
+      "diffPercent": 0.0098
+    },
+    "toolsmascot-racer": {
+      "pairs": 48,
+      "changed": 48,
+      "diffPixels": 91149,
+      "diffPercent": 0.1694
+    },
+    "crmEnabled": {
+      "pairs": 48,
+      "changed": 48,
+      "diffPixels": 711415,
+      "diffPercent": 1.3218
+    },
+    "toolslive-quiz": {
+      "pairs": 48,
+      "changed": 48,
+      "diffPixels": 1913675,
+      "diffPercent": 3.5555
+    },
+    "studio": {
+      "pairs": 48,
+      "changed": 36,
+      "diffPixels": 460834,
+      "diffPercent": 0.8562
+    }
+  }
+}

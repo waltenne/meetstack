@@ -60,7 +60,7 @@ export function StatusBadge({
           {status !== "offline" && (
             <span
               className={cn(
-                "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75",
+                "animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full opacity-75",
                 current.pulse,
               )}
             />

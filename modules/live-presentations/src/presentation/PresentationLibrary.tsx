@@ -388,18 +388,20 @@ export function PresentationLibrary({
                 ["canva", "Canva"],
               ] as Array<[string, string]>
             ).map(([key, label]) => (
-              <button
+              <Button
                 key={key}
                 type="button"
+                variant={sourceFilter === key ? "secondary" : "ghost"}
+                size="2xs"
                 onClick={() => setSourceFilter(key)}
-                className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`whitespace-nowrap ${
                   sourceFilter === key
                     ? "bg-card text-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {label}
-              </button>
+              </Button>
             ))}
           </div>
         }
@@ -421,16 +423,18 @@ export function PresentationLibrary({
             const active = statusFilter === tab.id;
             const count = statusCounts[tab.id];
             return (
-              <button
+              <Button
                 key={tab.id}
                 type="button"
+                variant="ghost"
+                size="xs"
                 role="tab"
                 aria-selected={active}
                 onClick={() => setStatusFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors inline-flex items-center gap-1.5 ${
+                className={`rounded-md font-medium whitespace-nowrap ${
                   active
-                    ? "bg-card text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "bg-card text-foreground shadow-sm hover:bg-card"
+                    : "text-muted-foreground hover:text-foreground hover:bg-transparent"
                 }`}
               >
                 <span>{tab.label}</span>
@@ -439,7 +443,7 @@ export function PresentationLibrary({
                     {count}
                   </span>
                 )}
-              </button>
+              </Button>
             );
           })}
         </div>

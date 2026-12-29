@@ -220,7 +220,7 @@ test.describe("Slidev native integration — iframe security and runtime probe",
       .frameLocator("#foreign-source")
       .locator("html")
       .evaluate(
-        ({ channel, nonce }) => {
+        (_el, { channel, nonce }) => {
           window.parent.frames[0]!.postMessage(
             {
               protocol: "meetstack-slidev-bridge",

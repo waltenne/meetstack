@@ -32,6 +32,7 @@
   "dependencies": {
     "@meetstack/contracts": "workspace:*",
     "@meetstack/core": "workspace:*",
+    "@meetstack/realtime": "workspace:*",
     "@meetstack/ui": "workspace:*",
     "@react-three/fiber": "^9.8.2",
     "canvas-confetti": "^1.9.4",

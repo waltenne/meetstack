@@ -1,0 +1,61 @@
+
+Running 18 tests using 1 worker
+
+[1/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:91:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 01. canonical GET /api/sessions/:code resolves presentation toolId @local-application
+  1) [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:91:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 01. canonical GET /api/sessions/:code resolves presentation toolId @local-application 
+
+    Error: login for r1-admin@example.test
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 503
+
+       at helpers/real-integration.ts:295
+
+      293 |     return session;
+      294 |   }
+    > 295 |   expect(loginRes.status(), `login for ${ADMIN_EMAIL}`).toBe(200);
+          |                                                         ^
+      296 |   const body = (await loginRes.json()) as {
+      297 |     csrfToken: string;
+      298 |     user: Record<string, unknown>;
+        at ensureAdminSession (/home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/helpers/real-integration.ts:295:57)
+        at /home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/wave1-session-isolation-pairing.spec.ts:74:23
+
+    TypeError: Cannot read properties of undefined (reading 'post')
+
+      83 |     test.afterAll(async () => {
+      84 |       await admin
+    > 85 |         .post(`${API_BASE}/api/presentations/${pres.code}/end`, {
+         |          ^
+      86 |           headers: { ...csrf, Authorization: `Bearer ${pres.hostToken}` },
+      87 |         })
+      88 |         .catch(() => {});
+        at /home/waltenne/Documents/projects/github-waltenne/meetstack-wave-3-state-management/e2e/wave1-session-isolation-pairing.spec.ts:85:10
+
+    Error Context: test-results/wave1-session-isolation-pa-055ce-esolves-presentation-toolId-chromium/error-context.md
+
+    Error Context: test-results/wave1-session-isolation-pa-055ce-esolves-presentation-toolId-chromium/error-context.md
+
+
+[2/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:106:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 02. GET /api/sessions/:code returns 404 for unknown session @local-application
+[3/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:113:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 03. public session endpoint omits speakerNotes, hostToken, and future slide titles @local-application
+[4/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:127:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 04. admin endpoint rejects unauthenticated access @local-application
+[5/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:136:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 05. admin endpoint rejects forged bearer token @local-application
+[6/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:146:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 06. admin endpoint succeeds with real hostToken and includes speakerNotes @local-application
+[7/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:158:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 07. cross-tool isolation: presentation code rejected by raffle public API @local-application
+[8/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:167:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 08. cross-tool isolation: presentation code rejected by quiz public API @local-application
+[9/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:176:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 09. cross-tool isolation: presentation code rejected by word-cloud public API @local-application
+[10/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:185:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 10. endpoint resolution ignores forged Host and X-Forwarded-Host headers @local-application
+[11/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:204:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 11. pairing issue requires host authorization @local-application
+[12/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:214:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 12. pairing issue + exchange returns scoped remoteToken and single-use rejects replay @local-application
+[13/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:250:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 13. pairing exchange rejects invalid code @local-application
+[14/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:258:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 14. pairing revocation rejects subsequent admin/nav and disconnects passive socket @local-application
+[15/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:330:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 15. /session/:code renders audience route without leaking token in URL @local-application
+[16/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:339:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 16. /stage/:code renders stage route without leaking token in URL @local-application
+[17/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:348:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 17. /remote/:code strips/avoids URL token leaks and offers pairing modal @local-application
+[18/18] [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:357:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 18. Socket.IO /presentations rejects invalid role and unknown handshake fields @local-application
+  1 failed
+    [chromium] › e2e/wave1-session-isolation-pairing.spec.ts:91:5 › Wave 1 — Session Isolation & Secure Remote Pairing (18 Mandatory Scenarios) › 01. canonical GET /api/sessions/:code resolves presentation toolId @local-application 
+  17 did not run

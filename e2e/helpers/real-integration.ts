@@ -15,9 +15,13 @@ import type {
   Browser,
   BrowserContext,
   Page,
-  Playwright,
-  StorageState,
+  PlaywrightWorkerArgs,
 } from "@playwright/test";
+
+type Playwright = PlaywrightWorkerArgs["playwright"];
+type StorageState = NonNullable<
+  Parameters<Browser["newContext"]>[0]
+>["storageState"];
 
 export const REAL_WEB_PORT = Number(process.env.E2E_WEB_PORT || 3100);
 export const REAL_API_PORT = Number(process.env.E2E_API_PORT || 3102);

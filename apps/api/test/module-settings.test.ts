@@ -6,7 +6,9 @@ import { bootstrapAdminSession } from "./helpers/auth-test-helper.js";
 describe("module settings", () => {
   let app: FastifyInstance;
   let admin: Record<string, string>;
+  let previousNodeEnv: string | undefined;
   beforeEach(async () => {
+    previousNodeEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = "test";
     app = buildServer();
     await app.ready();
@@ -14,6 +16,11 @@ describe("module settings", () => {
   });
   afterEach(async () => {
     await app.close();
+    if (previousNodeEnv === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = previousNodeEnv;
+    }
   });
 
   it("keeps the admin endpoint protected and exposes only registered settings", async () => {

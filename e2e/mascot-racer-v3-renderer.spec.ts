@@ -121,6 +121,7 @@ test.describe(
       await fallbackContext.addInitScript(() => {
         const origGetContext = HTMLCanvasElement.prototype.getContext;
         HTMLCanvasElement.prototype.getContext = function (
+          this: HTMLCanvasElement,
           type: string,
           ...args: unknown[]
         ) {
@@ -131,8 +132,10 @@ test.describe(
           ) {
             return null;
           }
-          return origGetContext.apply(this, [type, ...args] as never);
-        };
+          return (
+            origGetContext as (...a: unknown[]) => RenderingContext | null
+          ).apply(this, [type, ...args]);
+        } as typeof origGetContext;
       });
 
       const fallbackPage = await fallbackContext.newPage();

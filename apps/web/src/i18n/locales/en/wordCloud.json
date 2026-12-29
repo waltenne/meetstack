@@ -1,5 +1,6 @@
 {
   "title": "Word Cloud",
+  "removeAlias": "Remove alias",
   "createActivity": "Create activity",
   "editActivity": "Edit activity",
   "duplicate": "Duplicate",

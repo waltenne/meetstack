@@ -20,7 +20,7 @@ import {
 } from "../../lib/theme-registry.js";
 import { useTheme } from "../../context/ThemeContext.js";
 import { useWorkspaceSettings } from "../../context/WorkspaceSettingsContext.js";
-import { Button, Card, Switch, cn } from "@meetstack/ui";
+import { Button, Card, Input, Switch, cn, Select } from "@meetstack/ui";
 import type {
   DateFormat,
   DefaultRoute,
@@ -117,6 +117,9 @@ export function SettingsOverviewPanel({
 
   return (
     <div className="space-y-6" data-testid="settings-overview-panel">
+      <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+        {t("settings:title", "Configurações")}
+      </h1>
       {/* Discreet Operational Summary */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-xl border border-border bg-card/60">
         <div className="flex items-center gap-2.5">
@@ -303,7 +306,7 @@ export function GeneralPreferencesPanel({
             "Define qual área é carregada ao abrir o MeetStack.",
           )}
         >
-          <select
+          <Select
             value={
               routeOptions.some(
                 (option) => option.value === preferences.defaultRoute,
@@ -325,7 +328,7 @@ export function GeneralPreferencesPanel({
                 {option.label}
               </option>
             ))}
-          </select>
+          </Select>
         </SettingsRow>
 
         <SettingsRow
@@ -782,14 +785,14 @@ export function LanguageRegionPanel({
           description={`${t("settings:languageRegion.preview", "Pré-visualização")}: ${formattedPreview}`}
         >
           <>
-            <input
+            <Input
               list="settings-timezones"
               value={preferences.timezone}
               onChange={(event) =>
                 void updatePreferences({ timezone: event.target.value })
               }
               data-testid="timezone-combobox"
-              className="h-9 w-full sm:w-72 rounded-lg border border-border bg-background px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-9 w-full sm:w-72 rounded-lg border-border text-xs text-foreground"
               aria-label={t("settings:languageRegion.timezone", "Fuso horário")}
             />
             <datalist id="settings-timezones">

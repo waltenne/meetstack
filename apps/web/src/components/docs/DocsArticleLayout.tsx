@@ -1,3 +1,4 @@
+import { Select } from "@meetstack/ui";
 import { type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight, ExternalLink, Globe } from "lucide-react";
@@ -134,7 +135,7 @@ export function DocsArticleLayout({
                 {releaseDocs.length > 1 && (
                   <label className="inline-flex items-center gap-2 text-muted-foreground">
                     <span>{t("docs:release.selector")}</span>
-                    <select
+                    <Select
                       value={activeDoc.slug}
                       onChange={(event) => handleSelect(event.target.value)}
                       aria-label={t("docs:release.selector")}
@@ -145,7 +146,7 @@ export function DocsArticleLayout({
                           v{release.release?.version} — {release.title}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
                 )}
                 {releaseMeta.compareUrl && (

@@ -1,4 +1,5 @@
 import { studioFetch } from "@meetstack/ui";
+import { buildResilientSocketOptions } from "@meetstack/realtime";
 import { io, type Socket } from "socket.io-client";
 import type {
   RaffleCreateInput,
@@ -211,15 +212,19 @@ export const raffleApi = {
     hostToken?: string,
     callbacks?: RaffleSocketCallbacks,
   ): Socket {
-    const socket = io(getBaseUrl(), {
-      path: "/socket.io/",
-      transports: ["websocket", "polling"],
-      auth: {
-        code,
-        role,
-        ...(role === "host" && hostToken ? { hostToken } : {}),
-      },
-    });
+    const socket = io(
+      getBaseUrl(),
+      buildResilientSocketOptions({
+        path: "/socket.io/",
+        reconnectionDelay: 500,
+        reconnectionDelayMax: 10000,
+        auth: {
+          code,
+          role,
+          ...(role === "host" && hostToken ? { hostToken } : {}),
+        },
+      }),
+    );
 
     if (callbacks?.onSnapshot)
       socket.on("raffle:snapshot", callbacks.onSnapshot);

@@ -1,0 +1,29 @@
+{
+  "commitSha": "e9f4217e7a166779da8d4816be830400acee948c",
+  "shortSha": "e9f4217",
+  "timestamp": "2026-12-26T23:28:27.606Z",
+  "i18nLanguages": {
+    "pt-BR": {
+      "rendered": true,
+      "hasContent": 1
+    },
+    "en": {
+      "rendered": true,
+      "hasContent": 1
+    },
+    "es": {
+      "rendered": true,
+      "hasContent": 1
+    }
+  },
+  "themeFamilies": {
+    "default": "default",
+    "ocean": "ocean",
+    "forest": "forest",
+    "sunset": "sunset",
+    "violet": "violet",
+    "monochrome": "monochrome"
+  },
+  "consoleErrorsCount": 47,
+  "pageErrorsCount": 0
+}

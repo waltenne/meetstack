@@ -44,6 +44,9 @@ async function setup(resolver = new PublicUrlResolver()) {
   const created = await presentationApi.createDeck({
     title: "Isolated deck",
     author: "Host",
+    source: "pdf",
+    conversionStatus: "idle",
+    offlineReady: false,
     targetDurationMinutes: 10,
     links: [],
     slides: [
@@ -374,5 +377,115 @@ describe("session security and frontend integration", () => {
     expect((await presentationApi.getPublicSession(composed.code)).code).toBe(
       composed.code,
     );
+  });
+
+  it("returns 401 on protected auth and admin routes when unauthenticated or with an invalid session cookie", async () => {
+    const app = buildServer();
+    apps.push(app);
+    await app.ready();
+    await bootstrapAdminSession(app);
+
+    const unauthAdmin = await app.inject({
+      method: "GET",
+      url: "/api/auth/users",
+    });
+    expect(unauthAdmin.statusCode).toBe(401);
+
+    const invalidCookieAdmin = await app.inject({
+      method: "GET",
+      url: "/api/auth/users",
+      headers: { cookie: "meetstack_session=invalid-token-value" },
+    });
+    expect(invalidCookieAdmin.statusCode).toBe(401);
+
+    const unauthMe = await app.inject({
+      method: "GET",
+      url: "/api/auth/me",
+    });
+    expect(unauthMe.statusCode).toBe(401);
+  });
+
+  it("allows paired remoteToken to read admin snapshot, denies /end and /pair/revoke, and blocks after revocation", async () => {
+    const { app, presentation } = await setup();
+    const admin = await bootstrapAdminSession(app);
+
+    const pairRes = await app.inject({
+      method: "POST",
+      url: `/api/presentations/${presentation.code}/pair`,
+      headers: {
+        ...admin.headers,
+        authorization: `Bearer ${presentation.hostToken}`,
+      },
+      payload: {},
+    });
+    expect(pairRes.statusCode).toBe(201);
+    const { pairingCode } = pairRes.json() as { pairingCode: string };
+
+    const exchangeRes = await app.inject({
+      method: "POST",
+      url: `/api/presentations/${presentation.code}/pair/exchange`,
+      payload: { pairingCode },
+    });
+    expect(exchangeRes.statusCode).toBe(200);
+    const { remoteToken } = exchangeRes.json() as { remoteToken: string };
+
+    // Paired remoteToken can read admin snapshot and execute remote control commands
+    const adminRes = await app.inject({
+      method: "GET",
+      url: `/api/presentations/${presentation.code}/admin`,
+      headers: { authorization: `Bearer ${remoteToken}` },
+    });
+    expect(adminRes.statusCode).toBe(200);
+
+    const navRes = await app.inject({
+      method: "POST",
+      url: `/api/presentations/${presentation.code}/nav`,
+      headers: { authorization: `Bearer ${remoteToken}` },
+      payload: { slideIndex: 0, stepIndex: 0 },
+    });
+    expect(navRes.statusCode).toBe(200);
+
+    const blackoutRes = await app.inject({
+      method: "POST",
+      url: `/api/presentations/${presentation.code}/blackout`,
+      headers: { authorization: `Bearer ${remoteToken}` },
+      payload: { isBlackout: true },
+    });
+    expect(blackoutRes.statusCode).toBe(200);
+
+    // Paired remoteToken cannot end session or revoke pairing
+    const endRes = await app.inject({
+      method: "POST",
+      url: `/api/presentations/${presentation.code}/end`,
+      headers: { authorization: `Bearer ${remoteToken}` },
+    });
+    expect(endRes.statusCode).toBe(403);
+
+    const selfRevokeRes = await app.inject({
+      method: "POST",
+      url: `/api/presentations/${presentation.code}/pair/revoke`,
+      headers: { authorization: `Bearer ${remoteToken}` },
+      payload: {},
+    });
+    expect([401, 403]).toContain(selfRevokeRes.statusCode);
+
+    // Host revokes pairing -> remoteToken is immediately rejected on /admin
+    const revokeRes = await app.inject({
+      method: "POST",
+      url: `/api/presentations/${presentation.code}/pair/revoke`,
+      headers: {
+        ...admin.headers,
+        authorization: `Bearer ${presentation.hostToken}`,
+      },
+      payload: { remoteToken },
+    });
+    expect(revokeRes.statusCode).toBe(200);
+
+    const postRevokeAdmin = await app.inject({
+      method: "GET",
+      url: `/api/presentations/${presentation.code}/admin`,
+      headers: { authorization: `Bearer ${remoteToken}` },
+    });
+    expect(postRevokeAdmin.statusCode).toBe(403);
   });
 });

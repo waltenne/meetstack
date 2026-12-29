@@ -9,7 +9,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button, MeetStackLogo, setStudioCsrf } from "@meetstack/ui";
+import { Button, Input, MeetStackLogo, setStudioCsrf } from "@meetstack/ui";
 import { useTheme } from "../context/ThemeContext.js";
 import { useUserPreferences } from "../context/UserPreferencesContext.js";
 import { LanguageSelector } from "./LanguageSelector.js";
@@ -141,18 +141,20 @@ export function InitialSetupWizard({
         </div>
         <div className="flex items-center gap-2">
           <LanguageSelector />
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon"
             onClick={toggleTheme}
             aria-label={isPt ? "Alternar tema" : "Toggle theme"}
-            className="p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-auto w-auto p-1.5 rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
           >
             {resolvedTheme === "dark" ? (
               <Sun className="w-3.5 h-3.5 text-amber-400" />
             ) : (
               <Moon className="w-3.5 h-3.5 text-slate-700" />
             )}
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -192,7 +194,7 @@ export function InitialSetupWizard({
               >
                 {isPt ? "Nome completo" : "Full name"}
               </label>
-              <input
+              <Input
                 id="setup-name"
                 data-testid="setup-name-input"
                 type="text"
@@ -225,7 +227,7 @@ export function InitialSetupWizard({
               >
                 {isPt ? "Usuário (username)" : "Username"}
               </label>
-              <input
+              <Input
                 id="setup-username"
                 data-testid="setup-username-input"
                 type="text"
@@ -249,7 +251,7 @@ export function InitialSetupWizard({
               >
                 {isPt ? "E-mail do administrador" : "Administrator email"}
               </label>
-              <input
+              <Input
                 id="setup-email"
                 data-testid="setup-email-input"
                 type="email"
@@ -269,7 +271,7 @@ export function InitialSetupWizard({
                 {isPt ? "Senha" : "Password"}
               </label>
               <div className="relative">
-                <input
+                <Input
                   id="setup-password"
                   data-testid="setup-password-input"
                   type={showPassword ? "text" : "password"}
@@ -280,8 +282,10 @@ export function InitialSetupWizard({
                   placeholder="••••••••••••"
                   className="w-full rounded-lg border border-border bg-background px-3 py-2 pr-10 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={
                     showPassword
@@ -292,14 +296,14 @@ export function InitialSetupWizard({
                         ? "Mostrar senha"
                         : "Show password"
                   }
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-2.5 top-1/2 h-auto w-auto -translate-y-1/2 rounded-none p-0 text-muted-foreground hover:bg-transparent hover:text-foreground focus-visible:ring-offset-0"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" />
                   ) : (
                     <Eye className="w-4 h-4" />
                   )}
-                </button>
+                </Button>
               </div>
               <p className="text-[11px] text-muted-foreground">
                 {isPt
@@ -315,7 +319,7 @@ export function InitialSetupWizard({
               >
                 {isPt ? "Confirmar senha" : "Confirm password"}
               </label>
-              <input
+              <Input
                 id="setup-confirm-password"
                 data-testid="setup-confirm-password-input"
                 type={showPassword ? "text" : "password"}
@@ -341,7 +345,7 @@ export function InitialSetupWizard({
                       : "Bootstrap token (MEETSTACK_BOOTSTRAP_TOKEN)"}
                   </span>
                 </label>
-                <input
+                <Input
                   id="setup-token"
                   data-testid="setup-token-input"
                   type="password"

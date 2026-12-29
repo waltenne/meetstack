@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, Check, Globe } from "lucide-react";
+import { Button } from "@meetstack/ui";
 import {
   LANGUAGE_OPTIONS,
   setLanguage,
@@ -87,16 +88,18 @@ export function LanguageSelector({
 
   return (
     <div className="relative inline-block text-left" ref={containerRef}>
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         disabled={disabled}
-        aria-label={t("language", "Idioma")}
+        aria-label={`${t("language", "Idioma")}: ${variant === "full" ? currentOption.label : currentOption.shortLabel}`}
         title={t("language", "Idioma")}
         data-testid={`${testIdPrefix}-trigger`}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-card text-xs font-medium text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        className="h-auto flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border bg-card text-xs font-medium text-foreground hover:bg-accent hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-0"
       >
         <img
           src={currentOption.flagSrc}
@@ -112,12 +115,12 @@ export function LanguageSelector({
             isOpen ? "rotate-180" : ""
           }`}
         />
-      </button>
+      </Button>
 
       {isOpen && (
         <div
           role="listbox"
-          aria-label={t("language", "Idioma")}
+          aria-label={`${t("language", "Idioma")}: ${variant === "full" ? currentOption.label : currentOption.shortLabel}`}
           onKeyDown={(event) => {
             if (event.key === "ArrowDown" || event.key === "ArrowUp") {
               event.preventDefault();

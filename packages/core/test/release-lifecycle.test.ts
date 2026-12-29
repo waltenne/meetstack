@@ -361,11 +361,17 @@ describe("Per-PR classification and planning", () => {
       releases: [{ tag_name: "v0.2.0", draft: false, prerelease: false }],
     });
     expect(
-      plan.releases.map((release) => ({
-        version: release.version,
-        prs: release.pullRequests.map((pr: any) => pr.number),
-        sha: release.integratedSha,
-      })),
+      plan.releases.map(
+        (release: {
+          version: string;
+          pullRequests: Array<{ number: number }>;
+          integratedSha: string;
+        }) => ({
+          version: release.version,
+          prs: release.pullRequests.map((pr) => pr.number),
+          sha: release.integratedSha,
+        }),
+      ),
     ).toEqual([
       {
         version: "0.2.1",
@@ -1453,10 +1459,11 @@ describe("Automatic release documentation generation", () => {
       date: "2026-12-17",
       now: "2026-12-17T00:00:00.000Z",
     });
-    expect(prepared.preparedReleases.map((item) => item.version)).toEqual([
-      "0.2.1",
-      "0.3.0",
-    ]);
+    expect(
+      prepared.preparedReleases.map(
+        (item: { version: string }) => item.version,
+      ),
+    ).toEqual(["0.2.1", "0.3.0"]);
     const manifest = JSON.parse(
       fs.readFileSync(path.join(root, MANIFEST_PATH), "utf8"),
     );

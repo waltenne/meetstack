@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshCw, ShieldAlert } from "lucide-react";
 import {
@@ -11,6 +11,7 @@ import {
   TabsTrigger,
   cn,
   studioFetch,
+  Select,
 } from "@meetstack/ui";
 import type {
   AdminFeatureSummary,
@@ -34,7 +35,7 @@ import { ModuleDomainTab } from "./modules/ModuleDomainTab.js";
 import { ModuleOverviewTab } from "./modules/ModuleOverviewTab.js";
 
 type LoadError = { status: number | null; requestId: string | null };
-const ADMIN_HEADERS = { "Content-Type": "application/json" };
+import { ADMIN_HEADERS } from "./settings/panels/shared.js";
 
 export function ModuleManagerView({
   onNavigatePath,
@@ -49,6 +50,7 @@ export function ModuleManagerView({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<LoadError | null>(null);
+  const managerRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<AdminFeatureSummary | null>(null);
   const [confirmTarget, setConfirmTarget] = useState<{
     summary: AdminFeatureSummary;
@@ -220,7 +222,14 @@ export function ModuleManagerView({
           ];
 
   return (
-    <div className="space-y-3" data-testid="module-manager-view">
+    <div
+      ref={managerRef}
+      role="region"
+      aria-label={t("settings:modules.title")}
+      tabIndex={-1}
+      className="space-y-3"
+      data-testid="module-manager-view"
+    >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="max-w-3xl text-xs text-muted-foreground">
@@ -342,7 +351,7 @@ export function ModuleManagerView({
               )}
             </TabsTrigger>
           </TabsList>
-          <select
+          <Select
             value={activeTab}
             onChange={(event) => selectTab(event.target.value)}
             aria-label={t(
@@ -367,7 +376,7 @@ export function ModuleManagerView({
                     )}
               </option>
             ))}
-          </select>
+          </Select>
           <TabsContent value="overview">
             <ModuleOverviewTab
               modules={modules}
@@ -392,6 +401,7 @@ export function ModuleManagerView({
       )}
 
       <ModuleConfigSheet
+        fallbackFocusRef={managerRef}
         open={selected !== null}
         summary={
           selected

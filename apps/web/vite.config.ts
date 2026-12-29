@@ -18,6 +18,41 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(buildVersion),
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return undefined;
+          if (
+            id.includes("/react/") ||
+            id.includes("/react-dom/") ||
+            id.includes("/scheduler/")
+          ) {
+            return "vendor-react";
+          }
+          if (id.includes("/i18next") || id.includes("/react-i18next/")) {
+            return "vendor-i18n";
+          }
+          if (id.includes("/framer-motion/")) {
+            return "vendor-motion";
+          }
+          if (id.includes("/lucide-react/")) {
+            return "vendor-icons";
+          }
+          if (
+            id.includes("/socket.io-client/") ||
+            id.includes("/engine.io-client/")
+          ) {
+            return "vendor-socket";
+          }
+          if (id.includes("/zod/")) {
+            return "vendor-zod";
+          }
+          return undefined;
+        },
+      },
+    },
+  },
   resolve: {
     dedupe: ["react", "react-dom", "react-i18next", "i18next"],
   },

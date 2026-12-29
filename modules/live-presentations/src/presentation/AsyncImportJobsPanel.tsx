@@ -11,6 +11,8 @@ import {
   X,
 } from "lucide-react";
 import type { BackgroundJob, PresentationDeck } from "@meetstack/contracts";
+import { Button } from "@meetstack/ui";
+import { createSerializedPoller } from "@meetstack/realtime";
 import { presentationApi } from "./client.js";
 
 const IMPORT_JOB_TYPES = new Set([
@@ -85,10 +87,14 @@ export function AsyncImportJobsPanel({
   const hasActiveJobs = jobs.some((j) => ACTIVE_STATUSES.has(j.status));
   useEffect(() => {
     if (!hasActiveJobs) return;
-    const timer = setInterval(() => {
-      void fetchJobs();
-    }, 1500);
-    return () => clearInterval(timer);
+    const poller = createSerializedPoller(
+      async () => {
+        await fetchJobs();
+      },
+      { intervalMs: 1500, maxBackoffMs: 6000 },
+    );
+    poller.start();
+    return () => poller.stop();
   }, [hasActiveJobs, fetchJobs]);
 
   const handleCancel = async (jobId: string) => {
@@ -205,52 +211,59 @@ export function AsyncImportJobsPanel({
 
                 <div className="flex shrink-0 items-center gap-1.5">
                   {isActive && (
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       disabled={busyJobId === job.id}
                       onClick={() => void handleCancel(job.id)}
-                      className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                      className="h-7 gap-1 px-2 text-xs text-slate-600 dark:text-slate-300"
                     >
                       <Ban className="h-3.5 w-3.5" />
                       {t("asyncJobs.cancel", { defaultValue: "Cancelar" })}
-                    </button>
+                    </Button>
                   )}
                   {(isFailed || isCancelled) && (
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       disabled={busyJobId === job.id}
                       onClick={() => void handleRetry(job.id)}
-                      className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100 disabled:opacity-50 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+                      className="h-7 gap-1 px-2 text-xs border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       {t("asyncJobs.retry", {
                         defaultValue: "Tentar novamente",
                       })}
-                    </button>
+                    </Button>
                   )}
                   {isCompleted && deckId && (
-                    <button
+                    <Button
                       type="button"
+                      size="sm"
                       onClick={() => handleOpenDeck(job, deckId)}
-                      className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-1 text-xs font-medium text-white hover:bg-emerald-700"
+                      className="h-7 gap-1 bg-emerald-600 px-2 text-xs text-white hover:bg-emerald-700"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                       {t("asyncJobs.openDeck", { defaultValue: "Abrir" })}
-                    </button>
+                    </Button>
                   )}
                   {!isActive && (
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon"
                       aria-label={t("asyncJobs.dismiss", {
                         defaultValue: "Dispensar",
                       })}
                       onClick={() =>
                         setDismissedIds((prev) => new Set([...prev, job.id]))
                       }
-                      className="rounded p-1 text-slate-400 hover:bg-slate-200/60 hover:text-slate-600 dark:hover:bg-slate-700"
+                      className="h-6 w-6 text-slate-400 hover:bg-slate-200/60 hover:text-slate-600 dark:hover:bg-slate-700"
                     >
                       <X className="h-3.5 w-3.5" />
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>

@@ -7,6 +7,7 @@ import {
   type FormEvent,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { Button, ErrorState, Input, LoadingState } from "@meetstack/ui";
 import type { PermissionKey } from "@meetstack/contracts";
 import {
   EngagementError,
@@ -162,70 +163,83 @@ export function EngagementAccess({
   }
   const changing = status === "change";
   const form = changing || status === "login";
-  const button =
-    "rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-semibold";
+  if (status === "loading") {
+    return (
+      <section className="mx-auto max-w-sm p-6 text-foreground">
+        <LoadingState label={t("engagement.loading")} rows={3} />
+      </section>
+    );
+  }
+  if (status === "denied" || status === "unavailable") {
+    return (
+      <section className="mx-auto max-w-sm p-6 text-foreground">
+        <ErrorState
+          title={t(`engagement.${status}`)}
+          action={
+            <Button type="button" onClick={retry}>
+              {t("retry")}
+            </Button>
+          }
+        />
+      </section>
+    );
+  }
   return (
-    <section className="mx-auto max-w-sm p-6 space-y-4 text-foreground">
-      <p
-        role={
-          status === "denied" || status === "unavailable" ? "alert" : "status"
-        }
-      >
+    <section className="mx-auto max-w-sm space-y-4 rounded-xl border border-border bg-card p-6 text-card-foreground shadow-sm">
+      <p role="status" className="text-sm font-medium text-foreground">
         {t(`engagement.${status}`)}
       </p>
       {form ? (
         <form className="grid gap-3 text-sm" onSubmit={submit}>
           {!changing && (
-            <label>
+            <label className="grid gap-1.5 font-medium">
               {t("engagement.email")}
-              <input
-                className="block w-full rounded-md border bg-background p-2"
+              <Input
                 type="email"
                 name="email"
                 autoComplete="username"
+                error={failed}
                 required
               />
             </label>
           )}
-          <label>
+          <label className="grid gap-1.5 font-medium">
             {t("engagement.password")}
-            <input
-              className="block w-full rounded-md border bg-background p-2"
+            <Input
               type="password"
               autoComplete="current-password"
               name={changing ? "currentPassword" : "password"}
+              error={failed}
               required
             />
           </label>
           {changing && (
-            <label>
+            <label className="grid gap-1.5 font-medium">
               {t("engagement.newPassword")}
-              <input
-                className="block w-full rounded-md border bg-background p-2"
+              <Input
                 type="password"
                 autoComplete="new-password"
                 name="newPassword"
+                error={failed}
                 required
               />
             </label>
           )}
           {failed && (
-            <p role="alert">
+            <p role="alert" className="text-xs font-medium text-destructive">
               {t(
                 changing ? "engagement.changeFailed" : "engagement.loginFailed",
               )}
             </p>
           )}
-          <button className={button} disabled={busy}>
+          <Button type="submit" disabled={busy}>
             {t(changing ? "engagement.update" : "engagement.enter")}
-          </button>
+          </Button>
         </form>
       ) : (
-        status !== "loading" && (
-          <button className={button} onClick={retry}>
-            {t("retry")}
-          </button>
-        )
+        <Button type="button" onClick={retry}>
+          {t("retry")}
+        </Button>
       )}
     </section>
   );

@@ -11,7 +11,7 @@ import {
   Settings2,
   Zap,
 } from "lucide-react";
-import { Badge, Button, Card, Input, cn } from "@meetstack/ui";
+import { Badge, Button, Card, Input, cn, Select } from "@meetstack/ui";
 import type {
   AdminFeatureSummary,
   AvailabilityMode,
@@ -252,7 +252,7 @@ export function ModuleDomainTab({
               </Badge>
             </div>
             <div className="min-w-0">
-              <select
+              <Select
                 value={configuredMode}
                 disabled={saving || summary.definition.isSystemCritical}
                 data-testid={`module-availability-${key}`}
@@ -270,7 +270,7 @@ export function ModuleDomainTab({
                     {modeLabel(mode)}
                   </option>
                 ))}
-              </select>
+              </Select>
               {effectiveDiffers && (
                 <p className="mt-1 truncate text-[10px] text-amber-600 dark:text-amber-400">
                   {t("settings:modules.effective", "Efetivo")}:{" "}
@@ -455,7 +455,7 @@ function FilterSelect({
 }) {
   const { t } = useTranslation("settings");
   return (
-    <select
+    <Select
       value={value}
       onChange={(event) => onChange(event.target.value)}
       aria-label={label}
@@ -468,6 +468,6 @@ function FilterSelect({
           {optionLabel}
         </option>
       ))}
-    </select>
+    </Select>
   );
 }

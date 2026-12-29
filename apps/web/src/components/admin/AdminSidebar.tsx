@@ -7,7 +7,7 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { MeetStackLogo, cn } from "@meetstack/ui";
+import { Button, MeetStackLogo, cn } from "@meetstack/ui";
 import type { SettingsCategoryId } from "@meetstack/contracts";
 
 export interface AdminNavItem {
@@ -77,14 +77,16 @@ export function AdminSidebar({
         </button>
 
         {isMobileDrawer && onCloseMobile ? (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={onCloseMobile}
             aria-label={t("navigation:closeMenu", "Fechar menu")}
-            className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-auto w-auto rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
           >
             <X className="h-4 w-4" />
-          </button>
+          </Button>
         ) : (
           <button
             type="button"

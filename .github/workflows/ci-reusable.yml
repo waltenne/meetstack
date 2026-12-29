@@ -119,6 +119,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Typecheck tests
+        run: pnpm typecheck:test:cached
+
   unit-contract-component:
     name: Unit, Contract, Component & Security Regression Tests
     needs: [detect-changes]
@@ -196,6 +199,9 @@ jobs:
         env:
           MEETSTACK_BUILD_VERSION: ${{ inputs.build_version }}
         run: pnpm build
+
+      - name: Validate Production Web CSS Bundle
+        run: node --test scripts/ci/build-checks/validate-web-css.test.mjs
 
       - name: Bundle compiled workspace for downstream jobs
         id: workspace

@@ -1,0 +1,7 @@
+FULL_STACK_SMOKE API_HEALTH=401 API_READY=401 WEB_ROOT=200 WEB_BOOTSTRAP=503
+NAME                    IMAGE                 COMMAND                  SERVICE    CREATED         STATUS                   PORTS
+meetstack-r1-api        meetstack-r1-api      "docker-entrypoint.s…"   api        2 minutes ago   Up 2 minutes (healthy)   127.0.0.1:3102->3001/tcp
+meetstack-r1-postgres   postgres:16-alpine    "docker-entrypoint.s…"   postgres   2 minutes ago   Up 2 minutes (healthy)   127.0.0.1:55432->5432/tcp
+meetstack-r1-redis      redis:7-alpine        "docker-entrypoint.s…"   redis      2 minutes ago   Up 2 minutes (healthy)   127.0.0.1:56379->6379/tcp
+meetstack-r1-rustfs     rustfs/rustfs:1.0.7   "/etc/rustfs/entrypo…"   rustfs     2 minutes ago   Up 2 minutes (healthy)   127.0.0.1:59000->9000/tcp, 127.0.0.1:59001->9001/tcp
+meetstack-r1-web        meetstack-r1-web      "/docker-entrypoint.…"   web        2 minutes ago   Up 2 minutes (healthy)   127.0.0.1:3100->8080/tcp

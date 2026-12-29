@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { Button } from "@meetstack/ui";
 import {
   ArrowRight,
   BookOpen,
@@ -215,10 +216,12 @@ export function DocsHome({
         </div>
 
         <div className="max-w-md">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="default"
             onClick={onOpenSearch}
-            className="w-full flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-muted-foreground hover:border-primary/50 hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-auto w-full justify-between gap-3 rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm font-normal text-muted-foreground hover:bg-transparent hover:border-primary/50 hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0"
           >
             <span className="flex items-center gap-2.5 min-w-0">
               <Search className="w-4 h-4 shrink-0 text-primary" />
@@ -227,7 +230,7 @@ export function DocsHome({
             <kbd className="hidden sm:inline-flex items-center rounded border border-border bg-muted px-1.5 py-0.5 text-[11px] font-mono text-muted-foreground">
               {t("docs:searchShortcut")}
             </kbd>
-          </button>
+          </Button>
         </div>
       </section>
 

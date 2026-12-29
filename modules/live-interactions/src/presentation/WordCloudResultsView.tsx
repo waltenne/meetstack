@@ -1,11 +1,12 @@
-import { useEngagementPermissions } from "./EngagementAccess.js";
-import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { ArrowLeft, Download } from "lucide-react";
 import type {
   WordCloudAnalytics,
   WordCloudVisualizationMode,
 } from "@meetstack/contracts";
+import { Button, ErrorState, LoadingState } from "@meetstack/ui";
+import { ArrowLeft, Download } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useEngagementPermissions } from "./EngagementAccess.js";
 import { wordCloudApi } from "./word-cloud-client.js";
 import { WordCloudVisualization } from "./WordCloudVisualization.js";
 
@@ -41,17 +42,21 @@ export function WordCloudResultsView({
   if (failed)
     return (
       <div className="p-8 text-center">
-        <p role="alert">{t("common:engagement.unavailable")}</p>
-        <button onClick={() => setAttempt((n) => n + 1)}>
+        <ErrorState title={t("common:engagement.unavailable")} />
+        <Button
+          variant="ghost"
+          type="button"
+          onClick={() => setAttempt((n) => n + 1)}
+        >
           {t("common:retry")}
-        </button>
+        </Button>
       </div>
     );
 
   if (!analytics) {
     return (
       <div className="p-8 text-center text-sm text-muted-foreground">
-        {t("common:engagement.loading")}
+        <LoadingState label={t("common:engagement.loading")} />
       </div>
     );
   }
@@ -60,14 +65,15 @@ export function WordCloudResultsView({
     <div className="w-full max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs font-medium hover:bg-muted"
+            className="h-auto items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-muted"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Voltar</span>
-          </button>
+          </Button>
           <div>
             <h1 className="text-xl font-bold">{analytics.activityTitle}</h1>
             <p className="text-xs text-muted-foreground">
@@ -134,11 +140,12 @@ export function WordCloudResultsView({
           <h2 className="text-sm font-semibold">Visualização</h2>
           <div className="flex gap-1 p-1 rounded-lg bg-muted border border-border text-xs">
             {(["classic", "bubbles", "ranking", "bars"] as const).map((m) => (
-              <button
+              <Button
+                variant="ghost"
                 key={m}
                 type="button"
                 onClick={() => setMode(m)}
-                className={`px-2.5 py-1 rounded-md font-medium ${
+                className={`h-auto px-2.5 py-1 rounded-md font-medium ${
                   mode === m
                     ? "bg-card text-foreground shadow-sm"
                     : "text-muted-foreground"
@@ -151,7 +158,7 @@ export function WordCloudResultsView({
                     : m === "ranking"
                       ? t("wordCloud:modes.ranking", "Ranking")
                       : t("wordCloud:modes.bars", "Barras")}
-              </button>
+              </Button>
             ))}
           </div>
         </div>

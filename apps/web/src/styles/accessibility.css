@@ -1,0 +1,88 @@
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] ::before,
+html[data-motion="reduced"] ::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+[data-text-scale="sm"] {
+  font-size: 14px;
+}
+
+[data-text-scale="md"] {
+  font-size: 16px;
+}
+
+[data-text-scale="lg"] {
+  font-size: 18px;
+}
+
+[data-contrast="high"] {
+  --border: 140 12% 36%;
+  --muted-foreground: 140 8% 30%;
+  --ring: var(--primary);
+}
+
+.dark[data-contrast="high"] {
+  --border: 140 10% 68%;
+  --muted-foreground: 90 8% 78%;
+}
+
+[data-contrast="high"] :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+[data-density="compact"] {
+  --settings-row-py: 0.625rem;
+  --settings-gap: 0.75rem;
+  --density-item-height: 2rem;
+}
+
+[data-density="comfortable"] {
+  --settings-row-py: 0.875rem;
+  --settings-gap: 1.25rem;
+  --density-item-height: 2.25rem;
+}
+
+[data-density="spacious"] {
+  --settings-row-py: 1.25rem;
+  --settings-gap: 1.75rem;
+  --density-item-height: 2.75rem;
+}
+
+[data-density-surface] button,
+[data-density-surface] select {
+  min-height: var(--density-item-height, 2.25rem);
+}
+
+[data-density="compact"] table :is(th, td) {
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+}
+
+[data-density="spacious"] table :is(th, td) {
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
+}
+
+@media (max-width: 767px) {
+  [data-density-surface] button,
+  [data-density-surface] select {
+    min-height: 2.75rem;
+  }
+}
+

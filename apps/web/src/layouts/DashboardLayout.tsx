@@ -1,4 +1,5 @@
 import { useEffect, useState, ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Sidebar, NavRoute } from "../components/Sidebar.js";
 import { Header } from "../components/Header.js";
 
@@ -13,6 +14,7 @@ export function DashboardLayout({
   onNavigate,
   children,
 }: DashboardLayoutProps) {
+  const { t } = useTranslation("docs");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isStudioImmersive, setIsStudioImmersive] = useState<boolean>(() => {
     if (typeof document === "undefined") {
@@ -52,6 +54,12 @@ export function DashboardLayout({
         isFixedLayoutRoute ? "h-screen overflow-hidden" : "min-h-screen"
       }`}
     >
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+      >
+        {t("skipToContent", "Ir para o conteúdo principal")}
+      </a>
       {/* Hide global sidebar during immersive Studio editing */}
       {!isStudioImmersive && (
         <Sidebar
@@ -76,7 +84,9 @@ export function DashboardLayout({
         )}
 
         <main
-          className={`flex-1 w-full mx-auto min-h-0 ${
+          id="main-content"
+          tabIndex={-1}
+          className={`flex-1 w-full mx-auto min-h-0 focus:outline-none ${
             isStudioImmersive
               ? "overflow-hidden flex flex-col"
               : currentRoute === "live-quiz" || currentRoute === "word-cloud"

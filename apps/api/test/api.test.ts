@@ -37,7 +37,7 @@ describe("MeetStack API - Endpoints & Healthcheck", () => {
     const login = loginResponse.json();
     const cookie = loginResponse.headers["set-cookie"];
     adminAuth = {
-      cookie: Array.isArray(cookie) ? cookie[0] : cookie,
+      cookie: (Array.isArray(cookie) ? cookie[0] : cookie) ?? "",
       "x-csrf-token": login.csrfToken,
     };
   });

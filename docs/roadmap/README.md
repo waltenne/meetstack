@@ -3,6 +3,7 @@
 Este é o roadmap oficial e único do MeetStack. Os estados distinguem o que está publicado, homologado localmente, em desenvolvimento, planejado ou bloqueado. Funcionalidades planejadas não são apresentadas como disponíveis.
 
 Ciclo 2, Fase 2A — [Arquitetura de testes e CI/CD](testing-ci-optimization/README.md) em validação.
+Programa **Frontend Engineering 2.0** — [Wave 0 Discovery, Assessment & Baseline](frontend-engineering-2.0/00-execution-plan.md) ([Roadmap Waves 1–7](frontend-engineering-2.0/14-frontend-engineering-roadmap.md) · [Visual Identity Preservation Policy](../design/visual-identity-preservation-policy.md)).
 
 ## Status atual
 

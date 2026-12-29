@@ -87,13 +87,15 @@ test.describe(
 
       // 2. Small Mobile (320x568) — verify zero horizontal overflow
       await page.setViewportSize({ width: 320, height: 568 });
-      await page.waitForTimeout(200);
-      const hasOverflow320 = await page.evaluate(
-        () =>
-          document.documentElement.scrollWidth >
-          document.documentElement.clientWidth,
-      );
-      expect(hasOverflow320).toBe(false);
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () =>
+              document.documentElement.scrollWidth <=
+              document.documentElement.clientWidth,
+          ),
+        )
+        .toBe(true);
 
       // 3. Mobile (390x844) — capture screenshot & verify sticky ready button
       await page.setViewportSize({ width: 390, height: 844 });

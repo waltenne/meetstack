@@ -1,0 +1,28 @@
+{
+  "capturedAt": "2026-12-26T18:10:00.000Z",
+  "baselineSha": "1b049c0",
+  "branch": "refactor/frontend-state-management-lifecycle",
+  "status": "PHASE_1_TO_5_FOUNDATION_COMPLETE",
+  "comparison": {
+    "dataLifecyclePrimitives": {
+      "before": "0 shared primitives; 3 raw AbortController sites",
+      "after": "3 browser-safe primitives in @meetstack/realtime (createSerializedPoller, createRequestDeduplicator, createVersionGuard) with unit tests (33/33 PASS)"
+    },
+    "authBootstrap": {
+      "before": "3x duplicate GET /api/auth/me on unauthenticated boot + premature /api/auth/me/permissions",
+      "after": "1x deduplicated GET /api/auth/me via resolveAuthSession(); permissions gated on confirmed session; explicit 5-state machine; 4/4 unit tests PASS"
+    },
+    "realtimePollingProtection": {
+      "before": "useQuizRealtime raw setInterval fallback + manual lastVersionRef; MascotRacerStageView unserialized setInterval",
+      "after": "Serialized poller with AbortSignal propagation, backoff, and monotonic VersionGuard epoch isolation"
+    },
+    "timerClockIsolation": {
+      "before": "500ms setInterval at root of MascotRacerShell, MascotRacerStageView, MascotRacerParticipantView",
+      "after": "Leaf RaceClock component created in modules/mascot-racer/src/presentation/RaceClock.tsx (ready for progressive adoption across remaining views)"
+    },
+    "offlineLocalFirst": {
+      "before": "No unified Local-First availability classifier",
+      "after": "classifyLocalAvailability() in apps/web/src/lib/connectivity-state.ts preserving offline_external_lan_available vs server_unavailable"
+    }
+  }
+}

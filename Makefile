@@ -60,6 +60,10 @@ typecheck: ## Run TypeScript type checking across all workspaces
 	@echo -e "$(COLOR_INFO)[MeetStack] Running typecheck...$(COLOR_RESET)"
 	pnpm typecheck
 
+typecheck-test: ## Run dedicated TypeScript type checking for test suites (Vitest + Playwright)
+	@echo -e "$(COLOR_INFO)[MeetStack] Running dedicated test typecheck...$(COLOR_RESET)"
+	pnpm typecheck:test:cached
+
 test: ## Run unit tests in all packages and apps
 	@echo -e "$(COLOR_INFO)[MeetStack] Running unit tests...$(COLOR_RESET)"
 	pnpm test
@@ -89,7 +93,7 @@ build: ## Build all packages and applications for production
 	@echo -e "$(COLOR_INFO)[MeetStack] Building all packages and apps...$(COLOR_RESET)"
 	pnpm build
 
-check: format-check lint typecheck test ## Run complete verification gate (format, lint, typecheck, test)
+check: format-check lint typecheck typecheck-test test ## Run complete verification gate (format, lint, typecheck, typecheck-test, test)
 	@echo -e "$(COLOR_SUCCESS)[MeetStack] All quality gates passed successfully!$(COLOR_RESET)"
 
 # ------------------------------------------------------------------------------

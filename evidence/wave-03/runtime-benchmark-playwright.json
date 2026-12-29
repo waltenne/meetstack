@@ -1,0 +1,63 @@
+{
+  "timestamp": "2026-12-26T18:46:36.472Z",
+  "baseline": {
+    "label": "1b049c0",
+    "totalApiRequests": 8,
+    "authMeCount": 3,
+    "prematureAuthCalls": [
+      "/api/auth/me/permissions",
+      "/api/settings/preferences",
+      "/api/settings/workspace"
+    ],
+    "consoleErrorCount": 8,
+    "apiErrorConsoleCount": 8,
+    "requests": [
+      "GET /api/auth/me",
+      "GET /api/auth/bootstrap/status",
+      "GET /api/me/capabilities",
+      "GET /api/auth/me",
+      "GET /api/auth/me/permissions",
+      "GET /api/settings/preferences",
+      "GET /api/settings/workspace",
+      "GET /api/auth/me"
+    ]
+  },
+  "previousCandidate": {
+    "label": "ae6eb6b",
+    "totalApiRequests": 6,
+    "authMeCount": 4,
+    "prematureAuthCalls": [],
+    "consoleErrorCount": 6,
+    "apiErrorConsoleCount": 6,
+    "requests": [
+      "GET /api/auth/me",
+      "GET /api/auth/me",
+      "GET /api/auth/bootstrap/status",
+      "GET /api/me/capabilities",
+      "GET /api/auth/me",
+      "GET /api/auth/me"
+    ]
+  },
+  "candidate": {
+    "label": "4b95d5c",
+    "totalApiRequests": 2,
+    "authMeCount": 1,
+    "prematureAuthCalls": [],
+    "consoleErrorCount": 2,
+    "apiErrorConsoleCount": 2,
+    "requests": ["GET /api/auth/me", "GET /api/auth/bootstrap/status"],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ]
+  },
+  "recovery": {
+    "recoveredAuthMe": true,
+    "recoveredCapabilities": true,
+    "requests": [
+      "GET /api/auth/me",
+      "GET /api/auth/me/permissions",
+      "GET /api/me/capabilities"
+    ]
+  }
+}

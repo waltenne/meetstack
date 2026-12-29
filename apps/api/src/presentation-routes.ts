@@ -16,6 +16,8 @@ import {
 } from "@meetstack/module-live-presentations/server";
 import type { CriticalRateLimiter } from "./critical-rate-limiter.js";
 import type { attachPresentationRealtime } from "./realtime.js";
+import { RedisUnavailableError } from "@meetstack/core/server";
+import type { PresentationPairingService } from "./presentation-pairing-service.js";
 
 const bearer = (request: FastifyRequest) => {
   const token = request.headers.authorization
@@ -46,6 +48,7 @@ export function registerPresentationRoutes(
   limiter: CriticalRateLimiter,
   realtime: ReturnType<typeof attachPresentationRealtime>,
   moduleSettings?: ModuleSettingsService,
+  pairingService?: PresentationPairingService,
 ) {
   app.register(async (routes) => {
     routes.addHook("onRequest", async (_request, reply) => {
@@ -68,6 +71,10 @@ export function registerPresentationRoutes(
         return reply.code(404).send({ message: error.message });
       if (error instanceof PresentationConflictError)
         return reply.code(409).send({ message: error.message });
+      if (error instanceof RedisUnavailableError)
+        return reply.code(503).send({
+          message: "Serviço de pareamento temporariamente indisponível",
+        });
       return reply.code(503).send({ message: "Apresentação indisponível" });
     });
     async function quota(
@@ -167,12 +174,18 @@ export function registerPresentationRoutes(
     routes.get("/api/presentations/:code/stage-deck", (request) =>
       service.stageDeck(codeOf(request), hostTokenOf(request)),
     );
-    routes.get("/api/presentations/:code/admin", (request) =>
-      service.admin(codeOf(request), bearer(request)),
-    );
+    routes.get("/api/presentations/:code/admin", async (request) => {
+      const code = codeOf(request);
+      const token = bearer(request);
+      if (token && pairingService) {
+        const verified = await pairingService.verifyRemoteToken(code, token);
+        if (verified) return service.hostState(code);
+      }
+      return service.admin(code, token);
+    });
     routes.post("/api/presentations/:code/playback", async (request, reply) => {
       const code = codeOf(request);
-      await service.authorize(code, bearer(request));
+      await service.authorizeControl(code, bearer(request));
       if (!(await quota(request, reply, `command:${code}`, 240))) return;
       const state = await realtime.navigateSlidev(
         code,
@@ -192,7 +205,7 @@ export function registerPresentationRoutes(
         `/api/presentations/:code/${path}`,
         async (request, reply) => {
           const code = codeOf(request);
-          await service.authorize(code, bearer(request));
+          await service.authorizeControl(code, bearer(request));
           if (!(await quota(request, reply, `command:${code}`, 240))) return;
           const state = await service[method](
             code,
@@ -207,9 +220,98 @@ export function registerPresentationRoutes(
     routes.post("/api/presentations/:code/end", async (request) => {
       const code = codeOf(request);
       const state = await service.end(code, bearer(request));
+      if (pairingService) await pairingService.revokeAllForSession(code);
+      realtime.disconnectPairedSockets(code);
       realtime.publish(code, state, "end");
       return state;
     });
+
+    // --- Secure Remote Pairing (Wave 1 P0) ---
+    routes.post("/api/presentations/:code/pair", async (request, reply) => {
+      if (!pairingService)
+        return reply
+          .code(503)
+          .send({ message: "Pareamento remoto indisponível" });
+      const code = codeOf(request);
+      const token = hostTokenOf(request);
+      const isHost = token
+        ? await service.verifySessionHostToken(code, token)
+        : false;
+      if (!isHost) await service.authorize(code, token);
+      if (!(await quota(request, reply, `pair-issue:${code}`, 20))) return;
+      const body = z
+        .object({ ttlSeconds: z.number().int().min(30).max(600).optional() })
+        .strict()
+        .parse(request.body ?? {});
+      const workspaceId =
+        typeof request.headers["x-workspace-id"] === "string"
+          ? request.headers["x-workspace-id"]
+          : undefined;
+      const issued = await pairingService.issuePairingCode({
+        sessionCode: code,
+        workspaceId,
+        issuerId: request.auth?.userId,
+        ttlSeconds: body.ttlSeconds,
+      });
+      return reply.code(201).send(issued);
+    });
+
+    routes.post(
+      "/api/presentations/:code/pair/exchange",
+      async (request, reply) => {
+        if (!pairingService)
+          return reply
+            .code(503)
+            .send({ message: "Pareamento remoto indisponível" });
+        const code = codeOf(request);
+        if (!(await quota(request, reply, `pair-exchange:${code}`, 15))) return;
+        const body = z
+          .object({ pairingCode: z.string().min(6).max(64) })
+          .strict()
+          .parse(request.body);
+        // Verify session exists and is still active before issuing a credential
+        const publicState = await service.publicState(code);
+        if (!publicState.isPresenting)
+          return reply.code(410).send({ message: "Sessão encerrada" });
+        const exchanged = await pairingService.exchangePairingCode({
+          sessionCode: code,
+          pairingCode: body.pairingCode,
+        });
+        if (!exchanged)
+          return reply.code(401).send({
+            message: "Código de pareamento inválido, expirado ou já utilizado",
+          });
+        return reply.code(200).send(exchanged);
+      },
+    );
+
+    routes.post(
+      "/api/presentations/:code/pair/revoke",
+      async (request, reply) => {
+        if (!pairingService)
+          return reply
+            .code(503)
+            .send({ message: "Pareamento remoto indisponível" });
+        const code = codeOf(request);
+        const token = hostTokenOf(request);
+        const isHost = token
+          ? await service.verifySessionHostToken(code, token)
+          : false;
+        if (!isHost) await service.authorize(code, token);
+        const body = z
+          .object({ remoteToken: z.string().optional() })
+          .strict()
+          .parse(request.body ?? {});
+        if (body.remoteToken) {
+          await pairingService.revokeToken(code, body.remoteToken);
+          realtime.disconnectPairedSockets(code, body.remoteToken);
+        } else {
+          await pairingService.revokeAllForSession(code);
+          realtime.disconnectPairedSockets(code);
+        }
+        return reply.code(200).send({ revoked: true, sessionCode: code });
+      },
+    );
     routes.post(
       "/api/presentations/:code/reactions",
       async (request, reply) => {

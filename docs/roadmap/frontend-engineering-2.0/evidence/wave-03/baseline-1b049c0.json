@@ -1,0 +1,35 @@
+{
+  "capturedAt": "2026-12-26T18:10:00.000Z",
+  "sha": "1b049c0",
+  "branch": "refactor/frontend-state-management-lifecycle",
+  "provenance": {
+    "historicalWave0": "docs/roadmap/frontend-engineering-2.0/evidence/baseline-metrics.json (vite preview offline, sha 599fb08)",
+    "liveWave2DE2ELogs": "e2e/live-quiz-v21-responsive.spec.ts on 939f8b2 (log /tmp/w2d-rec-quiz-fixed.log)",
+    "staticInspection": "grep scan on 1b049c0 across apps/web/src/ and modules/*/src/presentation/"
+  },
+  "staticCounts": {
+    "reactContexts": 5,
+    "reactContextsTotalLoc": 1478,
+    "setIntervalSites": 28,
+    "mascotRacer500msClocks": 3,
+    "socketOnSites": 32,
+    "abortControllerSites": 3
+  },
+  "bootstrapAuthUnauthenticated": {
+    "duplicateGetAuthMe": 3,
+    "premature401Endpoints": [
+      "/api/auth/me",
+      "/api/auth/me/permissions",
+      "/api/settings/preferences",
+      "/api/settings/workspace"
+    ],
+    "publicEndpoints": ["/api/auth/bootstrap/status", "/api/me/capabilities"]
+  },
+  "offlineBaselineReference": {
+    "homeRequests": 15,
+    "homeConsoleErrors": 8,
+    "settingsRequests": 28,
+    "wordCloudRequests": 37,
+    "docsRequests": 22
+  }
+}
