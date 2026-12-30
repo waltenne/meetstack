@@ -121,6 +121,7 @@ export const SUITES = {
         dir: "packages/core",
         files: [
           "packages/core/test/cache.test.ts",
+          "packages/core/test/event-core.test.ts",
           "packages/core/test/persistence.test.ts",
           "packages/core/test/presentation-persistence.test.ts",
           "packages/core/test/storage-file-repository.test.ts",
@@ -214,6 +215,7 @@ export const SUITES = {
           "packages/core/test/background-jobs.test.ts",
           "packages/core/test/database-config.test.ts",
           "packages/core/test/database-modes.test.ts",
+          "packages/core/test/event-core.test.ts",
           "packages/core/test/feature-access.test.ts",
           "packages/core/test/public-url-resolver.test.ts",
           "packages/core/test/redis-config.test.ts",
