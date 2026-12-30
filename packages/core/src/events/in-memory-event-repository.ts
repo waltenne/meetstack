@@ -187,6 +187,7 @@ export class InMemoryEventRepository implements EventRepository {
           ...channel,
           activeBindingId: null,
           revision: channel.revision + 1,
+          updatedAt: new Date().toISOString(),
         });
       }
     }

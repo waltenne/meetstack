@@ -86,8 +86,18 @@ function registerEventRepositoryContractSuite(
       });
       expect(archived.status).toBe("archived");
 
+      // Terminal immutable state: blocks status transitions, metadata updates, channel creation, and unbinding
       await expect(
         service.updateEvent(event.id, { status: "live" }),
+      ).rejects.toThrow(EventConflictError);
+      await expect(
+        service.updateEvent(event.id, { name: "Mutated After Archive" }),
+      ).rejects.toThrow(EventConflictError);
+      await expect(
+        service.createChannel(event.id, { slug: "late-track", name: "Late" }),
+      ).rejects.toThrow(EventConflictError);
+      await expect(
+        service.unbindSession(event.id, "00000000-0000-4000-8000-000000000001"),
       ).rejects.toThrow(EventConflictError);
     });
 
@@ -113,6 +123,14 @@ function registerEventRepositoryContractSuite(
         service.createChannel(evA.event.id, {
           slug: "track-cyber",
           name: "Duplicate Track",
+        }),
+      ).rejects.toThrow(EventConflictError);
+
+      await expect(
+        service.createChannel(evA.event.id, {
+          slug: "second-default",
+          name: "Second Default",
+          isDefault: true,
         }),
       ).rejects.toThrow(EventConflictError);
 

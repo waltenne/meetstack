@@ -91,6 +91,9 @@ export class EventService {
 
   async updateEvent(id: string, rawInput: unknown): Promise<EventRecord> {
     const existing = await this.getEventById(id);
+    if (existing.status === "archived") {
+      throw new EventConflictError("Eventos arquivados são imutáveis");
+    }
     const input = EventUpdateInputSchema.parse(rawInput);
 
     if (input.status !== undefined && input.status !== existing.status) {
@@ -137,8 +140,19 @@ export class EventService {
     eventId: string,
     rawInput: unknown,
   ): Promise<EventChannelRecord> {
-    await this.getEventById(eventId);
+    const event = await this.getEventById(eventId);
+    if (event.status === "archived") {
+      throw new EventConflictError(
+        "Não é possível criar canais em um evento arquivado",
+      );
+    }
     const input = EventChannelCreateInputSchema.parse(rawInput);
+    if (input.isDefault) {
+      const existingChannels = await this.repository.listChannels(eventId);
+      if (existingChannels.some((c) => c.isDefault)) {
+        throw new EventConflictError("O evento já possui um canal padrão");
+      }
+    }
     const timestamp = this.now().toISOString();
     return this.repository.createChannel({
       id: randomUUID(),
@@ -194,7 +208,12 @@ export class EventService {
   }
 
   async unbindSession(eventId: string, bindingId: string): Promise<void> {
-    await this.getEventById(eventId);
+    const event = await this.getEventById(eventId);
+    if (event.status === "archived") {
+      throw new EventConflictError(
+        "Não é possível remover vínculos de um evento arquivado",
+      );
+    }
     const removed = await this.repository.deleteBinding(eventId, bindingId);
     if (!removed) throw new EventNotFoundError("Vínculo não encontrado");
   }
