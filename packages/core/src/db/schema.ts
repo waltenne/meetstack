@@ -1232,3 +1232,90 @@ export const conversionCache = pgTable(
     index("conversion_cache_expires_at_idx").on(table.expiresAt),
   ],
 );
+
+export const events = pgTable(
+  "events",
+  {
+    id: uuid("id").primaryKey(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    description: text("description"),
+    branding: jsonb("branding")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
+    startsAt: timestamp("starts_at", { withTimezone: true }),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    status: text("status").notNull().default("draft"),
+    publicSettings: jsonb("public_settings")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({ allowChannelSwitching: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("idx_events_status").on(table.status)],
+);
+
+export const eventChannels = pgTable(
+  "event_channels",
+  {
+    id: uuid("id").primaryKey(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    isDefault: boolean("is_default").notNull().default(false),
+    activeBindingId: uuid("active_binding_id"),
+    revision: integer("revision").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("event_channels_event_slug_unique").on(
+      table.eventId,
+      table.slug,
+    ),
+    index("idx_event_channels_event_id").on(table.eventId),
+  ],
+);
+
+export const eventSessionBindings = pgTable(
+  "event_session_bindings",
+  {
+    id: uuid("id").primaryKey(),
+    eventId: uuid("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    channelId: uuid("channel_id")
+      .notNull()
+      .references(() => eventChannels.id, { onDelete: "cascade" }),
+    moduleType: text("module_type").notNull(),
+    sessionCode: text("session_code").notNull(),
+    title: text("title").notNull(),
+    isPublic: boolean("is_public").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("event_bindings_channel_module_session_unique").on(
+      table.channelId,
+      table.moduleType,
+      table.sessionCode,
+    ),
+    index("idx_event_bindings_event_channel").on(
+      table.eventId,
+      table.channelId,
+    ),
+  ],
+);
