@@ -321,26 +321,28 @@ export function registerEventRoutes(
   authorizationService?: AuthorizationService | null,
   io?: SocketIOServer,
 ): void {
+  const eventsNs = io ? io.of("/events") : undefined;
+
   const emitEventUpdated = (
     slug?: string,
     reason?: string,
     projection?: EventPublicProjection | null,
   ) => {
-    if (!io || !slug) return;
+    if (!eventsNs || !slug) return;
     const room = `event:${slug}`;
-    io.to(room).emit("event:updated", {
+    eventsNs.to(room).emit("event:updated", {
       slug,
       reason: reason ?? "updated",
       ts: Date.now(),
       ...(projection !== undefined ? { projection } : {}),
     });
     if (reason === "event_archived") {
-      io.in(room).socketsLeave(room);
+      eventsNs.in(room).socketsLeave(room);
     }
   };
 
-  if (io) {
-    io.on("connection", (socket) => {
+  if (eventsNs) {
+    eventsNs.on("connection", (socket) => {
       socket.on("event:subscribe", async (payload: unknown) => {
         const parsed = publicSlugParamsSchema.safeParse(payload);
         if (!parsed.success) return;

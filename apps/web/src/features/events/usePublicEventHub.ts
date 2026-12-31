@@ -144,7 +144,7 @@ export function usePublicEventHub(
 
     let socket: Socket | null = null;
     if (typeof window !== "undefined") {
-      socket = io(window.location.origin, {
+      socket = io(`${window.location.origin}/events`, {
         path: "/socket.io",
         transports: ["websocket", "polling"],
         reconnection: true,
