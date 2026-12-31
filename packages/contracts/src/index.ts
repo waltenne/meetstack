@@ -11,3 +11,4 @@ export * from "./mascot-racer.js";
 export * from "./module-settings.js";
 export * from "./iam.js";
 export * from "./jobs.js";
+export * from "./event.js";
