@@ -723,6 +723,7 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     limiter,
     eventSessionResolver,
     authorizationService,
+    io,
   );
 
   // Security & Middleware

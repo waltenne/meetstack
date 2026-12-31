@@ -24,6 +24,7 @@ import type {
 } from "@meetstack/module-live-interactions/server";
 import type { LiveRaffleService } from "@meetstack/module-live-raffle/server";
 import type { MascotRacerService } from "@meetstack/module-mascot-racer/server";
+import type { Server as SocketIOServer } from "socket.io";
 import type { CriticalRateLimiter } from "./critical-rate-limiter.js";
 
 const eventIdParamsSchema = z.object({ eventId: z.string().uuid() });
@@ -318,18 +319,49 @@ export function registerEventRoutes(
   limiter: CriticalRateLimiter,
   sessionResolver: EventSessionResolver,
   authorizationService?: AuthorizationService | null,
+  io?: SocketIOServer,
 ): void {
+  const emitEventUpdated = (slug?: string, reason?: string) => {
+    if (!io || !slug) return;
+    io.to(`event:${slug}`).emit("event:updated", {
+      slug,
+      reason: reason ?? "updated",
+      ts: Date.now(),
+    });
+  };
+
+  if (io) {
+    io.on("connection", (socket) => {
+      socket.on("event:subscribe", (payload: unknown) => {
+        const parsed = publicSlugParamsSchema.safeParse(payload);
+        if (!parsed.success) return;
+        void socket.join(`event:${parsed.data.slug}`);
+      });
+      socket.on("event:unsubscribe", (payload: unknown) => {
+        const parsed = publicSlugParamsSchema.safeParse(payload);
+        if (!parsed.success) return;
+        void socket.leave(`event:${parsed.data.slug}`);
+      });
+    });
+  }
+
   app.register(async (routes) => {
     const publicCache = new Map<string, CachedPublicProjection>();
     const inFlightPublic = new Map<
       string,
       Promise<CachedPublicProjection | null>
     >();
+    let cacheEpoch = 0;
 
-    const invalidatePublicCache = (slug?: string) => {
+    const invalidatePublicCache = (slug?: string, reason?: string) => {
+      cacheEpoch += 1;
       if (slug) {
         publicCache.delete(slug);
+        emitEventUpdated(slug, reason);
       } else {
+        for (const cachedSlug of publicCache.keys()) {
+          emitEventUpdated(cachedSlug, reason);
+        }
         publicCache.clear();
       }
     };
@@ -396,6 +428,7 @@ export function registerEventRoutes(
       if (!entry || entry.expiresAt <= now) {
         let pending = inFlightPublic.get(slug);
         if (!pending) {
+          const fetchEpoch = cacheEpoch;
           pending = (async (): Promise<CachedPublicProjection | null> => {
             const projection =
               await eventService.getPublicProjectionBySlug(slug);
@@ -428,11 +461,13 @@ export function registerEventRoutes(
               etag: computeWeakEtag(payload),
               expiresAt: Date.now() + PUBLIC_CACHE_TTL_MS,
             };
-            if (publicCache.size >= PUBLIC_CACHE_MAX_ENTRIES) {
-              const oldestKey = publicCache.keys().next().value;
-              if (oldestKey) publicCache.delete(oldestKey);
+            if (fetchEpoch === cacheEpoch) {
+              if (publicCache.size >= PUBLIC_CACHE_MAX_ENTRIES) {
+                const oldestKey = publicCache.keys().next().value;
+                if (oldestKey) publicCache.delete(oldestKey);
+              }
+              publicCache.set(slug, cached);
             }
-            publicCache.set(slug, cached);
             return cached;
           })().finally(() => {
             inFlightPublic.delete(slug);
@@ -450,10 +485,7 @@ export function registerEventRoutes(
       }
 
       reply.header("ETag", entry.etag);
-      reply.header(
-        "Cache-Control",
-        "public, max-age=2, stale-while-revalidate=3",
-      );
+      reply.header("Cache-Control", "no-cache");
       if (request.headers["if-none-match"] === entry.etag) {
         return reply.status(304).send();
       }
@@ -492,7 +524,7 @@ export function registerEventRoutes(
         assertSafeEventBranding(body.branding);
       }
       const event = await eventService.updateEvent(eventId, request.body);
-      invalidatePublicCache(event.slug);
+      invalidatePublicCache(event.slug, "event_updated");
       return reply.status(200).send({ event });
     });
 
@@ -602,7 +634,8 @@ export function registerEventRoutes(
           bindingId,
           expectedRevision,
         });
-        invalidatePublicCache();
+        const ev = await eventService.getEventById(eventId);
+        invalidatePublicCache(ev.slug, "active_activity_changed");
         return reply.status(200).send({ channel });
       },
     );

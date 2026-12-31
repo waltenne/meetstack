@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { io, type Socket } from "socket.io-client";
 import type {
   EventPublicActivity,
   EventPublicProjection,
@@ -7,6 +8,8 @@ import { createRequestDeduplicator } from "@meetstack/realtime";
 import { eventApi, EventApiError } from "./event-api.js";
 
 const publicHubDeduplicator = createRequestDeduplicator();
+const CONNECTED_FALLBACK_POLL_MS = 30_000;
+const DISCONNECTED_FALLBACK_POLL_MS = 10_000;
 
 export function computeJitteredPollDelay(
   baseMs: number,
@@ -32,7 +35,7 @@ export interface PublicEventHubState {
 export function usePublicEventHub(
   slug: string,
   selectedChannelId: string | null,
-  pollIntervalMs = 5000,
+  pollIntervalMs = CONNECTED_FALLBACK_POLL_MS,
 ): PublicEventHubState {
   const [event, setEvent] = useState<EventPublicProjection | null>(null);
   const [loading, setLoading] = useState(true);
@@ -109,8 +112,13 @@ export function usePublicEventHub(
     setActivityChangedNotice(null);
 
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let pushTimer: ReturnType<typeof setTimeout> | null = null;
     let activeController: AbortController | null = null;
-    let backoffMs = pollIntervalMs;
+    let socketConnected = false;
+    let backoffMs = DISCONNECTED_FALLBACK_POLL_MS;
+
+    const currentBasePollMs = () =>
+      socketConnected ? pollIntervalMs : DISCONNECTED_FALLBACK_POLL_MS;
 
     const scheduleNext = (delayMs: number) => {
       if (!mountedRef.current) return;
@@ -126,17 +134,56 @@ export function usePublicEventHub(
       activeController = new AbortController();
       try {
         await fetchSnapshot(activeController.signal);
-        backoffMs = pollIntervalMs;
-        scheduleNext(computeJitteredPollDelay(pollIntervalMs));
+        backoffMs = currentBasePollMs();
+        scheduleNext(computeJitteredPollDelay(currentBasePollMs()));
       } catch {
-        backoffMs = Math.min(30000, backoffMs * 2);
+        backoffMs = Math.min(60_000, backoffMs * 2);
         scheduleNext(computeJitteredPollDelay(backoffMs));
       }
     };
 
+    let socket: Socket | null = null;
+    if (typeof window !== "undefined") {
+      socket = io(window.location.origin, {
+        path: "/socket.io",
+        transports: ["websocket", "polling"],
+        reconnection: true,
+        reconnectionDelay: 1000,
+        reconnectionDelayMax: 10_000,
+      });
+
+      socket.on("connect", () => {
+        socketConnected = true;
+        socket?.emit("event:subscribe", { slug });
+        if (mountedRef.current) {
+          setReconnecting(false);
+          scheduleNext(computeJitteredPollDelay(pollIntervalMs));
+        }
+      });
+
+      socket.on("disconnect", () => {
+        socketConnected = false;
+        if (mountedRef.current) {
+          scheduleNext(computeJitteredPollDelay(DISCONNECTED_FALLBACK_POLL_MS));
+        }
+      });
+
+      socket.on("event:updated", (msg: { slug?: string }) => {
+        if (!mountedRef.current || msg?.slug !== slug) return;
+        // Spread refreshes across 0-800ms to prevent synchronized request storms.
+        if (pushTimer) clearTimeout(pushTimer);
+        pushTimer = setTimeout(
+          () => {
+            void runCycle();
+          },
+          Math.round(Math.random() * 800),
+        );
+      });
+    }
+
     const onOnline = () => {
       setOffline(false);
-      backoffMs = pollIntervalMs;
+      backoffMs = currentBasePollMs();
       void runCycle();
     };
     const onOffline = () => {
@@ -155,12 +202,18 @@ export function usePublicEventHub(
       mountedRef.current = false;
       activeController?.abort();
       if (timer) clearTimeout(timer);
+      if (pushTimer) clearTimeout(pushTimer);
+      if (socket) {
+        socket.emit("event:unsubscribe", { slug });
+        socket.removeAllListeners();
+        socket.disconnect();
+      }
       if (typeof window !== "undefined") {
         window.removeEventListener("online", onOnline);
         window.removeEventListener("offline", onOffline);
       }
     };
-  }, [fetchSnapshot, pollIntervalMs]);
+  }, [fetchSnapshot, pollIntervalMs, slug]);
 
   return {
     event,
