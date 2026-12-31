@@ -16,6 +16,26 @@ All notable changes to MeetStack are documented in this file following Semantic 
 
 - **Documentation governance**: root-level temporary reports moved to `docs/archive/` or removed; canonical documentation index updated; Makefile added `infra-status`, `infra-check`, and `storage-smoke` targets that were already referenced by documentation.
 
+## [0.6.0] - 2026-12-31
+
+### Added
+
+- implement Wave 7 PR 1 — Event Core contracts, Drizzle migration, repositories, and service ([#100](https://github.com/waltenne/meetstack/pull/100)) — by [@waltenne](https://github.com/waltenne)
+
+### Fixed
+
+- enforce archived event immutability, default-channel uniqueness, and InMemory updatedAt parity ([#100](https://github.com/waltenne/meetstack/pull/100)) — by [@waltenne](https://github.com/waltenne)
+
+### Testing & Quality
+
+- add shared InMemory & Postgres repository contract tests with parallel optimistic concurrency and register in suite-runner ([#100](https://github.com/waltenne/meetstack/pull/100)) — by [@waltenne](https://github.com/waltenne)
+
+### Dependencies
+
+- bump ws override to &gt;=8.23.2 for high-severity advisories ([#100](https://github.com/waltenne/meetstack/pull/100)) — by [@waltenne](https://github.com/waltenne)
+
+[Full release notes](docs/releases/v0.6.0/release-notes.en.md) · [Compare v0.5.1...v0.6.0](https://github.com/waltenne/meetstack/compare/v0.5.1...v0.6.0) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.5.1...v0.6.0)
+
 ## [0.5.1] - 2026-12-29
 
 ### Dependencies
