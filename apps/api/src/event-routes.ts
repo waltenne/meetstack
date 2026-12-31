@@ -67,13 +67,21 @@ const MODULE_BIND_PERMISSIONS: Record<
   "mascot-racer": ["racer.manage", "racer.operate"],
 };
 
+function hasControlCharacters(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+}
+
 export function validateBrandingAssetUrl(
   rawUrl: string | undefined,
   fieldName: "logoUrl" | "coverUrl",
 ): void {
   if (rawUrl === undefined || rawUrl === "") return;
   const trimmed = rawUrl.trim();
-  if (/[\x00-\x1f\x7f]/.test(trimmed)) {
+  if (hasControlCharacters(trimmed)) {
     throw new EventValidationError(`URL inválida em branding.${fieldName}`);
   }
   if (trimmed.startsWith("/")) {
