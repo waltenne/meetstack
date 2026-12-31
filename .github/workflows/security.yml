@@ -2,9 +2,9 @@ name: MeetStack Security
 
 on:
   push:
-    branches: [main]
+    branches: [main, "cycle/*"]
   pull_request:
-    branches: [main]
+    branches: [main, "cycle/*"]
   schedule:
     - cron: "0 6 * * 1"
   workflow_call:
