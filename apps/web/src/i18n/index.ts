@@ -20,6 +20,7 @@ export const ALL_NAMESPACES = [
   "quiz",
   "wordCloud",
   "mascotRacer",
+  "events",
 ] as const;
 
 export type I18nNamespace = (typeof ALL_NAMESPACES)[number];

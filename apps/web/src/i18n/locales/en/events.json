@@ -1,0 +1,111 @@
+{
+  "dashboard": {
+    "title": "Events",
+    "subtitle": "Manage events, engagement channels, and live activities.",
+    "searchPlaceholder": "Search by name, slug, or description...",
+    "filterByStatus": "Filter events by status"
+  },
+  "status": {
+    "all": "All",
+    "draft": "Draft",
+    "scheduled": "Scheduled",
+    "live": "Live",
+    "ended": "Ended",
+    "archived": "Archived"
+  },
+  "transitions": {
+    "scheduled": "Schedule",
+    "live": "Go live",
+    "ended": "End event",
+    "archived": "Archive"
+  },
+  "actions": {
+    "newEvent": "New event",
+    "openWorkspace": "Open workspace",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "save": "Save changes",
+    "create": "Create event",
+    "backToList": "Back to Events",
+    "addChannel": "Add channel",
+    "activate": "Activate on stage",
+    "deactivate": "Deactivate activity",
+    "bindSession": "Bind session",
+    "unbind": "Unbind session",
+    "dismiss": "Dismiss"
+  },
+  "form": {
+    "createTitle": "New event",
+    "createDescription": "Configure the event identity and schedule.",
+    "editTitle": "Edit event",
+    "editDescription": "Update event details and branding.",
+    "tabs": {
+      "general": "General",
+      "branding": "Branding"
+    },
+    "fields": {
+      "name": "Event name",
+      "slug": "Public slug",
+      "description": "Description",
+      "startsAt": "Starts at",
+      "endsAt": "Ends at",
+      "tagline": "Tagline",
+      "logoUrl": "Logo URL",
+      "coverUrl": "Cover image URL"
+    },
+    "placeholders": {
+      "name": "e.g., DevOpsDays Goiania 2026",
+      "description": "Short summary for organizers and attendees.",
+      "tagline": "Community, culture, and live engineering"
+    },
+    "hints": {
+      "slug": "Used in the future public Hub (/e/slug). Lowercase letters, numbers, and hyphens only.",
+      "assetUrl": "Supports relative paths (/assets/...) or HTTP/HTTPS URLs."
+    },
+    "errors": {
+      "nameRequired": "Enter a name with at least 2 characters.",
+      "slugInvalid": "Invalid slug. Use lowercase letters, numbers, and hyphens only.",
+      "saveFailed": "Could not save the event."
+    }
+  },
+  "workspace": {
+    "channelsTitle": "Engagement channels",
+    "addChannel": "New channel",
+    "channelNamePlaceholder": "e.g., Track DevOps",
+    "activeActivityTitle": "Active activity",
+    "liveNow": "Active now",
+    "noActiveActivity": "No active activity on this channel.",
+    "bindingsTitle": "Bound sessions",
+    "noBindings": "No sessions bound to this channel.",
+    "moduleLabel": "Module",
+    "sessionCodeLabel": "Session code",
+    "sessionTitleLabel": "Display title",
+    "sessionTitlePlaceholder": "e.g., Closing Raffle",
+    "conflictNotice": "Another operator updated this channel. State has been refreshed automatically."
+  },
+  "modules": {
+    "live-presentations": "Live Presentations",
+    "live-quiz": "Live Quiz",
+    "word-cloud": "Word Cloud",
+    "live-raffle": "Live Draw",
+    "mascot-racer": "Mascot Racer"
+  },
+  "confirm": {
+    "transitionTitle": "Confirm status change",
+    "transition": {
+      "ended": "Ending the event prevents activating new activities on channels. Continue?",
+      "archived": "Archived events become immutable and cannot be reopened. Archive now?"
+    }
+  },
+  "states": {
+    "loading": "Loading events...",
+    "errorTitle": "Failed to load",
+    "notFound": "Event not found.",
+    "emptyTitle": "No events found",
+    "emptyDescription": "Create your first event to organize channels and live activities."
+  },
+  "permissions": {
+    "deniedTitle": "Restricted access",
+    "deniedDescription": "You do not have permission (events.read) to view event management."
+  }
+}

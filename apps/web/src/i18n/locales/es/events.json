@@ -1,0 +1,111 @@
+{
+  "dashboard": {
+    "title": "Eventos",
+    "subtitle": "Gestiona eventos, canales de participación y actividades en vivo.",
+    "searchPlaceholder": "Buscar por nombre, slug o descripción...",
+    "filterByStatus": "Filtrar eventos por estado"
+  },
+  "status": {
+    "all": "Todos",
+    "draft": "Borrador",
+    "scheduled": "Programado",
+    "live": "En vivo",
+    "ended": "Finalizado",
+    "archived": "Archivado"
+  },
+  "transitions": {
+    "scheduled": "Programar",
+    "live": "Iniciar en vivo",
+    "ended": "Finalizar evento",
+    "archived": "Archivar"
+  },
+  "actions": {
+    "newEvent": "Nuevo evento",
+    "openWorkspace": "Abrir espacio",
+    "edit": "Editar",
+    "cancel": "Cancelar",
+    "save": "Guardar cambios",
+    "create": "Crear evento",
+    "backToList": "Volver a Eventos",
+    "addChannel": "Agregar canal",
+    "activate": "Activar en escenario",
+    "deactivate": "Desactivar actividad",
+    "bindSession": "Vincular sesión",
+    "unbind": "Desvincular sesión",
+    "dismiss": "Cerrar"
+  },
+  "form": {
+    "createTitle": "Nuevo evento",
+    "createDescription": "Configura la identidad básica y el período del evento.",
+    "editTitle": "Editar evento",
+    "editDescription": "Actualiza los datos y el branding del evento.",
+    "tabs": {
+      "general": "General",
+      "branding": "Branding"
+    },
+    "fields": {
+      "name": "Nombre del evento",
+      "slug": "Slug público",
+      "description": "Descripción",
+      "startsAt": "Inicio",
+      "endsAt": "Fin",
+      "tagline": "Lema",
+      "logoUrl": "URL del logotipo",
+      "coverUrl": "URL de imagen de portada"
+    },
+    "placeholders": {
+      "name": "Ej.: DevOpsDays Goiânia 2026",
+      "description": "Resumen breve para organizadores y participantes.",
+      "tagline": "Comunidad, cultura e ingeniería en vivo"
+    },
+    "hints": {
+      "slug": "Usado en el futuro Hub público (/e/slug). Solo minúsculas, números y guiones.",
+      "assetUrl": "Acepta rutas relativas (/assets/...) o URLs HTTP/HTTPS."
+    },
+    "errors": {
+      "nameRequired": "Ingresa un nombre de al menos 2 caracteres.",
+      "slugInvalid": "Slug inválido. Usa solo minúsculas, números y guiones.",
+      "saveFailed": "No se pudo guardar el evento."
+    }
+  },
+  "workspace": {
+    "channelsTitle": "Canales de participación",
+    "addChannel": "Nuevo canal",
+    "channelNamePlaceholder": "Ej.: Track DevOps",
+    "activeActivityTitle": "Actividad activa",
+    "liveNow": "Activa ahora",
+    "noActiveActivity": "No hay ninguna actividad activa en este canal.",
+    "bindingsTitle": "Sesiones vinculadas",
+    "noBindings": "No hay sesiones vinculadas a este canal.",
+    "moduleLabel": "Módulo",
+    "sessionCodeLabel": "Código de sesión",
+    "sessionTitleLabel": "Título visible",
+    "sessionTitlePlaceholder": "Ej.: Sorteo de Cierre",
+    "conflictNotice": "Otro operador actualizó este canal. El estado se recargó automáticamente."
+  },
+  "modules": {
+    "live-presentations": "Presentaciones en Vivo",
+    "live-quiz": "Live Quiz",
+    "word-cloud": "Nube de Palabras",
+    "live-raffle": "Sorteo en Vivo",
+    "mascot-racer": "Mascot Racer"
+  },
+  "confirm": {
+    "transitionTitle": "Confirmar cambio de estado",
+    "transition": {
+      "ended": "Finalizar el evento impide activar nuevas actividades en los canales. ¿Continuar?",
+      "archived": "Los eventos archivados son inmutables y no pueden reabrirse. ¿Archivar ahora?"
+    }
+  },
+  "states": {
+    "loading": "Cargando eventos...",
+    "errorTitle": "Error al cargar",
+    "notFound": "Evento no encontrado.",
+    "emptyTitle": "No se encontraron eventos",
+    "emptyDescription": "Crea tu primer evento para organizar canales y actividades en vivo."
+  },
+  "permissions": {
+    "deniedTitle": "Acceso restringido",
+    "deniedDescription": "No tienes permiso (events.read) para ver la gestión de eventos."
+  }
+}
