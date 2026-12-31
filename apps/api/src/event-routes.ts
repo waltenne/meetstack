@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import {
   EventBrandingSchema,
+  EventSessionBindInputSchema,
   EventSlugSchema,
   type EventBranding,
   type EventEngagementModule,
@@ -85,7 +86,11 @@ export function validateBrandingAssetUrl(
     throw new EventValidationError(`URL inválida em branding.${fieldName}`);
   }
   if (trimmed.startsWith("/")) {
-    if (trimmed.startsWith("//") || trimmed.includes("..")) {
+    if (
+      trimmed.startsWith("//") ||
+      trimmed.includes("..") ||
+      trimmed.includes("\\")
+    ) {
       throw new EventValidationError(
         `Caminho relativo inválido em branding.${fieldName}`,
       );
@@ -129,8 +134,9 @@ export function createEventSessionResolver(deps: {
       try {
         switch (moduleType) {
           case "live-presentations": {
-            const shot = await deps.presentationService.getShot(sessionCode);
-            if (!shot) {
+            const state =
+              await deps.presentationService.publicState(sessionCode);
+            if (!state) {
               return {
                 exists: false,
                 available: false,
@@ -138,10 +144,14 @@ export function createEventSessionResolver(deps: {
               };
             }
             const status =
-              typeof shot === "object" && "status" in shot
-                ? String(shot.status)
+              typeof state === "object" && "status" in state
+                ? String(state.status).toLowerCase()
                 : "active";
-            if (status === "ended" || status === "archived") {
+            if (
+              status === "finished" ||
+              status === "ended" ||
+              status === "archived"
+            ) {
               return {
                 exists: true,
                 available: false,
@@ -162,9 +172,13 @@ export function createEventSessionResolver(deps: {
             }
             const status =
               typeof info === "object" && "status" in info
-                ? String(info.status)
+                ? String(info.status).toLowerCase()
                 : "active";
-            if (status === "ended" || status === "finished") {
+            if (
+              status === "ended" ||
+              status === "finished" ||
+              status === "cancelled"
+            ) {
               return {
                 exists: true,
                 available: false,
@@ -184,9 +198,14 @@ export function createEventSessionResolver(deps: {
             }
             const status =
               typeof info === "object" && "status" in info
-                ? String(info.status)
+                ? String(info.status).toLowerCase()
                 : "active";
-            if (status === "archived" || status === "ended") {
+            if (
+              status === "closed" ||
+              status === "finished" ||
+              status === "archived" ||
+              status === "ended"
+            ) {
               return {
                 exists: true,
                 available: false,
@@ -199,9 +218,13 @@ export function createEventSessionResolver(deps: {
             const state = await deps.raffleService.publicState(sessionCode);
             const status =
               typeof state === "object" && state && "status" in state
-                ? String(state.status)
+                ? String(state.status).toLowerCase()
                 : "open";
-            if (status === "closed" || status === "archived") {
+            if (
+              status === "closed" ||
+              status === "finished" ||
+              status === "archived"
+            ) {
               return {
                 exists: true,
                 available: false,
@@ -211,7 +234,8 @@ export function createEventSessionResolver(deps: {
             return { exists: true, available: true };
           }
           case "mascot-racer": {
-            const state = deps.mascotRacerService.getPublicState(sessionCode);
+            const state =
+              await deps.mascotRacerService.getPublicState(sessionCode);
             if (!state) {
               return {
                 exists: false,
@@ -221,13 +245,13 @@ export function createEventSessionResolver(deps: {
             }
             const status =
               typeof state === "object" && "status" in state
-                ? String(state.status)
+                ? String(state.status).toLowerCase()
                 : "lobby";
-            if (status === "archived") {
+            if (status === "finished" || status === "archived") {
               return {
                 exists: true,
                 available: false,
-                reason: "Corrida de mascotes arquivada",
+                reason: "Corrida de mascotes já encerrada",
               };
             }
             return { exists: true, available: true };
@@ -406,46 +430,37 @@ export function registerEventRoutes(
     // Session Bindings
     routes.post("/api/events/:eventId/bindings", async (request, reply) => {
       const { eventId } = eventIdParamsSchema.parse(request.params);
-      const body = request.body as
-        | { moduleType?: EventEngagementModule; sessionCode?: string }
-        | undefined;
-      if (
-        body &&
-        typeof body.moduleType === "string" &&
-        typeof body.sessionCode === "string"
-      ) {
-        const allowed = await assertOperatorCanBindModule(
-          request,
-          body.moduleType,
-          authorizationService,
-        );
-        if (!allowed) {
-          return reply.status(403).send({
-            code: "FORBIDDEN",
-            message:
-              "Sem permissão para vincular sessões deste módulo ao evento",
-          });
-        }
-        const validation = await sessionResolver.validateSession(
-          body.moduleType,
-          body.sessionCode,
-        );
-        if (!validation.exists) {
-          return reply.status(404).send({
-            code: "SESSION_NOT_FOUND",
-            message: validation.reason ?? "Sessão não encontrada",
-          });
-        }
-        if (!validation.available) {
-          return reply.status(409).send({
-            code: "SESSION_UNAVAILABLE",
-            message:
-              validation.reason ??
-              "Sessão indisponível ou já encerrada para vínculo",
-          });
-        }
+      const parsedBody = EventSessionBindInputSchema.parse(request.body);
+      const allowed = await assertOperatorCanBindModule(
+        request,
+        parsedBody.moduleType,
+        authorizationService,
+      );
+      if (!allowed) {
+        return reply.status(403).send({
+          code: "FORBIDDEN",
+          message: "Sem permissão para vincular sessões deste módulo ao evento",
+        });
       }
-      const binding = await eventService.bindSession(eventId, request.body);
+      const validation = await sessionResolver.validateSession(
+        parsedBody.moduleType,
+        parsedBody.sessionCode,
+      );
+      if (!validation.exists) {
+        return reply.status(404).send({
+          code: "SESSION_NOT_FOUND",
+          message: validation.reason ?? "Sessão não encontrada",
+        });
+      }
+      if (!validation.available) {
+        return reply.status(409).send({
+          code: "SESSION_UNAVAILABLE",
+          message:
+            validation.reason ??
+            "Sessão indisponível ou já encerrada para vínculo",
+        });
+      }
+      const binding = await eventService.bindSession(eventId, parsedBody);
       return reply.status(201).send({ binding });
     });
 

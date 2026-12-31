@@ -283,4 +283,186 @@ describe("Wave 7 PR 2 — Event HTTP API, RBAC, Session Binding & Public Project
     });
     expect(unbindRes.statusCode).toBe(204);
   });
+
+  it("enforces host operate role, invalid moduleType 400, PATCH branding validation, private bindings, cross-channel IDOR, and all 5 module resolvers", async () => {
+    // Create a host user (has events.read + events.operate, NOT events.manage)
+    const createHostRes = await app.inject({
+      method: "POST",
+      url: "/api/admin/users",
+      headers: admin.headers,
+      payload: {
+        name: "Stage Host",
+        email: "host-events@meetstack.test",
+        password: "HostPassword#2026!",
+        role: "host",
+        mustChangePassword: false,
+      },
+    });
+    expect(createHostRes.statusCode).toBe(201);
+    const host = await loginTestUser(
+      app,
+      "host-events@meetstack.test",
+      "HostPassword#2026!",
+    );
+
+    // Host cannot create events (403)
+    const hostCreate = await app.inject({
+      method: "POST",
+      url: "/api/events",
+      headers: host.headers,
+      payload: { slug: "host-forbidden", name: "Host Forbidden" },
+    });
+    expect(hostCreate.statusCode).toBe(403);
+
+    // Admin creates event + second channel
+    const createEvt = await app.inject({
+      method: "POST",
+      url: "/api/events",
+      headers: admin.headers,
+      payload: {
+        slug: "multi-track-2026",
+        name: "Multi Track 2026",
+        status: "live",
+      },
+    });
+    expect(createEvt.statusCode).toBe(201);
+    const { event, defaultChannel } = createEvt.json();
+
+    const ch2Res = await app.inject({
+      method: "POST",
+      url: `/api/events/${event.id}/channels`,
+      headers: admin.headers,
+      payload: { slug: "track-cyber", name: "Track Cyber" },
+    });
+    expect(ch2Res.statusCode).toBe(201);
+    const { channel: channel2 } = ch2Res.json();
+
+    // PATCH branding rejects backslash relative URL
+    const badPatch = await app.inject({
+      method: "PATCH",
+      url: `/api/events/${event.id}`,
+      headers: admin.headers,
+      payload: { branding: { coverUrl: "/\\evil.example/cover.png" } },
+    });
+    expect(badPatch.statusCode).toBe(400);
+    expect(badPatch.json().code).toBe("EVENT_VALIDATION_ERROR");
+
+    // Invalid moduleType returns 400 INVALID_INPUT (not 500)
+    const invalidModule = await app.inject({
+      method: "POST",
+      url: `/api/events/${event.id}/bindings`,
+      headers: admin.headers,
+      payload: {
+        channelId: defaultChannel.id,
+        moduleType: "unknown-module",
+        sessionCode: "ABC123",
+        title: "Invalid",
+        isPublic: true,
+      },
+    });
+    expect(invalidModule.statusCode).toBe(400);
+    expect(invalidModule.json().code).toBe("INVALID_INPUT");
+
+    // All 5 modules reject non-existent session codes with 404 SESSION_NOT_FOUND
+    for (const moduleType of [
+      "live-presentations",
+      "live-quiz",
+      "word-cloud",
+      "live-raffle",
+      "mascot-racer",
+    ] as const) {
+      const missingRes = await app.inject({
+        method: "POST",
+        url: `/api/events/${event.id}/bindings`,
+        headers: admin.headers,
+        payload: {
+          channelId: defaultChannel.id,
+          moduleType,
+          sessionCode: "MISSING99",
+          title: `Missing ${moduleType}`,
+          isPublic: true,
+        },
+      });
+      expect(missingRes.statusCode).toBe(404);
+      expect(missingRes.json().code).toBe("SESSION_NOT_FOUND");
+    }
+
+    // Create a real raffle session, bind as private -> cannot activate (409)
+    const raffleRes = await app.inject({
+      method: "POST",
+      url: "/api/raffle/sessions",
+      headers: admin.headers,
+      payload: { title: "Raffle Privado" },
+    });
+    expect(raffleRes.statusCode).toBe(201);
+    const raffle = raffleRes.json() as { code: string };
+
+    const privateBind = await app.inject({
+      method: "POST",
+      url: `/api/events/${event.id}/bindings`,
+      headers: admin.headers,
+      payload: {
+        channelId: defaultChannel.id,
+        moduleType: "live-raffle",
+        sessionCode: raffle.code,
+        title: "Raffle Privado",
+        isPublic: false,
+      },
+    });
+    expect(privateBind.statusCode).toBe(201);
+
+    const activatePrivate = await app.inject({
+      method: "PUT",
+      url: `/api/events/${event.id}/channels/${defaultChannel.id}/active`,
+      headers: host.headers,
+      payload: {
+        bindingId: privateBind.json().binding.id,
+        expectedRevision: 0,
+      },
+    });
+    expect(activatePrivate.statusCode).toBe(409);
+
+    // Bind a second public raffle to defaultChannel -> host CAN activate on defaultChannel,
+    // but CANNOT activate it on channel2 (cross-channel IDOR -> 404)
+    const publicRaffleRes = await app.inject({
+      method: "POST",
+      url: "/api/raffle/sessions",
+      headers: admin.headers,
+      payload: { title: "Raffle Público" },
+    });
+    expect(publicRaffleRes.statusCode).toBe(201);
+    const publicRaffle = publicRaffleRes.json() as { code: string };
+
+    const publicBind = await app.inject({
+      method: "POST",
+      url: `/api/events/${event.id}/bindings`,
+      headers: admin.headers,
+      payload: {
+        channelId: defaultChannel.id,
+        moduleType: "live-raffle",
+        sessionCode: publicRaffle.code,
+        title: "Raffle Público",
+        isPublic: true,
+      },
+    });
+    expect(publicBind.statusCode).toBe(201);
+    const publicBindingId = publicBind.json().binding.id;
+
+    const crossChannelIdor = await app.inject({
+      method: "PUT",
+      url: `/api/events/${event.id}/channels/${channel2.id}/active`,
+      headers: host.headers,
+      payload: { bindingId: publicBindingId, expectedRevision: 0 },
+    });
+    expect(crossChannelIdor.statusCode).toBe(404);
+
+    const hostActivate = await app.inject({
+      method: "PUT",
+      url: `/api/events/${event.id}/channels/${defaultChannel.id}/active`,
+      headers: host.headers,
+      payload: { bindingId: publicBindingId, expectedRevision: 0 },
+    });
+    expect(hostActivate.statusCode).toBe(200);
+    expect(hostActivate.json().channel.revision).toBe(1);
+  });
 });
