@@ -8,6 +8,7 @@ import {
   Pencil,
   Play,
   Plus,
+  QrCode,
   Radio,
   Search,
   Square,
@@ -29,11 +30,18 @@ import {
   Button,
   Card,
   ConfirmDialog,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
   EmptyState,
   ErrorState,
   FormField,
   Input,
   LoadingState,
+  SessionQRCode,
+  usePublicOrigin,
 } from "@meetstack/ui";
 import { useCapabilities } from "../../context/CapabilitiesContext.js";
 import { EventFormDialog } from "./EventFormDialog.js";
@@ -300,6 +308,8 @@ function EventDetailWorkspace({
     null,
   );
   const [editOpen, setEditOpen] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
+  const { origin: publicOrigin } = usePublicOrigin();
   const [pendingStatus, setPendingStatus] = useState<EventStatus | null>(null);
   const [channelName, setChannelName] = useState("");
   const [channelSlug, setChannelSlug] = useState("");
@@ -454,6 +464,16 @@ function EventDetailWorkspace({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setQrOpen(true)}
+            data-testid="share-event-qr-button"
+          >
+            <QrCode className="mr-1.5 h-4 w-4" />
+            {t("actions.shareQr")}
+          </Button>
           {canManage && !isArchived && (
             <Button
               type="button"
@@ -794,6 +814,25 @@ function EventDetailWorkspace({
           }
         }}
       />
+
+      <Dialog open={qrOpen} onOpenChange={setQrOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{t("hub.qrTitle")}</DialogTitle>
+            <DialogDescription>{t("hub.qrDescription")}</DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-center py-2">
+            <SessionQRCode
+              sessionCode={event.slug}
+              customUrl={`${publicOrigin.replace(/\/+$/, "")}/e/${encodeURIComponent(event.slug)}`}
+              size="lg"
+              showCode={false}
+              showCopy
+              showStatus
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

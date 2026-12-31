@@ -2,6 +2,7 @@ import type {
   EventChannelCreateInput,
   EventChannelRecord,
   EventCreateInput,
+  EventPublicProjection,
   EventRecord,
   EventSessionBindInput,
   EventSessionBindingRecord,
@@ -45,6 +46,17 @@ async function parseResponse<T>(res: Response): Promise<T> {
 }
 
 export const eventApi = {
+  async getPublicEvent(
+    slug: string,
+    signal?: AbortSignal,
+  ): Promise<EventPublicProjection> {
+    const res = await fetch(`/api/events/public/${encodeURIComponent(slug)}`, {
+      signal,
+      cache: "no-store",
+    });
+    return parseResponse<EventPublicProjection>(res);
+  },
+
   async listEvents(signal?: AbortSignal): Promise<EventRecord[]> {
     const res = await studioFetch("/api/events", { signal });
     const data = await parseResponse<{ events: EventRecord[] }>(res);

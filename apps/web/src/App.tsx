@@ -28,6 +28,11 @@ const EventsWorkspaceView = lazy(() =>
     default: m.EventsWorkspaceView,
   })),
 );
+const PublicEventHubView = lazy(() =>
+  import("./features/events/PublicEventHubView.js").then((m) => ({
+    default: m.PublicEventHubView,
+  })),
+);
 const InitialSetupWizard = lazy(() =>
   import("./components/InitialSetupWizard.js").then((m) => ({
     default: m.InitialSetupWizard,
@@ -702,6 +707,16 @@ function AppContent() {
     );
     if (iSession?.[1]) {
       return <QuizParticipantView code={iSession[1].toUpperCase()} />;
+    }
+    const publicEventMatch = p.match(/^\/e\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/i);
+    if (publicEventMatch?.[1]) {
+      return (
+        <AudienceLayout>
+          <ModuleErrorBoundary moduleId="public-event-hub">
+            <PublicEventHubView eventSlug={publicEventMatch[1].toLowerCase()} />
+          </ModuleErrorBoundary>
+        </AudienceLayout>
+      );
     }
   }
 
