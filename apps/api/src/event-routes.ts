@@ -321,21 +321,45 @@ export function registerEventRoutes(
   authorizationService?: AuthorizationService | null,
   io?: SocketIOServer,
 ): void {
-  const emitEventUpdated = (slug?: string, reason?: string) => {
+  const emitEventUpdated = (
+    slug?: string,
+    reason?: string,
+    projection?: EventPublicProjection | null,
+  ) => {
     if (!io || !slug) return;
-    io.to(`event:${slug}`).emit("event:updated", {
+    const room = `event:${slug}`;
+    io.to(room).emit("event:updated", {
       slug,
       reason: reason ?? "updated",
       ts: Date.now(),
+      ...(projection !== undefined ? { projection } : {}),
     });
+    if (reason === "event_archived") {
+      io.in(room).socketsLeave(room);
+    }
   };
 
   if (io) {
     io.on("connection", (socket) => {
-      socket.on("event:subscribe", (payload: unknown) => {
+      socket.on("event:subscribe", async (payload: unknown) => {
         const parsed = publicSlugParamsSchema.safeParse(payload);
         if (!parsed.success) return;
-        void socket.join(`event:${parsed.data.slug}`);
+        const slug = parsed.data.slug;
+        try {
+          const proj = await eventService.getPublicProjectionBySlug(slug);
+          if (!proj || proj.status === "draft" || proj.status === "archived") {
+            return;
+          }
+        } catch {
+          return;
+        }
+        // Leave any previous event:* room to enforce 1 event room per socket (anti-abuse + isolation).
+        for (const existingRoom of socket.rooms) {
+          if (existingRoom.startsWith("event:")) {
+            void socket.leave(existingRoom);
+          }
+        }
+        void socket.join(`event:${slug}`);
       });
       socket.on("event:unsubscribe", (payload: unknown) => {
         const parsed = publicSlugParamsSchema.safeParse(payload);
@@ -353,11 +377,15 @@ export function registerEventRoutes(
     >();
     let cacheEpoch = 0;
 
-    const invalidatePublicCache = (slug?: string, reason?: string) => {
+    const invalidatePublicCache = (
+      slug?: string,
+      reason?: string,
+      projection?: EventPublicProjection | null,
+    ) => {
       cacheEpoch += 1;
       if (slug) {
         publicCache.delete(slug);
-        emitEventUpdated(slug, reason);
+        emitEventUpdated(slug, reason, projection);
       } else {
         for (const cachedSlug of publicCache.keys()) {
           emitEventUpdated(cachedSlug, reason);
@@ -524,7 +552,10 @@ export function registerEventRoutes(
         assertSafeEventBranding(body.branding);
       }
       const event = await eventService.updateEvent(eventId, request.body);
-      invalidatePublicCache(event.slug, "event_updated");
+      invalidatePublicCache(
+        event.slug,
+        event.status === "archived" ? "event_archived" : "event_updated",
+      );
       return reply.status(200).send({ event });
     });
 
@@ -635,7 +666,17 @@ export function registerEventRoutes(
           expectedRevision,
         });
         const ev = await eventService.getEventById(eventId);
-        invalidatePublicCache(ev.slug, "active_activity_changed");
+        let inlineProjection: EventPublicProjection | null = null;
+        if (ev.status !== "draft" && ev.status !== "archived") {
+          inlineProjection = await eventService
+            .getPublicProjectionBySlug(ev.slug)
+            .catch(() => null);
+        }
+        invalidatePublicCache(
+          ev.slug,
+          "active_activity_changed",
+          inlineProjection,
+        );
         return reply.status(200).send({ channel });
       },
     );

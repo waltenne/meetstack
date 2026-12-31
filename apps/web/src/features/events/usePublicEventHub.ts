@@ -8,7 +8,7 @@ import { createRequestDeduplicator } from "@meetstack/realtime";
 import { eventApi, EventApiError } from "./event-api.js";
 
 const publicHubDeduplicator = createRequestDeduplicator();
-const CONNECTED_FALLBACK_POLL_MS = 30_000;
+const CONNECTED_FALLBACK_POLL_MS = 60_000;
 const DISCONNECTED_FALLBACK_POLL_MS = 10_000;
 
 export function computeJitteredPollDelay(
@@ -168,17 +168,51 @@ export function usePublicEventHub(
         }
       });
 
-      socket.on("event:updated", (msg: { slug?: string }) => {
-        if (!mountedRef.current || msg?.slug !== slug) return;
-        // Spread refreshes across 0-800ms to prevent synchronized request storms.
-        if (pushTimer) clearTimeout(pushTimer);
-        pushTimer = setTimeout(
-          () => {
-            void runCycle();
-          },
-          Math.round(Math.random() * 800),
-        );
-      });
+      socket.on(
+        "event:updated",
+        (msg: {
+          slug?: string;
+          reason?: string;
+          projection?: EventPublicProjection | null;
+        }) => {
+          if (!mountedRef.current || msg?.slug !== slug) return;
+          if (msg.reason === "event_archived") {
+            setNotFound(true);
+            setEvent(null);
+            return;
+          }
+          if (msg.projection) {
+            const targetChannel =
+              msg.projection.channels.find(
+                (c) => c.id === selectedChannelIdRef.current,
+              ) ??
+              msg.projection.channels.find((c) => c.isDefault) ??
+              msg.projection.channels[0];
+            const nextActivity = targetChannel?.activeActivity ?? null;
+            const nextId = nextActivity?.bindingId ?? null;
+            if (
+              lastActivityIdRef.current !== undefined &&
+              lastActivityIdRef.current !== nextId &&
+              nextActivity !== null
+            ) {
+              setActivityChangedNotice(nextActivity);
+            }
+            lastActivityIdRef.current = nextId;
+            setEvent(msg.projection);
+            setNotFound(false);
+            setReconnecting(false);
+            return;
+          }
+          // Fallback: spread HTTP refreshes across 0-800ms if no inline projection was pushed.
+          if (pushTimer) clearTimeout(pushTimer);
+          pushTimer = setTimeout(
+            () => {
+              void runCycle();
+            },
+            Math.round(Math.random() * 800),
+          );
+        },
+      );
     }
 
     const onOnline = () => {
