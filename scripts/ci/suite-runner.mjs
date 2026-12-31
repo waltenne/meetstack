@@ -190,6 +190,7 @@ export const SUITES = {
           "apps/api/test/env-modes.test.ts",
           "apps/api/test/env.test.ts",
           "apps/api/test/error-handler-scope.test.ts",
+          "apps/api/test/event-routes.test.ts",
           "apps/api/test/health-status.test.ts",
           "apps/api/test/hybrid-infrastructure.test.ts",
           "apps/api/test/jobs-and-storage-wave4.test.ts",

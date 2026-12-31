@@ -33,6 +33,8 @@ import {
   InMemoryBackgroundJobRepository,
   InMemoryConversionCacheRepository,
   StorageLifecycleManager,
+  EventService,
+  InMemoryEventRepository,
 } from "@meetstack/core/server";
 import {
   LivePresentationService,
@@ -86,6 +88,10 @@ import { isHttpsRequest, registerAuthSessionHook } from "./auth-middleware.js";
 import { registerAuthRoutes } from "./auth-routes.js";
 import { registerGlobalAuthorizationGuard } from "./authorization-middleware.js";
 import { registerRbacRoutes } from "./rbac-routes.js";
+import {
+  createEventSessionResolver,
+  registerEventRoutes,
+} from "./event-routes.js";
 
 export interface ServerOptions {
   registry?: ModuleRegistry;
@@ -117,6 +123,7 @@ export interface ServerOptions {
   authorizationService?: AuthorizationService | null;
   rbacService?: RbacService | null;
   identityRepo?: import("@meetstack/core/server").IdentityRepository;
+  eventService?: EventService;
   // Note: if raffleService not provided, it's auto-created in the build function
 }
 
@@ -699,6 +706,24 @@ export function buildServer(options: ServerOptions = {}): FastifyInstance {
     registry.register(crmManifest);
   }
   registerCrmRoutes(app, new CrmService());
+
+  // Wave 7 — Event Core HTTP API & Session Binding
+  const eventService =
+    options.eventService ?? new EventService(new InMemoryEventRepository());
+  const eventSessionResolver = createEventSessionResolver({
+    presentationService,
+    quizSession,
+    wordCloudService,
+    raffleService,
+    mascotRacerService,
+  });
+  registerEventRoutes(
+    app,
+    eventService,
+    limiter,
+    eventSessionResolver,
+    authorizationService,
+  );
 
   // Security & Middleware
   app.register(helmet, {
