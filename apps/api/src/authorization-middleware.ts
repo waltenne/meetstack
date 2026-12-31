@@ -93,6 +93,32 @@ export function classifyHttpRoute(
     };
   }
 
+  // 4b. Wave 7 — Event Core & Public Hub Projection
+  if (method === "GET" && /^\/api\/events\/public\/[^/]+$/.test(urlPath)) {
+    return { accessClass: "PUBLIC" };
+  }
+  if (urlPath === "/api/events" || urlPath.startsWith("/api/events/")) {
+    if (method === "GET") {
+      return {
+        accessClass: "PERMISSION_REQUIRED",
+        permission: "events.read",
+      };
+    }
+    if (
+      method === "PUT" &&
+      /^\/api\/events\/[^/]+\/channels\/[^/]+\/active$/.test(urlPath)
+    ) {
+      return {
+        accessClass: "PERMISSION_REQUIRED",
+        permission: "events.operate",
+      };
+    }
+    return {
+      accessClass: "PERMISSION_REQUIRED",
+      permission: "events.manage",
+    };
+  }
+
   // 5. Admin IAM Users
   if (urlPath.startsWith("/api/admin/users")) {
     if (

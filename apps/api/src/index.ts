@@ -22,6 +22,9 @@ import {
   AuthorizationService,
   RbacService,
   IdentityService,
+  EventService,
+  PostgresEventRepository,
+  InMemoryEventRepository,
   createSmtpMailerFromEnv,
   type RafflePersistence,
 } from "@meetstack/core/server";
@@ -175,6 +178,11 @@ async function start() {
   const conversionCacheRepository = database
     ? new PostgresConversionCacheRepository(database.db)
     : new InMemoryConversionCacheRepository();
+  const eventService = new EventService(
+    database
+      ? new PostgresEventRepository(database.db)
+      : new InMemoryEventRepository(),
+  );
 
   const server = buildServer({
     publicUrlResolver,
@@ -183,6 +191,7 @@ async function start() {
     rbacRepository: rbacRepo,
     authorizationService,
     rbacService,
+    eventService,
     raffleService: new LiveRaffleService(raffleRepository, cache),
     presentationService: new LivePresentationService(
       database

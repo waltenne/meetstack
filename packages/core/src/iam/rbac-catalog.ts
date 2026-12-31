@@ -143,6 +143,22 @@ export const PERMISSION_CATALOG: readonly PermissionCatalogEntry[] = [
       "Access and manage CRM contacts, organizations, sponsorships, and CSV",
   },
   {
+    key: "events.read",
+    module: "Events",
+    description: "View events, engagement channels, and session bindings",
+  },
+  {
+    key: "events.manage",
+    module: "Events",
+    description:
+      "Create and update events, manage lifecycle, channels, and session bindings",
+  },
+  {
+    key: "events.operate",
+    module: "Events",
+    description: "Switch or deactivate active activities on event channels",
+  },
+  {
     key: "results.export",
     module: "Export",
     description: "Export results, leaderboards, winners, and reports",
@@ -189,6 +205,9 @@ export const SYSTEM_ROLE_SEEDS: readonly SystemRoleSeed[] = [
       "Creates, manages, and operates event activities and exports results",
     scopeType: "workspace",
     permissions: [
+      "events.read",
+      "events.manage",
+      "events.operate",
       "presentations.create",
       "presentations.read",
       "presentations.update",
@@ -215,6 +234,8 @@ export const SYSTEM_ROLE_SEEDS: readonly SystemRoleSeed[] = [
       "Operates live presentations, quizzes, raffles, and mascot races within session scope",
     scopeType: "session",
     permissions: [
+      "events.read",
+      "events.operate",
       "presentations.read",
       "presentations.operate",
       "presentations.moderate",
@@ -232,6 +253,7 @@ export const SYSTEM_ROLE_SEEDS: readonly SystemRoleSeed[] = [
       "Moderates Q&A, word clouds, and raffle registrations within session scope",
     scopeType: "session",
     permissions: [
+      "events.read",
       "presentations.read",
       "presentations.moderate",
       "wordcloud.moderate",
@@ -244,7 +266,12 @@ export const SYSTEM_ROLE_SEEDS: readonly SystemRoleSeed[] = [
     displayName: "VIEWER",
     description: "Read-only access to presentations and result exports",
     scopeType: "workspace",
-    permissions: ["presentations.read", "results.export", "public.participate"],
+    permissions: [
+      "events.read",
+      "presentations.read",
+      "results.export",
+      "public.participate",
+    ],
   },
 ] as const;
 

@@ -139,9 +139,7 @@ export function matchApiRouteToFeature(
     return { featureKey: "erp", isActiveSession: false };
   }
 
-  if (urlPath.startsWith("/api/events")) {
-    return { featureKey: "event_management", isActiveSession: false };
-  }
+  // Wave 7 Event Core (/api/events) is a core platform capability governed by IAM/RBAC.
 
   if (urlPath.startsWith("/api/presentations")) {
     const isActive =

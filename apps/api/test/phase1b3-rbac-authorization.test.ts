@@ -219,7 +219,7 @@ describe("Phase 1B.3 — RBAC, Authorization, Legacy Token Removal & 1B.2 Remedi
         headers: admin.headers,
       });
       expect(permsRes.statusCode).toBe(200);
-      expect(permsRes.json().permissions).toHaveLength(26);
+      expect(permsRes.json().permissions).toHaveLength(29);
 
       const rolesRes = await app.inject({
         method: "GET",
