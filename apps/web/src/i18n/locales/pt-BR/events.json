@@ -32,7 +32,8 @@
     "deactivate": "Desativar atividade",
     "bindSession": "Vincular sessão",
     "unbind": "Desvincular sessão",
-    "dismiss": "Fechar"
+    "dismiss": "Fechar",
+    "shareQr": "QR Code do Hub"
   },
   "form": {
     "createTitle": "Novo evento",
@@ -107,5 +108,24 @@
   "permissions": {
     "deniedTitle": "Acesso restrito",
     "deniedDescription": "Você não possui permissão (events.read) para visualizar a gestão de eventos."
+  },
+  "hub": {
+    "loading": "Conectando ao evento...",
+    "unavailableTitle": "Evento indisponível",
+    "unavailableDescription": "Este evento não existe ou ainda não está disponível para o público.",
+    "scheduledTitle": "O evento ainda não começou",
+    "scheduledDescription": "Fique nesta página. Assim que o evento iniciar, as atividades aparecerão aqui automaticamente.",
+    "endedTitle": "Evento encerrado",
+    "endedDescription": "Obrigado por participar! Este evento já foi finalizado.",
+    "waitingTitle": "Aguardando próxima atividade",
+    "waitingDescription": "Nenhuma atividade está ativa neste canal no momento. Fique conectado para participar.",
+    "activeNow": "Atividade ao vivo",
+    "joinActivity": "Participar agora",
+    "selectChannel": "Selecionar palco / trilha",
+    "newActivityAvailable": "Nova atividade disponível",
+    "reconnecting": "Reconectando ao servidor do evento...",
+    "offlineBanner": "Sem conexão. Operando em modo local — reconectaremos automaticamente.",
+    "qrTitle": "QR Code do Evento",
+    "qrDescription": "Participantes acessam todas as atividades do evento por este único QR Code."
   }
 }

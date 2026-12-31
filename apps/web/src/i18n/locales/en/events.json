@@ -32,7 +32,8 @@
     "deactivate": "Deactivate activity",
     "bindSession": "Bind session",
     "unbind": "Unbind session",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "shareQr": "Hub QR Code"
   },
   "form": {
     "createTitle": "New event",
@@ -107,5 +108,24 @@
   "permissions": {
     "deniedTitle": "Restricted access",
     "deniedDescription": "You do not have permission (events.read) to view event management."
+  },
+  "hub": {
+    "loading": "Connecting to event...",
+    "unavailableTitle": "Event unavailable",
+    "unavailableDescription": "This event does not exist or is not publicly available yet.",
+    "scheduledTitle": "Event hasn't started yet",
+    "scheduledDescription": "Stay on this page. Activities will appear here automatically once the event starts.",
+    "endedTitle": "Event ended",
+    "endedDescription": "Thank you for participating! This event has concluded.",
+    "waitingTitle": "Waiting for next activity",
+    "waitingDescription": "No activity is currently active on this channel. Stay connected to join.",
+    "activeNow": "Live activity",
+    "joinActivity": "Join now",
+    "selectChannel": "Select stage / track",
+    "newActivityAvailable": "New activity available",
+    "reconnecting": "Reconnecting to event server...",
+    "offlineBanner": "Offline. Running in local mode — reconnecting automatically.",
+    "qrTitle": "Event QR Code",
+    "qrDescription": "Attendees can access all event activities through this single QR Code."
   }
 }
