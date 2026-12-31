@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import {
@@ -6,6 +7,7 @@ import {
   EventSlugSchema,
   type EventBranding,
   type EventEngagementModule,
+  type EventPublicProjection,
   type PermissionKey,
 } from "@meetstack/contracts";
 import {
@@ -216,8 +218,15 @@ export function createEventSessionResolver(deps: {
           }
           case "live-raffle": {
             const state = await deps.raffleService.publicState(sessionCode);
+            if (!state) {
+              return {
+                exists: false,
+                available: false,
+                reason: "Sorteio não encontrado",
+              };
+            }
             const status =
-              typeof state === "object" && state && "status" in state
+              typeof state === "object" && "status" in state
                 ? String(state.status).toLowerCase()
                 : "open";
             if (
@@ -273,13 +282,34 @@ async function assertOperatorCanBindModule(
   moduleType: EventEngagementModule,
   authorizationService?: AuthorizationService | null,
 ): Promise<boolean> {
-  const userId = request.auth?.userId;
-  if (!authorizationService || !userId) {
+  if (!authorizationService) {
     return true;
+  }
+  const userId = request.auth?.userId;
+  if (!userId) {
+    // Fail closed whenever authorizationService is active and no authenticated principal exists.
+    return false;
   }
   const requiredAny = MODULE_BIND_PERMISSIONS[moduleType];
   const effective = await authorizationService.getEffectivePermissions(userId);
   return requiredAny.some((perm) => effective.permissions.includes(perm));
+}
+
+interface CachedPublicProjection {
+  payload: EventPublicProjection;
+  etag: string;
+  expiresAt: number;
+}
+
+const PUBLIC_CACHE_TTL_MS = 2500;
+const PUBLIC_CACHE_MAX_ENTRIES = 200;
+
+function computeWeakEtag(payload: EventPublicProjection): string {
+  const digest = createHash("sha256")
+    .update(JSON.stringify(payload))
+    .digest("hex")
+    .slice(0, 16);
+  return `W/"${digest}"`;
 }
 
 export function registerEventRoutes(
@@ -290,6 +320,20 @@ export function registerEventRoutes(
   authorizationService?: AuthorizationService | null,
 ): void {
   app.register(async (routes) => {
+    const publicCache = new Map<string, CachedPublicProjection>();
+    const inFlightPublic = new Map<
+      string,
+      Promise<CachedPublicProjection | null>
+    >();
+
+    const invalidatePublicCache = (slug?: string) => {
+      if (slug) {
+        publicCache.delete(slug);
+      } else {
+        publicCache.clear();
+      }
+    };
+
     routes.addHook("onRequest", async (_request, reply) => {
       reply.header("Cache-Control", "no-store");
     });
@@ -329,12 +373,12 @@ export function registerEventRoutes(
       });
     });
 
-    // Public Hub projection by slug (high-concurrency audience endpoint)
+    // Public Hub projection by slug (NAT-resilient cached audience endpoint with ETag/304)
     routes.get("/api/events/public/:slug", async (request, reply) => {
       const { slug } = publicSlugParamsSchema.parse(request.params);
       const quota = await limiter.consume(
         `event:public:${slug}:${request.ip}`,
-        120,
+        1200,
         60,
       );
       if (!quota.allowed) {
@@ -346,37 +390,74 @@ export function registerEventRoutes(
             message: "Muitas requisições. Tente novamente em instantes.",
           });
       }
-      const projection = await eventService.getPublicProjectionBySlug(slug);
-      if (
-        !projection ||
-        projection.status === "draft" ||
-        projection.status === "archived"
-      ) {
-        return reply.status(404).send({
-          code: "EVENT_NOT_FOUND",
-          message: "Evento não encontrado",
-        });
+
+      const now = Date.now();
+      let entry = publicCache.get(slug);
+      if (!entry || entry.expiresAt <= now) {
+        let pending = inFlightPublic.get(slug);
+        if (!pending) {
+          pending = (async (): Promise<CachedPublicProjection | null> => {
+            const projection =
+              await eventService.getPublicProjectionBySlug(slug);
+            if (
+              !projection ||
+              projection.status === "draft" ||
+              projection.status === "archived"
+            ) {
+              return null;
+            }
+            const sanitizedChannels = await Promise.all(
+              projection.channels.map(async (channel) => {
+                if (!channel.activeActivity) return channel;
+                const status = await sessionResolver.validateSession(
+                  channel.activeActivity.moduleType,
+                  channel.activeActivity.sessionCode,
+                );
+                if (!status.exists || !status.available) {
+                  return { ...channel, activeActivity: null };
+                }
+                return channel;
+              }),
+            );
+            const payload: EventPublicProjection = {
+              ...projection,
+              channels: sanitizedChannels,
+            };
+            const cached: CachedPublicProjection = {
+              payload,
+              etag: computeWeakEtag(payload),
+              expiresAt: Date.now() + PUBLIC_CACHE_TTL_MS,
+            };
+            if (publicCache.size >= PUBLIC_CACHE_MAX_ENTRIES) {
+              const oldestKey = publicCache.keys().next().value;
+              if (oldestKey) publicCache.delete(oldestKey);
+            }
+            publicCache.set(slug, cached);
+            return cached;
+          })().finally(() => {
+            inFlightPublic.delete(slug);
+          });
+          inFlightPublic.set(slug, pending);
+        }
+        const resolved = await pending;
+        if (!resolved) {
+          return reply.status(404).send({
+            code: "EVENT_NOT_FOUND",
+            message: "Evento não encontrado",
+          });
+        }
+        entry = resolved;
       }
 
-      // Filter out any activeActivity whose underlying module session was ended/removed
-      const sanitizedChannels = await Promise.all(
-        projection.channels.map(async (channel) => {
-          if (!channel.activeActivity) return channel;
-          const status = await sessionResolver.validateSession(
-            channel.activeActivity.moduleType,
-            channel.activeActivity.sessionCode,
-          );
-          if (!status.exists || !status.available) {
-            return { ...channel, activeActivity: null };
-          }
-          return channel;
-        }),
+      reply.header("ETag", entry.etag);
+      reply.header(
+        "Cache-Control",
+        "public, max-age=2, stale-while-revalidate=3",
       );
-
-      return reply.status(200).send({
-        ...projection,
-        channels: sanitizedChannels,
-      });
+      if (request.headers["if-none-match"] === entry.etag) {
+        return reply.status(304).send();
+      }
+      return reply.status(200).send(entry.payload);
     });
 
     // Admin/Operator CRUD
@@ -411,6 +492,7 @@ export function registerEventRoutes(
         assertSafeEventBranding(body.branding);
       }
       const event = await eventService.updateEvent(eventId, request.body);
+      invalidatePublicCache(event.slug);
       return reply.status(200).send({ event });
     });
 
@@ -418,6 +500,7 @@ export function registerEventRoutes(
     routes.post("/api/events/:eventId/channels", async (request, reply) => {
       const { eventId } = eventIdParamsSchema.parse(request.params);
       const channel = await eventService.createChannel(eventId, request.body);
+      invalidatePublicCache();
       return reply.status(201).send({ channel });
     });
 
@@ -461,6 +544,7 @@ export function registerEventRoutes(
         });
       }
       const binding = await eventService.bindSession(eventId, parsedBody);
+      invalidatePublicCache();
       return reply.status(201).send({ binding });
     });
 
@@ -478,6 +562,7 @@ export function registerEventRoutes(
           request.params,
         );
         await eventService.unbindSession(eventId, bindingId);
+        invalidatePublicCache();
         return reply.status(204).send();
       },
     );
@@ -517,6 +602,7 @@ export function registerEventRoutes(
           bindingId,
           expectedRevision,
         });
+        invalidatePublicCache();
         return reply.status(200).send({ channel });
       },
     );

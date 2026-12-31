@@ -3,13 +3,19 @@ import type {
   EventPublicActivity,
   EventPublicProjection,
 } from "@meetstack/contracts";
-import {
-  createRequestDeduplicator,
-  createSerializedPoller,
-} from "@meetstack/realtime";
+import { createRequestDeduplicator } from "@meetstack/realtime";
 import { eventApi, EventApiError } from "./event-api.js";
 
 const publicHubDeduplicator = createRequestDeduplicator();
+
+export function computeJitteredPollDelay(
+  baseMs: number,
+  jitterFraction = 0.25,
+  randomValue = Math.random(),
+): number {
+  const spread = baseMs * jitterFraction;
+  return Math.max(1000, Math.round(baseMs + (randomValue * 2 - 1) * spread));
+}
 
 export interface PublicEventHubState {
   event: EventPublicProjection | null;
@@ -102,9 +108,36 @@ export function usePublicEventHub(
     setNotFound(false);
     setActivityChangedNotice(null);
 
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let activeController: AbortController | null = null;
+    let backoffMs = pollIntervalMs;
+
+    const scheduleNext = (delayMs: number) => {
+      if (!mountedRef.current) return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        void runCycle();
+      }, delayMs);
+    };
+
+    const runCycle = async () => {
+      if (!mountedRef.current) return;
+      activeController?.abort();
+      activeController = new AbortController();
+      try {
+        await fetchSnapshot(activeController.signal);
+        backoffMs = pollIntervalMs;
+        scheduleNext(computeJitteredPollDelay(pollIntervalMs));
+      } catch {
+        backoffMs = Math.min(30000, backoffMs * 2);
+        scheduleNext(computeJitteredPollDelay(backoffMs));
+      }
+    };
+
     const onOnline = () => {
       setOffline(false);
-      void fetchSnapshot();
+      backoffMs = pollIntervalMs;
+      void runCycle();
     };
     const onOffline = () => {
       setOffline(true);
@@ -116,15 +149,12 @@ export function usePublicEventHub(
       window.addEventListener("offline", onOffline);
     }
 
-    const poller = createSerializedPoller((signal) => fetchSnapshot(signal), {
-      intervalMs: pollIntervalMs,
-      immediate: true,
-    });
-    poller.start();
+    void runCycle();
 
     return () => {
       mountedRef.current = false;
-      poller.stop();
+      activeController?.abort();
+      if (timer) clearTimeout(timer);
       if (typeof window !== "undefined") {
         window.removeEventListener("online", onOnline);
         window.removeEventListener("offline", onOffline);

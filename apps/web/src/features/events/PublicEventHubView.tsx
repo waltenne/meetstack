@@ -111,6 +111,7 @@ export function PublicEventHubView({ eventSlug }: PublicEventHubViewProps) {
             type="button"
             size="sm"
             variant="ghost"
+            aria-label={t("actions.retry")}
             onClick={() => void hub.refresh()}
           >
             <RefreshCw className="h-3.5 w-3.5" />
@@ -145,25 +146,47 @@ export function PublicEventHubView({ eventSlug }: PublicEventHubViewProps) {
       )}
 
       {/* Event Header */}
-      <Card className="space-y-3 p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 space-y-1">
-            <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              {event.name}
-            </h1>
-            {event.branding.tagline && (
-              <p className="text-sm text-muted-foreground">
-                {event.branding.tagline}
-              </p>
-            )}
-          </div>
-          <Badge variant={event.status === "live" ? "default" : "secondary"}>
-            {t(`status.${event.status}`)}
-          </Badge>
-        </div>
-        {event.description && (
-          <p className="text-sm text-muted-foreground">{event.description}</p>
+      <Card className="overflow-hidden">
+        {event.branding.coverUrl && (
+          <img
+            src={event.branding.coverUrl}
+            alt=""
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            className="h-32 w-full object-cover"
+          />
         )}
+        <div className="space-y-3 p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              {event.branding.logoUrl && (
+                <img
+                  src={event.branding.logoUrl}
+                  alt={event.name}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="h-10 w-10 shrink-0 rounded-md border border-border object-contain bg-background p-1"
+                />
+              )}
+              <div className="min-w-0 space-y-1">
+                <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+                  {event.name}
+                </h1>
+                {event.branding.tagline && (
+                  <p className="text-sm text-muted-foreground">
+                    {event.branding.tagline}
+                  </p>
+                )}
+              </div>
+            </div>
+            <Badge variant={event.status === "live" ? "default" : "secondary"}>
+              {t(`status.${event.status}`)}
+            </Badge>
+          </div>
+          {event.description && (
+            <p className="text-sm text-muted-foreground">{event.description}</p>
+          )}
+        </div>
       </Card>
 
       {/* Channel Switcher */}

@@ -464,5 +464,39 @@ describe("Wave 7 PR 2 — Event HTTP API, RBAC, Session Binding & Public Project
     });
     expect(hostActivate.statusCode).toBe(200);
     expect(hostActivate.json().channel.revision).toBe(1);
+
+    // Public projection returns ETag and supports 304 Not Modified; mutating active activity invalidates cache
+    const firstPublic = await app.inject({
+      method: "GET",
+      url: "/api/events/public/multi-track-2026",
+    });
+    expect(firstPublic.statusCode).toBe(200);
+    const etag = firstPublic.headers.etag as string;
+    expect(etag).toMatch(/^W\/"[a-f0-9]{16}"$/);
+
+    const notModified = await app.inject({
+      method: "GET",
+      url: "/api/events/public/multi-track-2026",
+      headers: { "if-none-match": etag },
+    });
+    expect(notModified.statusCode).toBe(304);
+
+    // Deactivating invalidates cache immediately (new ETag, activeActivity null)
+    const hostDeactivate = await app.inject({
+      method: "PUT",
+      url: `/api/events/${event.id}/channels/${defaultChannel.id}/active`,
+      headers: host.headers,
+      payload: { bindingId: null, expectedRevision: 1 },
+    });
+    expect(hostDeactivate.statusCode).toBe(200);
+
+    const afterDeactivate = await app.inject({
+      method: "GET",
+      url: "/api/events/public/multi-track-2026",
+      headers: { "if-none-match": etag },
+    });
+    expect(afterDeactivate.statusCode).toBe(200);
+    expect(afterDeactivate.headers.etag).not.toBe(etag);
+    expect(afterDeactivate.json().channels[0].activeActivity).toBeNull();
   });
 });
