@@ -23,6 +23,11 @@ const SettingsView = lazy(() =>
     default: m.SettingsView,
   })),
 );
+const EventsWorkspaceView = lazy(() =>
+  import("./features/events/EventsWorkspaceView.js").then((m) => ({
+    default: m.EventsWorkspaceView,
+  })),
+);
 const InitialSetupWizard = lazy(() =>
   import("./components/InitialSetupWizard.js").then((m) => ({
     default: m.InitialSetupWizard,
@@ -253,8 +258,10 @@ function AppContent() {
         const params = new URLSearchParams(window.location.search);
         return params.get("tool") === "wordcloud" ? "word-cloud" : "live-quiz";
       }
+      if (path === "/events" || path.startsWith("/events/")) return "events";
       if (path.includes("mascot-racer")) return "mascot-racer";
       if (path.includes("/tools/crm")) return "crm";
+      if (path === "/events" || path.startsWith("/events/")) return "events";
       if (path.includes("raffle") || path.includes("sorteio")) return "raffle";
       if (
         path.includes("settings") ||
@@ -372,6 +379,7 @@ function AppContent() {
     }
     if (path.includes("mascot-racer")) return "mascot-racer";
     if (path.includes("/tools/crm") || path === "/crm") return "crm";
+    if (path === "/events" || path.startsWith("/events/")) return "events";
     if (path.includes("raffle") || path.includes("sorteio")) return "raffle";
     if (
       path.includes("settings") ||
@@ -409,6 +417,7 @@ function AppContent() {
     if (typeof window !== "undefined") {
       const pathMap: Record<NavRoute, string> = {
         catalog: "/",
+        events: "/events",
         crm: "/tools/crm",
         "live-presentations": "/tools/live-presentations",
         "live-quiz": "/tools/live-quiz",
@@ -849,6 +858,12 @@ function AppContent() {
                 </ModuleErrorBoundary>
               </ToolAccessBoundary>
             </RouteFeatureBoundary>
+          )}
+
+          {currentRoute === "events" && (
+            <ModuleErrorBoundary moduleId="events">
+              <EventsWorkspaceView />
+            </ModuleErrorBoundary>
           )}
 
           {currentRoute === "mascot-racer" && (

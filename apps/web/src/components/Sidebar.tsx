@@ -1,6 +1,7 @@
 import {
   BookOpen,
   BriefcaseBusiness,
+  Calendar,
   ChevronDown,
   Cloud,
   Gift,
@@ -40,6 +41,7 @@ import type { FormEvent } from "react";
 import { SidebarLoginDialog } from "./sidebar/SidebarLoginDialog.js";
 export type NavRoute =
   | "catalog"
+  | "events"
   | "crm"
   | "live-presentations"
   | "live-quiz"
@@ -215,6 +217,7 @@ export function Sidebar({
   const {
     isAllowed,
     isVisibleInNav,
+    hasPermission,
     refreshCapabilities,
     authUser,
     authRoles,
@@ -727,6 +730,11 @@ export function Sidebar({
                       : null;
                   })}
                 </div>
+              </section>
+            )}
+            {hasPermission("events.read") && (
+              <section className="space-y-1">
+                {navItem("events", tr("events", "Eventos", "Events"), Calendar)}
               </section>
             )}
             <section className="space-y-1">
