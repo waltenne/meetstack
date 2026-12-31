@@ -16,6 +16,19 @@ All notable changes to MeetStack are documented in this file following Semantic 
 
 - **Documentation governance**: root-level temporary reports moved to `docs/archive/` or removed; canonical documentation index updated; Makefile added `infra-status`, `infra-check`, and `storage-smoke` targets that were already referenced by documentation.
 
+## [0.7.0] - 2026-12-31
+
+### Added
+
+- Wave 7 PR 2 — Event HTTP API, RBAC, session binding, and public projection ([#101](https://github.com/waltenne/meetstack/pull/101)) — by [@waltenne](https://github.com/waltenne)
+
+### Fixed
+
+- harden 5-module session resolver, Zod bind validation, and suite-runner registration ([#101](https://github.com/waltenne/meetstack/pull/101)) — by [@waltenne](https://github.com/waltenne)
+- replace control-char regex with charCodeAt check for ESLint ([#101](https://github.com/waltenne/meetstack/pull/101)) — by [@waltenne](https://github.com/waltenne)
+
+[Full release notes](docs/releases/v0.7.0/release-notes.en.md) · [Compare v0.6.0...v0.7.0](https://github.com/waltenne/meetstack/compare/v0.6.0...v0.7.0) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.6.0...v0.7.0)
+
 ## [0.6.0] - 2026-12-31
 
 ### Added
