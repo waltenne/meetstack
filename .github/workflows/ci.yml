@@ -2,9 +2,9 @@ name: MeetStack CI
 
 on:
   push:
-    branches: [main, "release/*"]
+    branches: [main, "release/*", "cycle/*"]
   pull_request:
-    branches: [main]
+    branches: [main, "cycle/*"]
   schedule:
     - cron: "27 3 * * *"
   workflow_dispatch:

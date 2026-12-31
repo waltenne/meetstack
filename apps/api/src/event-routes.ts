@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import {
@@ -6,6 +7,7 @@ import {
   EventSlugSchema,
   type EventBranding,
   type EventEngagementModule,
+  type EventPublicProjection,
   type PermissionKey,
 } from "@meetstack/contracts";
 import {
@@ -22,6 +24,7 @@ import type {
 } from "@meetstack/module-live-interactions/server";
 import type { LiveRaffleService } from "@meetstack/module-live-raffle/server";
 import type { MascotRacerService } from "@meetstack/module-mascot-racer/server";
+import type { Server as SocketIOServer } from "socket.io";
 import type { CriticalRateLimiter } from "./critical-rate-limiter.js";
 
 const eventIdParamsSchema = z.object({ eventId: z.string().uuid() });
@@ -216,8 +219,15 @@ export function createEventSessionResolver(deps: {
           }
           case "live-raffle": {
             const state = await deps.raffleService.publicState(sessionCode);
+            if (!state) {
+              return {
+                exists: false,
+                available: false,
+                reason: "Sorteio não encontrado",
+              };
+            }
             const status =
-              typeof state === "object" && state && "status" in state
+              typeof state === "object" && "status" in state
                 ? String(state.status).toLowerCase()
                 : "open";
             if (
@@ -273,13 +283,34 @@ async function assertOperatorCanBindModule(
   moduleType: EventEngagementModule,
   authorizationService?: AuthorizationService | null,
 ): Promise<boolean> {
-  const userId = request.auth?.userId;
-  if (!authorizationService || !userId) {
+  if (!authorizationService) {
     return true;
+  }
+  const userId = request.auth?.userId;
+  if (!userId) {
+    // Fail closed whenever authorizationService is active and no authenticated principal exists.
+    return false;
   }
   const requiredAny = MODULE_BIND_PERMISSIONS[moduleType];
   const effective = await authorizationService.getEffectivePermissions(userId);
   return requiredAny.some((perm) => effective.permissions.includes(perm));
+}
+
+interface CachedPublicProjection {
+  payload: EventPublicProjection;
+  etag: string;
+  expiresAt: number;
+}
+
+const PUBLIC_CACHE_TTL_MS = 2500;
+const PUBLIC_CACHE_MAX_ENTRIES = 200;
+
+function computeWeakEtag(payload: EventPublicProjection): string {
+  const digest = createHash("sha256")
+    .update(JSON.stringify(payload))
+    .digest("hex")
+    .slice(0, 16);
+  return `W/"${digest}"`;
 }
 
 export function registerEventRoutes(
@@ -288,8 +319,83 @@ export function registerEventRoutes(
   limiter: CriticalRateLimiter,
   sessionResolver: EventSessionResolver,
   authorizationService?: AuthorizationService | null,
+  io?: SocketIOServer,
 ): void {
+  const eventsNs = io ? io.of("/events") : undefined;
+
+  const emitEventUpdated = (
+    slug?: string,
+    reason?: string,
+    projection?: EventPublicProjection | null,
+  ) => {
+    if (!eventsNs || !slug) return;
+    const room = `event:${slug}`;
+    eventsNs.to(room).emit("event:updated", {
+      slug,
+      reason: reason ?? "updated",
+      ts: Date.now(),
+      ...(projection !== undefined ? { projection } : {}),
+    });
+    if (reason === "event_archived") {
+      eventsNs.in(room).socketsLeave(room);
+    }
+  };
+
+  if (eventsNs) {
+    eventsNs.on("connection", (socket) => {
+      socket.on("event:subscribe", async (payload: unknown) => {
+        const parsed = publicSlugParamsSchema.safeParse(payload);
+        if (!parsed.success) return;
+        const slug = parsed.data.slug;
+        try {
+          const proj = await eventService.getPublicProjectionBySlug(slug);
+          if (!proj || proj.status === "draft" || proj.status === "archived") {
+            return;
+          }
+        } catch {
+          return;
+        }
+        // Leave any previous event:* room to enforce 1 event room per socket (anti-abuse + isolation).
+        for (const existingRoom of socket.rooms) {
+          if (existingRoom.startsWith("event:")) {
+            void socket.leave(existingRoom);
+          }
+        }
+        void socket.join(`event:${slug}`);
+      });
+      socket.on("event:unsubscribe", (payload: unknown) => {
+        const parsed = publicSlugParamsSchema.safeParse(payload);
+        if (!parsed.success) return;
+        void socket.leave(`event:${parsed.data.slug}`);
+      });
+    });
+  }
+
   app.register(async (routes) => {
+    const publicCache = new Map<string, CachedPublicProjection>();
+    const inFlightPublic = new Map<
+      string,
+      Promise<CachedPublicProjection | null>
+    >();
+    let cacheEpoch = 0;
+
+    const invalidatePublicCache = (
+      slug?: string,
+      reason?: string,
+      projection?: EventPublicProjection | null,
+    ) => {
+      cacheEpoch += 1;
+      if (slug) {
+        publicCache.delete(slug);
+        emitEventUpdated(slug, reason, projection);
+      } else {
+        for (const cachedSlug of publicCache.keys()) {
+          emitEventUpdated(cachedSlug, reason);
+        }
+        publicCache.clear();
+      }
+    };
+
     routes.addHook("onRequest", async (_request, reply) => {
       reply.header("Cache-Control", "no-store");
     });
@@ -329,12 +435,12 @@ export function registerEventRoutes(
       });
     });
 
-    // Public Hub projection by slug (high-concurrency audience endpoint)
+    // Public Hub projection by slug (NAT-resilient cached audience endpoint with ETag/304)
     routes.get("/api/events/public/:slug", async (request, reply) => {
       const { slug } = publicSlugParamsSchema.parse(request.params);
       const quota = await limiter.consume(
         `event:public:${slug}:${request.ip}`,
-        120,
+        1200,
         60,
       );
       if (!quota.allowed) {
@@ -346,37 +452,74 @@ export function registerEventRoutes(
             message: "Muitas requisições. Tente novamente em instantes.",
           });
       }
-      const projection = await eventService.getPublicProjectionBySlug(slug);
-      if (
-        !projection ||
-        projection.status === "draft" ||
-        projection.status === "archived"
-      ) {
-        return reply.status(404).send({
-          code: "EVENT_NOT_FOUND",
-          message: "Evento não encontrado",
-        });
+
+      const now = Date.now();
+      let entry = publicCache.get(slug);
+      if (!entry || entry.expiresAt <= now) {
+        let pending = inFlightPublic.get(slug);
+        if (!pending) {
+          const fetchEpoch = cacheEpoch;
+          pending = (async (): Promise<CachedPublicProjection | null> => {
+            const projection =
+              await eventService.getPublicProjectionBySlug(slug);
+            if (
+              !projection ||
+              projection.status === "draft" ||
+              projection.status === "archived"
+            ) {
+              return null;
+            }
+            const sanitizedChannels = await Promise.all(
+              projection.channels.map(async (channel) => {
+                if (!channel.activeActivity) return channel;
+                const status = await sessionResolver.validateSession(
+                  channel.activeActivity.moduleType,
+                  channel.activeActivity.sessionCode,
+                );
+                if (!status.exists || !status.available) {
+                  return { ...channel, activeActivity: null };
+                }
+                return channel;
+              }),
+            );
+            const payload: EventPublicProjection = {
+              ...projection,
+              channels: sanitizedChannels,
+            };
+            const cached: CachedPublicProjection = {
+              payload,
+              etag: computeWeakEtag(payload),
+              expiresAt: Date.now() + PUBLIC_CACHE_TTL_MS,
+            };
+            if (fetchEpoch === cacheEpoch) {
+              if (publicCache.size >= PUBLIC_CACHE_MAX_ENTRIES) {
+                const oldestKey = publicCache.keys().next().value;
+                if (oldestKey) publicCache.delete(oldestKey);
+              }
+              publicCache.set(slug, cached);
+            }
+            return cached;
+          })().finally(() => {
+            inFlightPublic.delete(slug);
+          });
+          inFlightPublic.set(slug, pending);
+        }
+        const resolved = await pending;
+        if (!resolved) {
+          return reply.status(404).send({
+            code: "EVENT_NOT_FOUND",
+            message: "Evento não encontrado",
+          });
+        }
+        entry = resolved;
       }
 
-      // Filter out any activeActivity whose underlying module session was ended/removed
-      const sanitizedChannels = await Promise.all(
-        projection.channels.map(async (channel) => {
-          if (!channel.activeActivity) return channel;
-          const status = await sessionResolver.validateSession(
-            channel.activeActivity.moduleType,
-            channel.activeActivity.sessionCode,
-          );
-          if (!status.exists || !status.available) {
-            return { ...channel, activeActivity: null };
-          }
-          return channel;
-        }),
-      );
-
-      return reply.status(200).send({
-        ...projection,
-        channels: sanitizedChannels,
-      });
+      reply.header("ETag", entry.etag);
+      reply.header("Cache-Control", "no-cache");
+      if (request.headers["if-none-match"] === entry.etag) {
+        return reply.status(304).send();
+      }
+      return reply.status(200).send(entry.payload);
     });
 
     // Admin/Operator CRUD
@@ -411,6 +554,10 @@ export function registerEventRoutes(
         assertSafeEventBranding(body.branding);
       }
       const event = await eventService.updateEvent(eventId, request.body);
+      invalidatePublicCache(
+        event.slug,
+        event.status === "archived" ? "event_archived" : "event_updated",
+      );
       return reply.status(200).send({ event });
     });
 
@@ -418,6 +565,7 @@ export function registerEventRoutes(
     routes.post("/api/events/:eventId/channels", async (request, reply) => {
       const { eventId } = eventIdParamsSchema.parse(request.params);
       const channel = await eventService.createChannel(eventId, request.body);
+      invalidatePublicCache();
       return reply.status(201).send({ channel });
     });
 
@@ -461,6 +609,7 @@ export function registerEventRoutes(
         });
       }
       const binding = await eventService.bindSession(eventId, parsedBody);
+      invalidatePublicCache();
       return reply.status(201).send({ binding });
     });
 
@@ -478,6 +627,7 @@ export function registerEventRoutes(
           request.params,
         );
         await eventService.unbindSession(eventId, bindingId);
+        invalidatePublicCache();
         return reply.status(204).send();
       },
     );
@@ -517,6 +667,18 @@ export function registerEventRoutes(
           bindingId,
           expectedRevision,
         });
+        const ev = await eventService.getEventById(eventId);
+        let inlineProjection: EventPublicProjection | null = null;
+        if (ev.status !== "draft" && ev.status !== "archived") {
+          inlineProjection = await eventService
+            .getPublicProjectionBySlug(ev.slug)
+            .catch(() => null);
+        }
+        invalidatePublicCache(
+          ev.slug,
+          "active_activity_changed",
+          inlineProjection,
+        );
         return reply.status(200).send({ channel });
       },
     );

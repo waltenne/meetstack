@@ -196,7 +196,7 @@ export function EventsWorkspaceView() {
               variant="outline"
               onClick={() => void list.reload()}
             >
-              {t("actions.save")}
+              {t("actions.retry")}
             </Button>
           }
         />

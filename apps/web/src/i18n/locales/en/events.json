@@ -33,6 +33,7 @@
     "bindSession": "Bind session",
     "unbind": "Unbind session",
     "dismiss": "Dismiss",
+    "retry": "Try again",
     "shareQr": "Hub QR Code"
   },
   "form": {

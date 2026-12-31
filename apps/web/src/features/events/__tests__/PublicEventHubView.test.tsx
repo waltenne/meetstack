@@ -4,6 +4,7 @@ import {
   buildActivityJoinPath,
   PublicEventHubView,
 } from "../PublicEventHubView.js";
+import { computeJitteredPollDelay } from "../usePublicEventHub.js";
 import { eventApi } from "../event-api.js";
 
 vi.mock("react-i18next", () => ({
@@ -34,6 +35,13 @@ describe("Wave 7 PR 4 — Unified Audience Hub (/e/:eventSlug)", () => {
     expect(
       buildActivityJoinPath("mascot-racer", "MRC555", "devopsdays-2026"),
     ).toBe("/mascot-racer/join/MRC555?event=devopsdays-2026");
+  });
+
+  it("computes jittered poll delays within bounded range to prevent synchronized request storms", () => {
+    expect(computeJitteredPollDelay(5000, 0.25, 0)).toBe(3750);
+    expect(computeJitteredPollDelay(5000, 0.25, 0.5)).toBe(5000);
+    expect(computeJitteredPollDelay(5000, 0.25, 1)).toBe(6250);
+    expect(computeJitteredPollDelay(500, 0.5, 0)).toBe(1000);
   });
 
   it("renders initial loading state on SSR without crashing", () => {
