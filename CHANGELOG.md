@@ -16,6 +16,24 @@ All notable changes to MeetStack are documented in this file following Semantic 
 
 - **Documentation governance**: root-level temporary reports moved to `docs/archive/` or removed; canonical documentation index updated; Makefile added `infra-status`, `infra-check`, and `storage-smoke` targets that were already referenced by documentation.
 
+## [0.10.0] - 2026-12-31
+
+### Added
+
+- add Socket.IO public Event Hub push, epoch-safe cache & no-cache revalidation ([#107](https://github.com/waltenne/meetstack/pull/107)) — by [@waltenne](https://github.com/waltenne)
+
+### Fixed
+
+- harden Audience Hub NAT scalability, cache/ETag, fail-closed RBAC & UI polish ([#107](https://github.com/waltenne/meetstack/pull/107)) — by [@waltenne](https://github.com/waltenne)
+- harden Socket.IO room isolation, validate public subscribe & push inline projection ([#107](https://github.com/waltenne/meetstack/pull/107)) — by [@waltenne](https://github.com/waltenne)
+- isolate Event Hub Socket.IO in dedicated /events namespace ([#107](https://github.com/waltenne/meetstack/pull/107)) — by [@waltenne](https://github.com/waltenne)
+
+### Maintenance
+
+- implement Release Governance 3.0 for cycle/* integration branches ([#107](https://github.com/waltenne/meetstack/pull/107)) — by [@waltenne](https://github.com/waltenne)
+
+[Full release notes](docs/releases/v0.10.0/release-notes.en.md) · [Compare v0.9.0...v0.10.0](https://github.com/waltenne/meetstack/compare/v0.9.0...v0.10.0) · [GitHub comparison](https://github.com/waltenne/meetstack/compare/v0.9.0...v0.10.0)
+
 ## [0.9.0] - 2026-12-31
 
 ### Added
